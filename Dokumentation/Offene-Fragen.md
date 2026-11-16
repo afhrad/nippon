@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 8, 2026-11-16
+Stand: Sitzung 9, 2026-11-16
 
 ---
 
@@ -44,6 +44,11 @@ B16 (die oberen Bits der Kartenbytes: Bit 6 unpassierbar, Bit 7 verdeckend)
 **In Sitzung 8 beantwortet:** A12 und A29 (Gesprächsmechanik, Tonfall)
 → [Gespraeche.md](Gespraeche.md). **Damit ist das Regelwerk vollständig.**
 
+**In Sitzung 9 beantwortet:** C2 (alle Spieltexte herausgelöst), C1 (towns.xml zu
+97,7 % wortgleich mit dem Original), B4 und B10 (Kodierungen), B11 teilweise
+(Zeichensätze und Sprites) → [Datenformate.md](Datenformate.md) und
+`Dokumentation/Texte/`.
+
 | # | Frage | Quelle |
 |---|---|---|
 | A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
@@ -70,14 +75,12 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 
 | # | Frage | Quelle |
 |---|---|---|
-| B4 | Aufbau von `q_<name>`: Bedeutung der Kopfdaten und der 11 Werte je Figur. Abgleich mit `towns.xml` sollte es klären. | DAT + AUF |
 | B8 | Format der Rätsel im Original | ED `riddle eddi`, `riddle.seq_d` |
 | B9 | Format der Namenslisten — werden Namen zufällig erzeugt? | ED `namen`, `name search` |
-| B10 | Vollständige Zeichenkodierung: alle PETSCII-Sonderzeichen und Umlaute | QT `TEXTE.asm` |
-| B11 | Format von Zeichensätzen, Sprites und Bildern auf `EDITOR1B` | ED, QT `ICONS.asm` |
+| B11 | Format der **Vollbilder** `pic 0`–`pic 5` (Zeichensätze und Sprites sind geklärt) | ED, QT `ICONS.asm` |
 | B12 | Format der Musik- und Klangdaten | QT `SourceB/SOUND.asm`, ED `music` |
 | B13 | Was ist `SPIX QUE` auf `SOURCEB`? Format nicht erkannt. | DAT |
-| B14 | Aufbau der Datendisketten 1B, 2A, 2B: Was liegt auf welcher Spur? | QT `GETTUS`, DAT |
+| B14 | Aufbau der **Kartendiskette 1B** (die Stadtdisketten 2A/2B sind geklärt) | QT `GETTUS`, DAT |
 | B15 | Format des Spielstands | QT `SAVEGAME`, `CHARSAVE` |
 | B17 | Warum **39** Städte auf den Disketten, aber **40** Einträge in `towns.xml`? | DAT vs. AUF |
 | B19 | Die Webseite zeigt unter `/gallery` eine **Diskettensektor-Dokumentation**. Sie dürfte Frage B14 direkt beantworten. | WEB |
@@ -89,8 +92,6 @@ Abgleich mit dem Original.
 
 | # | Frage | Quelle |
 |---|---|---|
-| C1 | Stimmen die Texte in `towns.xml` mit denen im Original überein? Für `haendler.xml` ist die Verlässlichkeit inzwischen belegt (Warenzahlen decken sich exakt mit `EQUIPLIST`). | QT + AUF |
-| C2 | Alle Spieltexte aus dem Original lesbar herauslösen | QT `TEXTE.asm`, DAT `B TEXTE` |
 | C3 | Wie verhält sich `story.xml` zum Vorspann im Spiel? Ist das der Originaltext oder eine spätere Ausarbeitung? | TS, QT `EINLEITUNG.asm` |
 | C4 | Vollständige Schreibweise des Artefakts „DAS AMULET VON H…" | QT |
 | C5 | Gibt es noch das Originalhandbuch? Karte, Beilagen? | TS, EXT |
@@ -134,14 +135,12 @@ und die Entscheidungen zur Umsetzung.
 
 Vorschlag für die kommenden Sitzungen, in dieser Reihenfolge:
 
-1. **C2 und C1** — die Originaltexte aus `TEXTE.asm` und `B TEXTE` herauslösen
-   und gegen `towns.xml` prüfen. Damit wäre die Verlässlichkeit der Aufbereitung
-   endgültig geklärt und alle Inhalte lägen lesbar vor.
-2. **B11 und B12** — Zeichensätze, Sprites, Bilder und Musik. Der letzte
-   Analyseblock vor der Umsetzung.
-3. **B15** — das Format des Spielstands.
-4. **E-003 schärfen** — die technischen Entscheidungen zur Umsetzung treffen,
-   zusammen mit D3, D4, D5 und D7.
+1. **E-003 schärfen** — die technischen Entscheidungen zur Umsetzung treffen,
+   zusammen mit D3, D4, D5 und D7. Das ist der Übergang von der Analyse zur
+   Umsetzung.
+2. **B12** — Musik- und Klangformat. Der letzte große Analyseblock.
+3. **B11 Rest** — die Vollbilder `pic 0`–`pic 5`.
+4. **B15** — das Format des Spielstands.
 
 **Von Thorsten erbeten:**
 

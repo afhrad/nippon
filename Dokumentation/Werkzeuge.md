@@ -66,6 +66,45 @@ erkennbare Stadtgrundrisse entstehen, bestätigt die angenommene Geometrie.
 
 ---
 
+## `texte.py` — Spieltexte aus dem Quelltext
+
+```bash
+python3 Werkzeuge/texte.py Referenzen/C64/SourceA/TEXTE.asm
+```
+
+Löst die Zeichenketten aus einer detokenisierten Assembler-Datei heraus und
+wandelt die PETSCII-Umlaute um. Ergebnis: `Dokumentation/Texte/spieltexte.txt`
+mit 232 Zeichenketten.
+
+---
+
+## `stadttexte.py` — Stadtdaten von der Diskette
+
+```bash
+python3 Werkzeuge/stadttexte.py Referenzen/C64/NIPPON2A.D64 --alle
+python3 Werkzeuge/stadttexte.py Referenzen/C64/NIPPON2B.D64 3
+```
+
+Liest Städte direkt von den Stadtdisketten, die kein Dateisystem besitzen:
+Stadtname, Region, alle Personen mit Namen, Rolle, angenommenen Tonfällen und
+Haupttext. Die eigene Zeichenkodierung ist in
+[Datenformate.md](Datenformate.md) beschrieben.
+
+Ergebnis: `Dokumentation/Texte/stadtdialoge.txt` mit 565 Personen aus 40 Städten.
+
+---
+
+## `grafik.py` — Zeichensätze und Sprites
+
+```bash
+python3 Werkzeuge/grafik.py zeichensatz "Referenzen/C64/Editor1b/zs 1" ziel.png
+python3 Werkzeuge/grafik.py sprites     "Referenzen/C64/Editor1b/icons" ziel.png
+```
+
+Zeichnet beides im C64-Standardformat als PNG.
+
+---
+
 ## Arbeitsablauf
 
 Die Originaldisketten sind bereits vollständig entpackt. Die Schritte sind nur zur
@@ -85,9 +124,6 @@ python3 Werkzeuge/detok.py /tmp/sa/NIPPON.prg > Referenzen/C64/SourceA/NIPPON.as
 
 Ergibt sich aus [Offene-Fragen.md](Offene-Fragen.md):
 
-- **Textauszug** — holt alle Zeichenketten aus `TEXTE.asm` und `B TEXTE` und wandelt
-  PETSCII nach Unicode (Fragen B10, C2).
-- **XML-Leser** — überführt `Referenzen/Daten/*.xml` in eine prüfbare Form und
-  gleicht sie gegen die Originaldaten ab (Fragen C1, B4, B17).
-- **Grafikbetrachter** — zeigt Zeichensätze, Sprites und Bilder (Frage B11).
-- **Stadtdaten-Leser** — zerlegt `q_<name>` in Figuren und Werte (Frage B4).
+- **Musikwandler** — Klang- und Musikdaten lesbar machen (Frage B12).
+- **Bildbetrachter** — die Vollbilder `pic 0`–`pic 5` (Frage B11).
+

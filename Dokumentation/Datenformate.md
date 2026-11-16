@@ -144,6 +144,122 @@ noch aus (Frage B10).
 Siehe [Originalanalyse.md](Originalanalyse.md), Abschnitt 2. Zeilen enden mit `$0D`,
 Befehle sind Token-Bytes `$80`–`$C3`.
 
+
+---
+
+## Stadttexte und Personendaten ✅
+
+**Quelle:** `NIPPON2A.D64` (Städte 0–19) und `NIPPON2B.D64` (Städte 20–39).
+Diese Disketten haben kein Dateisystem; die Daten liegen roh auf Spur und Sektor.
+
+Jede Stadt belegt **30 aufeinanderfolgende Blöcke**:
+
+| Blöcke | Inhalt | Ziel im Speicher |
+|---|---|---|
+| 0–15 | Stadtkarte 64 × 64 | `MAPRAM` |
+| 16–17 | Personendaten, 16 Plätze | `CDATRAM` (`$7E00`) |
+| 18–29 | Texte, 3.072 Bytes | `TEXTRAM` (`$9000`) |
+
+Die Blocknummer einer Stadt ist `Stadtnummer × 30`. Die Umrechnung in Spur und
+Sektor übernimmt `GETTUS` anhand der Zonentabelle aus `PROCS.asm`:
+
+| Ab Block | Startspur | Sektoren je Spur |
+|---|---|---|
+| 598 | 31 | 17 |
+| 490 | 25 | 18 |
+| 357 | 18 | 19 |
+| 0 | 1 | 21 |
+
+### Die Zeichenkodierung: das Alphabet steht rückwärts ✅
+
+Texte auf den Stadtdisketten nutzen **nicht** PETSCII, sondern eine eigene
+Kodierung. Der Schlüssel dazu: **Das Alphabet ist rückwärts abgelegt.**
+
+```
+$00 = O   $01 = N   $02 = M   …   $0D = B   $0E = A
+$15 = Z   $16 = Y   $17 = X   …   $1E = Q   $1F = P
+```
+
+Also A–O rückwärts auf `$00`–`$0E` und P–Z rückwärts auf `$15`–`$1F`.
+**Auch die Ziffern stehen rückwärts:** `$7F` = 0 bis `$76` = 9.
+
+| Code | Zeichen | Code | Zeichen |
+|---|---|---|---|
+| `$0F` | Ä | `$62` | - |
+| `$11` | ß | `$63` | , |
+| `$12` | Ü | `$68` | " |
+| `$14` | Ö | `$6E` | ! |
+| `$4E`, `$6F` | Leerzeichen | `$70` | ? |
+| `$61` | . | `$74` | § 🟡 |
+| `$75` | Zeilenumbruch | | |
+
+Wie überall im Spiel endet eine Zeichenkette dadurch, dass beim letzten Zeichen
+**Bit 7 gesetzt** ist.
+
+Entschlüsselt wurde das durch Abgleich mit `Referenzen/Daten/towns.xml`: Der erste
+Text von Teijnashi lautet dort „HIER IM SCHREIN WERDE ICH EUCH EIN RÄTSEL
+STELLEN", was sich Byte für Byte zuordnen ließ.
+
+### Aufbau eines Personenplatzes ✅
+
+16 Plätze je Stadt, tabellenweise organisiert (jede Tabelle 16 Bytes):
+
+| Versatz | Feld | Bedeutung |
+|---|---|---|
+| `$00` | `CITYNAME` | Stadtname, 12 Zeichen |
+| `$0C` | `REGNAME` | Regionsname, 14 Zeichen |
+| `$30` / `$40` | `FIXPXPOS` / `FIXPYPOS` | Position |
+| `$50` | `FIXPTYP` | Gestalt; Bit 7 = Händler |
+| `$60` | `FIXPMART` | Bewegung, Geländebindung |
+| `$70` | `FIXPTLKDT` | angenommene Tonfälle; Bit 7 = verschlossen |
+| `$80` | `FIXPNAME` | Name, 14 Zeichen je Person |
+| `$160`/`$170` | `FIXPTXTL/H` | Zeiger auf den Haupttext |
+| `$180`/`$190` | `FIXPQSTL/H` | Zeiger auf die Fragen |
+| `$1A0`/`$1B0` | `FIXPANSL/H` | Zeiger auf die Antworten |
+| `$1C0`–`$1E0` | `FIXPAANZ1-3` | Fragenanzahl je Tonfall (untere 3 Bit) |
+| `$1F0` | `FIXPSHOP` | Händlertyp (untere 4 Bit), Rätselnummer (obere 4 Bit) |
+
+Ein freier Platz erkennt man daran, dass im Namensfeld **kein Byte mit Bit 7**
+steht.
+
+Werkzeug: `Werkzeuge/stadttexte.py`. Ergebnis: `Dokumentation/Texte/stadtdialoge.txt`
+mit 565 Personen aus 40 Städten.
+
+---
+
+## Zeichensätze und Sprites ✅
+
+Beides liegt im **C64-Standardformat** vor, ohne Eigenheiten.
+
+| Art | Format | Größe |
+|---|---|---|
+| Zeichensatz | 8 × 8 Punkte, 8 Bytes je Zeichen | 2.048 Bytes = 256 Zeichen |
+| Sprite | 24 × 21 Punkte, 63 Bytes + 1 Byte Rest | 64 Bytes je Sprite |
+
+Bestände auf `EDITOR1B`:
+
+| Datei | Inhalt |
+|---|---|
+| `zs 1`, `zs 2`, `zs 1 a` | Geländezeichensätze, je 256 Zeichen |
+| `zs low jap`, `zs low nor` | Textzeichensätze, je 32 Zeichen |
+| `zs big jap` | 96 Zeichen |
+| `icons` | **20 Sprites — genau die 20 Befehlssymbole** |
+| `spell icons` | **10 Sprites — genau die 10 Zaubersprüche** |
+| `enemy 1`–`enemy 4` | je 32 Sprites |
+| `weapons` | 16 Sprites |
+| `armors` | 25 Sprites |
+| `shots` | 32 Sprites |
+| `ship/steed` | 16 Sprites |
+| `man spr` | 8 Sprites (Spielfigur) |
+
+Dass `icons` exakt 20 und `spell icons` exakt 10 Sprites enthalten, bestätigt die
+Befunde aus [Bedienung.md](Bedienung.md) und [Magiesystem.md](Magiesystem.md)
+ein weiteres Mal.
+
+Werkzeug: `Werkzeuge/grafik.py`.
+
+Probe der 20 Befehlssymbole: ![Symbole](Bilder/icons.png)
+
 ---
 
 ## Noch unentschlüsselt
@@ -151,7 +267,7 @@ Befehle sind Token-Bytes `$80`–`$C3`.
 | Format | Datei | Frage |
 |---|---|---|
 | Kopfdaten der Stadtdateien | `DatCity1/q_*` | B4 |
-| Zeichensätze, Sprites, Bilder im C64-Format | `Editor1b/*` | B11 |
+| Vollbilder (`pic 0`–`pic 5`) | `Editor1b/*` | B11 |
 | Musik und Klänge | `SourceB/SOUND.asm` | B12 |
 | Spielstand | `SAVEGAME` in `NIPPON.asm` | B15 |
 | Rätselformat | `Editor1a/riddle.seq_d` | B8 |

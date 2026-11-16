@@ -1,0 +1,12 @@
+
+[PCHKADCDT]
+  ⟦44⟧⟦44⟧⟦Bildschirm löschen⟧⟦Bildschirm löschen⟧
+
+[POSCHKDTA]
+  
+  ⟦109⟧⟦110⟧Ü
+  ß
+   
+
+[POSCHKDTB]
+  ⟦Bildschirm löschen⟧

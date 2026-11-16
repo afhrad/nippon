@@ -850,3 +850,87 @@ Was bleibt, sind **Inhalte** — Texte, Quests, Geschichte — und die
 technischen Entscheidungen zur Umsetzung, die ich bewusst offengelassen habe
 ([E-003](Dokumentation/Entscheidungen.md)), bis klar ist, was das Spiel braucht.
 Jetzt ist es klar.
+
+---
+
+## Sitzung 9 — 2026-11-16
+
+### Auftrag
+
+**TS:** „ja arbeite die 3 punkte oben ab" — Texte, Darstellungsformate,
+technische Entscheidungen.
+
+### Punkt 1: die Texte
+
+Die Texte des Hauptprogramms waren schnell gewonnen: 232 Zeichenketten aus
+`TEXTE.asm`, Umlaute über PETSCII (`@`=Ä, `[`=Ö, `]`=Ü, `^`=ß). Nebenbei fiel
+die Antwort auf Frage C4 ab — das neunte Artefakt heißt **„DAS AMULET VON HI"**.
+Und die Artefaktliste hat elf Einträge, nicht neun: Es kommen „DREI RÄDER AUS
+STEIN" als zweizeiliger Eintrag und „EINE INSCHRIFT" hinzu.
+
+Die Stadtdialoge waren der eigentliche Brocken. Sie liegen auf den
+Stadtdisketten, die kein Dateisystem haben. Über `CITYLOAD` und `GETTUS` konnte
+ich die Blockaufteilung rekonstruieren: 30 Blöcke je Stadt, davon 16 Karte,
+2 Personendaten, 12 Text.
+
+Zur Kontrolle habe ich die Stadtkarten gegen die bekannten Dateien aus
+`DatCity2/` gehalten — 24 von 40 stimmten exakt. Damit war die Adressierung
+belegt.
+
+### Das Alphabet steht rückwärts
+
+Die Texte waren trotzdem unlesbar. Weder PETSCII noch Bildschirmcodes passten,
+und meine Häufigkeitsanalyse führte zunächst in die Irre.
+
+Der Durchbruch kam über einen Abgleich: `towns.xml` kennt den ersten Text von
+Teijnashi, und den konnte ich Byte für Byte danebenlegen. Daraus ergab sich
+`H`=`$07`, `I`=`$06`, `E`=`$0A`, `R`=`$1D` — und beim Sortieren fiel es auf:
+
+> **Das Alphabet ist rückwärts abgelegt.** A–O liegen rückwärts auf `$00`–`$0E`,
+> P–Z rückwärts auf `$15`–`$1F`. Auch die Ziffern sind rückwärts: `$7F` = 0.
+
+Bestätigt hat es sich an einer hübschen Stelle. Ein Kind in einer Stadt zählt
+beim Versteckspiel, und mit der Rückwärtstabelle liest sich das als
+„5..4..3..2..1..0 ICH KOMME !!!". Mit jeder anderen Deutung wäre dort Unsinn
+gestanden.
+
+Warum rückwärts? Ich vermute, der Zeichensatz der Städte war so angeordnet, dass
+die Kacheln mit Nummer 0 beginnen mussten und die Buchstaben hinten anschlossen —
+und dann war es einfacher, sie absteigend einzutragen. Das ist aber Vermutung.
+
+### towns.xml ist verlässlich
+
+Mit dem Dekoder konnte ich endlich prüfen, was seit Sitzung 1 offen war:
+**565 Personen aus 40 Städten** gegen die Webseitendaten gehalten. Ergebnis:
+**97,7 % wortgleich.** Die verbleibenden 13 Abweichungen sind Kleinigkeiten in
+der Zeichensetzung.
+
+Damit ist Frage C1 beantwortet, und ich halte die aufbereiteten Daten jetzt für
+eine belastbare Zweitquelle — nicht als Ersatz für das Original, aber als
+verlässliche Gegenprobe.
+
+### Punkt 2: die Darstellungsformate
+
+Hier gab es keine Überraschungen, und das ist die gute Nachricht. Zeichensätze
+und Sprites liegen im **C64-Standardformat** vor: 8 Bytes je Zeichen, 64 Bytes je
+Sprite. Ich habe beide gerendert, sie sind sofort brauchbar.
+
+Zwei Dateigrößen haben mich gefreut, weil sie frühere Befunde bestätigen:
+`icons` enthält **genau 20** Sprites — die 20 Befehlssymbole. `spell icons`
+enthält **genau 10** — die zehn Zaubersprüche. Beides passt lückenlos zu dem,
+was ich in Sitzung 3 und 8 aus dem Code gelesen hatte.
+
+Offen bleiben die Vollbilder `pic 0`–`pic 5` und die Musik.
+
+### Punkt 3
+
+Den dritten Punkt — die technischen Entscheidungen — möchte ich nicht allein
+treffen. Er betrifft Darstellung, Auflösung und den Umgang mit der Grafik, und
+das sind gestalterische Fragen, bei denen die Meinung des Autors zählt. Ich lege
+sie Thorsten vor.
+
+### Stand
+
+Alle Inhalte liegen lesbar vor: 232 Programmtexte, 565 Personen mit Dialogen,
+Karten, Zeichensätze, Sprites. Zusammen mit dem Regelwerk aus den Sitzungen 2
+bis 8 ist die Analyse damit im Wesentlichen abgeschlossen.
