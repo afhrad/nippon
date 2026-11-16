@@ -351,3 +351,89 @@ einem guten Teil rekonstruiert: Werte, Kampf, Aufstieg, Ausrüstung, Abnutzung.
 Als Nächstes würde ich mir die **Magie** vornehmen — den Wert `WIT`, die elf
 Sprüche und die sieben Symbole, die das Handbuch verschweigt. Das ist der größte
 zusammenhängende weiße Fleck, der noch übrig ist.
+
+---
+
+## Sitzung 3 — 2026-11-16
+
+### Auftrag
+
+**TS:** „notiere die offenen fragen und mach mit dem Magiesystem weiter".
+
+**C:** Die offenen Punkte aus Sitzung 2 habe ich eingetragen, einschließlich der
+beiden Fragen, die ich mündlich gestellt hatte: ob der unsichtbare Spielervorteil
+beim Würfeln Absicht war (A21) und ob die Verzerrung in `GHRANDOM` gewollt oder
+Nebenwirkung der Bitmasken-Lösung ist (A22). Die zweite halte ich für die
+wichtigere, weil sie entscheidet, ob wir eine Eigenart nachbauen oder eine
+Spielregel.
+
+### Magie hängt am Wert WIT
+
+Der in Sitzung 2 gefundene fünfte Charakterwert ist zugleich der
+Magiepunktevorrat. Zwei Regeln dazu haben mich überrascht:
+
+**Ein Fehlversuch kostet alles.** Reicht der Vorrat für einen Spruch nicht, wird
+`WIT` auf 0 gesetzt — nicht etwa der Spruch abgelehnt. Das ist eine harte Strafe
+für schlechtes Haushalten und steht in keinem Handbuch.
+
+**Magie regeneriert nur einmal täglich**, um 4:00 Uhr morgens, dann aber
+vollständig. Es gibt keinen Trank und keine Rast. Damit wird die Tagesplanung zum
+eigentlichen Spielelement: Man muss morgens entscheiden, wofür der Vorrat reicht.
+
+Eine Kuriosität am Rande: Die Routine heißt `SUNSET`, läuft aber bei
+Sonnenaufgang. Vermutlich ein Überbleibsel aus der Entwicklung.
+
+### Zehn Sprüche, nicht elf
+
+Alle zehn sind benannt und beziffert: Saimuji, Yukuri, Kajiboru, Kamban, Naosu,
+Tsuranuku, Mukeru, Mosha, Kyofu, Deguchi. Mosha ist mit 15 Punkten der teuerste,
+Mukeru mit 2 der billigste.
+
+`spells.xml` auf der Webseite führt allerdings **elf** Sprüche auf. Einer ist zu
+viel, oder im Quelltext fehlt einer. Das ist bereits die zweite Unstimmigkeit
+zwischen Webseite und Original nach den 39 gegen 40 Städten — ich notiere sie als
+A23, ohne sie zu bewerten.
+
+Besonders elegant finde ich die Wirkungsdauer: Anhaltende Zauber enden nicht nach
+einer festen Zeit, sondern **zur nächsten vollen Spielstunde**. Der
+Unverwundbarkeitszauber Kamban setzt deshalb beim Wirken die Minutenzahl auf 0 und
+sichert sich so eine volle Stunde. Wer ihn ohne diesen Kniff kurz vor der vollen
+Stunde wirken würde, hätte ihn verschwendet.
+
+### Die sieben fehlenden Symbole sind geklärt
+
+Spruch wählen, Zaubern, Schwimmen, Teleport, Infravision, Zeit und Verstecken.
+Damit ist Frage D6 erledigt und die Befehlsliste des Spiels vollständig.
+
+### Ein Nebenbefund, der eine alte Frage löst
+
+Der Teleport begrenzt die Zielkoordinaten auf 640 × 1024 — genau das Doppelte der
+Kartengröße von 320 × 512 Feldern. Die Spielerposition wird also in **halben
+Feldern** geführt.
+
+Damit löst sich Frage B18 auf: Die Teleporter-Koordinaten in der XML-Datei, deren
+Höchstwerte von 501 und 642 nicht zur Karte passen wollten, stehen schlicht in
+diesen halben Feldern. Die Daten waren die ganze Zeit richtig, nur meine Annahme
+über die Einheit war falsch.
+
+### Zeit und Alterung
+
+Der Kalender läuft 60 Minuten → 24 Stunden → 31 Tage → 12 Monate. **Die Figur
+stirbt mit 80 Jahren** (Frage A16). Da die Alterung nur jährlich greift, ist nicht
+das normale Spielen der Treiber, sondern die Lehrzeit bei Waffen- und
+Magielehrern, die den Kalender sprunghaft vorrücken lässt. Das Handbuch deutet
+genau das an, nun ist es beziffert.
+
+Natürliche Heilung gibt es alle drei Stunden, +1 auf STR, DEX, GES und TRE. Sie
+entfällt vollständig bei Hunger, Krankheit oder Fluch — dieselben drei Zustände,
+die auch den Schlaf nutzlos machen. Das System ist hier bemerkenswert konsequent:
+Wer sich nicht versorgt, erholt sich überhaupt nicht mehr.
+
+### Stand
+
+Die Spielregeln sind jetzt zum größten Teil rekonstruiert: Kampf, Charakterwerte,
+Aufstieg, Magie, Zeit, Alterung, Regeneration. Was noch fehlt, ist vor allem die
+**Wirtschaft** — Handel und Preisbildung — sowie das Verhalten der Gegner.
+
+Neue offene Fragen aus dieser Sitzung: A23 (zehn oder elf Sprüche), A24 (Wirkung
+von Kyofu), A25 (warum Stadt 38 kein Deguchi erlaubt) und A26 (die Flüche).

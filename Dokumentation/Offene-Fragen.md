@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 2, 2026-11-16
+Stand: Sitzung 3, 2026-11-16
 
 ---
 
@@ -25,11 +25,13 @@ am Assembler vorbei.
 **In Sitzung 2 beantwortet:** A1 (Charakterwerte), A2 (Kampfablauf), A3 (Aufstieg),
 A15 (verborgener Magiewert) und A18 (Abnutzung) → [Kampfsystem.md](Kampfsystem.md).
 
+**In Sitzung 3 beantwortet:** A4 (Zaubersprüche), A16 (Alterung, Tod mit 80),
+Zeitsystem und Regeneration → [Magiesystem.md](Magiesystem.md).
+
 | # | Frage | Quelle |
 |---|---|---|
-| A4 | Wie wirken die 11 Zaubersprüche genau? Kosten, Reichweite, Bedingungen? | QT, ED `spell eddi`; Beschreibungen in `spells.xml` |
 | A5 | Wie bildet sich der Preis beim Handel? Feilschen möglich? | QT, ED `trade eddi`, `haendler 1/2` |
-| A6 | Wie wirken Zeit, Hunger, Müdigkeit, Schlaf, Tag/Nacht? | QT `ASLEEP`, `STIMER`, `LTIMER` |
+| A6 | Hunger und Müdigkeit: ab welchen Schwellen, mit welchen Folgen? (Zeit, Alterung und Regeneration sind geklärt.) | QT `PLRHUNGER`, `PLRSLEEP`, `PLRSICK` |
 | A7 | Wie bewegen sich Gegner, wann greifen sie an? | QT `COMPMOVE`, `ENEMY` |
 | A8 | Welche Werte haben die 32 Gegner (Angriff, Trefferpunkte, Verhalten)? | QT, ED `enemy 1`–`4`, `monsttxt eddi` |
 | A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
@@ -38,10 +40,15 @@ A15 (verborgener Magiewert) und A18 (Abnutzung) → [Kampfsystem.md](Kampfsystem
 | A12 | Die sieben Tonfälle sind bekannt — aber **was entscheidet über Erfolg**? Wie wirken die Werte hinter `answertype` (z. B. `freundlich:2`)? | QT; Werte in `towns.xml` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
 | A14 | Das Handbuch deutet an, dass jemand „beim Tragen helfen" kann. Gibt es **Begleiter oder Lasttiere**? | QT, TS |
-| A16 | Ab welchem **Alter** stirbt die Figur, und wie schnell altert sie? | QT |
 | A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
 | A19 | Wie berechnet sich der Schaden durch **Geschosse** (Pfeile, Shuriken, Feuerbälle)? Die Nahkampfwerte der Gegner wirken unstimmig. | QT |
-| A20 | Welcher Gegner ist **Nr. 10**? In `landsprites/` fehlt er, seine Werte sind beachtlich. | TS, QT |
+| A20 | Welcher Gegner ist **Nr. 10**? In `landsprites/` fehlt er, seine Werte sind beachtlich (Abwehr 100, 60 Erfahrungspunkte). | TS, QT |
+| A21 | War der **unsichtbare Spielervorteil** Absicht? Der Spieler würfelt seinen Angriff ab der Hälfte seines Wertes, Gegner ab null. | TS |
+| A22 | War die **Verzerrung in `GHRANDOM`** Absicht oder Nebenwirkung der Bitmasken-Lösung? Das entscheidet, ob wir sie als Spielregel oder als Eigenart übernehmen. | TS |
+| A23 | `spells.xml` nennt **elf** Zaubersprüche, der Quelltext kennt **zehn**. Welcher ist zu viel — oder fehlt einer? | TS, QT |
+| A24 | Was bewirkt *Kyofu* (`FEARFLG`) genau im Verhalten der Gegner? | QT |
+| A25 | Warum lässt *Deguchi* die **Stadt Nr. 38** nicht verlassen? Welche Stadt ist das? | TS, QT |
+| A26 | Welche **Flüche** (`CURSES`) gibt es, und wie wird man sie los? Bit 3 blockiert Magie und Heilung. | QT |
 
 ## B — Datenformate
 
@@ -60,7 +67,6 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | B15 | Format des Spielstands | QT `SAVEGAME`, `CHARSAVE` |
 | B16 | Was bedeuten die **oberen 2 Bit** jedes Kartenfeldes? Sie sind bei rund 72 % der Felder gesetzt — vermutlich Begehbarkeit, Animation oder Schatten. | QT `ICONS.asm`, DAT |
 | B17 | Warum **39** Städte auf den Disketten, aber **40** Einträge in `towns.xml`? | DAT vs. AUF |
-| B18 | In welchem Koordinatensystem stehen die Teleporter-Positionen in `teleporter.xml`? Werte bis 642 passen nicht zu 320 × 512. | AUF, DAT `Editor1b/citypos` |
 | B19 | Die Webseite zeigt unter `/gallery` eine **Diskettensektor-Dokumentation**. Sie dürfte Frage B14 direkt beantworten. | WEB |
 
 ## C — Inhalt und Geschichte
@@ -78,8 +84,8 @@ Abgleich mit dem Original.
 
 ## D — Bedienung und Modernisierung
 
-Die Bedienung des Originals ist weitgehend geklärt → [Bedienung.md](Bedienung.md).
-Offen ist:
+Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
+20 Symbole in [Magiesystem.md](Magiesystem.md) Abschnitt 4. Offen ist:
 
 | # | Frage | Entscheidung durch |
 |---|---|---|
@@ -87,7 +93,6 @@ Offen ist:
 | D3 | Welche Auflösung und welches Seitenverhältnis als Zielbild? | gemeinsam |
 | D4 | Pixelgenaue Darstellung oder geglättet? | TS |
 | D5 | Originalgrafik übernehmen oder neu zeichnen? Die PNG-Kacheln liegen vor. | TS |
-| D6 | Was tun die **sieben im Handbuch nicht beschriebenen Symbole**: Spruch lernen, Zaubern, Schwimmen, Teleport, Infravision, Zeit, Verstecken? | QT |
 | D7 | Soll die Symbolleiste mit drei Fenstern erhalten bleiben oder durch eine vollständige Leiste ersetzt werden? | TS |
 
 ## E — Projektumfeld
@@ -114,12 +119,12 @@ Vorschlag für die kommende Sitzung, in dieser Reihenfolge:
 1. **Handbuch sichern.** Es liegt nur auf der Webseite, nicht in `Referenzen/`.
    Es ist die beste Einzelquelle zum Spiel und sollte als Datei ins Projekt — am
    besten von Thorsten direkt aus seinen Unterlagen.
-2. **A4 und D6** — Magie: die elf Zaubersprüche und die sieben im Handbuch nicht
-   beschriebenen Symbole. Der Wert `WIT` ist gefunden, seine Wirkung noch nicht.
-   Ansatzpunkt: `SPELLCTR` und `MOMWIT` in `ICONS.asm`.
-3. **A6** — Zeit, Hunger, Müdigkeit, Alterung. Die Zähler sind bekannt
-   (`HUNGERCTR`, `SLEEPCTR`, `AGE`), die Schwellen noch nicht.
-4. **A5** — Handel und Preisbildung, zusammen mit der Warenliste.
+2. **A5** — Handel und Preisbildung, zusammen mit der Warenliste. Damit wäre die
+   Wirtschaft des Spiels komplett.
+3. **A6** — Hunger, Müdigkeit, Krankheit: die Schwellen in `PLRHUNGER`,
+   `PLRSLEEP` und `PLRSICK`.
+4. **A7 und A8** — Gegnerverhalten und Begegnungen: wann und wo welche Gegner
+   auftauchen.
 5. **C2 und C1** — die Originaltexte herauslösen und stichprobenartig gegen
    `towns.xml` prüfen, um die Verlässlichkeit der Aufbereitung zu belegen.
 
