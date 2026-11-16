@@ -396,6 +396,7 @@ def staedte():
                     "raetsel": p["raetsel"],
                     "toene": p["toene"],
                     "gestalt": p["typ"] & 15,
+                    "beweglich": p["beweglich"],
                     "art": p["typ"] & 31,
                     "text": p["haupttext"],
                 } for p in s["personen"]],
@@ -451,6 +452,7 @@ if __name__ == "__main__":
             "staedte": liste,
             "tore": tore,
             "lagenJeGestalt": LAGEN_JE_GESTALT,
+            "bilderJeRichtung": 2,
             "artfarben": [list(C64[f]) for f in gegnerfarben()],
         }, f, ensure_ascii=False, indent=1)
     print(f"staedte.json    {sum(len(s['personen']) for s in liste)} Personen")

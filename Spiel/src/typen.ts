@@ -48,6 +48,8 @@ export interface Charakter {
   spalte: number;
   zeile: number;
   blick: Richtung;
+  /** Laufanimation: 0 oder 1 (siehe animation.ts). */
+  bild: 0 | 1;
   /** Aktuelle Werte; `tre` ist die angezeigte Zahl, `treBruch` ein Anteil in 1/256. */
   str: number; bew: number; ges: number; tre: number; wit: number;
   treBruch: number;

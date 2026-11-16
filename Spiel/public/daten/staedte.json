@@ -275,6 +275,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "WOLLT IHR BEI MIR FÜREURE WAFFEN TRAINIEREN ?"
     },
@@ -287,6 +288,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "ES IST BALD AN DER ZEIT FÜR MICH ETWAS ZU ESSEN..."
     },
@@ -299,6 +301,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "ICH VERKAUFE FRISCHENREIS. SEID IHR HUNGRIG, FREMDER ?"
     },
@@ -311,6 +314,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "SCHÜTZT EUREN KÖRPER MIT MEINEN RÜSTUNGEN.WOLLT IHR EINE KAUFEN ?"
     },
@@ -323,6 +327,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "ICH BIN DER KÜCHEN- CHEF ! MÖCHTET IHR ETWAS ZU ESSEN KAUFEN ?"
     },
@@ -335,6 +340,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "SOLLTET IHR EINE WAFFE BRAUCHEN, MIT DER IHR EUCH VERTEI- DIGEN KÖNNT ?"
     },
@@ -347,6 +353,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "WOLLT IHR EUCH NICHT BEI DER MASSAGE ENT- SPANNEN ODER EIN BAD NEHMEN ?"
     },
@@ -359,6 +366,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "DIES IST EINE SACK- GASSE, WIßT IHR ?"
     },
@@ -371,6 +379,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "SEID GESEGNET MEIN SOHN. MEDITIERT IN DEN STÄDTEN."
     },
@@ -383,6 +392,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH TESTE AN EINIGEN BÄUMEN MEIN KATANA."
     },
@@ -395,6 +405,7 @@
      "raetsel": 0,
      "toene": 5,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "IHR SPRECHT MIT EUREMDAIMYO ! KNIET NIEDER !"
     },
@@ -407,6 +418,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "OH ! SEID IHR ES OMI ? ES IST SO DUNKEL..."
     },
@@ -419,6 +431,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ICH WERDE EUCH EINEN TIP GEBEN !"
     },
@@ -431,6 +444,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ICH TRAINIERE GERADE DIE HANDHABUNG DES \"KATANA\". ES IST SEHR SCHWER !"
     },
@@ -443,6 +457,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "NIPPON IST WIRKLICH EIN SCHÖNES LAND\n BREITE FLÜSSE, HOHE GEBIRGE, UND TIEFE MEERE FINDET MAN !"
     },
@@ -455,6 +470,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "BRAUCHT IHR MEINE HILFE, FREMDER ?"
     }
@@ -478,6 +494,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "WILLKOMMEN IN TAKEDO,DER BURG BENTENS, WELCHE DIE MÄCHTIGE HERRSCHERIN ÜBER NIPPON IST."
     },
@@ -490,6 +507,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "IHR STEHT IN DER GRÖßTEN BIBLIOTHEK NIPPONS !"
     },
@@ -502,6 +520,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "AHEM ... VIELLEICHT KÖNNT IHR MIR HELFEN!ICH BIN ETWAS VER- WIRRT."
     },
@@ -514,6 +533,7 @@
      "raetsel": 10,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "MEINE WAFFEN WURDEN VON DER GÖTTIN GESEG-NET ! GUTES GESCHÄFT, NICHTWAHR ?"
     },
@@ -526,6 +546,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH PREISE MEINE RÜSTUNGEN HIER AN. SEID IHR INTERESSIERTAN EINER ECHTEN \"TAKEDISCHEN\" ?"
     },
@@ -538,6 +559,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "WILLKOMMEN AM HOFE DER GÖTTIN        \"BENTEN\""
     },
@@ -550,6 +572,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "SEID GEGRÜßT,FREMDER!IHR SEID AUF DEM FALSCHEN WEG, FALLS IHR ZUR GÖTTIN BENTENWOLLT !"
     },
@@ -562,6 +585,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "BENTEN SCHUF DAS FEUER,DAS WASSER,DIE ERDE,DIE BÄUME UND ALLE LEBEWESEN. DES- HALB VEREHRE ICH SIE."
     },
@@ -574,6 +598,7 @@
      "raetsel": 0,
      "toene": 38,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "LANGE BIN ICH GE- WANDERT UM DIESES SCHLOß ZU SEHEN."
     },
@@ -586,6 +611,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "ICH BIN EIN ALTER ZAUBERER. MEINE MAGIE LERNTE ICH VON EINER INSEL IM OZEAN."
     },
@@ -598,6 +624,7 @@
      "raetsel": 1,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "ICH VERKAUFE FEINEN WEIHRAUCH, ZUR EHRE DER GÖTTER ! BRAUCHT IHR ETWAS ?"
     },
@@ -610,6 +637,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "SCHAUT NUR DIE HERR- LICHEN SCHNITZEREIEN AN DEN SÄULEN. SIE SIND LEIDER UNVERKÄUFLICH."
     },
@@ -622,6 +650,7 @@
      "raetsel": 1,
      "toene": 3,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "SEID IHR BEREIT, MEINRÄTSEL ZU LÖSEN ?"
     }
@@ -645,6 +674,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "WILLKOMMEN IM GASTHOFVON UKOSA ! WOLLT IHR ETWAS ESSEN ?"
     },
@@ -657,6 +687,7 @@
      "raetsel": 2,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "ICH BIN DER DOKTOR DIESES DORFES. BRAUCHT IHR MEINE HILFE ?"
     },
@@ -669,6 +700,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ICH HABE GERADE GES- TERN FRISCHE SCHLÜSSEL UND WEIH- RAUCH BEKOMMEN. WOLLT IHR ETWAS ?"
     },
@@ -681,6 +713,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "WENN ES DUNKEL WIRD BRAUCHT MAN WACHHUNDEDIE EUCH BESCHÜTZEN. HABT IHR INTERESSE ?"
     },
@@ -693,6 +726,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "MAN MUß SEHR GESUND SEIN, UM IN DIESER WELT ZU ÜBERLEBEN !"
     },
@@ -705,6 +739,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "ICH BIN KOBOYASHI,EINLEHRLING VON DER IN- SEL DER MAGIE. DORT LEBT DER MEISTER EN-NO-GYOJA."
     },
@@ -717,6 +752,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ENDLICH HABT IHR MICHGEFUNDEN,FREMDER. ICHSAH EUCH BEREITS VOR-BEIGEHEN. HELFT MIR AUS DIESEM LABYRINTH."
     },
@@ -729,6 +765,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "ICH REPARIERE ALLES, WAS IHR WOLLT. WOLLT IHR, DAß ICH EUCH HELFE ?"
     },
@@ -741,6 +778,7 @@
      "raetsel": 0,
      "toene": 4,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "EHEB AHAB AHAB BOBO NOC NOC NOC NOC SUSISASA KOBI KOBI QWERTY     LALALALALALA !!!!"
     },
@@ -753,6 +791,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "VERLAßT IHR UKOSA RICHTUNG SÜDEN, SO KOMMT IHR IN DIE WÜSTE !"
     },
@@ -765,6 +804,7 @@
      "raetsel": 0,
      "toene": 7,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "STÖRT MICH NICHT, ICHMEDITIERE !"
     },
@@ -777,6 +817,7 @@
      "raetsel": 2,
      "toene": 7,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "ICH BIN DER BUDDHA UKOSAS.LÖST IHR DAS RÄTSEL, SO WERDET IHRBELOHNT.WOLLT IHR ES VERSUCHEN ?"
     },
@@ -789,6 +830,7 @@
      "raetsel": 0,
      "toene": 70,
      "gestalt": 11,
+     "beweglich": true,
      "art": 11,
      "text": "EINIGE LEUTE WURDEN VON DEN UBAS VER- HEXT !"
     },
@@ -801,6 +843,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "ICH RATE EUCH NUR\n STÖRT MEINEN DAIMYO NICHT BEI SEINER ME- DITATION !"
     },
@@ -813,6 +856,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "GEBT MIR GOLD UND ICHSAGE EUCH,WER DER ERSTE BESITZER DES SAIMUJI-SPRUCHES WAR."
     },
@@ -825,6 +869,7 @@
      "raetsel": 0,
      "toene": 38,
      "gestalt": 0,
+     "beweglich": true,
      "art": 0,
      "text": "ICH BIN MAUS MIT FLEDERN... ÄÄÄH,.. DEUTSCH IST NICHT MIR GUT ?"
     }
@@ -848,6 +893,7 @@
      "raetsel": 4,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "ICH BIN BEKANNT FÜR MEINE HEILENDEN KRÄUTER. BRAUCHT IHR VIELLEICHT EINEN TRANK ?"
     },
@@ -860,6 +906,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WILLKOMMEN IM GASTHOFVON TOKORO-CHIAN. SEID IHR MÜDE, WANDERER ?"
     },
@@ -872,6 +919,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ICH HABE MÄCHTIGE WAFFEN ZU VERKAUFEN. HABT IHR INTERESSE ?"
     },
@@ -884,6 +932,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH VERKAUFE FISCH AUS DEM SEE. OASENFISCH SCHMECKT GUT !   SEID IHR HUNGRIG ?"
     },
@@ -896,6 +945,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "SUCHT DIE GROßEN BERGE AUF. SIE BERGENEIN GEHEIMNIS."
     },
@@ -908,6 +958,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ICH BIN DER WEISE WEISE AUS TOKORO- CHIAN. VIELE ABENTEURER BE- SUCHEN MICH."
     },
@@ -920,6 +971,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 12,
+     "beweglich": false,
      "art": 28,
      "text": "IHR MÜßT DAS PFERD DER GÖTTER AUS DEN FÄNGEN DES KRIEGS- GOTTES HACHIMAN BEFREIEN."
     },
@@ -932,6 +984,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 13,
+     "beweglich": false,
      "art": 29,
      "text": "WAS MACHT IHR IN MEINEM ZIMMER ? ICH DACHTE ICH KÖNNTEEINMAL ALLEINE SEIN !"
     },
@@ -944,6 +997,7 @@
      "raetsel": 0,
      "toene": 64,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "TUT MIR NICHTS ! TÖTET JEDEN, NUR MICHNICHT !!! ICH WERDE EUCH EINE GESCHICHTE ERZÄHLEN"
     },
@@ -956,6 +1010,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "EIN EREMIT LEBT IM SÜDWESTEN.  SUCHE IHN, DENN ER KENNT EINE GESCHICHTE !"
     },
@@ -968,6 +1023,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 7,
+     "beweglich": false,
      "art": 7,
      "text": "ICH KOMME AUS DEM TIEFEN SÜDEN NIPPONS.DORT, WO DAS EWIGE FEUER BRENNT."
     },
@@ -980,6 +1036,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "WENN IHR \"TOKORO CHIAN\" VERLASST, MÜßTIHR EUCH SÜDWÄRTS WENDEN."
     }
@@ -1003,6 +1060,7 @@
      "raetsel": 6,
      "toene": 28,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "BEI MIR BEKOMMT IHR DIE FEINSTEN WAFFEN AUS WATASHIBUNE . HABT IHR INTERESSE ?"
     },
@@ -1015,6 +1073,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "IHR SEHT ÜBEL MITGE- NOMMEN AUS. SOLLTET IHR MEINE HILFE BRAUCHEN ?"
     },
@@ -1027,6 +1086,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "WILLKOMMEN IM TRÖDEL-LADEN VON WATASHI- BUNE. HABT IHR EINEN BESON-DEREN WUNSCH ?"
     },
@@ -1039,6 +1099,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "SEID WILLKOMMEN,FREM-DER. WOLLT IHR EUCH NICHT SETZEN ? ICH BRINGE DIE KARTE."
     },
@@ -1051,6 +1112,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "ICH BIETE BLUMEN, BÜSCHE UND BÄUME AN, DIE ICH IM NORDEN AUSGERISSEN HABE !"
     },
@@ -1063,6 +1125,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH VERKAUFE EUCH BOOTE. BRAUCHT IHR WELCHE ?"
     },
@@ -1075,6 +1138,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": " NUN STEHE ICH HIER    SEHE DIE SONNE    WIE EIN STEIN  UND DOCH SOWEIT WEG   VON MEINEM HERZEN"
     },
@@ -1087,6 +1151,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "ICH SAH EUCH UNSERE STADT BETRETEN, FREM-DER. SEID NICHT VER- WIRRT DURCH DIE VIEL-FALT DER HÄUSER."
     },
@@ -1099,6 +1164,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": false,
      "art": 13,
      "text": "ZU MEINEM RUF KAM ICHMIT DER PFLEGE VON BOOTEN. KANN ICH EUCH BEHILF-LICH SEIN ?"
     },
@@ -1111,6 +1177,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "KONNICHI-WA ! ICH VERKAUFE TOR- SYMBOLE . BENÖTIGT IHR WELCHE ?"
     },
@@ -1123,6 +1190,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ICH KENNE SELTSAME ZAUBERFORMELN, DIE EUCH HELFEN, ZU VER- GESSEN. SOLL ICH HELFEN ?"
     },
@@ -1135,6 +1203,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "WILLKOMMEN IN MEINEM HAUS. ICH BIN GEEHRT, EUCH ZU BEGEGNEN."
     },
@@ -1147,6 +1216,7 @@
      "raetsel": 0,
      "toene": 26,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "ICH BIN EIN STOLZER NIPPONER DER STADT WATASHIBUNE."
     },
@@ -1159,6 +1229,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "ICH KENNE EIN LIED"
     },
@@ -1171,6 +1242,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH BIN EINER DER WE-NIGEN, DER DIE MEERE NIPPONS BEFAHREN HAT.WOLLT IHR AUCH MIT DEM SCHIFF FAHREN ?"
     },
@@ -1183,6 +1255,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 0,
+     "beweglich": true,
      "art": 0,
      "text": "ICH BEWOHNE DIESE RUINE. EINST WAR SIE EIN EHRENWERTES BADE-HAUS."
     }
@@ -1206,6 +1279,7 @@
      "raetsel": 5,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "SEID GESEGNET MEIN SOHN. LEIDET IHR ?"
     },
@@ -1218,6 +1292,7 @@
      "raetsel": 1,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "HIER KÖNNT IHR LERNENEURE AUSDAUER ZU TRAINIEREN. WOLLT IHR MICH ALS SENSEI AKZEPTIEREN ?"
     },
@@ -1230,6 +1305,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "ICH BIN DER PRIESTER DIESES KLOSTERS. HIERKÖNNT IHR LERNEN OHNEMÜHE EINE LANGE ZEIT WACH ZU BLEIBEN."
     },
@@ -1242,6 +1318,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "ICH BEREITE MICH AUF DIE GROßE ZEREMONIE ZUR EHRE DES LEBENS- BAUMES VOR."
     },
@@ -1254,6 +1331,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "ZIEHT EURE SCHUHE AUSBEVOR IHR DEN HEI- LIGEN TEMPEL BETRE- TET.SONST LASSE ICH EUCH NICHT HINEIN."
     },
@@ -1266,6 +1344,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "WILLKOMMEN IM HEI- LIGEN KLOSTER VON \"HAYAGAKE-DO\"."
     },
@@ -1278,6 +1357,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "STÖRT MICH NICHT IM GEBET !"
     },
@@ -1290,6 +1370,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ICH BIN NUR EIN BAUERVON AUßERHALB. SCHAUT NUR ALL DIESE MÖNCHE, DIE IHREM TAGEWERK NACHGEHEN."
     },
@@ -1302,6 +1383,7 @@
      "raetsel": 3,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "ICH WERDE EUCH ETWAS FRAGEN. WOLLT IHR ZUHÖREN ?"
     },
@@ -1314,6 +1396,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "ICH HABE VOR LANGER ZEIT EIN GEGENZAUBER GEGEN DIE HEXEN IM NORDEN ERFUNDEN."
     }
@@ -1337,6 +1420,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "WILLKOMMEN IN DER BURG FUJOKAWA. DER HERR ERWARTET EUCH IN SEINEN GE- MÄCHERN."
     },
@@ -1349,6 +1433,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "DIES IST DAS MUSEUM DER ERDE. BETRATCHTETNUR DIE SCHÖNEN FELSFORMATIONEN !"
     },
@@ -1361,6 +1446,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WILLKOMMEN IN MEINEM LADEN. ICH VERKAUFE SCHLÜSSEL UND WEIH- RAUCH. BRAUCHT IHR ETWAS ?"
     },
@@ -1373,6 +1459,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "HABT IHR GELESEN, WASAUF DEM BODEN STEHT ?"
     },
@@ -1385,6 +1472,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "ICH BIN AUF DER SUCHENACH DEM WEGE, DER ZUM BUDDHA DER BURG FÜHRT."
     },
@@ -1397,6 +1485,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "ES IST ZIEMLICH VER- WIRREND. ALL DIE VIELEN GÄNGE UND RÄUME."
     },
@@ -1409,6 +1498,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "WIESO SEID IHR ZU MIRGESCHWOMMEN ? ICH BIN NUR EIN ALTERGEDIENTER SAMURAI."
     },
@@ -1421,6 +1511,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "WILLKOMMEN WANDERER. IHR HABT ES ALSO END-LICH GESCHAFFT.NAHMT IHR DEN LEICHTEN ODERDEN SCHWEREN WEG ?"
     },
@@ -1433,6 +1524,7 @@
      "raetsel": 0,
      "toene": 100,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "ICH SUCHE DIE RÄUME DES BUDDHA, DER MICH STÄRKEN SOLL."
     },
@@ -1445,6 +1537,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "MEIN NAME IST \"IGAKU DER GROßE\", DENN ICH SCHUF DEN RING,DER ALLE KRANKHEITEN HEILT."
     },
@@ -1457,6 +1550,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "ICH BIN DER LEHRLING VON IGAKU. KANN ICH EUCH BEHILF-LICH SEIN ?"
     },
@@ -1469,6 +1563,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": true,
      "art": 26,
      "text": "ICH PATROULLIERE IN DIESEM GANG.IHR WOLLTIN DIE RÄUME DES HERREN ..? JAJA, WER WILL DAS NICHT !"
     },
@@ -1481,6 +1576,7 @@
      "raetsel": 4,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "ENDLICH HABT IHR MICHGEFUNDEN. NUN HÖRT MEIN RÄTSEL.WOLLT IHR ES LÖSEN ?"
     }
@@ -1504,6 +1600,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH BIN EIN GUTER LEHRER IM FÜHREN VON WAFFEN. BENÖTIGT IHR MEINE DIENSTE ?"
     },
@@ -1516,6 +1613,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "DIE REGALE WURDEN ERST GESTERN FRISCH GEFÜLLT. BRAUCHT IHR ETWAS DARAUS ?"
     },
@@ -1528,6 +1626,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "SEID IHR VERFLUCHT ?"
     },
@@ -1540,6 +1639,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH VERKAUFE BAMBUS UND SOJABOHNEN. SIE SIND SEHR NAHR- HAFT. IHR SOLLTET SIEPROBIEREN !"
     },
@@ -1552,6 +1652,7 @@
      "raetsel": 10,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "WOLLT IHR BEI MIR WAFFEN KAUFEN ?"
     },
@@ -1564,6 +1665,7 @@
      "raetsel": 0,
      "toene": 64,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "WAS DENN ??? ICH BIN LEIDER TAUB. ABER DESWEGEN BRAUCHTIHR MICH NICHT GLEICHUMZUBRINGEN !"
     },
@@ -1576,6 +1678,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 11,
+     "beweglich": true,
      "art": 27,
      "text": "DIE SÜDWEST-ECKE VON OCHI-NA WURDE ERST VOR ZWEI JAHREN NEU BEBAUT."
     },
@@ -1588,6 +1691,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": false,
      "art": 13,
      "text": "ICH BIN DER SCHINDER MEINES BETRIEBES. DESHALB NENNEN SIE MICH EL-SHINDO !"
     },
@@ -1600,6 +1704,7 @@
      "raetsel": 1,
      "toene": 20,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "EY,MANN ! DU SIEHST GUT AUS ! ICH MACH\"S BILLIGER."
     },
@@ -1612,6 +1717,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 26,
      "text": "KONNICHI WA, ICH BIN EIN WÄCHTER DER STADTOCHI-NA. WEIT GEREIST BIN ICH."
     },
@@ -1624,6 +1730,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH LEBE JETZT SCHON SEIT 2 JAHREN IN DIESER WOHNUNG. FURCHTBAR !"
     },
@@ -1636,6 +1743,7 @@
      "raetsel": 0,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "EIN RÄTSEL FÜR EUCH. SEID IHR BEREIT ES ZU LÖSEN ?"
     },
@@ -1648,6 +1756,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "DIE NACHRICHTEN\n \"JUNSATSU, DIE WACHE  ERSCHLUG GESTERN  ABEND EIN WANI,DAS  VERSUCHTE EINEN   -<71>"
     },
@@ -1660,6 +1769,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 12,
+     "beweglich": false,
      "art": 28,
      "text": "IHR STEHT IM BE- RÜHMTEN TEMPEL VON OCHI-NA !"
     },
@@ -1672,6 +1782,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ALT BIN ICH GEWORDEN IN DEN LETZTEN 40 JAHREN."
     },
@@ -1684,6 +1795,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "DARF ICH EUCH FÜR EINKLEINES ENTGELD BEI DER PFLEGE EURES PFERDES HELFEN ?"
     }
@@ -1707,6 +1819,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "WOLLT IHR EUCH NICHT BEI DER MASSAGE ENT- SPANNEN ?"
     },
@@ -1719,6 +1832,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "WILLKOMMEN IM GASTHOFVON KOKUSO-DO. EURE REISE WAR LANG. WOLLT IHR NICHT EIN PAAR TAGE BLEIBEN ?"
     },
@@ -1731,6 +1845,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "IN DIESEM WALD KANN MAN SICH GUT VER- STECKEN. WOLLT IHR ESAUCH LERNEN ?"
     },
@@ -1743,6 +1858,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "FINDET DEN SENSEI VONKOKUSO-DO. ER IST GUT VERBORGEN."
     },
@@ -1755,6 +1871,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "DANKE, DAß IHR DIE TÜR GEÖFFNET HABT. ICH WÄRE VERHUNGERT !"
     },
@@ -1767,6 +1884,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 5,
+     "beweglich": true,
      "art": 21,
      "text": "WIE HABT IHR MICH GEFUNDEN ? WAR ICH NICHT GUT GE-NUG VERSTECKT ?"
     },
@@ -1779,6 +1897,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "5..4..3..2..1..0 ICH KOMME !!! WIR SPIELEN \"VER- STECKEN\" ! SPIELT IHR MIT ?"
     },
@@ -1791,6 +1910,7 @@
      "raetsel": 0,
      "toene": 38,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "DER SEE IN KOKUSO-DO STAMMT VON DEN GLETSCHERN DER BERGE."
     },
@@ -1803,6 +1923,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "WIE ICH SEHE, TRAGT IHR WAFFEN. ICH KÖNNTE EUCH DIE HANDHABUNG BEIBRINGENWENN IHR WOLLT."
     },
@@ -1815,6 +1936,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "NIPPON BGB\n §1 \nSCHIFFE §2 \nBUDDHAS §3 \nSCHRIFTROLLEN §4 \nMAGISCHES FELD"
     },
@@ -1827,6 +1949,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH TRAINIERE WASSER-SPINNEN. SIE SOLLTEN EIGENTLICH DURCH DIESEN REIFEN SPRINGEN !"
     },
@@ -1839,6 +1962,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ES IST SCHWER SICH INEINER LANDSCHAFT WIE DIESER ZU VERSTECKEN."
     },
@@ -1851,6 +1975,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "SOLCH EIN BAD ER- FRISCHT WIEDER. MAN IST SOFORT EIN SAUBERER MENSCH."
     },
@@ -1863,6 +1988,7 @@
      "raetsel": 0,
      "toene": 0,
      "gestalt": 1,
+     "beweglich": false,
      "art": 17,
      "text": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
     },
@@ -1875,6 +2001,7 @@
      "raetsel": 0,
      "toene": 0,
      "gestalt": 1,
+     "beweglich": false,
      "art": 17,
      "text": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
     },
@@ -1887,6 +2014,7 @@
      "raetsel": 0,
      "toene": 0,
      "gestalt": 1,
+     "beweglich": false,
      "art": 17,
      "text": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
     }
@@ -1910,6 +2038,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "WOLLT IHR NICHT EIN- MAL EINE ANDERE RÜS- TUNG KAUFEN ? EURE SIEHT SCHON ZIEMLICH ALT AUS !"
     },
@@ -1922,6 +2051,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH SCHMIEDE DIE STÄRKSTEN WAFFEN IN NIPPON. HABT IHR IN- TERESSE ?"
     },
@@ -1934,6 +2064,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "MEIN VATER IST EIN GROßER WAFFENSCHMIED.SEINE NO-DACHIS SIND AUS DEM FEINSTEN STAHL DEN ES GIBT !"
     },
@@ -1946,6 +2077,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "BETRACHTET EINMAL DIESE SCHÖNE KARTE VON NAMAZAKI."
     },
@@ -1958,6 +2090,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH BIN DIE SCHWESTERVON BAKAMONO. ES IST SCHON SCHRECK-LICH, WAS DIE UBAS MIT IHR ANSTELLTEN."
     },
@@ -1970,6 +2103,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH VERKAUFE SÄCKE AUS FEINEM MATERIAL. \"JUTE STATT PLASTIK\" IST MEINE DEVISE. HEGT IHR INTERESSE ?"
     },
@@ -1982,6 +2116,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "RIECHT IHR DEN SÜßEN DUFT MEINES WEIH- RAUCHES ? IHR KÖNNT WELCHEN KAUFEN !"
     },
@@ -1994,6 +2129,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 13,
+     "beweglich": false,
      "art": 13,
      "text": "WAS MACHT IHR IN MEI-NEM HAUS ? BRAUCHT IHR ETWA EINEN NINJA ?"
     },
@@ -2006,6 +2142,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH HABE INFORMA- TIONEN FÜR EUCH. SIE BETREFFEN NIPPON."
     },
@@ -2018,6 +2155,7 @@
      "raetsel": 0,
      "toene": 4,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "WILLKOMMEN IN NAMAZAKI, FREMDER. IHR SEID WEIT GEREIST !"
     },
@@ -2030,6 +2168,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 7,
+     "beweglich": true,
      "art": 7,
      "text": "BOOOOOAAAAA ! IS DAS KALT HIER ! ZU HAUSE IS DAS VIEL WÄRMER."
     },
@@ -2042,6 +2181,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 1,
+     "beweglich": true,
      "art": 1,
      "text": "WILLKOMMEN IN MEINEM HEIM. ICH BIETE EUCH EINE SCHLAFMÖGLICH- KEIT.SEID IHR INTERESSIERT ?"
     },
@@ -2054,6 +2194,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ICH BESITZE EINE KLEINE FLÖTE. SIE IST SILBERN UND HILFT EUCH. WOLLT IHR SIE HABEN ?"
     },
@@ -2066,6 +2207,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "WILLKOMMEN IN MEINEM STALL. BRAUCHT IHR HILFE ?"
     }
@@ -2089,6 +2231,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "HEHEHE... SEID IHR VERFLUCHT ?"
     },
@@ -2101,6 +2244,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "HIER BEWAHRE ICH DEN GESCHMOLZENEN SCHNEE AUF."
     },
@@ -2113,6 +2257,7 @@
      "raetsel": 7,
      "toene": 3,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "ES HAT LANGE GEDAUERTBIS IHR MICH GEFUNDENHABT. NUN LÖST MEIN RÄTSEL."
     },
@@ -2125,6 +2270,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "WIR HABEN NOCH EIN ZIMMER FREI ! MÖCHTET IHR EINE NACHT BLEIBEN ?"
     },
@@ -2137,6 +2283,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "IHR SEHT AUS, WIE JE-MAND, DER HILFE BRAUCHT,  RICHTIG ?"
     },
@@ -2149,6 +2296,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 6,
+     "beweglich": true,
      "art": 6,
      "text": "WOMIT KANN ICH EUCH DIENEN ?"
     },
@@ -2161,6 +2309,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "IN DIESER STADT WAR ETWAS VERSTECKT."
     },
@@ -2173,6 +2322,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 4,
+     "beweglich": false,
      "art": 4,
      "text": "EINST WAR ICH DER KOPF EINES HEXENCLANSDER DIE INSELN RE- GIERTE."
     },
@@ -2185,6 +2335,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "ICH BIN SHUJIN, HERR IM REICH DER HEXEN. WILLKOMMEN IN DER STADT DER UBAS."
     },
@@ -2197,6 +2348,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "ICH BIN DIE FRAU VON SHUJIN. ICH WEIß ZWAR NUR WE-NIG, ABER ICH HEIßE EUCH AUCH WILLKOMMEN."
     },
@@ -2209,6 +2361,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "NACH 2 JAHREN DES STUDIUMS SEID IHR DERERSTE \"MENSCH\", DEM ICH BEGEGNE."
     },
@@ -2221,6 +2374,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "ICH BIN DER DIENER MEINES HERREN. ICH PFLEGE SEINE TROPHÄENDIE ER AUS VIELEN LÄNDERN BRACHTE."
     },
@@ -2233,6 +2387,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 18,
      "text": "ICH BIETE EUCH GE- FANGENE SKLAVEN AN. WOLLT IHR TRÄGER KAUFEN ?"
     },
@@ -2245,6 +2400,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 6,
+     "beweglich": false,
      "art": 22,
      "text": "ICH SAMMLE SCHWARZEN SCHNEE FÜR DIE ZERE- MONIE AM ABEND"
     },
@@ -2257,6 +2413,7 @@
      "raetsel": 0,
      "toene": 38,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "GEHT, UND BESUCHT DIE INSELN AM ENDE DER WELT."
     },
@@ -2269,6 +2426,7 @@
      "raetsel": 0,
      "toene": 4,
      "gestalt": 0,
+     "beweglich": true,
      "art": 0,
      "text": "FLAP-FLAP-FLAP-FLAP"
     }
@@ -2292,6 +2450,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "EINIGE LEUTE BAUEN HÄUSER AUS BAMBUS. ANDERE ESSEN IHN. WOLLT IHR ES AUCH VERSUCHEN ?"
     },
@@ -2304,6 +2463,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 7,
+     "beweglich": false,
      "art": 7,
      "text": "ICH DENKE, ES WAR EINGROßER FEHLER IN DEN NORDEN ZU ZIEHEN. ES IST ZIEMLICH KÜHL HIER."
     },
@@ -2316,6 +2476,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "ICH HEIßE EUCH IN MEINEM HAUS WILL- KOMMEN. ICH BIN GEEHRT."
     },
@@ -2328,6 +2489,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "IHR BEFINDET EUCH IN EINER KARTENMACHEREI.EINES MEINER WERKE IST EINE KARTE VON SAMUSA-TOSHI."
     },
@@ -2340,6 +2502,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "IHR SEID WEIT GEREISTFREMDER. SOLL ICH EURE SCHMER-ZENDEN FÜßE MASSIEREN ?"
     },
@@ -2352,6 +2515,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "ICH BESTIZE DIE BESTEN WACHHUNDE VON NIPPON. MÖCHTET IHR WELCHE KAUFEN ?"
     },
@@ -2364,6 +2528,7 @@
      "raetsel": 0,
      "toene": 38,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "ICH LESE DIE KARTEN DES KARTENMACHERS SEIHON KOYO. SIE SIND AUS PERGA- MENT."
     },
@@ -2376,6 +2541,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "ICH BEWACHE DIE ALTENUBISCHEN WAFFEN"
     },
@@ -2388,6 +2554,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "ICH REPARIERE ALLES, WAS IHR KAPUTT GE- MACHT HABT. SOLL ICH EUCH HELFEN?"
     },
@@ -2400,6 +2567,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "GUTEN TAG !"
     },
@@ -2412,6 +2580,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "ES IST MIR EINE EHRE,EUCH IM WAFFENLADEN VON SAMUSA-TOSHI BEGRÜßEN ZU DÜRFEN. BEGEHRT IHR ETWAS ?"
     },
@@ -2424,6 +2593,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "FRÜHER WAR ICH DER SCHIFFSFÜHRER EINER UBISCHEN KRIEGS- GALEERE."
     },
@@ -2436,6 +2606,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "WART IHR SCHON ÖFTERSIN SAMUSA-TOSHI ?"
     },
@@ -2448,6 +2619,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "ICH KOMME AUS TSUSHO-JO. WART IHR JEMALS DORT?"
     }
@@ -2471,6 +2643,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 6,
+     "beweglich": false,
      "art": 6,
      "text": "KENNT IHR EUCH IN DERZEIT AUS ?"
     },
@@ -2483,6 +2656,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 4,
+     "beweglich": false,
      "art": 4,
      "text": "EUCH KÖNNTE EINE MEI-NER MASSAGEN SICHER GUT TUN !"
     },
@@ -2495,6 +2669,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "ICH KANN EINEN GROßENKRIEGER AUS EUCH MACHEN ! WOLLT IHR BEI MIR LERNEN ?"
     },
@@ -2507,6 +2682,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "INTERESSIERT IHR EUCHFÜR MEINE WAREN ?"
     },
@@ -2519,6 +2695,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "KOMISCH, DAß IM NOR- DEN EIN VULKAN EXIS- TIEREN KANN !"
     },
@@ -2531,6 +2708,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "FUKO-MURA IST EIN KLEINES DORF UND WIRDVON YUGURE REGIERT."
     },
@@ -2543,6 +2721,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "SEID GEGRÜßT,FREMDER.IHR SEID IN FUKO- MURA, DEM DORF IM SUMPF."
     },
@@ -2555,6 +2734,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 1,
+     "beweglich": true,
      "art": 1,
      "text": "VOR ETWA 200 JAHREN WURDE DIE STADT YUSO-DAKI VÖLLIG ZERSTÖRT."
     },
@@ -2567,6 +2747,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "ICH KENNE JEMANDEN, DER DEM UNGLÜCK VON YUSODAKI KNAPP ENT- RANN."
     },
@@ -2579,6 +2760,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "VIELE NINJAS DIENEN DEN DÄMONEN. SIE LIEFERN IHNEN IN-FORMATIONEN AUS DÖRFERN UND STÄDTEN."
     },
@@ -2591,6 +2773,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH BIN ZIEMLICH ÄNGSTLICH. BESONDERS DES NACHTS."
     },
@@ -2603,6 +2786,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "DER ZAUBERER ANJASIO LEBTE VOR 200 JAHREN IN YUSODAKI. ER WAR VERANTWORTLICH FÜR DEN TOD EINER STADT."
     },
@@ -2615,6 +2799,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 4,
+     "beweglich": true,
      "art": 4,
      "text": "SELTSAM, DAß JEMAND, WIE IHR, SICH IN DIESE STADT TRAUT."
     },
@@ -2627,6 +2812,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "WÜRDET IHR BITTE DIESES HAUS VER- LASSEN ?"
     },
@@ -2639,6 +2825,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": true,
      "art": 18,
      "text": "ICH TRAINIERE MIT MEINEM KATANA ! PROBIERT ES AUCH ! DADURCH SIND VIELE KÄMPFE LEICHTER."
     },
@@ -2651,6 +2838,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "NEHMT EIN SCHÖNES BAD, ODER LAßT EUCH MASSIEREN ."
     }
@@ -2674,6 +2862,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 4,
+     "beweglich": true,
      "art": 4,
      "text": "SCHAUT NUR, DIESE RASSIGEN HUNDE ! MÖCHTET IHR EINEN KAUFEN ?"
     },
@@ -2686,6 +2875,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 3,
+     "beweglich": true,
      "art": 19,
      "text": "MEIN REIS KOMMT VON DEN FELDERN NÖRDLICH DER SÜMPFE. HABT IHR HUNGER ?"
     },
@@ -2698,6 +2888,7 @@
      "raetsel": 11,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": true,
      "art": 2,
      "text": "ICH BIN DER SCHMIED DES NORDENS. VOM KLEINSTEN TANTO BIS ZUR ONO KÖNNT IHRALLES KAUFEN."
     },
@@ -2710,6 +2901,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "WILLKOMMEN IM HOSPI- TAL VON YUGURE. BRAUCHT IHR HILFE ?"
     },
@@ -2722,6 +2914,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "DIE HOCHSCHULE DER WAFFEN VON YUGURE BEGRÜßT EUCH. BLEIBT EIN PAAR JAHREBEI UNS !"
     },
@@ -2734,6 +2927,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "GUTEN TAG. MÖCHTET IHR MEINE SCHOKOLADE PROBIEREN?"
     },
@@ -2746,6 +2940,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 4,
+     "beweglich": true,
      "art": 4,
      "text": "ICH BIN DER VERWALTERALLER GÜTER IN DER BURG."
     },
@@ -2758,6 +2953,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 1,
+     "beweglich": true,
      "art": 1,
      "text": "ICH HABE DEN RING VONIGAKU GESTOHLEN. DOCH DANN KAM \"SIE\" !"
     },
@@ -2770,6 +2966,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 4,
+     "beweglich": false,
      "art": 4,
      "text": "BITTE SEHR ! BEDIENT EUCH !"
     },
@@ -2782,6 +2979,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ZZZZZZZZZZZZZZZZZ"
     },
@@ -2794,6 +2992,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "SCHAUT NUR, ALL DIE VIELEN BÜCHER, DIE ICH IN MEINEM LEBEN ANGESAMMELT HABE !"
     },
@@ -2806,6 +3005,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 18,
      "text": "VORSICHT ! DIESES MAGISCHE FELD BRINGT EUCH ZU DEN SIEBEN SEEN DER REUE."
     },
@@ -2818,6 +3018,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 7,
+     "beweglich": false,
      "art": 23,
      "text": "DAS ZEICHEN DER RUHE !"
     },
@@ -2830,6 +3031,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": true,
      "art": 2,
      "text": "DIE STADT LEIDET NOCHHEUTE UNTER DEM ERD- BEBEN VON VOR 214 JAHREN !"
     },
@@ -2842,6 +3044,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "MEINE MISSION FÜHRTE MICH BIS IN DIESE STADT. HIER HOFFTE ICH DAS ZU BEKOMMEN, WAS ICH SUCHE."
     }
@@ -2865,6 +3068,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "MEIN BERUF IST ES, WAFFEN UND RÜSTUNGEN ZU REPARIEREN. HABT IHR BESCHÄDIGTE?"
     },
@@ -2877,6 +3081,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "IHR SEID IM LADEN VONTSUSHO-JO. MÖCHTET IHR DIE LISTEDER ARTIKEL SEHEN ?"
     },
@@ -2889,6 +3094,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "VOM BESTEN HAN-KYU BIS ZUM DAI-KYU KÖNNTIHR ALLE WAFFEN BEI MIR KAUFEN . BRAUCHT IHR WAFFEN ?"
     },
@@ -2901,6 +3107,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": true,
      "art": 11,
      "text": "IST DAS WASSER NICHT SCHÖN WARM ? IHR KÖNNTET EUCH ENT-SPANNEN !"
     },
@@ -2913,6 +3120,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 11,
+     "beweglich": true,
      "art": 27,
      "text": "ICH WAR DIE ZOFE DER PRINZESSIN KIKORO. SIE WAR SEHR TRAURIG,BEVOR SIE VERSCHWAND."
     },
@@ -2925,6 +3133,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 7,
+     "beweglich": true,
      "art": 7,
      "text": "SEID GEGRÜßT FREMDER.ICH KENNE EUCH NICHT.IHR MÜßT EIN BESON- DERER MENSCH SEIN."
     },
@@ -2937,6 +3146,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "ICH BIN DER BERATER VOM KÖNIG O-SAMA SIRAMOTO. ER IST SEHR TRAURIG."
     },
@@ -2949,6 +3159,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ICH BIN JA SO UN- GLÜCKLICH !"
     },
@@ -2961,6 +3172,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "GEHT BLOß NICHT IN DIESEN RAUM ! IHR KÖNNT DURCH DIE WÄNDE GEHEN !"
     },
@@ -2973,6 +3185,7 @@
      "raetsel": 0,
      "toene": 7,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "ICH BIN EIN ALTER MÖNCH, DER NIEMALS DIE ERLEUCHTUNG FINDEN WIRD."
     },
@@ -2985,6 +3198,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "EINST WAR ICH EIN PHILOSOPH AM HOFE MEINES KÖNIGS, O-SAMA."
     },
@@ -2997,6 +3211,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "MÖCHTET IHR EINE VON DIESEN VASEN KAUFEN ?"
     },
@@ -3009,6 +3224,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH BIN SEHR FROH ! SEIT KIKORO WEG GING,STEHT DIE ZEIT IN DIESEM ORT STILL !"
     },
@@ -3021,6 +3237,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH WERDE HIER WARTENBIS ICH STERBEN WERDE. MEINE TOCHTER IST VERLOREN !"
     },
@@ -3033,6 +3250,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "SEID GESEGNET, MEIN SOHN. HABT IHR VIELLEICHT EINE WARME DECKE FÜR MICH ?"
     },
@@ -3045,6 +3263,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "ICH HÄTTE EIN SCHÖNESBOOT FÜR EUCH ZU VER-KAUFEN ! BRAUCHT IHR EINES ?"
     }
@@ -3068,6 +3287,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "SUCHT DEN STEIN, DER ALLES ERLEUCHTET UND MIT DEM IHR ALLES SEHEN KÖNNT."
     },
@@ -3080,6 +3300,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "WILLKOMMEN IM SCHREINDER WÄLDER. BESUCHT DEN BUDDHA AUF DER INSEL !"
     },
@@ -3092,6 +3313,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "ICH SCHÜTZE DEN SCHREIN VOR ALLEM BÖSEN !"
     },
@@ -3104,6 +3326,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "SEID IHR BÖSE ?"
     },
@@ -3116,6 +3339,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "ES GIBT EINEN ORT, DER EIN GEHEIMNIS VERBIRGT."
     },
@@ -3128,6 +3352,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "SCHAUT NUR DEN FLUß !SEIN WASSER WIRD BALDDAS MEER ERREICHEN !"
     },
@@ -3140,6 +3365,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "ICH BIN DER PRIESTER DES SCHREINES. SCHWIMMT ZUM BUDDHA ER KANN EUCH HELFEN."
     },
@@ -3152,6 +3378,7 @@
      "raetsel": 5,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "DA IHR NUN ZU MIR GE-KOMMEN SEID, WOLLT IHR SICHER DAS RÄTSELHÖREN, NEH ?"
     },
@@ -3164,6 +3391,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "ICH BIN PFERDEDOKTOR.KANN ICH EUCH HELFEN?"
     },
@@ -3176,6 +3404,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "       SATOR        AREPO        TENET        OPERA        ROTAS"
     },
@@ -3188,6 +3417,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "WAS EUCH NICHT UM- BRINGT, MACHT EUCH NUR HÄRTER."
     },
@@ -3200,6 +3430,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": true,
      "art": 2,
      "text": "ICH HABE DER WELT NICHTS ZU SAGEN."
     }
@@ -3223,6 +3454,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "DIES IST DER EINZIGE LADEN IN YAMABITO, INDEM ES FISCH,REIS UNDBAMBUS GIBT.WOLLT IHRETWAS ESSEN ?"
     },
@@ -3235,6 +3467,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 28,
      "text": "WOLLT IHR EUCH HIER VON EUREN REISEN AUS-RUHEN ?"
     },
@@ -3247,6 +3480,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WILLKOMMEN IM GROßEN KAUFHAUS VON YAMA- BITO. BEI MIR KÖNNT IHR ALLES KAUFEN !"
     },
@@ -3259,6 +3493,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "ICH BETE ZU \"BUDDHA\".ER MÖGE MIR ALLE MEINE SÜNDEN VERGE- BEN."
     },
@@ -3271,6 +3506,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 6,
+     "beweglich": true,
      "art": 6,
      "text": "IM NORDEN DES TALES HAT RASMUS ETWAS VER-GRABEN."
     },
@@ -3283,6 +3519,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "YAMABITO IST EINE GUTVERSTECKTE STADT ! DESHALB IST ES SO LANGWEILIG HIER !"
     },
@@ -3295,6 +3532,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "MEIN NACHBAR IST ÖDE,MEIN MANN IST ÖDE, DIE STADT IST ÖDE,  DAS FRUSTRIERT !"
     },
@@ -3307,6 +3545,7 @@
      "raetsel": 2,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "ICH REPARIERE ALLE EURE SACHEN, DIE KAPUTT SIND. RECHT SO ?"
     },
@@ -3319,6 +3558,7 @@
      "raetsel": 6,
      "toene": 3,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "ICH WERDE EUCH HELFENWENN IHR DAS RÄTSEL LÖST. WERDET IHR ES LÖSEN ?"
     },
@@ -3331,6 +3571,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "STÖRT MICH NICHT ! ICH KONTROLLIERE DIE AUßENMAUERN."
     },
@@ -3343,6 +3584,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "WENN IHR YAMABITO VERLAßT, SO FAHRT DEN FLUß NACH OSTEN WEITER."
     }
@@ -3366,6 +3608,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "ICH BIN DER DOKTOR DIESES VERDAMMTEN ORTES. SOLL ICH EUCH HELFEN ?"
     },
@@ -3378,6 +3621,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "SAWA-BYOKI IST EIN VERDAMMTER ORT."
     },
@@ -3390,6 +3634,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "DIE BIENEN HABEN VIELHONIG IM SOMMER GE- SAMMELT. MÖCHTET IHR WELCHEN KAUFEN ?"
     },
@@ -3402,6 +3647,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "DIE WAFFEN, DIE ICH FÜHRE, SIND ZWAR SCHWACH, DAFÜR ABER VON BESTER QUALITÄT. INTERESSE ?"
     },
@@ -3414,6 +3660,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "ICH HOFFE, MEINE MASSAGE WIRD EUCH GE-FALLEN !"
     },
@@ -3426,6 +3673,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "ICH STUDIERTE DIE GESCHICHTE DER INSEL UND MACHTE INTERESSANTE ENT- DECKUNGEN."
     },
@@ -3438,6 +3686,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "VOR LANGER ZEIT FAND ICH IN DEN BERGEN EINE PERLE. SIE WAR SCHWARZ UND GLÄNZTE MATT."
     },
@@ -3450,6 +3699,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "WENN IHR STADTPLÄNE SUCHT, DANN SEID IHR BEI MIR GERADE RICHTIG !"
     },
@@ -3462,6 +3712,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "ICH BIN KÜNSTLER UND ENTWERFE MUSTER FÜR DIESE KERAMIKEN."
     },
@@ -3474,6 +3725,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "LEGENDEN BERICHTEN VON EINEM GEWALTIGEN KAMPF, DEN DER GOTT HACHIMAN AUF DIESER INSEL FOCHT."
     },
@@ -3486,6 +3738,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "DAS ARBEITSAMT FÜR ARBEITSLOSE ZAUBERER HAT HEUTE GE- SCHLOSSEN."
     },
@@ -3498,6 +3751,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "GESTERN ERST SPRACH ICH MIT SHINWA, DEM WEISEN. ER ERZÄHLTE MIR VIEL VON DAMALS."
     },
@@ -3510,6 +3764,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "SCHÖÖÖÖNE TRÄUME !!! SCHÖÖÖÖNE TRÄUME !!!  TRÄUME AUS DEM SUMPF!"
     },
@@ -3522,6 +3777,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "DAS WASSER IST SCHÖN WARM, NICHT ?"
     },
@@ -3534,6 +3790,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 4,
+     "beweglich": false,
      "art": 20,
      "text": "ICH BEFREIE EUCH, VONJEDEM FLUCH. SEID IHR VERFLUCHT ?"
     },
@@ -3546,6 +3803,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "ICH FRAGE MICH GERADEOB DIE BUCHSTABEN ET-WAS ZU BEDEUTEN HABEN."
     }
@@ -3569,6 +3827,7 @@
      "raetsel": 10,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ICH KÖNNTE EUCH EINE MENGE BEIBRINGEN, WASWAFFEN BETRIFFT. WOLLT IHR MICH ALS LEHRER AKZEPTIEREN ?"
     },
@@ -3581,6 +3840,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "GEFALLEN EUCH MEINE WAFFEN ? IHR KÖNNT SIE KAUFEN!"
     },
@@ -3593,6 +3853,7 @@
      "raetsel": 0,
      "toene": 32,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "SHINJIN IST JAPANISCHUND HEIßT \"PERLE\"."
     },
@@ -3605,6 +3866,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "WAS SUCHT IHR HIER BEI MIR ? WENN IHR PLÄNE DER STADT SUCHT, DANN NICHT BEI MIR !"
     },
@@ -3617,6 +3879,7 @@
      "raetsel": 0,
      "toene": 21,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "ICH BIN AUF STREIFE !DIESE BURG BIRGT SEHRWERTVOLLE DINGE !"
     },
@@ -3629,6 +3892,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH BIN U-TA, DIE SCHWESTER VON RÜDIGER."
     },
@@ -3641,6 +3905,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": true,
      "art": 27,
      "text": "ICH BIN DIE SCHWESTERVON THORSTEN."
     },
@@ -3653,6 +3918,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "TRÄNENTROPFEN SIND WIE PERLEN AUF WEIßEMSCHNEE, SIE FRIEREN NIE, SONDERN SPENDEN WÄRME..."
     },
@@ -3665,6 +3931,7 @@
      "raetsel": 0,
      "toene": 96,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH SCHOR EINEN EID, BIS ZU MEINEM TODE ZU SCHWEIGEN.              <67>MIST !<66>"
     },
@@ -3677,6 +3944,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "WEHE !"
     },
@@ -3689,6 +3957,7 @@
      "raetsel": 0,
      "toene": 38,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ICH BEGEHE SEPPUKU. WOLLT IHR MIR ASSISTIEREN ?"
     },
@@ -3701,6 +3970,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "ICH BIN DER SCHREIBERMEINES HERRN SHI- HAISHA."
     },
@@ -3713,6 +3983,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "VERSUCHT MEINEN FISCH !"
     },
@@ -3725,6 +3996,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "OH ! ICH HABE EUCH NICHT ERWARTET. WIE HEIßT IHR ?"
     },
@@ -3737,6 +4009,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "DER \"KAMBAN\" SPRUCH IST GUT VERSTECKT !"
     },
@@ -3749,6 +4022,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "ES WAR SICHER HARTE ARBEIT BIS HIERHER VORZUSTOßEN. ...ÜBRIGENS, KENNT IHR USO-WO-TSUKO ?"
     }
@@ -3772,6 +4046,7 @@
      "raetsel": 4,
      "toene": 52,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "WILLKOMMEN IN DER GEHEIMEN SCHMIEDE. HABT IHR GENUG GELD FÜR EINE GUTE RÜSTUNGMITGEBRACHT ?"
     },
@@ -3784,6 +4059,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "AUF DER ERDE VERKAUFEICH POMMES <69> CURRY- WÜRSTE IM IMBISS."
     },
@@ -3796,6 +4072,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "GEHT NICHT DURCH DIE TÜR ! DIESER ORT IST EIN HEILIGER ORT !"
     },
@@ -3808,6 +4085,7 @@
      "raetsel": 0,
      "toene": 17,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "WILLKOMMEN IN DEM SPIEL \"NIPPON\". ICH HOFFE, EUCH GE- FÄLLT UNSER PROGRAMM."
     },
@@ -3820,6 +4098,7 @@
      "raetsel": 0,
      "toene": 17,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH SCHUF DIE LAND- KARTEN, STÄDTE, TEXTEUND DIE GRAFIK. FRAGEN ? SCHREIBT MIR !"
     },
@@ -3832,6 +4111,7 @@
      "raetsel": 0,
      "toene": 100,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ICH FRAGE MICH, WER WOHL DIE FIXE IDEE HATTE DEN OZEAN MIT \"SCHIFFEN\" ZU BEFAHREN !"
     },
@@ -3844,6 +4124,7 @@
      "raetsel": 0,
      "toene": 100,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "FRÜHER WAREN DIE TAGEVIEL FRÖHLICHER. DAMALS WAR VIELES AN-DERS."
     },
@@ -3856,6 +4137,7 @@
      "raetsel": 1,
      "toene": 22,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "RIECHT IHR DEN SÜßEN DUFT DES WEIHRAUCHES?WOLLT IHR MEDITIEREN?"
     },
@@ -3868,6 +4150,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "ICH KENNE JEMANDEN, DER SKLAVEN VERKAUFT.SIE SIND SEHR NÜTZ- LICH FÜR EUCH. WOLLT IHR EINEN ?"
     },
@@ -3880,6 +4163,7 @@
      "raetsel": 0,
      "toene": 21,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ICH BIN DER STADT- VERWALTER VON FUNATA-BI."
     },
@@ -3892,6 +4176,7 @@
      "raetsel": 1,
      "toene": 52,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "DIESE SKLAVEN TRAGEN EURE SACHEN. WOLLT IHR EINEN KAUFEN ?"
     },
@@ -3904,6 +4189,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ICH VERKAUFE EUCH BOOTE. KAUFT IHR MIR EINS AB ?"
     },
@@ -3916,6 +4202,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 2,
+     "beweglich": true,
      "art": 2,
      "text": "ICH KOMME AUS DEM DSCHUNGEL !"
     },
@@ -3928,6 +4215,7 @@
      "raetsel": 0,
      "toene": 64,
      "gestalt": 13,
+     "beweglich": false,
      "art": 13,
      "text": "MEINEN SCHATZ BEKOMMTIHR NIE !"
     },
@@ -3940,6 +4228,7 @@
      "raetsel": 0,
      "toene": 70,
      "gestalt": 11,
+     "beweglich": true,
      "art": 11,
      "text": "IST DIESER GARTEN NICHT EIN SCHÖNES PLÄTZCHEN ?"
     }
@@ -3963,6 +4252,7 @@
      "raetsel": 8,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "HIER IM SCHREIN WERDEICH EUCH EIN RÄTSEL STELLEN. WOLLT IHR ES LÖSEN ?"
     },
@@ -3975,6 +4265,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "WILLKOMMEN IN TEIJ- NASHI AUF DER INSEL DER MAGIE."
     },
@@ -3987,6 +4278,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "ICH BIN DER WÄCHTER DER MAGIE."
     },
@@ -3999,6 +4291,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "DURCH DIESES MAGISCHEFELD GELANGT IHR DIREKT ZUR STADT KOKORO-KAZAN."
     },
@@ -4011,6 +4304,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "KONNICHI-WA, ICH BIN DER KARTOGRAPH DER STADT TEIJNASHI. SCHAUT EUCH NUR IN MEINEN KARTEN UM !"
     },
@@ -4023,6 +4317,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "NEHMT EIN BAD, UM EUCH ZU REINIGEN. SOLL ICH EUCH GESELL-SCHAFT LEISTEN ?"
     },
@@ -4035,6 +4330,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "WER SEID IHR ? ICH HÖRTE EURE SCHRITTE NOCH NIE IN DIESEN GEMÄCHERN."
     },
@@ -4047,6 +4343,7 @@
      "raetsel": 1,
      "toene": 11,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "ICH HALTE EUCH FÜR WÜRDIG, MEINE FÄHIG- KEITEN ZU ERLERNEN. WOLLT IHR MEIN ERBE ÜBERNEHMEN ?"
     }
@@ -4070,6 +4367,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "HINTER DIESER WAND IST EIN SCHATZ VER- BORGEN."
     },
@@ -4082,6 +4380,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "IM SCHREIN DER MAGIE WERDET IHR DAS GROßE SPRUCHBUCH FINDEN."
     },
@@ -4094,6 +4393,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 7,
+     "beweglich": true,
      "art": 7,
      "text": "DIESES FEUER IST MAGISCH !"
     },
@@ -4106,6 +4406,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "AUF DIREKTEM WEGE WERDET IHR DAS BUCH NICHT FINDEN."
     },
@@ -4118,6 +4419,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "IHR BEFINDET EUCH IM LINKEN FLÜGEL DES SCHREINS DER MAGIE. GEHT DURCH DEN RECHTEN !"
     },
@@ -4130,6 +4432,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "KONNICHI-WA. IHR SEID AUF DEM RECHTEN WEG, DAS BUCHZU FINDEN."
     },
@@ -4142,6 +4445,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "HINTER DIESER WAND IST ES VERSTECKT, DASBUCH VON KI."
     },
@@ -4154,6 +4458,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "EIN SPRUCHBUCH OHNE SPRÜCHE IST ZIEMLICH SINNLOS. DESHALB RATEICH EUCH\n SUCHT DIE ZEHN SPRÜCHE !"
     },
@@ -4166,6 +4471,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "DIE KUNST DER MAGIE ZU ERLERNEN IST NICHTEINFACH. ZU GROß SINDIHRE MÄCHTE FÜR UN- EINGEWEIHTE."
     },
@@ -4178,6 +4484,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "VIELEN LEUTEN IST DERÜBERSCHWENGLICHE GE- BRAUCH DER MAGIE ZUM VERDERBEN GEWORDEN."
     }
@@ -4201,6 +4508,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "ICH FÜHRE UHREN  UND HUNDE.BRAUCHT IHR WELCHE ?"
     },
@@ -4213,6 +4521,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "RÜSTUNGEN SIND SEHR WICHTIG IN EINER WELTWIE DIESER. BENÖTIGT IHR SCHUTZ ?"
     },
@@ -4225,6 +4534,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "MEINE WAFFEN SIND VONBESTER QUALITÄT. WOLLT IHR EURE AUS- STATTUNG ERWEITERN ?"
     },
@@ -4237,6 +4547,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "WILLKOMMEN IM THAI- SHOP ! WOLLT IHR EUCH VON UNS VERWÖHNEN LASSEN?"
     },
@@ -4249,6 +4560,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": true,
      "art": 11,
      "text": "KOMMT INS WASSER UND SPIELT MIT MIR ! ICH KENNE SPIELE ZU ZWEIT !  WOLLT IHR EUCH MIR ANVERTRAUEN?"
     },
@@ -4261,6 +4573,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "DIE BESTEN SCHLÜSSEL IN NIPPON BEKOMMT IHRBEI MIR ! SIE PASSEN IN JEDES SCHLOß. INTERESSE ?"
     },
@@ -4273,6 +4586,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "EINSAM BIN ICH HIER AUF DIESER ABGESCHIE-DENEN INSEL !"
     },
@@ -4285,6 +4599,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "CHUIBUKAI IST IN VIELE INSELN AUFGE- SPALTEN. KAUFT EIN BOOT BEI MIR !"
     },
@@ -4297,6 +4612,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "NEHMT IHR MICH MIT AUF EUER BOOT ? ICH MUß NACH NIKKO- YOKU !"
     },
@@ -4309,6 +4625,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "DER SCHILDMEISTER DERBURG CHUIBUKAI BIN ICH !"
     },
@@ -4321,6 +4638,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "ICH ZEICHNE  LAND- KARTEN.SO HABE ICH EINE KARTE VON CHUI- BUKAI GEFERTIGT !"
     },
@@ -4333,6 +4651,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "SEID IHR VON EINER KRANKHEIT BEFALLEN ?"
     },
@@ -4345,6 +4664,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "HIER, AUF DEM VOR- PLATZ VON CHUIBUKAI, WURDE EINST DER MARKTABGEHALTEN."
     },
@@ -4357,6 +4677,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH WARTE SCHON LANGEAUF JEMANDEN, DEM ICHMEIN GEHEIMNIS ANVER-TRAUEN KANN."
     },
@@ -4369,6 +4690,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "PAßT AUF, WO IHR HIN-TRETET ! IHR BEFINDET EUCH IN EINEM LABOR !"
     },
@@ -4381,6 +4703,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "MIR IST SCHLECHT ! WIESO GEHT ES EUCH GUT ? HABT IHR EINE MEDIZINGEGEN DAS FIEBER ?"
     }
@@ -4404,6 +4727,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH BIN DER SCHMIED VON SHIN-EN. VOM BO-STAB BIS ZUM HAN-KYU STELLE ICH ALLE WAFFEN HER !"
     },
@@ -4416,6 +4740,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH STELLE DIE GROßENWAFFEN DER MAGIE HER.WOLLT IHR WELCHE KAUFEN ?  SIE SIND NICHT BILLIG !"
     },
@@ -4428,6 +4753,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "ICH BIETE EUCH MEINE SKLAVEN ZUM KAUFE AN.SIE SIND FRISCH GE- GEFANGEN WORDEN. BRAUCHT IHR EINEN ?"
     },
@@ -4440,6 +4766,7 @@
      "raetsel": 0,
      "toene": 96,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "SEHT MICH NICHT SO AN !! ICH BIN NUR EINE SKLAVIN. HOSHI-SURU VERKAUFT MICH !"
     },
@@ -4452,6 +4779,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WIE WÄR\"S ZUR AB- WECHSLUNG MAL MIT BAMBUS-SPROSSEN ODER SOJABOHNEN ?"
     },
@@ -4464,6 +4792,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH BIN EINE KÜNST- LERIN.ICH SCHAFFE GERADE DAS STILLEBEN VON EINEM EI AUF EINEM STUHL !"
     },
@@ -4476,6 +4805,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "SEID GEGRÜßT ! IHR MÖCHTET SICHER- LICH MEINE RÜSTUNGEN ANPROBIEREN !"
     },
@@ -4488,6 +4818,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "GENIEßT IHR AUCH DEN AUSBLICK AUF DAS \"NICHTS\" ?"
     },
@@ -4500,6 +4831,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "WIE LIEGT \"NIPPON\" WOHL IM UNIVERSUM.ISTES EIN SCHWEBENER ZU-STAND, ODER FÄLLT ES STÄNDIG NACH UNTEN ?"
     },
@@ -4512,6 +4844,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "DARF ICH EUCH ETWAS ZU TRINKEN ANBIETEN, IN MEINEM CAFE AM RANDE DES ABGRUNDS ?"
     },
@@ -4524,6 +4857,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "EINE VERGNÜGUNGSFAHRTAUF MEINEM SCHATTEN- WASSER GEFÄLLIG ? DANN STEIGT IN EINS DER BOOTE !"
     },
@@ -4536,6 +4870,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "ICH BEFREIE LEUTE VONIHREM FLUCH ! SEID IHR VERFLUCHT ?"
     },
@@ -4548,6 +4883,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ICH HABE MEINEM ENKELKYAKU GEHOLFEN, SEIN CAFE AUFZUBAUEN."
     },
@@ -4560,6 +4896,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "DIE SCHATTEN DER NACHT SIND MEINE FREUNDE. NUN BESUCHE ICH DIE SCHATTEN DES WASSERS."
     },
@@ -4572,6 +4909,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "ICH WARTE AUF EIN BOOT, WELCHES MICH MITNIMMT !"
     },
@@ -4584,6 +4922,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "ICH BRACHTE ES ZU REICHTUM IN SHIN-EN."
     }
@@ -4607,6 +4946,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "IHR SEHT ZIEMLICH VERWARZT AUS ! WOLLT IHR EIN BAD NEHMEN ?"
     },
@@ -4619,6 +4959,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "BENÖTIGT IHR VIELLEICHT NOCH WAFFEN ?"
     },
@@ -4631,6 +4972,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH FERTIGE SCHLÜSSELFÜR JEDE HAUSTÜR AN. HABT IHR NOCH WELCHE ?"
     },
@@ -4643,6 +4985,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "SOLLTET IHR DAS SONNENPFERD DER GÖTTIN AMATERASU SUCHEN, SO GEBE ICH EUCH EINEN RAT !"
     },
@@ -4655,6 +4998,7 @@
      "raetsel": 14,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "ICH STELLE EUCH EIN RÄTSEL ! LÖST IHR ES ?"
     },
@@ -4667,6 +5011,7 @@
      "raetsel": 0,
      "toene": 96,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "WAS KANN ICH FÜR EUCHTUN, FREMDER ? ICH BIN NUR EIN ARMERBAUER."
     },
@@ -4679,6 +5024,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "ICH HABE MEINE AUGEN-GLÄSER VERLOREN... HABT IHR SIE GESEHEN?"
     },
@@ -4691,6 +5037,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH FING STARKE MÄNNER EIN, UM SIE ALS SKLAVEN ZU VER- KAUFEN. MÖCHTET IHR EINEN ?"
     },
@@ -4703,6 +5050,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "ICH VERKAUFE EUCH MAGISCHE TOR-SYMBOLE.BRAUCHT IHR WELCHE ?"
     },
@@ -4715,6 +5063,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "WIßT IHR EIGENTLICH, WO IHR EUCH GERADE BEFINDET ?"
     },
@@ -4727,6 +5076,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ICH BIN GESCHICHTS- SCHREIBER . AUCH LANDKARTEN HABE ICH BEREITS GEZEICH- NET."
     },
@@ -4739,6 +5089,7 @@
      "raetsel": 0,
      "toene": 100,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "DIE STADT SHIN-EN LIEGT NAHE DEM RANDE DER WELT. ETWAS WEITER NÖRDLICH LIEGTEIN ZAUBERSPRUCH."
     },
@@ -4751,6 +5102,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH FAND DEN SPIEGEL DER ERDE. SUCHT IHN, DENN ER KANN EUCH ETWAS VER- RATEN !"
     },
@@ -4763,6 +5115,7 @@
      "raetsel": 0,
      "toene": 96,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "ICH SAMMLE PILZE IN DEN DUNKLEN FEUCHTEN WÄLDERN."
     },
@@ -4775,6 +5128,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 26,
      "text": "WAWAWAS WOLLT IIIIHR VON MMMMIR ? ZEIZEIZEIGT MMMMIR EUEUEUEURE PAPPIERE !"
     },
@@ -4787,6 +5141,7 @@
      "raetsel": 0,
      "toene": 4,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "EASY ALDER ! WAS WISSU VON MIR ?"
     }
@@ -4810,6 +5165,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 7,
+     "beweglich": true,
      "art": 7,
      "text": "ICH BIN VÖLLIG HILF- LOS. DAS FEUER HAT UNSER GANZES DORF VER- WÜSTET."
     },
@@ -4822,6 +5178,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 26,
      "text": "WILLKOMMEN IM LADEN DER MAGISCHEN RÜS- TUNGEN.ICH HOFFE,IHR HABT GENUG GELD MITGEBRACHT !"
     },
@@ -4834,6 +5191,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WOLLT IHR ETWAS ZU ESSEN KAUFEN ? IN MEINEM LADEN GIBT ES GEKOCHTE FRÜCHTE UND WEICHEN HONIG !"
     },
@@ -4846,6 +5204,7 @@
      "raetsel": 6,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "IN MEINEM GESCHÄFT KÖNNT IHR ALLE LEBENSMITTEL KAUFEN, DIE ES GIBT. WOLLT IHR WÄHLEN ?"
     },
@@ -4858,6 +5217,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WEIHT DIE HEILIGEN GROßEN BERGE DER WELT, INDEM IHR DORT MEDITIERT."
     },
@@ -4870,6 +5230,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "ES IST EIGENTLICH NUREIN ZUFALL, DAß ICH HIER BIN. EIGENTLICH BIN ICH AUF DER DURCHREISE."
     },
@@ -4882,6 +5243,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "HELFT MIR HIER HERAUSFREMDER ! ICH BIN GEFANGEN IM FEUER. ES WIRD MICH VERSCHLINGEN !"
     },
@@ -4894,6 +5256,7 @@
      "raetsel": 0,
      "toene": 8,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ICH KENNE DEN ORT, ANDEM DER SPIEGEL DER ERDE VERBORGEN IST."
     }
@@ -4917,6 +5280,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "ICH BEGRÜßE EUCH IN DER SCHULE DER SCHWIMMKÜNSTE ! SEID IHR GEWILLT ZU LERNEN ?"
     },
@@ -4929,6 +5293,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 12,
+     "beweglich": false,
      "art": 28,
      "text": "STÖRT MICH JETZT NICHT ! ICH VERSUCHE GERADE EINEN DREIFACHEN ZUMSEL MIT ÜBERSCHLAG"
     },
@@ -4941,6 +5306,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "ICH TAUCHE HINAB IN DEN TIEFEN POOL."
     },
@@ -4953,6 +5319,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "SOLLTET IHR EUCH HIERLANGWEILEN, SO EM- PFEHLE ICH EUCH DIESESCHIFFCHEN ! NEHMT SIE MIT INS WASSER"
     },
@@ -4965,6 +5332,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 7,
+     "beweglich": true,
      "art": 7,
      "text": "KONNICHI-WA ! WIE WÄR\"S MIT EINEM KLEINEN BAD ZU ZWEIT?"
     },
@@ -4977,6 +5345,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "SEID IHR IN NOT ? ICH HABE GERADE DIENST ! ICH BIN DER LEBENSRETTER, DER EUCH RETTET !"
     },
@@ -4989,6 +5358,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 4,
+     "beweglich": true,
      "art": 20,
      "text": "GUTEN TAG ! ICH VERKAUFE TAUCHER-MESSER. HABT IHR SCHON EINES ?"
     },
@@ -5001,6 +5371,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 12,
+     "beweglich": false,
      "art": 28,
      "text": "ICH KANN MICH IM WASSER SEHEN !"
     },
@@ -5013,6 +5384,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "MEIN BERUF IST TAUCHER !"
     },
@@ -5025,6 +5397,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "AAAAAH ! EIN NEUER ! ICH HOFFE, IHR HABT EURE BADEHOSE EINGE- PACKT !"
     },
@@ -5037,6 +5410,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "ICH HOFFE, IHR SEID KEIN ANHÄNGER DER \"FREI-KÖRPER-KULTUR\".SOWAS HABEN WIR HIER NICHT GERNE !"
     },
@@ -5049,6 +5423,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "GUTEN TAG ! DARF ICH BITTE EUREN NICHTSCHWIMMER-AUS- WEIS SEHEN ?"
     }
@@ -5072,6 +5447,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "WOLLT IHR BEI MIR TORSYMBOLE KAUFEN ? SIE ERSCHLIEßEN EUCH DIE WELT !"
     },
@@ -5084,6 +5460,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH VERKAUFE EUCH GUTE NAHRUNGSMITTEL !BENÖTIGT IHR WEG- ZEHRUNG ?"
     },
@@ -5096,6 +5473,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WIR FÜHREN REIS AUS SHIN-EN ! SOLLTET IHR INTERESSEHEGEN ?"
     },
@@ -5108,6 +5486,7 @@
      "raetsel": 0,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "SEID GEGRÜßT, OH RÄTSELFREUDIGER ! SEID IHR BEREIT DAS RÄTSEL ZU LÖSEN ?"
     },
@@ -5120,6 +5499,7 @@
      "raetsel": 12,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "MEIN RÄTSEL SOLLTE LEICHT ZU LÖSEN SEIN.SEID IHR BEREIT ?"
     },
@@ -5132,6 +5512,7 @@
      "raetsel": 11,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "KÜHNER KRIEGER ! BEI MIR SOLLTET IHR BLEIBEN, UM EUER WAFFENGESCHICK ZU VERBESSERN !"
     },
@@ -5144,6 +5525,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "ICH LIEBE DAS LEBEN. ABER NOCH MEHR LIEBE ICH DIE PFLANZENWELT.SCHAUT EUCH NUR MEINEPALMEN AN !"
     },
@@ -5156,6 +5538,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "SEID IHR NUR GEKOMMENUM BEI MIR GOLD ZU KAUFEN ?"
     },
@@ -5168,6 +5551,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "ICH BIN ALLSEITS BE- KANNT FÜR DIE SCHNELLE AUSFÜHRUNG MEINER AUFTRÄGE !"
     },
@@ -5180,6 +5564,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "MEIN NAME IST BEKANNTIN VIELEN WELTEN ! ICH BIN ZAUBERER VON BERUF !"
     },
@@ -5192,6 +5577,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "ICH BIN WÄCHTER DER STADT UND AUF EINEM RUNDGANG DURCH NIKKO-YOKU."
     },
@@ -5204,6 +5590,7 @@
      "raetsel": 0,
      "toene": 4,
      "gestalt": 4,
+     "beweglich": false,
      "art": 20,
      "text": "WIE DIESE SPIRALE, SODREHT SICH DIE WELT UM DEN ABGRUND DES UNIVERSUMS."
     },
@@ -5216,6 +5603,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "ICH BIN GELERNTE MASSEUSE. SOLL ICH EUCH MEINE KÜNSTE ZEIGEN ?"
     },
@@ -5228,6 +5616,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "SUCHT AM RANDE DER BERGE."
     },
@@ -5240,6 +5629,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 12,
+     "beweglich": false,
      "art": 28,
      "text": "ICH BETE ZU HACHIMAN,ER MÖGE DIESE WAFFEN STÄRKEN, AUF DAß ICH SIEGEN KANN, IM NÄCH-STEN KAMPFE."
     },
@@ -5252,6 +5642,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "ICH WAR FRÜHER KOPF- GELDJÄGER.INTERSSIERTIHR EUCH FÜHR MEINEN FANG ?"
     }
@@ -5275,6 +5666,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 26,
      "text": "KÖNNT IHR SCHWIMMEN, OH FREMDER ?"
     },
@@ -5287,6 +5679,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "SEID UNBEUGSAM, WIE ICH, DANN KANN EUCH NICHTS PASSIEREN. ICH KÄMPFE FÜR GE- RECHTIGKEIT !"
     },
@@ -5299,6 +5692,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH TRAINIERE WACKEREKRIEGER,WIE IHR EINERSEID ! WOLLT IHR HIER EUER GESCHICK TESTEN ?"
     },
@@ -5311,6 +5705,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "MEIN SORTIMENT AN WAFFEN IST GROß, IN DIESER STADT. INTERESSIERT ES EUCH?"
     },
@@ -5323,6 +5718,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "SEHT DIESE VIELEN RÜSTUNGEN HIER ! SOLLTET IHR WELCHE KAUFEN WOLLEN ?"
     },
@@ -5335,6 +5731,7 @@
      "raetsel": 0,
      "toene": 76,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "EXISTIERE ICH NUN, ODER NICHT ?  IST DIEWELT RUND,ODER FLACH?DIESE FRAGEN BESCHÄF-TIGEN MICH SEHR !"
     },
@@ -5347,6 +5744,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "IN DIESEM GARTEN HABEICH OFT GENUG GUTE IDEEN. ES IST SO RUHIG HIER."
     },
@@ -5359,6 +5757,7 @@
      "raetsel": 0,
      "toene": 76,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "ICH SAH EINEN KLEINENSPIEGEL, NICHT WEIT VON HIER, AUF EINER KLEINEN INSEL."
     },
@@ -5371,6 +5770,7 @@
      "raetsel": 0,
      "toene": 38,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "ICH BIN EIN EINHEI- MISCHER DES SCHREINS.LANG LEBE ICH SCHON HIER !"
     },
@@ -5383,6 +5783,7 @@
      "raetsel": 0,
      "toene": 4,
      "gestalt": 7,
+     "beweglich": true,
      "art": 23,
      "text": "ICH BIN DER SCHATTEN DER WAFFEN DES SCHREINS. NIEMAND SOLL IHNEN ZUNAHE TRETEN !"
     },
@@ -5395,6 +5796,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "IHR SEID EIN GUTER SCHWIMMER ! LAßT MICH EUCH MEINE BEWUNDERUNG AUSSPRECHEN !"
     },
@@ -5407,6 +5809,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "HALLO ! ICH HOFFE, ES IST ALLES OK ?"
     },
@@ -5419,6 +5822,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "ICH SORGE GUT FÜR EUER PFERD ! IST ES NOCH GESUND ?"
     }
@@ -5442,6 +5846,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "KONNICHI WA ! ICH BEFÖRDERE LEUTE DURCH DIE GEGEND."
     },
@@ -5454,6 +5859,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ES IST BESSER, MAN BEFÄHRT DIE FLÜSSE DES DSCHUNGELS MIT EINEM BOOT ! HABT IHR EINS ?"
     },
@@ -5466,6 +5872,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "IHR BEFINDET EUCH HIER IN DER ÄLTESTEN BIERBRAUEREI DER WELT."
     },
@@ -5478,6 +5885,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH GEWÄHRE DEN BE- WOHNERN DIESES DORFESSCHUTZ, IN FORM VON RÜSTUNGEN. SOLLEN SIEEUCH AUCH SCHÜTZEN ?"
     },
@@ -5490,6 +5898,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ES GIBT EINE SCHULE IM SÜDEN, WO IHR LERNEN KÖNNT, AUCH IMDUNKELN ZU SEHEN."
     },
@@ -5502,6 +5911,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ICH BLEIBE WOHL NICHTMEHR LANGE IN DIESEM DORF. BALD ZIEHE ICH WEG."
     },
@@ -5514,6 +5924,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH VERKAUFE ZWAR NURWENIG, JEDOCH FERTIGEICH GUTE LANG-BOGEN AN. BRAUCHT IHR WELCHE ?"
     },
@@ -5526,6 +5937,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ES GIBT EIN FELD IN JANGURU, WELCHES EUCHIN DIE NÄHE VON FUNA-TABI BRINGT."
     },
@@ -5538,6 +5950,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "IHR BEFINDET EUCH IN DER BOTSCHAFT DER UBAS IM LANDE VON AMATERASU."
     },
@@ -5550,6 +5963,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "HABT VERTRAUEN ZU MIRUND STEIGT MIT MIR INDAS KÜHLE BAD. WOLLT IHR MIR DAFÜR GOLD GEBEN ?"
     },
@@ -5562,6 +5976,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 10,
      "text": "KONNICHI-WA. ICH BIN AUF STREIFE. GOTT SEI DANK, IST DIESE ZEIT NUN AUCH BALD VORÜBER."
     },
@@ -5574,6 +5989,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "ICH BIN EIN PILGER AUF DEM WEGE NACH TAYO-HOKA. DORT SOLL DIE SONNEN-GÖTTIN WOHNEN."
     },
@@ -5586,6 +6002,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 5,
+     "beweglich": true,
      "art": 21,
      "text": "GEHT NACH KAMI-NO- MURA. DORT ERFAHRT IHR ETWAS ÜBER EINEN ZAUBERSPRUCH."
     },
@@ -5598,6 +6015,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "LANGE BIN ICH AUF DENMEEREN GESEGELT. ICH WAR KAPITÄN."
     },
@@ -5610,6 +6028,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "LAßT MICH ZU FRIEDEN!"
     },
@@ -5622,6 +6041,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 11,
+     "beweglich": true,
      "art": 27,
      "text": "GROß IST DER DSCHUNGEL !"
     }
@@ -5645,6 +6065,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH GRÜßE EUCH ! BEI MIR BEKOMMT IHR ALLES MÖGLICHE ! LAUTER KRIMSKRAMS. HABEN ?"
     },
@@ -5657,6 +6078,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "WIR ÜBERNEHMEN JEDE SCHLACHT MIT FREUDEN.IHR KÖNNT ABER AUCH DIE WAFFEN DAFÜR HIERKAUFEN. WOLLT IHR ?"
     },
@@ -5669,6 +6091,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 13,
+     "beweglich": false,
      "art": 13,
      "text": "ICH HOFFE, ICH MACHE EUCH KEINE ANGST ! ICH BIN EIN NINJA !"
     },
@@ -5681,6 +6104,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "MEIN HAUS HAT NOCH EINEN WEITEREN AUS- GANG. FINDET IHN !"
     },
@@ -5693,6 +6117,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "EINST WAR ICH SAMURAIDARSTELLER IN EINEM GROßARTIGEN FILM, DERIRGENDWO IN \"JAPAN\" GEDREHT WURDE."
     },
@@ -5705,6 +6130,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "HALLO FREMDER, HABT IHR LUST AUF MICH ?"
     },
@@ -5717,6 +6143,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 5,
+     "beweglich": false,
      "art": 21,
      "text": "IST ES SCHON SO SCHLIMM, DAß IHR ZUM DOKTOR MÜßT ?"
     },
@@ -5729,6 +6156,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": false,
      "art": 29,
      "text": "HEHEHE... WOLLT IHR EINE NACHT BLEIBEN, EDLER HERR ?"
     },
@@ -5741,6 +6169,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "GUT, DAß IHR KOMMT. IHR MÜßT SICHER NOCH STEUERN ZAHLEN, ODER ?"
     },
@@ -5753,6 +6182,7 @@
      "raetsel": 0,
      "toene": 1,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "WOLLT IHR MEIN SAMU- RAI WERDEN ?"
     },
@@ -5765,6 +6195,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "ALS ORDENTLICHER STADTBEWOHNER ZAHLE ICH MEINE STEUERN IMMER PÜNKTLICH."
     },
@@ -5777,6 +6208,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "HABT IHR SCHON EINES MEINER MÄDCHEN BEEHRT, DIE HIER FÜR MICH ARBEITEN ?"
     },
@@ -5789,6 +6221,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": true,
      "art": 11,
      "text": "IHR SEHT GUT AUS ! WIE IST EUER NAME ?"
     },
@@ -5801,6 +6234,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 2,
+     "beweglich": true,
      "art": 18,
      "text": "JOHOHO... UN\"NE BUDDEL VOLL RUM ! HÖHÖHÖ...  UUUPS! SSSCHULLIGUNG !"
     },
@@ -5813,6 +6247,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "WENN IHR DEN SPRUCH, DER ANGST EINFLÖßT SUCHT, DANN GEHT NACHTAIYO-HOKA."
     },
@@ -5825,6 +6260,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 2,
+     "beweglich": true,
      "art": 2,
      "text": "ICH KENNE DIE ZEITEN.SIE MÜSSEN GENAU EIN-GESTELLT WERDEN."
     }
@@ -5848,6 +6284,7 @@
      "raetsel": 0,
      "toene": 6,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "IHR BEFINDET EUCH IM HOF DER SONNENGÖTTIN  AMATERASU-OMI-NO-KAMI"
     },
@@ -5860,6 +6297,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "ICH BIN EIN WÄCHTER DER SMARAGDSTADT. IST SIE NICHT WUNDER-SCHÖN ?"
     },
@@ -5872,6 +6310,7 @@
      "raetsel": 0,
      "toene": 22,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "ICH BIN GÄRTNER IM GARTEN DER SONNE. HIER WACHSEN DIE LICHTROSEN VON NIPPON."
     },
@@ -5884,6 +6323,7 @@
      "raetsel": 0,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 8,
      "text": "SEID GEGRÜßT,TOSHIRO.EURE SUCHE WÄHRT LANGE, JEDOCH WERDET IHR EUER ZIEL BALD ERREICHEN."
     },
@@ -5896,6 +6336,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 2,
+     "beweglich": false,
      "art": 18,
      "text": "AUF DER INSEL DER SONNE LIEGT EIN ZAU- BERSPRUCH VERSTECKT, HÖRTE ICH."
     },
@@ -5908,6 +6349,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "IHR SEID EIN BESUCHERDER STADT, STIMMTS ? ICH SAH ES GLEICH !"
     },
@@ -5920,6 +6362,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "ICH KÖNNTE EUCH ETWASÜBER DEN SPRUCH SAGENDER ANGST BEREITET."
     },
@@ -5932,6 +6375,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 13,
+     "beweglich": false,
      "art": 29,
      "text": "ICH KENNE EINEN ORT, AN DEM MAN EUCH ÜBER FREUND UND FEIND ETWAS SAGEN KANN."
     },
@@ -5944,6 +6388,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "HABT IHR EUCH EIGENT-LICH SCHON EINMAL ÜBER DEN SINN EURER SUCHE GEDANKEN GE- MACHT, TOSHIRO ?"
     },
@@ -5956,6 +6401,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "GEGENSTÄNDE NUTZEN SICH AB, NEH ?"
     },
@@ -5968,6 +6414,7 @@
      "raetsel": 13,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "WOLLT IHR DAS RÄTSEL DER SONNE LÖSEN ?"
     },
@@ -5980,6 +6427,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "MEIN FREUND MIFUNE UND ICH EXPERIMEN- TIERTEN VOR VIELEN JAHREN AN EINEM ZAU- BERSPRUCH !"
     },
@@ -5992,6 +6440,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "DER EINGESCHLOSSEN<41> BERG HAT EINE BE- STIMMTE ZEIT."
     },
@@ -6004,6 +6453,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "ICH WERDE WOHL BALD DEN KRIEGSDIENST VER-WEIGERN. WOLLT IHR MEINE WAFFE KAUFEN ?"
     },
@@ -6016,6 +6466,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "WER SEID IHR ? ICH KANN EUCH NICHT SEHEN !"
     },
@@ -6028,6 +6479,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "GEHT IN DAS SCHLOß VON AMATERASU UND SPRECHT MIT IHR."
     }
@@ -6051,6 +6503,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": true,
      "art": 29,
      "text": "MEINE SKLAVEN HELFEN EUCH TRAGEN. BRAUCHT IHR NOCH WELCHE ?"
     },
@@ -6063,6 +6516,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "EINE LANGE REISE HAT EUCH STAUBIG UND SCHMUTZIG GEMACHT. SOLL ICH EUCH REIN- WASCHEN ?"
     },
@@ -6075,6 +6529,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH VERKAUFE EUCH KATANAS,YARIS,KLEIN- BÖGEN UND SASUMATAS. HABT IHR INTERESSE ?"
     },
@@ -6087,6 +6542,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "MIT MEINEN SCHLÜSSELNÖFFNET IHR JEDE TÜR. HABT IHR NOCH WELCHE?"
     },
@@ -6099,6 +6555,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "ES WIRD FÜR EUCH SCHWIERIG SEIN, IN DAS SCHLOß ZU GELAN- GEN."
     },
@@ -6111,6 +6568,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WENN IHR HUNGER LEIDET, SEID IHR BEI MIR GENAU RICHTIG. LEIDET IHR ?"
     },
@@ -6123,6 +6581,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 7,
+     "beweglich": false,
      "art": 23,
      "text": "LASTET EIN FLUCH AUF EUCH, MEIN FREUND ?"
     },
@@ -6135,6 +6594,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "ICH BIN DA, UM ALLEN LEUTEN ZU HELFEN, DIEKRANK SIND. GEHÖRT IHR DAZU ?"
     },
@@ -6147,6 +6607,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH HOFFE, IHR HABT NICHT BEI KATASA EUREWAFFEN GEKAUFT ?"
     },
@@ -6159,6 +6620,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "DER ERSTE TAG IM MONAT DER RATTE IST EIN WICHTIGES DATUM."
     },
@@ -6171,6 +6633,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH BIN DIE KONKUBINEDES DAIMYOS. GEHT ZU MEINEM HERRN,UND SEID FREUNDLICH ZU IHM."
     },
@@ -6183,6 +6646,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "IHR SEID WEIT GEREISTFREMDER. LEGT EUCH IN EINEM VON MEINEN ZIMMERN NIEDER !"
     },
@@ -6195,6 +6659,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 13,
+     "beweglich": false,
      "art": 13,
      "text": "ICH KENNE DAS GEHEIM-NIS VON NOROU."
     },
@@ -6207,6 +6672,7 @@
      "raetsel": 0,
      "toene": 8,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "DER SPRUCH MUKERU KANN IN DER MITTE DER4 FEUER AM AUSGANG DES TALES GEFUNDEN WERDEN."
     },
@@ -6219,6 +6685,7 @@
      "raetsel": 0,
      "toene": 52,
      "gestalt": 10,
+     "beweglich": false,
      "art": 10,
      "text": "OOOOH, WAR DAS \"NE DURCHZECHTE NACHT !  WAT HEBB WI LACHT !"
     },
@@ -6231,6 +6698,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 5,
+     "beweglich": false,
      "art": 5,
      "text": "ICH BIN SEHR WEIT VONZU HAUSE ENTFERNT, SCHEINT MIR !"
     }
@@ -6254,6 +6722,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "NA, ENDLICH HABT IHR ES GESCHAFFT, BIS HIERHER ZU KOMMEN."
     },
@@ -6266,6 +6735,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WILLKOMMEN IN MEINEM LADEN. BEI MIR BEKOMMT IHR ALL DEN KLEINKRAM. BRAUCHT IHR IHN ?"
     },
@@ -6278,6 +6748,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "BEI MIR STEHEN DIE LEUTE OFT SCHLANGE FÜR FRISCHEN BAMBUS. SEID IHR HUNGRIG ?"
     },
@@ -6290,6 +6761,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "MEINE WAFFEN WERDEN EUCH HELFEN, EUREN FRIEDEN ZU FINDEN. WOLLT IHR FRIEDEN ?"
     },
@@ -6302,6 +6774,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 9,
      "text": "AUCH IHR KÖNNT DIE FÄHIGKEIT ERLANGEN, WÄRME BESSER ZU ER- KENNEN.WOLLT IHR ES AUCH VERSUCHEN ?"
     },
@@ -6314,6 +6787,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 18,
      "text": "ICH TREIBE DIE BÖSEN GEISTER AUS, DIE EUCHPLAGEN, WENN SIE EUCHPLAGEN. PLAGEN SIE ?"
     },
@@ -6326,6 +6800,7 @@
      "raetsel": 9,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "SEID IHR GEWILLT DAS RÄTSEL ZU LÖSEN, DAS ICH EUCH AUFGEBE ?"
     },
@@ -6338,6 +6813,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "ES IST ZWAR GEGEN DENGLAUBEN,ABER ICH VER-KAUFE SKLAVEN. SEID IHR IN NÖTEN ?"
     },
@@ -6350,6 +6826,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "TRETET IHR IN DIESES MAGISCHE FELD, SO ÜBERBRÜCKT IHR EINE GEWALTIGE ENTFERNUNG."
     },
@@ -6362,6 +6839,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "DIE WÄRME AN SICH ISTEINE GUTE SACHE. MAN KANN SIE MIT DER RICHTIGEN TECHNIK SINNVOLL EINSETZEN."
     },
@@ -6374,6 +6852,7 @@
      "raetsel": 0,
      "toene": 4,
      "gestalt": 4,
+     "beweglich": true,
      "art": 4,
      "text": "ICH HABE EUCH SCHON DURCH DIE WAND GE- SEHEN, OH WANDERER."
     },
@@ -6386,6 +6865,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "SEID GESEGNET, MEIN SOHN. IHR SEID FREMD HIER, SONST WÜRDE ICH EUCH KENNEN."
     },
@@ -6398,6 +6878,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "KOMMT ZUM MEISTER !!!KOMMT ZUM MEISTER !!!"
     },
@@ -6410,6 +6891,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 5,
+     "beweglich": true,
      "art": 5,
      "text": "WEIT BIN ICH GEREIST UND DIE REISE HAT SICH GELOHNT !"
     },
@@ -6422,6 +6904,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "GEHT IN DAS WALDSTÜCKUND VERSUCHT MICH DORT AUSZUMACHEN."
     },
@@ -6434,6 +6917,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ICH FRAGE MICH GERADEOB MAN NICHT AUCH FREMDE SCHIFFE VON WEITEM SEHEN KANN."
     }
@@ -6457,6 +6941,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "SEID GEGRÜßT ! IN MEINER TAVERNE KÖNNT IHR WOHLGEHÜTETÜBERNACHTEN. WOLLT IHR ?"
     },
@@ -6469,6 +6954,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WEIT SEID IHR GE- KOMMEN AUF EURER REISE, OH FREMDER."
     },
@@ -6481,6 +6967,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "GEBT MIR ETWAS GOLD, HERR, DAMIT ICH MIR ETWAS ZU TRINKEN KAUFEN KANN."
     },
@@ -6493,6 +6980,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "AUF EINER DIESER SCHRIFTROLLEN HABE ICH EINE KARTE VON ATATAKAMI GEZEICHNET."
     },
@@ -6505,6 +6993,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": true,
      "art": 11,
      "text": "IHR SEID NUN SCHON DURCH DAS WASSER GE- SCHWOMMEN. NUN LAßT MICH EUCH MASSIEREN."
     },
@@ -6517,6 +7006,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 2,
+     "beweglich": false,
      "art": 18,
      "text": "ICH BIN IM DORF ALS SCHLÄGER VERSCHRIEN !JEDOCH BILDE ICH EUCHGERNE IM KAMPFE AUS. SEID IHR BEREIT ?"
     },
@@ -6529,6 +7019,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "HABT IHR IRGENDWELCHEPROBLEME MIT MAGISCHEN FLÜCHEN ?"
     },
@@ -6541,6 +7032,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ZWISCHEN MEINEN RÜS- TUNGEN FINDET IHR AUCH EINE MAGISCHE. SEID IHR INTERESSIERT ?"
     },
@@ -6553,6 +7045,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "SEID WILLKOMMEN. ICH HEILE EURE WUNDENFÜR WEITERE HEROISCHETATEN. SEID IHR VERWUNDET ?"
     },
@@ -6565,6 +7058,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ICH BIN ANGESTELLTER DENKER AM HOFE HACHI-MANS. ICH BEDENKE DIE PLÄNEMEINES HERRN."
     },
@@ -6577,6 +7071,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "SO DUNKEL DIESE ECKE DER WELT AUCH SEIN MAG, EIN SCHLOßGARTENDARF AUCH HIER NICHT FEHLEN."
     },
@@ -6589,6 +7084,7 @@
      "raetsel": 0,
      "toene": 96,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "GEHT NACH KOKORO- KAZAN.DORT WERDET IHRETWAS ÜBER EINEN MÄCHTIGEN ZAUBER- SPRUCH ERFAHREN."
     },
@@ -6601,6 +7097,7 @@
      "raetsel": 0,
      "toene": 7,
      "gestalt": 7,
+     "beweglich": true,
      "art": 23,
      "text": "IHR SEID JETZT AM HOFE HACHIMANS, DES MÄCHTIGSTEN GOTTES NIPPONS."
     },
@@ -6613,6 +7110,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 12,
+     "beweglich": false,
      "art": 28,
      "text": "ICH MACHE NACH- FORSCHUNGEN ÜBER DIE BURG ATATAKAMI."
     },
@@ -6625,6 +7123,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": true,
      "art": 26,
      "text": "KONNICHI-WA. ICH KENNE EUCH NICHT.SEID IHR VON HIER ?"
     },
@@ -6637,6 +7136,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "ICH BIN WÜTEND !!! LAßT MICH ALLEIN."
     }
@@ -6660,6 +7160,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "ICH VERKAUFE EUCH ETWAS ZU ESSEN, WENN IHR WOLLT."
     },
@@ -6672,6 +7173,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "WILLKOMMEN IN MEINEM TRÖDELLADEN. MÖCHTET IHR ETWAS KAUFEN ?"
     },
@@ -6684,6 +7186,7 @@
      "raetsel": 2,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "ENTSPANNT EUCH BEI EINEM BAD. WOLLT IHR EUCH AUCH MASSIEREN LASSEN ?"
     },
@@ -6696,6 +7199,7 @@
      "raetsel": 11,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "ICH HABE EIN RÄTSEL FÜR EUCH,TOSHIRO. SEID IHR BEREIT, ES ZU LÖSEN ?"
     },
@@ -6708,6 +7212,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 12,
+     "beweglich": true,
      "art": 28,
      "text": "ICH SAH DEN SPIEGEL DER ERDE, NICHT WEIT VON HIER AUF EINER INSEL."
     },
@@ -6720,6 +7225,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "WIE IST EUER WOHLBE- FINDEN ?"
     },
@@ -6732,6 +7238,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "LANGE HABE ICH GEBRAUCHT,UM DIE VER-BORGENE FELSENSTADT KOKORO-KAZAN ZU FIN- DEN."
     },
@@ -6744,6 +7251,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 2,
+     "beweglich": true,
      "art": 2,
      "text": "OH, WIE DUNKEL ES HIER IST."
     },
@@ -6756,6 +7264,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "HIER SCHEINT ES TAT- SÄCHLICH NICHT MEHR WEITER ZU GEHEN."
     },
@@ -6768,6 +7277,7 @@
      "raetsel": 3,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": true,
      "art": 11,
      "text": "NEHMT EIN ERFRISCHEN-DES BAD, OH FREMDER WANDERER."
     },
@@ -6780,6 +7290,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "IHR STEHT HIER AM EINGANG VON KOKORO- KAZAN, DER FELSEN- STADT."
     },
@@ -6792,6 +7303,7 @@
      "raetsel": 0,
      "toene": 100,
      "gestalt": 0,
+     "beweglich": true,
      "art": 0,
      "text": "HILFE ! ICH FINDE DEN AUSGANGNICHT MEHR."
     },
@@ -6804,6 +7316,7 @@
      "raetsel": 0,
      "toene": 16,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "AUF DER NACHBARINSEL FINDET IHR EINEN ZAUBERSPRUCH, MIT DEMIHR DURCH WÄNDE GEHENKÖNNT."
     },
@@ -6816,6 +7329,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "HABT IHR EINEN GAUL, OH FREMDER ?"
     }
@@ -6839,6 +7353,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "WILLKOMMEN IN KOKORO-HI, DER STADT AM VUL-KAN."
     },
@@ -6851,6 +7366,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 15,
      "text": "ZEIT IST WIE EIN KLEINES STÜCK GLÜCK. SIE IST UNVERGÄNGLICHUND BEEINFLUßBAR."
     },
@@ -6863,6 +7379,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "IN DIESER STADT WER- DET IHR AUCH DIE TRANSPORTMÖGLICHKEIT AUF EINE ANDERE INSELFINDEN."
     },
@@ -6875,6 +7392,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "ICH BIN EIN PRAKTI- KANT DES WAFFEN- SCHMIEDS DAGAKI. ER BILDET MICH AUS."
     },
@@ -6887,6 +7405,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ES GIBT EINE WEITERE VULKANINSEL, SIE LIEGT IM WESTEN. SIE IST AUßERGEWÖHN- LICH."
     },
@@ -6899,6 +7418,7 @@
      "raetsel": 5,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "LANGE BRAUCHTE ICH, UM DIESE WAFFEN ZU SCHMIEDEN. SEID IHR GEKOMMEN, UM SIE ZU KAUFEN ?"
     },
@@ -6911,6 +7431,7 @@
      "raetsel": 4,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "DER GASTHOF VON KOKORO-HI HEIßT EUCH WILLKOMMEN, FREMDER. BLEIBT IHR EINE NACHTBEI UNS ?"
     },
@@ -6923,6 +7444,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "EINE HEIDENARBEIT, DIESE SÄCKE VOLL GOLDAN DIE WÄNDE ZU STELLEN."
     },
@@ -6935,6 +7457,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "IHR SEID DEN RICHTI- GEN WEG GEGANGEN. HIER IST DIE SCHULE DES ABSOLUTEN KAMPFES."
     },
@@ -6947,6 +7470,7 @@
      "raetsel": 12,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "SEID IHR BEREIT FÜR EINEN KAMPF ? ICH TRAINIERE EUCH GUT !"
     },
@@ -6959,6 +7483,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "ICH BIN AN ALLEN WAFFEN DER WELT AUS- GEBILDET WORDEN."
     },
@@ -6971,6 +7496,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "HABT IHR NOCH GENUG VON DEN STANGEN, DIE MAN AUCH \"WEIHRAUCH\" NENNT ?"
     },
@@ -6983,6 +7509,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "BETRETET DIESES FELD,UND IHR WERDET AUF EINE FERNE INSEL TRANSPORTIERT."
     },
@@ -6995,6 +7522,7 @@
      "raetsel": 0,
      "toene": 13,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ICH HABE GERADE MEINELEHRE BEIM MEISTER NYUGAKU BEENDET."
     },
@@ -7007,6 +7535,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 13,
+     "beweglich": true,
      "art": 13,
      "text": "KOMMT NICHT ZU NAHE. MAN KÖNNTE EUCH SEHENWIE IHR MIT MIR SPRECHT !"
     },
@@ -7019,6 +7548,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": true,
      "art": 25,
      "text": "ICH BIN ERSTAUNT, DAßIHR ES FERTIG GE- BRACHT HABT ÜBER DAS FEUER ZU LAUFEN."
     }
@@ -7042,6 +7572,7 @@
      "raetsel": 0,
      "toene": 2,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "HIER LEBE ICH NUN, FERNAB VON MEINEN JÜNGERN."
     },
@@ -7054,6 +7585,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 14,
+     "beweglich": true,
      "art": 14,
      "text": "ICH VERKAUFE WEIH- RAUCH FÜR DIE GLÄUBI-GEN. BRAUCHT IHR WELCHEN ?"
     },
@@ -7066,6 +7598,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": true,
      "art": 12,
      "text": "ICH HABE ES WEIT GE- BRACHT IN MEINEM LEBEN. DIE BESTE RÜSTUNG KÖNNT IHR BEIMIR KAUFEN !"
     },
@@ -7078,6 +7611,7 @@
      "raetsel": 10,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "SEID IHR BEREIT, MEINRÄTSEL ZU LÖSEN ?"
     },
@@ -7090,6 +7624,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 11,
+     "beweglich": true,
      "art": 27,
      "text": "IHR SEID DEM PARADIESSCHON SEHR NAHE ! SUCHT ES, UND IHR WERDET ES FINDEN."
     },
@@ -7102,6 +7637,7 @@
      "raetsel": 0,
      "toene": 20,
      "gestalt": 13,
+     "beweglich": false,
      "art": 13,
      "text": "GEHT IN DIE STADT UNDSUCHT DIE STATUE NEBEN DER KARTE. SIE WIRD EUCH REICH MACHEN."
     },
@@ -7114,6 +7650,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": true,
      "art": 31,
      "text": "ICH FORDERE IM NAMEN ALLER BAUERNVERBÄNDE DES LANDES, NEUE REFORMEN FÜR DIE LANDWIRTSCHAFT !!!"
     },
@@ -7126,6 +7663,7 @@
      "raetsel": 0,
      "toene": 7,
      "gestalt": 14,
+     "beweglich": true,
      "art": 30,
      "text": "MEIN BRUDER SHIRU KENNT DIE POSITION DER WAHRHEIT. IHR FINDET IHN IN DERSTADT."
     },
@@ -7138,6 +7676,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 7,
+     "beweglich": true,
      "art": 7,
      "text": "ICH HABE LETZTE NACHTVON ALTEN VULKANEN UND LAVAMEEREN GE- TRÄUMT."
     },
@@ -7150,6 +7689,7 @@
      "raetsel": 0,
      "toene": 0,
      "gestalt": 14,
+     "beweglich": false,
      "art": 30,
      "text": "BESITZT IHR DIE KUGELDER MAGIE, SO STELLT DIE FOLGENDE KOMBINA-TION EIN"
     },
@@ -7162,6 +7702,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "ICH BIN VETERINÄR. IST EUER PFERD VER- LETZT ?"
     },
@@ -7174,6 +7715,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 6,
+     "beweglich": false,
      "art": 6,
      "text": "SUCHT SHIRU IM FELS."
     }
@@ -7197,6 +7739,7 @@
      "raetsel": 15,
      "toene": 1,
      "gestalt": 8,
+     "beweglich": false,
      "art": 24,
      "text": "WOHL NUN, TOSHIRO ! LÖSET DAS LETZTE RÄTSEL, AUF DAS ICH EURE GEWANDHEIT AUF DAS MAXIMUM STEIGERE."
     },
@@ -7209,6 +7752,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 15,
+     "beweglich": false,
      "art": 15,
      "text": "DIES IST DIE LETZTE STADT EURER SUCHE, TOSHIRO. ERINNERT EUCH AN DAS SCHATTEN-WASSER IN SHIN-EN !"
     },
@@ -7221,6 +7765,7 @@
      "raetsel": 1,
      "toene": 28,
      "gestalt": 12,
+     "beweglich": false,
      "art": 28,
      "text": "BEI MIR KÖNNT IHR DAS LETZTE NO-DACHI KAUFEN. BRAUCHT IHR ES ?"
     },
@@ -7233,6 +7778,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "SEID VORSICHTIG, UND GEBT DER STATUE, WAS SIE VERLANGT !"
     },
@@ -7245,6 +7791,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "HÜTET EUCH VOR DEN SCHATTEN. SIE SIND TÜCKISCH UNDKÖNNEN EUCH LEICHT IN DEN TOD TREIBEN !"
     },
@@ -7257,6 +7804,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "SUCHT AUCH NACH DER KARTE, DIE NICHT WEIT VON HIER LIEGT !"
     },
@@ -7269,6 +7817,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 14,
+     "beweglich": false,
      "art": 14,
      "text": "ICH BEGLÜCKWÜNSCHE EUCH ! WEIT HABT IHR ES GEBRACHT ! ABER SEID IHR AUCH WIRK- LICH GERÜSTET ?"
     }
@@ -7292,6 +7841,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 11,
+     "beweglich": false,
      "art": 27,
      "text": "ICH SINGE EIN LOBLIEDAUF DEN, DER DIE ROLLENSPIELE ERFAND."
     },
@@ -7304,6 +7854,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "ICH WAR EINE STADT, AUF EINER INSEL, DIE NIEMAND SO RECHT ZU BEACHTEN SCHIEN."
     },
@@ -7316,6 +7867,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 13,
+     "beweglich": false,
      "art": 13,
      "text": "EIN GEWALTIGES HÖHLENLABYRINTH RE- PRÄSENTIERE ICH. DUNKEL WAR ES HIER."
     },
@@ -7328,6 +7880,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 2,
+     "beweglich": false,
      "art": 18,
      "text": "IN MEINEN TIEFEN FANDMAN GLÜHEND HEIßE STÄBE, DIE EIN BRAND-MAL HINTERLIEßEN."
     },
@@ -7340,6 +7893,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "HIER STAND EINST EINESTOLZE STADT, IN DER DER TEMPEL DES LICHTSERBAUT WURDE."
     },
@@ -7352,6 +7906,7 @@
      "raetsel": 0,
      "toene": 1,
      "gestalt": 12,
+     "beweglich": false,
      "art": 12,
      "text": "DIES WAR MEINE RESI- DENZ. ICH WAR DER GUTE HERRSCHER DES LANDES UND BELOHNTE MEINE ABENTEURER."
     },
@@ -7364,6 +7919,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 11,
+     "beweglich": false,
      "art": 11,
      "text": "HIER FING ALLES AN. JEDER WAR WOHL EINMALIN DIESER STADT."
     },
@@ -7376,6 +7932,7 @@
      "raetsel": 0,
      "toene": 96,
      "gestalt": 4,
+     "beweglich": false,
      "art": 20,
      "text": "VIEL REICHTUM KONNTE MAN IN MEINEM INNERN FINDEN."
     },
@@ -7388,6 +7945,7 @@
      "raetsel": 0,
      "toene": 4,
      "gestalt": 7,
+     "beweglich": false,
      "art": 7,
      "text": "DAS FEUER DER HÖLLE NANNTE MAN MICH."
     },
@@ -7400,6 +7958,7 @@
      "raetsel": 0,
      "toene": 12,
      "gestalt": 9,
+     "beweglich": false,
      "art": 9,
      "text": "ICH ERSCHIEN NUR DES NACHTS, WENN DER MONDGÜNSTIG STAND."
     },
@@ -7412,6 +7971,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "IN DEN BEIDEN MONTORSWAR NICHTS LOS."
     },
@@ -7424,6 +7984,7 @@
      "raetsel": 0,
      "toene": 28,
      "gestalt": 10,
+     "beweglich": false,
      "art": 26,
      "text": "HIER GAB ES NICHTS INTERESSANTES ZU SEHEN."
     },
@@ -7436,6 +7997,7 @@
      "raetsel": 0,
      "toene": 36,
      "gestalt": 2,
+     "beweglich": false,
      "art": 2,
      "text": "IN MEINEN TIEFEN LAUERTE DAS VERDERBENIN FORM VON DRACHEN UND ÄHNLICHEM GETIER."
     },
@@ -7448,6 +8010,7 @@
      "raetsel": 0,
      "toene": 100,
      "gestalt": 7,
+     "beweglich": false,
      "art": 23,
      "text": "ICH WAR DAS ZIEL DES GANZEN SPIELS."
     },
@@ -7460,6 +8023,7 @@
      "raetsel": 0,
      "toene": 44,
      "gestalt": 15,
+     "beweglich": false,
      "art": 31,
      "text": "HIER KONNTE MAN SCHLÜSSEL, GEMMEN UNDANDERE DINGE VON DER DIEBESGILDE KAUFEN."
     },
@@ -7472,6 +8036,7 @@
      "raetsel": 0,
      "toene": 14,
      "gestalt": 9,
+     "beweglich": false,
      "art": 25,
      "text": "DIE MINEN VON MORINIADIE SCHÄTZE LAGEN TIEF VERBORGEN. NUR DER MUT\"GE FAND SIE."
     }
@@ -7535,6 +8100,7 @@
   }
  ],
  "lagenJeGestalt": 8,
+ "bilderJeRichtung": 2,
  "artfarben": [
   [
    120,

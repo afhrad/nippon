@@ -6,7 +6,7 @@ import type { Charakter, Weltdaten } from "./typen";
  */
 export function neuerHeld(start: Weltdaten["start"]): Charakter {
   return {
-    spalte: start.spalte, zeile: start.zeile, blick: "unten",
+    spalte: start.spalte, zeile: start.zeile, blick: "unten", bild: 0,
     str: start.str, bew: start.bew, ges: start.ges, tre: start.tre, wit: start.wit,
     treBruch: 0,
     maxStr: start.str, maxBew: start.bew, maxGes: start.ges, maxWit: start.wit,

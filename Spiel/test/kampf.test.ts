@@ -37,7 +37,7 @@ function gegner(art: number): Gegner {
   const a = daten.gegner[art]!;
   return {
     art, spalte: 1, zeile: 0, trefferpunkte: a.trefferpunkte,
-    feindlich: true, wartet: 1,
+    feindlich: true, richtung: 1, bild: 0, wartet: 1,
   };
 }
 

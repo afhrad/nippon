@@ -1369,3 +1369,79 @@ nächsten Schritte — Händler, Karte, Spielstand — ist das eher hilfreich.
 
 Die vier Balken im Statusbereich sind jetzt gut zu erkennen (S, B, G, T) — der
 fünfte für Magie fehlt richtigerweise, weil `MAXWIT` bei null steht.
+
+---
+
+## Sitzung 16 — 2026-11-16
+
+### Hinweis von TS
+
+**TS:** „zunächst sind die sprites beim laufen animiert, sowohl die gegner als
+auch alle anderen beweglichen leute. schau mal ob du animationen findest"
+
+### Gefunden
+
+Die Animation steckt in der Struktur des Sprite-Zeigers, die ich schon in
+Sitzung 7 gelesen, aber nicht zu Ende gedacht hatte:
+
+```
+Zeiger = 64 + Gestalt × 8 + Richtung × 2 + Bild
+```
+
+Das letzte Bit ist das Animationsbild. Jede Gestalt hat also vier Richtungen zu
+je **zwei Bildern**. Mir war damals die Formel aufgefallen, aber ich hatte das
+„× 2" nicht hinterfragt — dabei steht die Antwort direkt darin.
+
+Zwei Routinen schalten um:
+
+- **`PLSPRANI`** für die Spielfigur. Solange gescrollt wird, zählt `PLANICTR`
+  herunter und schaltet alle vier Durchläufe mit `EOR #1` um. Im Stehen wird
+  stattdessen das Grundbild der Richtung gesetzt.
+- **`MEJOB3A`** für Gegner und Stadtleute, dort jeden zweiten Schritt ihres
+  Zählers.
+
+Dazu zwei Sonderfälle, die ich mitgenommen habe: Im Wasser zeigt die Figur ein
+eigenes Sprite (`SWIMSHP` = 251), und `MEJOB4` dreht einen Gegner auf der Stelle
+nach der Tabelle 6,4,0,2.
+
+### Ein Fehler nebenbei
+
+Beim Nachsehen der Richtungsnummern fand ich meine Zuordnung falsch. Im
+Quelltext steht es auskommentiert:
+
+```
+MAPMOVDAT  DAT 128,00,129,1
+;          OB ,UN,LI ,RE
+```
+
+Also 0 = oben, 1 = unten. Ich hatte oben und unten vertauscht — die Figur schaute
+beim Gehen also in die falsche Richtung. Dass mir das nicht aufgefallen ist,
+liegt daran, dass ich die Sprites bis Sitzung 13 als einfarbige Streifenmuster
+gezeichnet hatte; da sieht man keine Blickrichtung.
+
+### Die Stadtleute bewegen sich auch
+
+Der Hinweis auf „alle anderen beweglichen leute" führte auf `FIXPMART`: Ist
+Bit 7 gesetzt, zieht die Person umher, sonst steht sie fest (`MESJOBA`).
+Das trifft auf **199 der 565 Personen** zu — ich hatte bisher alle starr
+stehen lassen.
+
+Jetzt gehen sie umher, drehen sich dabei in Laufrichtung und wechseln das Bild.
+Sie weichen einander, der Spielfigur und Hindernissen aus.
+
+### Prüfen
+
+Zehn Tests für die Animation, zusammen jetzt 80. Sie sichern die
+Zeigerformel, die Richtungszuordnung nach `MAPMOVDAT`, dass sich die acht Lagen
+einer Gestalt nicht überschneiden, und den Bildwechsel beim Laufen.
+
+### Was ich daraus mitnehme
+
+Das ist nach den Multicolor-Sprites das zweite Mal, dass Thorsten etwas sieht,
+was ich übersehen habe — und beide Male stand die Antwort im Quelltext, den ich
+schon gelesen hatte. Der Unterschied: Er weiß, wie das Spiel **aussehen** soll,
+und prüft das Bild gegen diese Erwartung. Ich prüfe den Code gegen sich selbst.
+
+Für die weitere Arbeit heißt das: Bei allem Sichtbaren lohnt die Frage, ob es
+sich auch **bewegt** — und ich sollte öfter fragen, statt das Standbild für
+fertig zu halten.

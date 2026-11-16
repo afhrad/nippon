@@ -1,9 +1,10 @@
 import {
   BILD_BREITE, BILD_HOEHE, FENSTER_HOEHE, FENSTER_SPALTEN, FENSTER_ZEILEN,
   FIGUR_SPALTE, FIGUR_ZEILE, KACHEL, LEISTE_OBEN, STATUS_HOEHE, STATUS_OBEN,
-  type Charakter, type Richtung,
+  type Charakter,
 } from "./typen";
 import { schattenwurf } from "./schatten";
+import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import {
   TEXTFELD_BREITE, TEXTFELD_X, zeichneBalken, zeichnePapierrolle,
 } from "./statusfeld";
@@ -14,9 +15,7 @@ import type { Gegner, Kampfdaten } from "./kampf";
 const SPRITE_BREITE = 24;
 const SPRITE_HOEHE = 21;
 
-const FIGUR_LAGE: Record<Richtung, number> = {
-  unten: 0, oben: 1, links: 2, rechts: 3,
-};
+
 
 export interface Szene {
   karte: Karte;
@@ -30,6 +29,8 @@ export interface Szene {
   ohneSchatten?: boolean;
   /** Magiebalken erst nach dem Sensei-Kauf (MSENSEI). */
   magieGelernt?: boolean;
+  /** Die Figur steht im Wasser und schwimmt. */
+  schwimmt?: boolean;
   gewaehlt: number;
   meldung: string;
   /** Mehrzeilige Einblendung über dem Bild, etwa ein Gespräch. */
@@ -91,7 +92,7 @@ export class Anzeige {
     this.zeichneKarte(s, verdeckt);
     this.zeichnePersonen(s, verdeckt);
     this.zeichneGegner(s, verdeckt);
-    this.zeichneFigur(s.held, s.figurfarbe);
+    this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false);
     this.zeichneStatus(s);
     this.zeichneSymbolleiste(s.gewaehlt);
     if (s.einblendung) this.zeichneEinblendung(s.einblendung);
@@ -120,8 +121,10 @@ export class Anzeige {
       const y = p.zeile - oben;
       if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
       if (verdeckt[y * FENSTER_SPALTEN + x]) continue;
-      const lage = p.gestalt * this.staedte.lagenJeGestalt;
-      const bild = this.gestaltMitFarbe(lage, this.staedte.farbeFuer(p.art));
+      const bild = this.gestaltMitFarbe(
+        lageNr(p.gestalt, p.richtung ?? 1, p.bild ?? 0),
+        this.staedte.farbeFuer(p.art),
+      );
       this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
       if (p.verschlossen) {
         this.ctx.fillStyle = "rgba(0,0,0,.45)";
@@ -142,7 +145,7 @@ export class Anzeige {
       if (!art) continue;
       const f = art.farbe;
       const bild = this.gestaltMitFarbe(
-        art.gestalt * this.staedte.lagenJeGestalt,
+        lageNr(art.gestalt, g.richtung, g.bild),
         `rgb(${f[0]},${f[1]},${f[2]})`,
       );
       this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
@@ -190,10 +193,10 @@ export class Anzeige {
     return this.spriteMitFarbe(this.gestalten, this.gestaltenEigen, lage, farbe);
   }
 
-  private zeichneFigur(held: Charakter, farbe: string): void {
-    const bild = this.spriteMitFarbe(
-      this.figur, this.figurEigen, FIGUR_LAGE[held.blick], farbe,
-    );
+  private zeichneFigur(held: Charakter, farbe: string, schwimmt: boolean): void {
+    // Im Wasser zeigt das Original ein eigenes Sprite (SWIMSHP).
+    const nr = schwimmt ? SCHWIMM_LAGE % 8 : lage(0, held.blick, held.bild);
+    const bild = this.spriteMitFarbe(this.figur, this.figurEigen, nr, farbe);
     this.ctx.drawImage(bild, FIGUR_SPALTE * KACHEL - 4, FIGUR_ZEILE * KACHEL - 3);
   }
 

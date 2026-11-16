@@ -282,6 +282,44 @@ Beides liegt im **C64-Standardformat** vor, ohne Eigenheiten.
 | Zeichensatz | 8 × 8 Punkte, 8 Bytes je Zeichen | 2.048 Bytes = 256 Zeichen |
 | Sprite | 24 × 21 Punkte, 63 Bytes + 1 Byte Rest | 64 Bytes je Sprite |
 
+### Laufanimation und Sprite-Zeiger ✅
+
+Der Zeiger auf ein Sprite ist zusammengesetzt:
+
+```
+Zeiger = 64 + Gestalt × 8 + Richtung × 2 + Bild
+            Bit 3–7        Bit 1–2        Bit 0
+```
+
+Jede Gestalt hat also **vier Richtungen zu je zwei Bildern**. Die
+Richtungsnummern stehen im Quelltext kommentiert (`MAPMOVDAT` in `NIPPON.asm`):
+
+```
+MAPMOVDAT  DAT 128,00,129,1
+;          OB ,UN,LI ,RE
+```
+
+Also **0 = oben, 1 = unten, 2 = links, 3 = rechts**.
+
+**Beim Laufen wechselt das Bild**, im Stehen nicht:
+
+| Figur | Routine | Takt |
+|---|---|---|
+| Spielfigur | `PLSPRANI` | solange gescrollt wird, alle vier Durchläufe (`PLANICTR`) |
+| Gegner und Stadtleute | `MEJOB3A` | jeden zweiten Schritt ihres Zählers (`SMBITCTR`) |
+
+Umgeschaltet wird mit `EOR #1` — also schlicht Bit 0 des Zeigers.
+
+Zwei Sonderfälle:
+
+- **Im Wasser** zeigt die Spielfigur ein eigenes Sprite, `SWIMSHP` = 251.
+- **`MEJOB4`** dreht einen Gegner auf der Stelle; die Reihenfolge steht in
+  `MEJOB4DAT` = 6,4,0,2, also 0 → 3 → 1 → 2 → 0.
+
+**Wer sich bewegt:** Stadtleute mit gesetztem **Bit 7 in `FIXPMART`**
+(`MESJOBA`). Das trifft auf **199 der 565 Personen** zu; die übrigen stehen
+fest an ihrem Platz.
+
 ### Die Sprites sind mehrfarbig ✅
 
 Im Rasterinterrupt steht `LDA #255 / STA V+28` — das ist `$D01C`, und damit sind

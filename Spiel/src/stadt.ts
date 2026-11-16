@@ -12,6 +12,12 @@ export interface Person {
   toene: number;
   gestalt: number;
   art: number;
+  /** Bewegt sich die Person? FIXPMART Bit 7. */
+  beweglich: boolean;
+  /** Blickrichtung 0–3, Laufbild 0/1 und Wartezähler. */
+  richtung?: number;
+  bild?: 0 | 1;
+  wartet?: number;
   text: string;
   /** Wurde die Person durch einen falschen Ton verschlossen? */
   verschlossen?: boolean;
@@ -90,6 +96,7 @@ export class Staedte {
       ...p,
       spalte: p.spalte >> 1,    // die Daten stehen in halben Feldern
       zeile: p.zeile >> 1,
+      richtung: 1, bild: 0 as const, wartet: 1 + (p.spalte & 7),
     }));
   }
 }

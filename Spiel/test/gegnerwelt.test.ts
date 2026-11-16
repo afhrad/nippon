@@ -77,7 +77,7 @@ test("Ein feindseliger Gegner greift an, wenn er daneben steht", () => {
   const h = held();
   w.gegner.push({
     art: 2, spalte: h.spalte + 1, zeile: h.zeile,
-    trefferpunkte: 18, feindlich: true, wartet: 1,
+    trefferpunkte: 18, feindlich: true, richtung: 1, bild: 0, wartet: 1,
   });
   const angreifer = w.ziehen(wiese(), h, false);
   assert.equal(angreifer.length, 1);
@@ -88,7 +88,7 @@ test("Verstecken verhindert jeden Angriff", () => {
   const h = held();
   w.gegner.push({
     art: 27, spalte: h.spalte + 1, zeile: h.zeile,
-    trefferpunkte: 60, feindlich: true, wartet: 1,
+    trefferpunkte: 60, feindlich: true, richtung: 1, bild: 0, wartet: 1,
   });
   assert.equal(w.ziehen(wiese(), h, true).length, 0, "versteckt darf niemand angreifen");
 });
@@ -98,7 +98,7 @@ test("Friedliche Gegner greifen nicht an", () => {
   const h = held();
   w.gegner.push({
     art: 15, spalte: h.spalte + 1, zeile: h.zeile,
-    trefferpunkte: 5, feindlich: false, wartet: 1,
+    trefferpunkte: 5, feindlich: false, richtung: 1, bild: 0, wartet: 1,
   });
   assert.equal(w.ziehen(wiese(), h, false).length, 0);
 });
@@ -107,8 +107,8 @@ test("Gegner laufen nicht ineinander oder in die Figur", () => {
   const w = new Gegnerwelt(daten, folge(1, 0));
   const h = held();
   w.gegner.push(
-    { art: 0, spalte: h.spalte + 3, zeile: h.zeile, trefferpunkte: 6, feindlich: true, wartet: 1 },
-    { art: 0, spalte: h.spalte + 4, zeile: h.zeile, trefferpunkte: 6, feindlich: true, wartet: 1 },
+    { art: 0, spalte: h.spalte + 3, zeile: h.zeile, trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1 },
+    { art: 0, spalte: h.spalte + 4, zeile: h.zeile, trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1 },
   );
   for (let i = 0; i < 10; i++) w.ziehen(wiese(), h, false);
   const plaetze = new Set(w.gegner.map((g) => `${g.spalte},${g.zeile}`));
@@ -121,7 +121,7 @@ test("Gegner außerhalb des Fensters verschwinden", () => {
   const h = held();
   w.gegner.push({
     art: 0, spalte: h.spalte + 80, zeile: h.zeile, trefferpunkte: 6,
-    feindlich: false, wartet: 9,
+    feindlich: false, richtung: 1, bild: 0, wartet: 9,
   });
   w.aufraeumen(h);
   assert.equal(w.gegner.length, 0);

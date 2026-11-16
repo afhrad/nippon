@@ -28,6 +28,9 @@ export interface Gegner {
   zeile: number;
   trefferpunkte: number;
   feindlich: boolean;
+  /** Blickrichtung 0–3 und Laufbild 0/1. */
+  richtung: number;
+  bild: 0 | 1;
   /** Schritte bis zur nächsten Entscheidung (SMSTPCTR). */
   wartet: number;
 }

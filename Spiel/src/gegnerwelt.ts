@@ -1,4 +1,5 @@
 import { erscheint, GEGNER_PLAETZE, type Gegner, type Kampfdaten, type Zufall } from "./kampf";
+import { schrittAnimieren } from "./animation";
 import type { Karte } from "./karte";
 import type { Charakter, Richtung } from "./typen";
 import { FENSTER_SPALTEN, FENSTER_ZEILEN, FIGUR_SPALTE, FIGUR_ZEILE } from "./typen";
@@ -43,6 +44,7 @@ export class Gegnerwelt {
       trefferpunkte: art.trefferpunkte,
       // Nur ein Viertel erscheint feindselig, sofern die Art es nicht immer ist.
       feindlich: art.immerFeindlich || (this.zufall() & 3) === 0,
+      richtung: this.zufall() & 3, bild: 0,
       wartet: (this.zufall() & 15) + 1,
     };
     this.gegner.push(gegner);
@@ -108,11 +110,13 @@ export class Gegnerwelt {
         : RICHTUNGEN[this.zufall() & 3]!;
       const x = g.spalte + ziel[0];
       const y = g.zeile + ziel[1];
+      g.richtung = richtungAus(ziel);
       if (!karte.begehbar(x, y)) continue;
       if (x === held.spalte && y === held.zeile) continue;
       if (this.gegner.some((a) => a !== g && a.spalte === x && a.zeile === y)) continue;
       g.spalte = x;
       g.zeile = y;
+      schrittAnimieren(g);
     }
     return angreifer;
   }
@@ -124,6 +128,13 @@ export class Gegnerwelt {
     if (dy !== 0) return [0, dy];
     return [dx, 0];
   }
+}
+
+/** Bewegungsversatz → Richtungsnummer (0 oben, 1 unten, 2 links, 3 rechts). */
+export function richtungAus(versatz: readonly [number, number]): number {
+  if (versatz[1] < 0) return 0;
+  if (versatz[1] > 0) return 1;
+  return versatz[0] < 0 ? 2 : 3;
 }
 
 /** Das Feld, auf das die Figur in ihrer Blickrichtung schlägt. */

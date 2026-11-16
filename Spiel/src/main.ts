@@ -4,7 +4,8 @@ import { ansprechen, inReichweite, TONFAELLE } from "./gespraech";
 import { Bytekarte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
 import { neuerHeld } from "./held";
-import { Gegnerwelt, zielfeld } from "./gegnerwelt";
+import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
+import { schrittAnimieren, stehen } from "./animation";
 import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
   type Kampfdaten,
@@ -227,6 +228,30 @@ async function start(): Promise<void> {
       : "IHR ZIEHT WEITER.";
   }
 
+  /** Die beweglichen Stadtleute ziehen umher (FIXPMART Bit 7). */
+  function personenzug(): void {
+    if (ort.art !== "stadt") return;
+    const karte = ort.karte;
+    for (const p of ort.personen) {
+      if (!p.beweglich) continue;
+      p.wartet = (p.wartet ?? 1) - 1;
+      if (p.wartet > 0) continue;
+      p.wartet = 2 + Math.floor(Math.random() * 14);
+      const versatz = ([[0, -1], [0, 1], [-1, 0], [1, 0]] as const)[
+        Math.floor(Math.random() * 4)
+      ]!;
+      const x = p.spalte + versatz[0];
+      const y = p.zeile + versatz[1];
+      p.richtung = richtungAus(versatz);
+      if (!karte.begehbar(x, y)) continue;
+      if (x === held.spalte && y === held.zeile) continue;
+      if (ort.personen.some((a) => a !== p && a.spalte === x && a.zeile === y)) continue;
+      p.spalte = x;
+      p.zeile = y;
+      schrittAnimieren(p as { bild: 0 | 1 });
+    }
+  }
+
   /** Ein Zug der Gegner, samt ihrer Angriffe. */
   function gegnerzug(): void {
     if (!KAMPF_AKTIV || ort.art !== "welt") return;
@@ -274,7 +299,9 @@ async function start(): Promise<void> {
       meldung = "HIER STEHT JEMAND.";
       return;
     }
-    meldung = schritt(k, held, richtung).meldung;
+    const ergebnis = schritt(k, held, richtung);
+    meldung = ergebnis.meldung;
+    if (ergebnis.gegangen) schrittAnimieren(held);
     if (ort.art === "welt") {
       const hier = staedte.stadtAn(held.spalte, held.zeile);
       if (hier) meldung = `${hier.name} — KNOPF ZUM BETRETEN`;
@@ -296,13 +323,16 @@ async function start(): Promise<void> {
     if (einblendung.art === "keine" && jetzt - seitLetztemZug >= ZUG_MS) {
       seitLetztemZug = jetzt;
       gegnerzug();
+      personenzug();
     }
+    if (!richtung) stehen(held);
     const szene: Szene = {
       karte: karte(),
       kacheln: ort.art === "welt" ? kacheln : stadtkacheln,
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       magieGelernt: held.maxWit > 0,
+      schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
     };
     if (einblendung.art === "tonwahl") {
       szene.einblendung = {

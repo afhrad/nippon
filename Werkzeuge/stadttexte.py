@@ -80,6 +80,7 @@ def lies_stadt(d, nr):
         personen.append(dict(
             nr=i, name=name, typ=typ, haendler=bool(typ & 128),
             spalte=cdat[0x30 + i], zeile=cdat[0x40 + i],
+            mart=cdat[0x60 + i], beweglich=bool(cdat[0x60 + i] & 128),
             toene=cdat[0x70 + i] & 0x7F,
             verschlossen=bool(cdat[0x70 + i] & 128),
             laden=cdat[0x1F0 + i] & 15, raetsel=cdat[0x1F0 + i] >> 4,
