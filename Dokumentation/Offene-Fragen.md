@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 3, 2026-11-16
+Stand: Sitzung 4, 2026-11-16
 
 ---
 
@@ -28,9 +28,11 @@ A15 (verborgener Magiewert) und A18 (Abnutzung) → [Kampfsystem.md](Kampfsystem
 **In Sitzung 3 beantwortet:** A4 (Zaubersprüche), A16 (Alterung, Tod mit 80),
 Zeitsystem und Regeneration → [Magiesystem.md](Magiesystem.md).
 
+**In Sitzung 4 beantwortet:** A5 (Handel und Preise) und A14 (Sklaven als Träger)
+→ [Handel.md](Handel.md).
+
 | # | Frage | Quelle |
 |---|---|---|
-| A5 | Wie bildet sich der Preis beim Handel? Feilschen möglich? | QT, ED `trade eddi`, `haendler 1/2` |
 | A6 | Hunger und Müdigkeit: ab welchen Schwellen, mit welchen Folgen? (Zeit, Alterung und Regeneration sind geklärt.) | QT `PLRHUNGER`, `PLRSLEEP`, `PLRSICK` |
 | A7 | Wie bewegen sich Gegner, wann greifen sie an? | QT `COMPMOVE`, `ENEMY` |
 | A8 | Welche Werte haben die 32 Gegner (Angriff, Trefferpunkte, Verhalten)? | QT, ED `enemy 1`–`4`, `monsttxt eddi` |
@@ -39,7 +41,6 @@ Zeitsystem und Regeneration → [Magiesystem.md](Magiesystem.md).
 | A11 | Wie funktionieren Schiff und Reittier? | QT `LEAVESHIP`, ED `ship/steed` |
 | A12 | Die sieben Tonfälle sind bekannt — aber **was entscheidet über Erfolg**? Wie wirken die Werte hinter `answertype` (z. B. `freundlich:2`)? | QT; Werte in `towns.xml` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
-| A14 | Das Handbuch deutet an, dass jemand „beim Tragen helfen" kann. Gibt es **Begleiter oder Lasttiere**? | QT, TS |
 | A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
 | A19 | Wie berechnet sich der Schaden durch **Geschosse** (Pfeile, Shuriken, Feuerbälle)? Die Nahkampfwerte der Gegner wirken unstimmig. | QT |
 | A20 | Welcher Gegner ist **Nr. 10**? In `landsprites/` fehlt er, seine Werte sind beachtlich (Abwehr 100, 60 Erfahrungspunkte). | TS, QT |
@@ -49,6 +50,10 @@ Zeitsystem und Regeneration → [Magiesystem.md](Magiesystem.md).
 | A24 | Was bewirkt *Kyofu* (`FEARFLG`) genau im Verhalten der Gegner? | QT |
 | A25 | Warum lässt *Deguchi* die **Stadt Nr. 38** nicht verlassen? Welche Stadt ist das? | TS, QT |
 | A26 | Welche **Flüche** (`CURSES`) gibt es, und wie wird man sie los? Bit 3 blockiert Magie und Heilung. | QT |
+| A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |
+| A28 | Warum sollte man für **„altern lassen"** bezahlen? Verlangt eine Aufgabe ein bestimmtes Alter? | TS, QT |
+| A29 | Wirkt der **Gesprächstonfall auf Preise**, oder nur auf Gespräche? | QT |
+| A30 | Was bewirken die Dienste von **Taverne, Beschwörer und Pferdehändler** im Einzelnen? | QT |
 
 ## B — Datenformate
 
@@ -76,7 +81,7 @@ Abgleich mit dem Original.
 
 | # | Frage | Quelle |
 |---|---|---|
-| C1 | Stimmen die Texte in `towns.xml` mit denen im Original überein, oder wurden sie überarbeitet? Stichprobe nötig. | QT + AUF |
+| C1 | Stimmen die Texte in `towns.xml` mit denen im Original überein? Für `haendler.xml` ist die Verlässlichkeit inzwischen belegt (Warenzahlen decken sich exakt mit `EQUIPLIST`). | QT + AUF |
 | C2 | Alle Spieltexte aus dem Original lesbar herauslösen | QT `TEXTE.asm`, DAT `B TEXTE` |
 | C3 | Wie verhält sich `story.xml` zum Vorspann im Spiel? Ist das der Originaltext oder eine spätere Ausarbeitung? | TS, QT `EINLEITUNG.asm` |
 | C4 | Vollständige Schreibweise des Artefakts „DAS AMULET VON H…" | QT |
@@ -119,12 +124,12 @@ Vorschlag für die kommende Sitzung, in dieser Reihenfolge:
 1. **Handbuch sichern.** Es liegt nur auf der Webseite, nicht in `Referenzen/`.
    Es ist die beste Einzelquelle zum Spiel und sollte als Datei ins Projekt — am
    besten von Thorsten direkt aus seinen Unterlagen.
-2. **A5** — Handel und Preisbildung, zusammen mit der Warenliste. Damit wäre die
-   Wirtschaft des Spiels komplett.
-3. **A6** — Hunger, Müdigkeit, Krankheit: die Schwellen in `PLRHUNGER`,
-   `PLRSLEEP` und `PLRSICK`.
-4. **A7 und A8** — Gegnerverhalten und Begegnungen: wann und wo welche Gegner
+2. **A6 und A26** — Hunger, Müdigkeit, Krankheit und Flüche: die Schwellen in
+   `PLRHUNGER`, `PLRSLEEP`, `PLRSICK`. Das ist der letzte Regelblock, der den
+   Charakter betrifft.
+3. **A7 und A8** — Gegnerverhalten und Begegnungen: wann und wo welche Gegner
    auftauchen.
+4. **A12** — die Gesprächsmechanik mit den sieben Tonfällen, zusammen mit A29.
 5. **C2 und C1** — die Originaltexte herauslösen und stichprobenartig gegen
    `towns.xml` prüfen, um die Verlässlichkeit der Aufbereitung zu belegen.
 

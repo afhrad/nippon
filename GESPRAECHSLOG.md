@@ -437,3 +437,85 @@ Aufstieg, Magie, Zeit, Alterung, Regeneration. Was noch fehlt, ist vor allem die
 
 Neue offene Fragen aus dieser Sitzung: A23 (zehn oder elf Sprüche), A24 (Wirkung
 von Kyofu), A25 (warum Stadt 38 kein Deguchi erlaubt) und A26 (die Flüche).
+
+---
+
+## Sitzung 4 — 2026-11-16
+
+### Auftrag
+
+**TS:** „Fragen notieren und Handel beginnen".
+
+### Die Preise sind Daten, keine Formel
+
+Die erste Erkenntnis nimmt dem Thema die Schwierigkeit: Jeder Händler lädt beim
+Betreten einen eigenen 256-Byte-Block von der Stadtdiskette, und darin stehen
+**seine Preise**. Es gibt keine Angebot-und-Nachfrage-Rechnung und kein Feilschen
+beim Kauf. Für die Neuimplementierung heißt das: Preise sind schlicht eine
+Tabelle.
+
+### Eine erfreuliche Bestätigung
+
+Die Warenzahlen aus `haendler.xml` — 16 Waffen, 8 Rüstungen, 6 Nahrungsmittel,
+13 Waffenschulen und so fort — stimmen **exakt** mit der Tabelle `EQUIPLIST` im
+Spiel-Binary überein. Nach den beiden Unstimmigkeiten bei Städten und
+Zaubersprüchen ist das die erste harte Bestätigung, dass die Daten der Webseite
+verlässlich sind. Ich habe Frage C1 entsprechend eingeschränkt: Für die
+Händlerdaten ist sie beantwortet.
+
+### Der eigentliche Fund: Lebenszeit ist die Währung
+
+Jede Schulung — bei der Waffenschule wie beim Sensei — ruft `LEHRZEIT` auf, und
+die addiert **zwei Jahre auf das Alter**. Bei einem Tod mit 80 Jahren bedeutet
+das eine harte Obergrenze von rund **30 Schulungen im ganzen Spielerleben**.
+
+Das ändert meine Sicht auf das Spiel. Gold ist nicht der Engpass — man kann sich
+jede Waffe kaufen, aber nicht die Zeit, sie alle zu beherrschen. Der Spieler muss
+sich früh festlegen, worin er gut werden will, und jede Festlegung ist
+unwiderruflich. Die Waffenkenntnis ist zugleich, wie in Sitzung 2 festgestellt,
+der stärkste Hebel im Kampf.
+
+Diese Verzahnung von Lernen, Altern und Sterben halte ich für den elegantesten
+Mechanismus des ganzen Spiels. Sie ist nirgends erklärt, ergibt sich aber
+zwingend aus den Zahlen.
+
+### Wofür Sklaven da sind
+
+Der Hinweis im Handbuch, man solle sich umsehen, wer „beim Tragen helfen" kann,
+meint den Sklavenhändler: Die Höchstzahl mitführbarer Waffen und Rüstungen
+beträgt **1 plus Anzahl der Sklaven**. Damit ist Frage A14 beantwortet.
+
+Der Preis dafür ist beachtlich: 20 Gold Lohn pro Sklave und Monat. **Wer nicht
+zahlen kann, verliert einen Sklaven — und der nimmt die gerade getragene Waffe
+und Rüstung mit.** Ein Meister-Samurai für 8.000 Gold kann also an einer
+versäumten Zahlung von 20 Gold verloren gehen. Hart, aber einprägsam.
+
+### Vier Symbole muss man kaufen
+
+Der Sensei verkauft Ausdauer, Schwimmen, Verstecken, Infravision und Zaubern —
+und schaltet damit genau vier der sieben Symbole frei, die das Handbuch
+verschweigt. Jetzt ergibt das Verschweigen Sinn: Diese Fähigkeiten soll der
+Spieler selbst entdecken, sie gehören nicht zur Grundausstattung.
+
+### Woran ich mich gestoßen habe
+
+Beim Heiler kostet „verjüngen" **100 Gold für zehn Lebensjahre** — also fünf
+weitere Schulungen zum Preis einer Portion Honigwaben. Gemessen daran, wie knapp
+Lebenszeit sonst ist, wirkt das wie eine Unwucht. Entweder habe ich eine
+Begrenzung übersehen, oder es ist tatsächlich eine Lücke in der Balance. Ich habe
+es als Frage A27 notiert statt es stillschweigend zu glätten — nach
+[E-002](Dokumentation/Entscheidungen.md) gehört auch eine Unwucht übernommen,
+wenn sie im Original so ist.
+
+Ebenso rätselhaft: Man kann für 100 Gold **absichtlich zehn Jahre altern**. Dafür
+muss es einen Grund geben, vermutlich eine Aufgabe, die ein bestimmtes Alter
+verlangt (A28).
+
+### Stand
+
+Die Wirtschaft ist vollständig rekonstruiert. Damit sind die großen Regelblöcke
+beisammen: Kampf, Charakterwerte, Aufstieg, Magie, Zeit, Alterung, Regeneration
+und Handel.
+
+Was den Charakter betrifft, fehlt noch der Block Hunger, Müdigkeit, Krankheit und
+Flüche. Danach bleiben Gegnerverhalten und Gesprächsmechanik.
