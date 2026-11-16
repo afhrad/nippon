@@ -934,3 +934,36 @@ sie Thorsten vor.
 Alle Inhalte liegen lesbar vor: 232 Programmtexte, 565 Personen mit Dialogen,
 Karten, Zeichensätze, Sprites. Zusammen mit dem Regelwerk aus den Sitzungen 2
 bis 8 ist die Analyse damit im Wesentlichen abgeschlossen.
+
+### Punkt 3: die Entscheidungen
+
+Ich habe Thorsten vier Fragen vorgelegt, bei denen seine Meinung als Autor zählt.
+Alle vier wurden im Sinne meiner Empfehlung entschieden:
+
+- **Originalgrafik 1:1 übernehmen.** Zeichensätze und Sprites unverändert, nur
+  sauber skaliert. Eine Überarbeitung bleibt später möglich, weil die Grafik in
+  einer eigenen Schicht liegt.
+- **Pixelgenau skaliert**, ohne Glättung und ohne Röhrenmonitor-Effekt.
+- **Alle 20 Befehlssymbole gleichzeitig sichtbar**, anklickbar, mit
+  Tastenkürzeln. Die Symbole selbst bleiben unverändert — es ändert sich nur der
+  Zugriff darauf. Das ist genau die Trennlinie aus den Projektzielen: Gestaltung
+  bleibt, Bedienung darf modernisiert werden.
+- **Spielbarer Kern zuerst.** Weltkarte, Bewegung, Darstellung — danach Städte,
+  Kampf und Regeln.
+
+Die technische Grundlage habe ich daraufhin festgelegt: TypeScript, **Canvas 2D**
+mit einer internen Auflösung von **320 × 200**, ganzzahlig skaliert, kein
+UI-Framework. WebGL habe ich bewusst verworfen — das Spiel zeichnet Kacheln und
+höchstens acht Sprites, dafür ist Canvas 2D mühelos ausreichend, und jede weitere
+Schicht wäre nur Aufwand ohne Gewinn.
+
+Festgehalten als E-003 (geschärft) sowie E-007 bis E-010.
+
+### Damit endet die Analysephase
+
+Neun Sitzungen, neun Fachdokumente, sechs Werkzeuge. Das Regelwerk ist
+vollständig, die Inhalte liegen lesbar vor, die Formate sind entschlüsselt, und
+die technischen Entscheidungen sind getroffen.
+
+Als Nächstes beginnt die Umsetzung: Projektgerüst, Datenaufbereitung, und dann
+die erste Fassung, in der man durch Nippon laufen kann.

@@ -52,18 +52,28 @@ Quelltext eine Antwort gibt, wird sie übernommen, auch wenn sie überrascht.
 
 ## E-003 — Zielplattform: TypeScript im Browser
 
-**Datum:** 2026-11-16 · **Status:** vorläufig
+**Datum:** 2026-11-16 · **Status:** gültig (geschärft nach Abschluss der Analyse)
 
-Umsetzung als Webanwendung in TypeScript.
+Umsetzung als Webanwendung in TypeScript, ohne UI-Framework.
 
 **Begründung:** Browser ist die vorgegebene Zielplattform. TypeScript gibt bei einem
 Projekt dieser Größe die nötige Typsicherheit, besonders bei der Übertragung von
-Tabellen und Wertebereichen aus dem Assembler.
+Tabellen und Wertebereichen aus dem Assembler. Ein UI-Framework brauchen wir nicht:
+Die Oberfläche besteht aus einer Zeichenfläche und einer Symbolleiste.
 
-**Offen und bewusst noch nicht entschieden:** Darstellungsschicht (Canvas 2D,
-WebGL, DOM), Framework-Frage, Audio-Lösung, Projektgerüst. Diese Entscheidungen
-fallen erst, wenn die Analyse zeigt, was das Spiel wirklich braucht. Ein zu früh
-gewähltes Gerüst würde die Analyse in eine Richtung drängen.
+**Festgelegt:**
+
+| Bereich | Entscheidung |
+|---|---|
+| Sprache | TypeScript |
+| Darstellung | **Canvas 2D**, interne Auflösung **320 × 200**, ganzzahlig skaliert, Glättung abgeschaltet |
+| Framework | keines |
+| Ton | Web Audio API; Musikformat noch offen (Frage B12) |
+| Daten | Die Python-Werkzeuge erzeugen aus den Originaldaten JSON und PNG. Diese Zwischenstände werden mit eingecheckt, damit der Bau nicht von den Disketten abhängt. |
+
+**Warum Canvas 2D und nicht WebGL:** Das Spiel zeichnet 320 × 200 Punkte aus
+Kacheln und höchstens acht Sprites. Das ist für Canvas 2D mühelos. WebGL würde
+nur Komplexität hinzufügen, ohne etwas zu gewinnen.
 
 ---
 
@@ -105,3 +115,65 @@ letzte Sicherung eines fast 40 Jahre alten Datenträgers.
 **Folge:** Aus den Images extrahierte Dateien dürfen ergänzt werden, Originale
 werden nie überschrieben. Umwandlungen erzeugen stets neue Dateien an anderer
 Stelle.
+
+---
+
+## E-007 — Originalgrafik unverändert übernehmen
+
+**Datum:** 2026-11-16 · **Status:** gültig
+
+Zeichensätze, Kacheln und Sprites werden **unverändert** aus den Originaldaten
+übernommen. (Entscheidung TS, Sitzung 9.)
+
+**Begründung:** Schnellster Weg zu einer spielbaren Fassung, und das Spiel bleibt
+zweifelsfrei als das Original erkennbar. Die Grafik liegt in einer eigenen
+Schicht, eine spätere Überarbeitung bleibt damit jederzeit möglich.
+
+**Verworfen:** behutsame Überarbeitung und vollständige Neuzeichnung — beides
+deutlich aufwendiger, und das Ergebnis hängt an zeichnerischer Qualität statt an
+der Treue zum Original.
+
+---
+
+## E-008 — Pixelgenaue Darstellung
+
+**Datum:** 2026-11-16 · **Status:** gültig
+
+Das Bild wird **ganzzahlig vergrößert** mit harten Pixelkanten, ohne Glättung und
+ohne Röhrenmonitor-Effekt. (Entscheidung TS, Sitzung 9.)
+
+**Folge:** `imageSmoothingEnabled = false`, Skalierungsfaktor stets ganzzahlig.
+Die Fenstergröße richtet sich nach dem größten ganzzahligen Faktor, der hineinpasst.
+
+---
+
+## E-009 — Befehlsleiste: alle Symbole sichtbar
+
+**Datum:** 2026-11-16 · **Status:** gültig
+
+Die 20 Befehlssymbole des Originals bleiben unverändert, werden aber **alle
+gleichzeitig** angezeigt und sind direkt anklickbar. Zusätzlich gibt es
+Tastenkürzel. (Entscheidung TS, Sitzung 9.)
+
+**Begründung:** Das seitliche Durchschieben durch drei Fenster war eine Lösung für
+das Fehlen einer Maus und die umständlichste Stelle der ganzen Bedienung. Die
+Gestaltung bleibt erhalten, nur der Zugriff ändert sich — genau die Trennlinie aus
+[Projektziele.md](Projektziele.md): Inhalt bleibt, Bedienung darf modernisiert
+werden.
+
+**Folge:** Nicht verfügbare Symbole werden abgeblendet statt ausgeblendet, damit
+der Spieler sieht, was es überhaupt gibt.
+
+---
+
+## E-010 — Spielbarer Kern zuerst
+
+**Datum:** 2026-11-16 · **Status:** gültig
+
+Die Umsetzung beginnt mit Weltkarte, Bewegung und Darstellung — einer Fassung, in
+der man durch Nippon laufen kann. Danach folgen Städte, Gespräche, Kampf und die
+übrigen Regeln. (Entscheidung TS, Sitzung 9.)
+
+**Begründung:** Früh sichtbar, ob sich das Spiel richtig anfühlt. Das Regelwerk ist
+vollständig dokumentiert und läuft nicht weg; das Spielgefühl dagegen lässt sich
+nur am laufenden Bild beurteilen.

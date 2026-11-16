@@ -44,6 +44,9 @@ B16 (die oberen Bits der Kartenbytes: Bit 6 unpassierbar, Bit 7 verdeckend)
 **In Sitzung 8 beantwortet:** A12 und A29 (Gesprächsmechanik, Tonfall)
 → [Gespraeche.md](Gespraeche.md). **Damit ist das Regelwerk vollständig.**
 
+**In Sitzung 9 entschieden:** D3, D4, D5 und D7 sowie die technische Grundlage
+→ [Entscheidungen.md](Entscheidungen.md), E-003 und E-007 bis E-010.
+
 **In Sitzung 9 beantwortet:** C2 (alle Spieltexte herausgelöst), C1 (towns.xml zu
 97,7 % wortgleich mit dem Original), B4 und B10 (Kodierungen), B11 teilweise
 (Zeichensätze und Sprites) → [Datenformate.md](Datenformate.md) und
@@ -105,10 +108,6 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 | # | Frage | Entscheidung durch |
 |---|---|---|
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
-| D3 | Welche Auflösung und welches Seitenverhältnis als Zielbild? | gemeinsam |
-| D4 | Pixelgenaue Darstellung oder geglättet? | TS |
-| D5 | Originalgrafik übernehmen oder neu zeichnen? Die PNG-Kacheln liegen vor. | TS |
-| D7 | Soll die Symbolleiste mit drei Fenstern erhalten bleiben oder durch eine vollständige Leiste ersetzt werden? | TS |
 
 ## E — Projektumfeld
 
@@ -135,12 +134,13 @@ und die Entscheidungen zur Umsetzung.
 
 Vorschlag für die kommenden Sitzungen, in dieser Reihenfolge:
 
-1. **E-003 schärfen** — die technischen Entscheidungen zur Umsetzung treffen,
-   zusammen mit D3, D4, D5 und D7. Das ist der Übergang von der Analyse zur
-   Umsetzung.
-2. **B12** — Musik- und Klangformat. Der letzte große Analyseblock.
-3. **B11 Rest** — die Vollbilder `pic 0`–`pic 5`.
-4. **B15** — das Format des Spielstands.
+**Die Analysephase ist abgeschlossen.** Als Nächstes beginnt die Umsetzung nach
+[E-010](Entscheidungen.md): spielbarer Kern zuerst.
+
+1. **Projektgerüst aufsetzen** und die Originaldaten in JSON und PNG überführen.
+2. **Weltkarte und Bewegung** — die Fassung, in der man durch Nippon laufen kann.
+3. **B12** — Musik- und Klangformat, sobald Ton gebraucht wird.
+4. **B11 Rest** (Vollbilder) und **B15** (Spielstand), wenn sie an die Reihe kommen.
 
 **Von Thorsten erbeten:**
 
