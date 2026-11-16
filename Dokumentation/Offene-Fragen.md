@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 1, 2026-11-16
+Stand: Sitzung 2, 2026-11-16
 
 ---
 
@@ -22,11 +22,11 @@ Ohne diese Antworten kann der Spielkern nicht geschrieben werden. Das ist der
 Bereich, in dem die aufbereiteten Daten am wenigsten helfen — hier führt kein Weg
 am Assembler vorbei.
 
+**In Sitzung 2 beantwortet:** A1 (Charakterwerte), A2 (Kampfablauf), A3 (Aufstieg),
+A15 (verborgener Magiewert) und A18 (Abnutzung) → [Kampfsystem.md](Kampfsystem.md).
+
 | # | Frage | Quelle |
 |---|---|---|
-| A1 | Welche Charakterwerte gibt es, welche Wertebereiche, wie wirken sie? | QT `NIPPON.asm`, `CALCABI` |
-| A2 | Wie läuft ein Kampf ab? Trefferwahrscheinlichkeit, Schaden, Initiative? | QT `PLRHIT`, `ENEMY`, `ATTCKEND` |
-| A3 | Wie steigt ein Charakter auf? Erfahrung, Stufen, Grenzen? | QT |
 | A4 | Wie wirken die 11 Zaubersprüche genau? Kosten, Reichweite, Bedingungen? | QT, ED `spell eddi`; Beschreibungen in `spells.xml` |
 | A5 | Wie bildet sich der Preis beim Handel? Feilschen möglich? | QT, ED `trade eddi`, `haendler 1/2` |
 | A6 | Wie wirken Zeit, Hunger, Müdigkeit, Schlaf, Tag/Nacht? | QT `ASLEEP`, `STIMER`, `LTIMER` |
@@ -38,10 +38,10 @@ am Assembler vorbei.
 | A12 | Die sieben Tonfälle sind bekannt — aber **was entscheidet über Erfolg**? Wie wirken die Werte hinter `answertype` (z. B. `freundlich:2`)? | QT; Werte in `towns.xml` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
 | A14 | Das Handbuch deutet an, dass jemand „beim Tragen helfen" kann. Gibt es **Begleiter oder Lasttiere**? | QT, TS |
-| A15 | Das Statusfeld zeigt STR, BEW, GES, TRE. Die Webseite nennt als Rätselbelohnung aber **Stärke, Geschick, Magie, Gesundheit**. Gibt es verborgene Werte, insbesondere einen Magiewert? | QT, WEB |
 | A16 | Ab welchem **Alter** stirbt die Figur, und wie schnell altert sie? | QT |
 | A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
-| A18 | Wie schnell nutzen sich Waffen und Rüstungen ab? | QT |
+| A19 | Wie berechnet sich der Schaden durch **Geschosse** (Pfeile, Shuriken, Feuerbälle)? Die Nahkampfwerte der Gegner wirken unstimmig. | QT |
+| A20 | Welcher Gegner ist **Nr. 10**? In `landsprites/` fehlt er, seine Werte sind beachtlich. | TS, QT |
 
 ## B — Datenformate
 
@@ -114,12 +114,13 @@ Vorschlag für die kommende Sitzung, in dieser Reihenfolge:
 1. **Handbuch sichern.** Es liegt nur auf der Webseite, nicht in `Referenzen/`.
    Es ist die beste Einzelquelle zum Spiel und sollte als Datei ins Projekt — am
    besten von Thorsten direkt aus seinen Unterlagen.
-2. **A1 bis A3** — Charakterwerte, Kampf und Aufstieg aus `NIPPON.asm`
-   rekonstruieren. Das ist der eigentliche Kern und der Teil, den nur der Assembler
-   beantwortet. Das Handbuch nennt die Größen, aber keine Formeln.
-3. **D6** — die sieben unbeschriebenen Symbole klären. Dabei fällt vermutlich auch
-   A15 ab (gibt es einen Magiewert?).
-4. **C2 und C1** — die Originaltexte herauslösen und stichprobenartig gegen
+2. **A4 und D6** — Magie: die elf Zaubersprüche und die sieben im Handbuch nicht
+   beschriebenen Symbole. Der Wert `WIT` ist gefunden, seine Wirkung noch nicht.
+   Ansatzpunkt: `SPELLCTR` und `MOMWIT` in `ICONS.asm`.
+3. **A6** — Zeit, Hunger, Müdigkeit, Alterung. Die Zähler sind bekannt
+   (`HUNGERCTR`, `SLEEPCTR`, `AGE`), die Schwellen noch nicht.
+4. **A5** — Handel und Preisbildung, zusammen mit der Warenliste.
+5. **C2 und C1** — die Originaltexte herauslösen und stichprobenartig gegen
    `towns.xml` prüfen, um die Verlässlichkeit der Aufbereitung zu belegen.
 
 Die mit `TS` gekennzeichneten Fragen können nur Thorsten beantworten — am besten

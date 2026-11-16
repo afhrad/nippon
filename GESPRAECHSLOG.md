@@ -270,3 +270,84 @@ liefert, sind die Formeln: Es nennt die Größen, nicht ihre Berechnung. Alter,
 Standesschwellen, Abnutzung, Trefferwahrscheinlichkeit — all das steht nur im
 Assembler. Das ist der nächste große Brocken und zugleich der letzte wirklich
 unbekannte Teil des Spiels.
+
+---
+
+## Sitzung 2 — 2026-11-16
+
+### Auftrag
+
+**TS:** „leg los mit dem Kampfsystem".
+
+### Vorgehen
+
+Ich bin vom Groben ins Feine gegangen: erst die Datenstrukturen in `LABEL.asm`,
+dann die Routinen in `NIPPON.asm`, zuletzt die Zahlenwerte. Die Reihenfolge war
+richtig — die Strukturdefinitionen allein haben schon mehr verraten als erwartet.
+
+### Der fünfte Charakterwert
+
+Gleich der erste Blick in die Charakterstruktur brachte die Antwort auf Frage A15:
+Es gibt **fünf** Werte, nicht vier. Neben STR, DEX, HLH und HTP existiert
+**`WIT`** — Magie beziehungsweise Verstand —, der im Statusfeld nicht angezeigt
+wird. Damit löst sich der Widerspruch zwischen dem Handbuch und den
+Rätselbelohnungen auf der Webseite auf.
+
+### Die Wertetabellen liegen im Spiel selbst
+
+Ein Glücksfall: `EHPTS` und `EDATRAM` liegen bei `$7540` und `$7C00` — also
+innerhalb der Spieldatei `A`. Ich konnte **alle Gegner- und Waffenwerte direkt aus
+dem Binary auslesen**, statt sie aus Editordateien rekonstruieren zu müssen. Dazu
+fand sich in `Editor1b/shotdat bas` das BASIC-Programm, das die Waffentabelle
+erzeugt — mitsamt den Klarnamen aller 20 Waffen als Kommentar.
+
+Damit sind 20 Waffen und 32 Gegnerarten vollständig beziffert.
+
+### Was mich am Kampfsystem überrascht hat
+
+Drei Dinge, die ich für bemerkenswert halte und die man beim Nachbauen nicht
+übersehen darf:
+
+**Erstens der Zufallsgenerator.** `GHRANDOM` zieht eine Zufallszahl mit einer
+Bitmaske und **kappt** anschließend alles, was über dem Höchstwert liegt, auf
+diesen Höchstwert. Dadurch ist der Höchstwert viel wahrscheinlicher als jeder
+andere Wert. Das ist keine Gleichverteilung, und es prägt die Balance spürbar. Wer
+das beim Nachbauen durch ein sauberes `random(min, max)` ersetzt, verändert das
+Spiel, ohne es zu merken. Ich halte das für die wichtigste Einzelerkenntnis dieser
+Sitzung.
+
+**Zweitens der eingebaute Vorteil für den Spieler.** Der Spieler würfelt seinen
+Angriff zwischen der Hälfte und dem vollen Wert, der Gegner zwischen 0 und seinem
+Wert. Das steht in keinem Handbuch und ist im Spiel nicht sichtbar — aber es
+verschiebt jede Begegnung deutlich.
+
+**Drittens die zwei Trefferpunkt-Welten.** Der Spieler hat Trefferpunkte mit
+1/256-Auflösung, Gegner nur ganze Zahlen. Die Schadenswerte beider Seiten sind
+deshalb **nicht vergleichbar**. Ein Gegnerschaden von 128 ist genau ein
+Trefferpunkt; Spielerschaden zählt direkt. Wer das übersieht, baut ein Spiel, das
+sich völlig anders anfühlt.
+
+Dazu eine hübsche Entwurfsentscheidung: Erfahrung und Beute werden **erst beim
+bewussten Beenden des Kampfes** mit dem Symbol „Gehen" gutgeschrieben. Wer
+wegläuft, bekommt nichts.
+
+### Was ich nicht klären konnte
+
+Die Nahkampf-Schadenswerte der Gegner ergeben keine erkennbare Ordnung: Eine
+Fledermaus richtet mehr Schaden an als ein Drache. Meine Vermutung ist, dass
+Gegner mit Fernwaffen ihren eigentlichen Schaden über das Geschoss verursachen und
+der Nahkampfwert bei ihnen kaum zum Tragen kommt. Das habe ich als Frage A19
+notiert, statt es zu glätten — es könnte auch schlicht eine Unwucht im Original
+sein, und die gehört dann übernommen.
+
+Außerdem fehlt in `landsprites/` der Gegner Nr. 10, dessen Werte durchaus Gewicht
+haben (Abwehr 100, 60 Erfahrungspunkte). Frage A20 — vielleicht weiß Thorsten es.
+
+### Stand
+
+Die Fragen A1, A2, A3, A15 und A18 sind beantwortet. Der Spielkern ist damit zu
+einem guten Teil rekonstruiert: Werte, Kampf, Aufstieg, Ausrüstung, Abnutzung.
+
+Als Nächstes würde ich mir die **Magie** vornehmen — den Wert `WIT`, die elf
+Sprüche und die sieben Symbole, die das Handbuch verschweigt. Das ist der größte
+zusammenhängende weiße Fleck, der noch übrig ist.
