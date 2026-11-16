@@ -761,3 +761,92 @@ Infravision sind das zwei echte taktische Werkzeuge und keine Spielereien.
 
 Es fehlt nur noch ein Block: die Gesprächsmechanik mit den sieben Tonfällen.
 Danach liegt das Regelwerk des Spiels vollständig als Spezifikation vor.
+
+---
+
+## Sitzung 8 — 2026-11-16
+
+### Auftrag
+
+**TS:** „ja" — der letzte Block, die Gesprächsmechanik.
+
+### Die härteste Regel des Spiels
+
+Jede Person nimmt nur bestimmte Tonfälle an, hinterlegt als Bitmaske. Trifft man
+daneben, setzt der Code Bit 7 — und **die Person spricht nie wieder mit dem
+Spieler**. Nicht in dieser Begegnung, sondern überhaupt nicht mehr. Samt ihren
+Texten, ihren Hinweisen und, falls sie ein Rätsel stellt oder handelt, auch
+diesen Möglichkeiten.
+
+Da die Rätselantworten aus Gesprächen stammen, kann ein unbedachtes „Bedrohend"
+einen Fortschrittsweg unwiderruflich schließen. Das Handbuch warnt davor mit
+keinem Wort.
+
+Ein Detail hat mich dabei aufhorchen lassen: Diese eine Zeile steht unter
+`IFZ CHEATMODE`, ist in der Cheat-Fassung also abgeschaltet. Offenbar war schon
+damals klar, wie hart die Regel in der Praxis ist. Das ist nebenbei auch ein
+erster Hinweis darauf, was die Cheat-Disketten unterscheidet (Frage A13).
+
+### „Normal" ist fast immer richtig
+
+Die Auszählung über alle 558 Personen mit Gesprächsdaten zeigt eine klare
+Ordnung:
+
+- normal: 501 Personen
+- freundlich: 382
+- bestechen: 332
+- fromm: 134
+- überlegen: 71
+- untertänig: 45
+- bedrohen: **19**
+
+„Bedrohend" wirkt also bei rund 3 % der Leute. Die seltenen Tonfälle sind keine
+Geschmacksfrage, sondern Spezialschlüssel für wenige, besondere Personen. Wer
+sie beim Nachbau gleichmäßiger verteilt, nimmt ihnen die Bedeutung.
+
+Bestechen ist übrigens der einzige Tonfall, der etwas kostet: 10 Gold je
+Versuch. Damit ist auch Frage A29 beantwortet — der Tonfall wirkt **nur** auf
+Gespräche, nicht auf Preise.
+
+### Saimuji ist die Versicherung
+
+Wirkt die Hypnose, nimmt der Code statt des tonfallabhängigen Werts das
+**Maximum** der drei hinterlegten Fragenzahlen. Der Spruch liefert also immer
+das bestmögliche Ergebnis, unabhängig vom Ton — und schützt zugleich davor, eine
+Person für immer zu verlieren.
+
+Das ist für mich der schönste Fund dieser Sitzung: Die Spruchbeschreibung auf
+der Webseite sagt wörtlich „Sie wird dann alle ihre Geheimnisse verraten", und
+der Code macht exakt das. Magie und Gesprächssystem sind bewusst miteinander
+verzahnt, nicht nebeneinandergestellt.
+
+### Noch eine Bestätigung der Webdaten
+
+Zwei Strukturmerkmale aus `towns.xml` decken sich exakt mit dem Quelltext: nie
+mehr als drei Tonfälle je Person — genau die drei Tabellen `FIXPAANZ1-3` — und
+Fragenzahlen von 0 bis 3, was in drei Bit passt.
+
+Damit zeichnet sich ein Muster ab, das ich für belastbar halte: Die Aufbereitung
+der Webseite ist **strukturtreu**. Alle bisher gefundenen Abweichungen — eine
+Stadt, ein Spruch, ein Rätsel — waren fehlende Einzeleinträge, nie falsche
+Strukturen. Das spricht für Übertragungslücken, nicht für Missverständnisse.
+
+### Ein Blick auf die Speicherknappheit
+
+Beim Durchgehen der Personendatenstruktur fiel mir auf, dass `FIXPSHOP` im
+oberen Nibble die Rätselnummer trägt und `FIXPAANZ3` den Warenlisten-Versatz des
+Händlers. Zwei Tabellen, jeweils doppelt belegt. Auf einem Rechner mit 64 KB war
+offensichtlich kein Byte übrig — und beim Nachbau muss man wissen, dass diese
+Felder nichts miteinander zu tun haben.
+
+### Das Regelwerk ist vollständig
+
+Mit diesem Dokument sind alle Spielregeln von Nippon aus dem Original
+rekonstruiert: Karten und Formate, Steuerung, Kampf, Magie, Zeit, Handel,
+Zustände, Rätsel, Gegnerverhalten und Gespräche. Neun Dokumente.
+
+Was bleibt, sind **Inhalte** — Texte, Quests, Geschichte — und die
+**Darstellungsformate**: Zeichensätze, Sprites, Bilder, Musik. Dazu die
+technischen Entscheidungen zur Umsetzung, die ich bewusst offengelassen habe
+([E-003](Dokumentation/Entscheidungen.md)), bis klar ist, was das Spiel braucht.
+Jetzt ist es klar.

@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 7, 2026-11-16
+Stand: Sitzung 8, 2026-11-16
 
 ---
 
@@ -41,12 +41,14 @@ ein Rätsel im Spiel bestätigt das) → [Raetselsystem.md](Raetselsystem.md).
 B16 (die oberen Bits der Kartenbytes: Bit 6 unpassierbar, Bit 7 verdeckend)
 → [Gegnerverhalten.md](Gegnerverhalten.md).
 
+**In Sitzung 8 beantwortet:** A12 und A29 (Gesprächsmechanik, Tonfall)
+→ [Gespraeche.md](Gespraeche.md). **Damit ist das Regelwerk vollständig.**
+
 | # | Frage | Quelle |
 |---|---|---|
 | A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
 | A10 | Wie endet das Spiel? Siegbedingung, Rolle der neun Artefakte? | QT `GAMEEND`; `loesung.xml` |
 | A11 | Wie funktionieren Schiff und Reittier? | QT `LEAVESHIP`, ED `ship/steed` |
-| A12 | Die sieben Tonfälle sind bekannt — aber **was entscheidet über Erfolg**? Wie wirken die Werte hinter `answertype` (z. B. `freundlich:2`)? | QT; Werte in `towns.xml` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
 | A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
 | A19 | Wie berechnet sich der Schaden durch **Geschosse** (Pfeile, Shuriken, Feuerbälle)? Die Nahkampfwerte der Gegner wirken unstimmig. | QT |
@@ -57,7 +59,6 @@ B16 (die oberen Bits der Kartenbytes: Bit 6 unpassierbar, Bit 7 verdeckend)
 | A25 | Warum lässt *Deguchi* die **Stadt Nr. 38** nicht verlassen? Welche Stadt ist das? | TS, QT |
 | A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |
 | A28 | Warum sollte man für **„altern lassen"** bezahlen? Verlangt eine Aufgabe ein bestimmtes Alter? | TS, QT |
-| A29 | Wirkt der **Gesprächstonfall auf Preise**, oder nur auf Gespräche? | QT |
 | A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
 | A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
 | A35 | Wie arbeiten `SETATTACK` und `COMPMOVE`? Letzteres erzwingt Bewegung — Strömung, Sog oder etwas anderes? | QT |
@@ -127,16 +128,26 @@ nippon-museum.de), Identität von R. Hoppe (Rüdiger Hoppe, Mitautor), Rechtelag
 
 ## Nächste Schritte
 
-Vorschlag für die kommende Sitzung, in dieser Reihenfolge:
+**Die Spielregeln sind vollständig rekonstruiert.** Was bleibt, sind Inhalte
+(Texte, Quests, Geschichte), Darstellungsformate (Zeichensätze, Sprites, Musik)
+und die Entscheidungen zur Umsetzung.
 
-1. **Handbuch sichern.** Es liegt nur auf der Webseite, nicht in `Referenzen/`.
-   Es ist die beste Einzelquelle zum Spiel und sollte als Datei ins Projekt — am
-   besten von Thorsten direkt aus seinen Unterlagen.
-2. **A7 und A8** — Gegnerverhalten und Begegnungen: wann und wo welche Gegner
-   auftauchen.
-4. **A12** — die Gesprächsmechanik mit den sieben Tonfällen, zusammen mit A29.
-5. **C2 und C1** — die Originaltexte herauslösen und stichprobenartig gegen
-   `towns.xml` prüfen, um die Verlässlichkeit der Aufbereitung zu belegen.
+Vorschlag für die kommenden Sitzungen, in dieser Reihenfolge:
 
-Die mit `TS` gekennzeichneten Fragen können nur Thorsten beantworten — am besten
-nach und nach, wenn sie im Zusammenhang auftauchen.
+1. **C2 und C1** — die Originaltexte aus `TEXTE.asm` und `B TEXTE` herauslösen
+   und gegen `towns.xml` prüfen. Damit wäre die Verlässlichkeit der Aufbereitung
+   endgültig geklärt und alle Inhalte lägen lesbar vor.
+2. **B11 und B12** — Zeichensätze, Sprites, Bilder und Musik. Der letzte
+   Analyseblock vor der Umsetzung.
+3. **B15** — das Format des Spielstands.
+4. **E-003 schärfen** — die technischen Entscheidungen zur Umsetzung treffen,
+   zusammen mit D3, D4, D5 und D7.
+
+**Von Thorsten erbeten:**
+
+- **Das Handbuch als Datei.** Es liegt nur auf der Webseite, nicht in
+  `Referenzen/`, und ist die beste Einzelquelle zum Spiel.
+- **Die Diskettensektor-Dokumentation** aus der Galerie der Webseite. Sie dürfte
+  Frage B14 beantworten.
+- Die mit `TS` gekennzeichneten Fragen — am besten nach und nach, wenn sie im
+  Zusammenhang auftauchen.
