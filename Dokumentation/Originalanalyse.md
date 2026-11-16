@@ -225,8 +225,35 @@ Juli 1991, in Borland-C. Sie zeichnen Welt- und Stadtkarten und enthalten die
 **vollständigen Kacheltabellen mit deutschen Namen**. Damit war das Kartenformat in
 wenigen Minuten geklärt, wofür sonst mühsames Rückübersetzen nötig gewesen wäre.
 
-Derselbe Name „R. HOPPE" steht im Startprogramm der Spieldiskette. ❓ Rolle noch zu
-klären (Frage E1).
+**R. Hoppe ist Rüdiger Hoppe, Mitautor des Spiels** und ältester Freund von Thorsten
+Sommermann. Die beiden haben Nippon gemeinsam entwickelt. ✅ (Auskunft TS,
+Sitzung 1.) Derselbe Name steht im Startprogramm der Spieldiskette.
+
+### Die Webseite nippon-museum.de ✅
+
+Die aufbereiteten Daten stammen aus Thorsten Sommermanns Webseite
+**<http://nippon-museum.de>** („Nippon Museum — Das C64 Museum"). Die Seite ist
+erreichbar und enthält Material, das in `Referenzen/` **nicht** vorliegt:
+
+| Bereich | Inhalt | Lokal vorhanden? |
+|---|---|---|
+| `/story/handbuch` | **Das vollständige Handbuch** | ❌ **nein** |
+| `/story/version1` … `/versionfinal` | Vier Fassungen der Geschichte | teilweise (`story.xml`) |
+| `/gallery` | Englische Bildschirmfotos, Demoversion, M&T-Anzeige, **Diskettensektor-Dokumentation**, Foto der Autoren von 1986/87 | ❌ nein |
+| `/mappings` | Weltkarte als Bild, 5120 × 8192 Pixel bei 16 × 16 Pixel je Feld | ❌ nein |
+| `/source` | Quelltexte zum Herunterladen, Hinweise zur Rekonstruktion | als Disketten |
+| `/towns`, `/personen`, `/spells`, `/merchants`, `/riddles`, `/teleporters`, `/sounds` | Spieldaten | ✅ als XML |
+
+Zwei Dinge davon sind für das Projekt unmittelbar wertvoll:
+
+1. **Das Handbuch** beantwortet die Frage nach der Bedienung nahezu vollständig.
+   → [Bedienung.md](Bedienung.md)
+2. Die Kartenangabe **5120 × 8192 Pixel bei 16 × 16 je Feld** ergibt genau
+   320 × 512 Felder und bestätigt damit unabhängig die ermittelte Geometrie. ✅
+
+Ein Hinweis von der Seite zum Quelltext: Der Assembler heißt **Milan-Ass**, und die
+Quelltexte wurden seinerzeit mit einem Perl-Skript rekonstruiert. 🟡 Das deckt sich
+mit unserem Befund eines eigenen Token-Formats.
 
 ### Aufbereitete Spieldaten (`Referenzen/Daten/`)
 
@@ -278,8 +305,9 @@ Diese Sammlung verschiebt den Projektschwerpunkt spürbar. Inhalt, Texte, Dialog
 Lösung liegen bereits aufbereitet vor. Was im Assembler noch gesucht werden muss,
 sind vor allem die **Regeln und Formeln** — nicht mehr die Inhalte.
 
-⚠️ Einschränkung: Diese Dateien sind eine **Interpretation** der Originaldaten,
-keine Originaldaten. Wo sie dem C64-Quelltext widersprechen, gilt nach
+⚠️ Einschränkung: Diese Dateien sind eine **Aufbereitung** der Originaldaten für die
+Webseite, keine Originaldaten. Sie stammen zwar vom Autor selbst, sind aber Jahre
+später entstanden. Wo sie dem C64-Quelltext widersprechen, gilt nach
 [E-002](Entscheidungen.md) der Quelltext. Zu prüfen ist insbesondere der
 Unterschied zwischen 39 Städten auf den C64-Disketten und 40 Einträgen in
 `towns.xml` und `town-summary.xml` (Frage B17).

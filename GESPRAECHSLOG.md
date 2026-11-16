@@ -195,9 +195,78 @@ Git-Repository, Dokumentationsstruktur, dieses Protokoll, drei Analyse-Werkzeuge
 (Diskettenleser, Detokenizer, Kartenzeichner) und die Dokumente zu Zielen,
 Entscheidungen, Originalanalyse, Datenformaten, offenen Fragen und Werkzeugen.
 
+### Drei Antworten von TS
+
+**TS:** Die XML-Daten stammen aus einer aufbereiteten Fassung für seine Webseite
+**nippon-museum.de**. **R. Hoppe ist Rüdiger Hoppe**, sein ältester Freund, mit dem
+er das Spiel gemeinsam entwickelt hat. **Markt & Technik hat sämtliche Rechte an
+Nippon an die Autoren zurückgegeben** — das Projekt steht rechtlich sauber da.
+
+**C:** Damit sind drei Fragen auf einmal erledigt. Zwei Anmerkungen von meiner Seite:
+
+Die Herkunft der XML-Daten erhöht ihren Wert deutlich. Sie stammen vom Autor selbst,
+nicht von Dritten. Trotzdem bleibe ich bei der Einstufung als Aufbereitung: Sie sind
+Jahre später entstanden, und zwischen Diskette und Webseite liegt ein
+Übersetzungsschritt, der Fehler enthalten kann. Die Unstimmigkeit 39 gegen 40 Städte
+ist ja bereits ein Beleg dafür.
+
+Zur Rechtelage: Die Rechte liegen bei **beiden** Autoren. Entscheidungen über eine
+Veröffentlichung betreffen damit auch Rüdiger Hoppe. Ich habe das als Frage E7
+notiert — nicht als Bedenken, sondern weil es früh bedacht sein will und später
+unangenehm wäre.
+
+### Die Webseite lebt — und hat, was uns fehlt
+
+Ich habe geprüft, ob nippon-museum.de noch erreichbar ist. Sie ist es, und sie
+enthält Material, das **lokal nicht vorliegt**: eine Bildergalerie mit einer
+Diskettensektor-Dokumentation, die Weltkarte als Bild, vier Fassungen der
+Geschichte — und vor allem **das vollständige Handbuch**.
+
+Das Handbuch habe ich ausgewertet. Es beantwortet die Bedienfrage nahezu
+vollständig:
+
+- **Das Spiel kennt keine Tastenbelegung.** Es wird ausschließlich mit dem Joystick
+  bedient, vier Richtungen und ein Knopf.
+- Die **20 Befehlssymbole** sind nun vollständig benannt. Das Handbuch beschreibt
+  13 davon; die restlichen sieben konnte ich über die Dateinamen in
+  `Referenzen/sprites/` ergänzen: Spruch lernen, Zaubern, Schwimmen, Teleport,
+  Infravision, Zeit, Verstecken. Dass ausgerechnet Magie und Fortbewegung im
+  Handbuch fehlen, ist auffällig — womöglich Absicht, damit der Spieler es selbst
+  entdeckt.
+- **Charakterwerte:** STR, BEW, GES, TRE sowie die Waffenkenntnis in Prozent
+  (ungelernt 25 %, höchstens 100 %, bloße Hände stets 100 %). Dazu Alter und
+  gesellschaftlicher Stand.
+- **Sieben Gesprächstonfälle**: untertänig, fromm, normal, freundlich, Gold
+  bietend, überlegen, bedrohend. Das passt genau zu dem Feld `answertype` in
+  `towns.xml`, das mir vorher aufgefallen war.
+- Nebenbei eine unabhängige Bestätigung: Die Webseite gibt die Weltkarte mit
+  5120 × 8192 Pixeln bei 16 × 16 Pixeln je Feld an — das sind exakt 320 × 512
+  Felder.
+
+Eine Einschränkung, die ich wichtig finde und deshalb auch im Dokument vermerkt
+habe: Das Handbuch liegt mir **nicht wortgetreu** vor, sondern sinngemäß
+zusammengefasst. Zahlenangaben sind verlässlich, Formulierungen nicht. Für Regeln,
+die wir später umsetzen, bleibt der Assembler maßgeblich.
+
+### Eine Empfehlung
+
+Das Handbuch ist die beste Einzelquelle zum Spiel, und es liegt **nur auf der
+Webseite**. Ich würde es gern als Datei im Projekt haben — am besten direkt aus
+Thorstens Unterlagen, gescannt oder als Text. Gleiches gilt für die
+Diskettensektor-Dokumentation aus der Galerie, die vermutlich Frage B14 zum Aufbau
+der Datendisketten beantwortet.
+
+### Angelegt in dieser Sitzung
+
+Git-Repository, Dokumentationsstruktur, dieses Protokoll, drei Analyse-Werkzeuge
+(Diskettenleser, Detokenizer, Kartenzeichner) und die Dokumente zu Zielen,
+Entscheidungen, Originalanalyse, Datenformaten, Bedienung, offenen Fragen und
+Werkzeugen.
+
 ### Was als Nächstes zu klären ist
 
-Ich habe vorgeschlagen, vor der ersten Codezeile die Analyse zu vertiefen. Die Liste
-steht in `Dokumentation/Offene-Fragen.md`. Ganz oben stehen jetzt zwei kurze Fragen
-an Thorsten — zur Herkunft der aufbereiteten Daten und zu R. Hoppe —, weil deren
-Antwort darüber entscheidet, wie stark wir uns auf dieses Material stützen können.
+Die Liste steht in `Dokumentation/Offene-Fragen.md`. Was das Handbuch **nicht**
+liefert, sind die Formeln: Es nennt die Größen, nicht ihre Berechnung. Alter,
+Standesschwellen, Abnutzung, Trefferwahrscheinlichkeit — all das steht nur im
+Assembler. Das ist der nächste große Brocken und zugleich der letzte wirklich
+unbekannte Teil des Spiels.

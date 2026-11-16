@@ -36,6 +36,7 @@ Begründung und verworfene Alternativen: [Dokumentation/Entscheidungen.md](Dokum
 | [Dokumentation/Entscheidungen.md](Dokumentation/Entscheidungen.md) | Nummerierte Entscheidungen mit Begründung |
 | [Dokumentation/Originalanalyse.md](Dokumentation/Originalanalyse.md) | Befunde aus Disketten, Quelltext und Begleitmaterial |
 | [Dokumentation/Datenformate.md](Dokumentation/Datenformate.md) | Entschlüsselte Dateiformate, Kacheltabellen |
+| [Dokumentation/Bedienung.md](Dokumentation/Bedienung.md) | Steuerung des Originals, die 20 Befehlssymbole, Charakterwerte |
 | [Dokumentation/Offene-Fragen.md](Dokumentation/Offene-Fragen.md) | Was wir über das Spiel noch herausfinden müssen |
 | [Dokumentation/Werkzeuge.md](Dokumentation/Werkzeuge.md) | Bedienung der Analyse-Werkzeuge |
 
@@ -65,7 +66,21 @@ dürfen ergänzt werden.
 
 **Zwei Quellenarten, unterschiedliches Gewicht:** `Referenzen/C64/` ist das
 Original. `Referenzen/Daten/` und die Grafikordner sind eine spätere Aufbereitung
-und damit eine Interpretation. Bei Widersprüchen gilt das Original.
+für die Webseite und damit eine Interpretation. Bei Widersprüchen gilt das Original.
+
+## Weitere Quellen außerhalb des Projekts
+
+- **<http://nippon-museum.de>** — Thorsten Sommermanns eigene Webseite zum Spiel.
+  Enthält das **Handbuch** (`/story/handbuch`), eine Bildergalerie mit
+  Diskettensektor-Dokumentation und die Weltkarte als Bild. Vieles davon liegt
+  lokal **nicht** vor.
+- **Rüdiger Hoppe** — Mitautor des Spiels und Mitinhaber der Rechte.
+
+## Rechtelage
+
+Markt & Technik hat sämtliche Rechte an die beiden Autoren zurückgegeben. Das
+Projekt ist rechtlich unbedenklich; Commodore-ROMs werden nicht benötigt.
+Einzelheiten in [Projektziele.md](Dokumentation/Projektziele.md).
 
 ## Arbeitsweise
 

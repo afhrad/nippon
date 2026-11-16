@@ -50,14 +50,21 @@ eigenwillig sind:
   (Sprite-Grenzen, Farbbeschränkungen, Zeichensatz), wird übernommen, wenn es das
   Spiel prägt, und fallengelassen, wenn es nur Einschränkung war.
 
-## Rechtliches
+## Rechtliches ✅
 
-Das Spiel erschien 1988 bei **Markt & Technik**. Vor einer Veröffentlichung ist zu
-klären, welche Rechte beim Autor liegen. Für die Neuimplementierung günstig: Es
-werden keine Commodore-ROMs benötigt, und der Programmcode wird neu geschrieben.
-Betroffen sind damit vor allem Titel, Texte, Grafiken und Musik.
+Das Spiel erschien 1988 bei **Markt & Technik**. **Markt & Technik hat sämtliche
+Rechte an Nippon an die Autoren zurückgegeben.** Die Rechte liegen damit bei
+**Thorsten Sommermann und Rüdiger Hoppe**, die das Spiel gemeinsam entwickelt haben.
+(Auskunft TS, Sitzung 1.)
 
-→ Offene Punkte dazu in [Offene-Fragen.md](Offene-Fragen.md).
+Das Projekt steht rechtlich also auf sicherem Boden. Zwei Punkte bleiben praktisch
+zu beachten:
+
+- Die Rechte liegen bei **beiden** Autoren. Entscheidungen über eine
+  Veröffentlichung betreffen daher auch Rüdiger Hoppe.
+- Es werden **keine Commodore-ROMs** benötigt, weil nicht emuliert wird
+  ([E-001](Entscheidungen.md)). Damit entfällt die einzige Rechtsfrage, die nicht
+  die Autoren selbst betrifft.
 
 ## Grobe Reihenfolge
 

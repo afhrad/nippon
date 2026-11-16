@@ -9,8 +9,8 @@ und werden hier gestrichen — nicht hier beantwortet. So bleibt diese Liste kur
 die Analyse vollständig.
 
 **Quellenarten:** `QT` C64-Quelltext · `DAT` Originaldaten · `AUF` aufbereitete
-Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `TS` Nur Thorsten weiß es ·
-`EXT` Handbuch, Zeitschriften, Internet
+Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
+`TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
 Stand: Sitzung 1, 2026-11-16
 
@@ -35,8 +35,13 @@ am Assembler vorbei.
 | A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
 | A10 | Wie endet das Spiel? Siegbedingung, Rolle der neun Artefakte? | QT `GAMEEND`; `loesung.xml` |
 | A11 | Wie funktionieren Schiff und Reittier? | QT `LEAVESHIP`, ED `ship/steed` |
-| A12 | Wie wirkt die Gesprächshaltung (bestechen / freundlich / normal / fromm)? Welche gibt es insgesamt, und was entscheidet über Erfolg? | QT; Werte in `towns.xml` |
+| A12 | Die sieben Tonfälle sind bekannt — aber **was entscheidet über Erfolg**? Wie wirken die Werte hinter `answertype` (z. B. `freundlich:2`)? | QT; Werte in `towns.xml` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
+| A14 | Das Handbuch deutet an, dass jemand „beim Tragen helfen" kann. Gibt es **Begleiter oder Lasttiere**? | QT, TS |
+| A15 | Das Statusfeld zeigt STR, BEW, GES, TRE. Die Webseite nennt als Rätselbelohnung aber **Stärke, Geschick, Magie, Gesundheit**. Gibt es verborgene Werte, insbesondere einen Magiewert? | QT, WEB |
+| A16 | Ab welchem **Alter** stirbt die Figur, und wie schnell altert sie? | QT |
+| A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
+| A18 | Wie schnell nutzen sich Waffen und Rüstungen ab? | QT |
 
 ## B — Datenformate
 
@@ -56,6 +61,7 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | B16 | Was bedeuten die **oberen 2 Bit** jedes Kartenfeldes? Sie sind bei rund 72 % der Felder gesetzt — vermutlich Begehbarkeit, Animation oder Schatten. | QT `ICONS.asm`, DAT |
 | B17 | Warum **39** Städte auf den Disketten, aber **40** Einträge in `towns.xml`? | DAT vs. AUF |
 | B18 | In welchem Koordinatensystem stehen die Teleporter-Positionen in `teleporter.xml`? Werte bis 642 passen nicht zu 320 × 512. | AUF, DAT `Editor1b/citypos` |
+| B19 | Die Webseite zeigt unter `/gallery` eine **Diskettensektor-Dokumentation**. Sie dürfte Frage B14 direkt beantworten. | WEB |
 
 ## C — Inhalt und Geschichte
 
@@ -72,24 +78,32 @@ Abgleich mit dem Original.
 
 ## D — Bedienung und Modernisierung
 
+Die Bedienung des Originals ist weitgehend geklärt → [Bedienung.md](Bedienung.md).
+Offen ist:
+
 | # | Frage | Entscheidung durch |
 |---|---|---|
-| D1 | Vollständige Tastenbelegung des Originals. Die 20 Symbole in `Referenzen/sprites/` sind die Befehlsliste — welche Taste gehört zu welchem Befehl? | QT + AUF |
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
 | D3 | Welche Auflösung und welches Seitenverhältnis als Zielbild? | gemeinsam |
 | D4 | Pixelgenaue Darstellung oder geglättet? | TS |
 | D5 | Originalgrafik übernehmen oder neu zeichnen? Die PNG-Kacheln liegen vor. | TS |
+| D6 | Was tun die **sieben im Handbuch nicht beschriebenen Symbole**: Spruch lernen, Zaubern, Schwimmen, Teleport, Infravision, Zeit, Verstecken? | QT |
+| D7 | Soll die Symbolleiste mit drei Fenstern erhalten bleiben oder durch eine vollständige Leiste ersetzt werden? | TS |
 
 ## E — Projektumfeld
 
 | # | Frage | Quelle |
 |---|---|---|
-| E1 | Wer ist **R. Hoppe**? Steht im Startprogramm des Spiels und als Autor der PC-Werkzeuge von 1991. Mitautor? Welche Rechte? | TS |
-| E2 | Woher stammen die aufbereiteten Daten in `Referenzen/Daten`? Wann und wofür entstanden (Webseite)? Gibt es die Seite noch? | TS |
 | E3 | Was bedeutet das „(V2)" im Namen der Bootdiskette? Gibt es eine V1? | TS |
-| E4 | Rechtelage gegenüber Markt & Technik — Vertrag vorhanden? | TS |
 | E5 | Gibt es weitere Disketten, Notizen oder Unterlagen von damals? | TS |
 | E6 | Ist das Spiel in Sammlungen oder Zeitschriftenarchiven dokumentiert? | EXT |
+| E7 | Wie steht **Rüdiger Hoppe** zu dem Vorhaben? Er ist Mitinhaber der Rechte. Soll er einbezogen werden? | TS, RH |
+| E8 | Die Webseite erwähnt eine **Demoversion** und **englische Bildschirmfotos** (Mehrsprachigkeit war geplant, Activision riet ab). Gibt es eine englische Fassung oder Übersetzungen? | TS, WEB |
+
+**Beantwortet in Sitzung 1:** Herkunft der aufbereiteten Daten (Webseite
+nippon-museum.de), Identität von R. Hoppe (Rüdiger Hoppe, Mitautor), Rechtelage
+(von Markt & Technik an die Autoren zurückgegeben). Siehe
+[Originalanalyse.md](Originalanalyse.md) und [Projektziele.md](Projektziele.md).
 
 ---
 
@@ -97,16 +111,16 @@ Abgleich mit dem Original.
 
 Vorschlag für die kommende Sitzung, in dieser Reihenfolge:
 
-1. **E2 und E1** — zwei kurze Fragen an Thorsten. Die Herkunft der aufbereiteten
-   Daten entscheidet darüber, wie sehr wir ihnen trauen dürfen, und das wirkt sich
-   auf fast alle weiteren Schritte aus.
-2. **C2 und C1** — die Originaltexte herauslösen und stichprobenartig gegen
-   `towns.xml` prüfen. Danach wissen wir, ob die aufbereiteten Daten als Quelle
-   taugen.
-3. **A1 bis A3** — Charakterwerte und Kampf aus `NIPPON.asm` rekonstruieren. Das ist
-   der eigentliche Kern und der Teil, den nur der Assembler beantwortet.
-4. **D1** — die Befehlsliste aus den 20 Symbolen und dem Quelltext zusammenstellen,
-   als Ausgangspunkt für die Modernisierung.
+1. **Handbuch sichern.** Es liegt nur auf der Webseite, nicht in `Referenzen/`.
+   Es ist die beste Einzelquelle zum Spiel und sollte als Datei ins Projekt — am
+   besten von Thorsten direkt aus seinen Unterlagen.
+2. **A1 bis A3** — Charakterwerte, Kampf und Aufstieg aus `NIPPON.asm`
+   rekonstruieren. Das ist der eigentliche Kern und der Teil, den nur der Assembler
+   beantwortet. Das Handbuch nennt die Größen, aber keine Formeln.
+3. **D6** — die sieben unbeschriebenen Symbole klären. Dabei fällt vermutlich auch
+   A15 ab (gibt es einen Magiewert?).
+4. **C2 und C1** — die Originaltexte herauslösen und stichprobenartig gegen
+   `towns.xml` prüfen, um die Verlässlichkeit der Aufbereitung zu belegen.
 
 Die mit `TS` gekennzeichneten Fragen können nur Thorsten beantworten — am besten
 nach und nach, wenn sie im Zusammenhang auftauchen.
