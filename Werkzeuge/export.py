@@ -113,19 +113,47 @@ def kachelbild():
     return zeilen, breite, hoehe
 
 
-def spritebild(datei, farbe=(255, 255, 255, 255)):
+# Multicolor-Sprites: zwei Bit je Punkt, dafür doppelte Breite.
+#   00 durchsichtig · 01 = $D025 · 10 = eigene Farbe · 11 = $D026
+# Auf der Karte gilt MCA = 10 (hellrot) und MCB = 0 (schwarz),
+# gesetzt in INIT (NIPPON.asm). Alle acht Sprites sind multicolor
+# (V+28 = 255 im Rasterinterrupt).
+SPRITE_MCA = 10
+SPRITE_MCB = 0
+
+
+def spritebild(datei, einfarbig=False, farbe=(255, 255, 255, 255)):
+    """Liefert zwei Ebenen: feste Farben und die Maske der eigenen Farbe."""
     d = lies(os.path.join(REF, "Editor1b", datei))
     anzahl = len(d) // 64
     breite, hoehe = anzahl * 24, 21
-    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    fest = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    eigen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    mca = BGI_ZU_RGB(SPRITE_MCA)
+    mcb = BGI_ZU_RGB(SPRITE_MCB)
+
     for n in range(anzahl):
         for y in range(21):
-            for b in range(3):
-                byte = d[n * 64 + y * 3 + b]
-                for x in range(8):
-                    if byte >> (7 - x) & 1:
-                        zeilen[y][n * 24 + b * 8 + x] = farbe
-    return zeilen, breite, hoehe, anzahl
+            wort = (d[n * 64 + y * 3] << 16 | d[n * 64 + y * 3 + 1] << 8
+                    | d[n * 64 + y * 3 + 2])
+            if einfarbig:
+                for x in range(24):
+                    if wort >> (23 - x) & 1:
+                        fest[y][n * 24 + x] = farbe
+                continue
+            for paar in range(12):
+                wert = wort >> (22 - paar * 2) & 3
+                if wert == 0:
+                    continue
+                ziel, f = (eigen, farbe) if wert == 2 else (
+                    fest, mca if wert == 1 else mcb)
+                for h in range(2):
+                    ziel[y][n * 24 + paar * 2 + h] = f
+    return fest, eigen, breite, hoehe, anzahl
+
+
+def BGI_ZU_RGB(nr):
+    return C64[nr] + (255,)
 
 
 STADT_KANTE = 64
@@ -188,20 +216,26 @@ def kachelbild_aus(zeichensatz, tabelle):
 
 
 def gestaltbild():
-    """Alle 128 Sprite-Lagen aus enemy 1 bis 4, weiß; eingefärbt wird im Spiel."""
-    d = b"".join(lies(os.path.join(REF, n)) for n in
-                 (os.path.join("Editor1b", f) for f in GESTALT_DATEIEN))
-    anzahl = len(d) // 64
+    """Alle 128 Sprite-Lagen aus enemy 1 bis 4, als Multicolor-Doppelebene."""
+    roh = b"".join(lies(os.path.join(REF, "Editor1b", f)) for f in GESTALT_DATEIEN)
+    anzahl = len(roh) // 64
     breite, hoehe = anzahl * 24, 21
-    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    fest = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    eigen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    mca, mcb = BGI_ZU_RGB(SPRITE_MCA), BGI_ZU_RGB(SPRITE_MCB)
     for n in range(anzahl):
         for y in range(21):
-            for b in range(3):
-                byte = d[n * 64 + y * 3 + b]
-                for x in range(8):
-                    if byte >> (7 - x) & 1:
-                        zeilen[y][n * 24 + b * 8 + x] = (255, 255, 255, 255)
-    return zeilen, breite, hoehe, anzahl
+            wort = (roh[n * 64 + y * 3] << 16 | roh[n * 64 + y * 3 + 1] << 8
+                    | roh[n * 64 + y * 3 + 2])
+            for paar in range(12):
+                wert = wort >> (22 - paar * 2) & 3
+                if wert == 0:
+                    continue
+                ziel, f = (eigen, (255, 255, 255, 255)) if wert == 2 else (
+                    fest, mca if wert == 1 else mcb)
+                for h in range(2):
+                    ziel[y][n * 24 + paar * 2 + h] = f
+    return fest, eigen, breite, hoehe, anzahl
 
 
 WAFFEN = ["Tanto", "Kama", "Shuriken", "Bo-Stab", "Nunchaku", "Katana", "Han-Kyu",
@@ -381,17 +415,20 @@ if __name__ == "__main__":
     png(os.path.join(ZIEL, "kacheln.png"), b, h, zeilen)
     print(f"kacheln.png     {b} × {h}")
 
-    zeilen, b, h, anzahl = spritebild("man spr")
-    png(os.path.join(ZIEL, "figur.png"), b, h, zeilen)
-    print(f"figur.png       {b} × {h}  ({anzahl} Sprites)")
+    fest, eigen, b, h, anzahl = spritebild("man spr")
+    png(os.path.join(ZIEL, "figur.png"), b, h, fest)
+    png(os.path.join(ZIEL, "figur-eigen.png"), b, h, eigen)
+    print(f"figur.png       {b} × {h}  ({anzahl} Sprites, multicolor)")
 
-    zeilen, b, h, anzahl = spritebild("icons", (190, 190, 210, 255))
-    png(os.path.join(ZIEL, "symbole.png"), b, h, zeilen)
+    fest, _, b, h, anzahl = spritebild("icons", einfarbig=True,
+                                       farbe=(190, 190, 210, 255))
+    png(os.path.join(ZIEL, "symbole.png"), b, h, fest)
     print(f"symbole.png     {b} × {h}  ({anzahl} Symbole)")
 
-    zeilen, b, h, anzahl = gestaltbild()
-    png(os.path.join(ZIEL, "gestalten.png"), b, h, zeilen)
-    print(f"gestalten.png   {b} × {h}  ({anzahl} Lagen)")
+    fest, eigen, b, h, anzahl = gestaltbild()
+    png(os.path.join(ZIEL, "gestalten.png"), b, h, fest)
+    png(os.path.join(ZIEL, "gestalten-eigen.png"), b, h, eigen)
+    print(f"gestalten.png   {b} × {h}  ({anzahl} Lagen, multicolor)")
 
     zeilen, b, h = kachelbild_aus("zs 2", STADT_KACHELN)
     png(os.path.join(ZIEL, "stadtkacheln.png"), b, h, zeilen)
@@ -430,6 +467,8 @@ if __name__ == "__main__":
             "bitUnpassierbar": 64,
             "bitVerdeckend": 128,
             "symbole": SYMBOLNAMEN,
+            # ARMCOLDTB aus PROCS.asm: Farbe der Spielfigur je Rüstung
+            "figurfarben": [list(C64[f]) for f in (11, 9, 2, 12, 11, 9, 2, 12, 10)],
             # Startwerte aus Editor1a/chardat.beginner, siehe Zustaende.md
             "start": {"spalte": 121, "zeile": 135,
                       "str": 8, "bew": 5, "ges": 9, "tre": 8, "wit": 0,

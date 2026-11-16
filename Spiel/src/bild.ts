@@ -19,6 +19,8 @@ export interface Szene {
   held: Charakter;
   personen: readonly Person[];
   gegner: readonly Gegner[];
+  /** Farbe der Spielfigur, abhängig von der Rüstung (ARMCOLDTB). */
+  figurfarbe: string;
   gewaehlt: number;
   meldung: string;
   /** Mehrzeilige Einblendung über dem Bild, etwa ein Gespräch. */
@@ -41,8 +43,10 @@ export class Anzeige {
   constructor(
     private readonly leinwand: HTMLCanvasElement,
     private readonly figur: HTMLImageElement,
+    private readonly figurEigen: HTMLImageElement,
     private readonly symbole: HTMLImageElement,
     private readonly gestalten: HTMLImageElement,
+    private readonly gestaltenEigen: HTMLImageElement,
     private readonly staedte: Staedte,
     private readonly kampf: Kampfdaten,
   ) {
@@ -75,7 +79,7 @@ export class Anzeige {
     this.zeichneKarte(s);
     this.zeichnePersonen(s);
     this.zeichneGegner(s);
-    this.zeichneFigur(s.held);
+    this.zeichneFigur(s.held, s.figurfarbe);
     this.zeichneStatus(s.held, s.meldung,
       (this.kampf.waffen[s.held.waffe]?.name ?? "?").toUpperCase());
     this.zeichneSymbolleiste(s.gewaehlt);
@@ -135,9 +139,17 @@ export class Anzeige {
     }
   }
 
-  /** Sprites liegen weiß vor; Farbe kommt aus der Gegnertabelle (ECOL). */
-  private gestaltMitFarbe(lage: number, farbe: string): HTMLCanvasElement {
-    const schluessel = `${lage}|${farbe}`;
+  /**
+   * Multicolor-Sprite zusammensetzen.
+   *
+   * Die festen Anteile ($D025 und $D026) sind schon eingefärbt; die Maske der
+   * eigenen Farbe wird mit dem Wert aus `ECOL` beziehungsweise `ARMCOLDTB`
+   * getönt. Siehe Dokumentation/Datenformate.md.
+   */
+  private spriteMitFarbe(
+    blatt: HTMLImageElement, maske: HTMLImageElement, lage: number, farbe: string,
+  ): HTMLCanvasElement {
+    const schluessel = `${blatt.src}|${lage}|${farbe}`;
     const fertig = this.eingefaerbt.get(schluessel);
     if (fertig) return fertig;
 
@@ -147,23 +159,28 @@ export class Anzeige {
     const c = flaeche.getContext("2d");
     if (c) {
       c.imageSmoothingEnabled = false;
-      c.drawImage(this.gestalten, lage * SPRITE_BREITE, 0,
-        SPRITE_BREITE, SPRITE_HOEHE, 0, 0, SPRITE_BREITE, SPRITE_HOEHE);
+      c.drawImage(maske, lage * SPRITE_BREITE, 0, SPRITE_BREITE, SPRITE_HOEHE,
+        0, 0, SPRITE_BREITE, SPRITE_HOEHE);
       c.globalCompositeOperation = "source-in";
       c.fillStyle = farbe;
       c.fillRect(0, 0, SPRITE_BREITE, SPRITE_HOEHE);
+      c.globalCompositeOperation = "source-over";
+      c.drawImage(blatt, lage * SPRITE_BREITE, 0, SPRITE_BREITE, SPRITE_HOEHE,
+        0, 0, SPRITE_BREITE, SPRITE_HOEHE);
     }
     this.eingefaerbt.set(schluessel, flaeche);
     return flaeche;
   }
 
-  private zeichneFigur(held: Charakter): void {
-    this.ctx.drawImage(
-      this.figur, FIGUR_LAGE[held.blick] * SPRITE_BREITE, 0,
-      SPRITE_BREITE, SPRITE_HOEHE,
-      FIGUR_SPALTE * KACHEL - 4, FIGUR_ZEILE * KACHEL - 3,
-      SPRITE_BREITE, SPRITE_HOEHE,
+  private gestaltMitFarbe(lage: number, farbe: string): HTMLCanvasElement {
+    return this.spriteMitFarbe(this.gestalten, this.gestaltenEigen, lage, farbe);
+  }
+
+  private zeichneFigur(held: Charakter, farbe: string): void {
+    const bild = this.spriteMitFarbe(
+      this.figur, this.figurEigen, FIGUR_LAGE[held.blick], farbe,
     );
+    this.ctx.drawImage(bild, FIGUR_SPALTE * KACHEL - 4, FIGUR_ZEILE * KACHEL - 3);
   }
 
   private zeichneStatus(held: Charakter, meldung: string, waffenname: string): void {

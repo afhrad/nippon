@@ -34,7 +34,7 @@ async function start(): Promise<void> {
   if (!leinwand) throw new Error("Zeichenfläche fehlt");
 
   const [weltdaten, weltbytes, kampfdaten, staedte, kacheln, stadtkacheln,
-    figur, symbole, gestalten] =
+    figur, figurEigen, symbole, gestalten, gestaltenEigen] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
@@ -43,15 +43,18 @@ async function start(): Promise<void> {
       bildLaden("daten/kacheln.png"),
       bildLaden("daten/stadtkacheln.png"),
       bildLaden("daten/figur.png"),
+      bildLaden("daten/figur-eigen.png"),
       bildLaden("daten/symbole.png"),
       bildLaden("daten/gestalten.png"),
+      bildLaden("daten/gestalten-eigen.png"),
     ]);
 
   const weltkarte = new Bytekarte(
     new Uint8Array(weltbytes), weltdaten.breite, weltdaten.hoehe,
     weltdaten.kacheln.map((k) => k.name),
   );
-  const anzeige = new Anzeige(leinwand, figur, symbole, gestalten, staedte, kampfdaten);
+  const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
+    gestalten, gestaltenEigen, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
   const gegnerwelt = new Gegnerwelt(kampfdaten, zufall);
 
@@ -285,6 +288,7 @@ async function start(): Promise<void> {
       karte: karte(),
       kacheln: ort.art === "welt" ? kacheln : stadtkacheln,
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
+      figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
     };
     if (einblendung.art === "tonwahl") {
       szene.einblendung = {
@@ -298,6 +302,10 @@ async function start(): Promise<void> {
     requestAnimationFrame(bild);
   }
   requestAnimationFrame(bild);
+}
+
+function farbeAus(f: readonly number[] | undefined): string {
+  return f ? `rgb(${f[0]},${f[1]},${f[2]})` : "rgb(255,255,255)";
 }
 
 start().catch((fehler: unknown) => {

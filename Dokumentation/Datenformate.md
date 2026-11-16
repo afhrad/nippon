@@ -282,6 +282,38 @@ Beides liegt im **C64-Standardformat** vor, ohne Eigenheiten.
 | Zeichensatz | 8 × 8 Punkte, 8 Bytes je Zeichen | 2.048 Bytes = 256 Zeichen |
 | Sprite | 24 × 21 Punkte, 63 Bytes + 1 Byte Rest | 64 Bytes je Sprite |
 
+### Die Sprites sind mehrfarbig ✅
+
+Im Rasterinterrupt steht `LDA #255 / STA V+28` — das ist `$D01C`, und damit sind
+**alle acht Sprites im Mehrfarbenmodus**. Je zwei Bit bilden einen Punkt, der
+doppelt so breit ist; ein Sprite hat also 12 Punkte in der Breite bei
+unveränderten 24 Bildpunkten.
+
+| Bitpaar | Farbe | Quelle |
+|---|---|---|
+| `00` | durchsichtig | — |
+| `01` | gemeinsame Farbe 1 | `$D025`, im Spiel `MCA` |
+| `10` | **eigene Farbe des Sprites** | `$D027`+n |
+| `11` | gemeinsame Farbe 2 | `$D026`, im Spiel `MCB` |
+
+Auf der Karte gilt `MCA = 10` (hellrot) und `MCB = 0` (schwarz), gesetzt in
+`INIT` (`NIPPON.asm`). Die eigene Farbe stammt bei Gegnern und Stadtpersonen aus
+`ECOL`, bei der Spielfigur aus **`ARMCOLDTB`** in `PROCS.asm`:
+
+```
+ARMCOLDTB  DAT 11,9,2,12,11,9,2,12,10
+```
+
+Das sind die Farben je Rüstung — womit die Angabe des Handbuchs belegt ist, die
+Farbe der Spielfigur richte sich nach der Rüstung.
+
+Beim Zaubern der Infravision werden `MCA = 0` und `MCB = 2` gesetzt und alle
+eigenen Farben auf 0 — daher die veränderte Darstellung (`ICON13`).
+
+⚠️ Wer die Sprites als einfarbige Bitmuster zeichnet, erhält gestreifte
+Zerrbilder statt Figuren. Das ist mir in Sitzung 11 passiert; Thorsten hat darauf
+hingewiesen, korrigiert in Sitzung 13.
+
 Bestände auf `EDITOR1B`:
 
 | Datei | Inhalt |

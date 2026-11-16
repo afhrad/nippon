@@ -29,6 +29,7 @@ export interface Weltdaten {
   kachelPunkte: number;
   kacheln: { nr: number; name: string }[];
   symbole: string[];
+  figurfarben: [number, number, number][];
   start: {
     spalte: number; zeile: number;
     str: number; bew: number; ges: number; tre: number; wit: number;

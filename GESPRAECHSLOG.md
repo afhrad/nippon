@@ -1188,3 +1188,72 @@ Die Trefferpunkte des Spielers werden noch nicht angezeigt, wenn sie sich änder
 — die Statuszeile zeigt `TRE`, aber der Bruchteil bleibt unsichtbar. Das ist
 originalgetreu, fühlt sich aber beim Spielen womöglich unklar an. Außerdem fehlen
 die Geschosse: Fernwaffen schlagen derzeit wie Nahwaffen zu.
+
+---
+
+## Sitzung 13 — 2026-11-16
+
+### Hinweis von TS
+
+**TS:** „die sprites sehen noch nicht echt aus. wir hatten sie meines erachtens
+als multicolor sprites definiert. wo die farben definiert waren, weiss ich nicht"
+
+### Der Hinweis war richtig
+
+Im Rasterinterrupt steht `LDA #255 / STA V+28` — das ist `$D01C`, und damit sind
+**alle acht Sprites mehrfarbig**. Je zwei Bit bilden einen doppelt breiten Punkt
+mit vier möglichen Zuständen: durchsichtig, zwei gemeinsame Farben und die
+eigene Farbe des Sprites.
+
+Ich hatte die Sprites als einfarbige Bitmuster gezeichnet. Dabei kommt gestreifter
+Unsinn heraus statt einer Figur — was Thorsten sofort gesehen hat und ich nicht.
+Dass mir die Gestalten in Sitzung 11 „erkennbar" vorkamen, war Wunschdenken: Ich
+hatte eine Erwartung an das Bild und habe sie hineingelesen.
+
+### Wo die Farben stehen
+
+Die beiden gemeinsamen Farben werden im Interrupt aus `MCA` und `MCB` nach
+`$D025` und `$D026` geschrieben. Gesetzt werden sie in `INIT`:
+
+```
+MCA = 10   (hellrot)
+MCB = 0    (schwarz)
+```
+
+Die eigene Farbe je Sprite kommt bei Gegnern und Stadtpersonen aus `ECOL` — der
+Tabelle, die ich schon für den Kampf ausgelesen hatte. Für die Spielfigur fand
+sich eine eigene Tabelle in `PROCS.asm`:
+
+```
+ARMCOLDTB  DAT 11,9,2,12,11,9,2,12,10
+```
+
+Neun Werte für neun Rüstungen. Damit ist nebenbei die Angabe des Handbuchs
+belegt, die Farbe der Spielfigur richte sich nach der Rüstung — was ich in
+Sitzung 2 noch als bloße Behauptung notiert hatte.
+
+Und noch eine Sache fiel dabei ab: Beim Zaubern der Infravision setzt `ICON13`
+`MCA = 0` und `MCB = 2` und alle eigenen Farben auf null. Deshalb sieht die Welt
+unter Infravision anders aus.
+
+### Umsetzung
+
+Der Export liefert jetzt zwei Ebenen je Sprite-Blatt: eine mit den fest
+eingefärbten Anteilen und eine Maske für die eigene Farbe. Das Spiel tönt die
+Maske und legt die feste Ebene darüber. Das Ergebnis wird je Kombination aus
+Gestalt und Farbe einmal berechnet und behalten.
+
+Aus den gestreiften Mustern sind damit Fledermäuse, Spinnen, Oger und Schlangen
+geworden, und die Spielfigur ist eine Figur.
+
+### Was ich daraus mitnehme
+
+Ich hätte das selbst prüfen können — `V+28` steht sichtbar im Interrupt, den ich
+in Sitzung 7 für `SPRSHADE` schon gelesen hatte. Dass ich es übersehen habe,
+liegt daran, dass ich beim Export nicht gefragt habe, in welchem Modus die
+Sprites laufen, sondern das C64-Standardformat angenommen habe.
+
+Für den Rest des Projekts: Bei jedem Grafikformat zuerst den Darstellungsmodus
+im Quelltext nachsehen, nicht den Standard annehmen. Dasselbe steht noch für die
+Zeichensätze aus — ob die Karte im Mehrfarbenmodus läuft, habe ich bisher nicht
+geprüft.
