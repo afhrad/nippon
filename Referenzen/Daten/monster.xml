@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="ISO-8859-15" ?>
+<page>
+ <content title="Monster in Nippons Städten">
+  <leftpage>
+    <monsters>
+      <monster name="Fledermaus">
+        <image src="images/townsprites/00flederfront1.gif"/>
+        <text name="FLAP-FLAP"/>
+      </monster>
+    
+      <monster name="Spinne">
+        <image src="images/townsprites/01spiderfront1.gif"/>
+        <text name="..."/>
+      </monster>
+    
+      <monster name="Oger">
+        <image src="images/townsprites/02ogerfront1.gif"/>
+        <text name="WEG DA! ICH BIN EIN GROSSER OGER !"/>
+      </monster>
+    
+      <monster name="Viper">
+        <image src="images/townsprites/03viperfront1.gif"/>
+        <text name="SSSSS!"/>
+      </monster>
+    
+      <monster name="Kopf">
+        <image src="images/townsprites/04headfront1.gif"/>
+        <text name="WO IST MEIN KÖRPER ?"/>
+      </monster>
+    
+      <monster name="Uba">
+        <image src="images/townsprites/05ubafront1.gif"/>
+        <text name="UBI-SAHIB-WOO-DOO !!"/>
+      </monster>
+    
+      <monster name="Behemoth">
+        <image src="images/townsprites/06behemothfront1.gif"/>
+        <text name="GRMMBL ! ROOARR !"/>
+      </monster>
+    
+      <monster name="Magman">
+        <image src="images/townsprites/07magmanfront1.gif"/>
+        <text name="VERDAMMT KALT HIER !"/>
+      </monster>
+    
+      <monster name="Etwas">
+        <image src="images/townsprites/08tengufront1.gif"/>
+        <text name="..."/>
+      </monster>
+    
+      <monster name="Philosoph">
+        <image src="images/townsprites/09philosophfront1.gif"/>
+        <text name="ES GIBT EINEN SINN DES LEBENS !"/>
+      </monster>
+    
+      <monster name="Wache">
+        <image src="images/townsprites/10wachefront1.gif"/>
+        <text name="ZEIGT EURE PAPIERE !"/>
+      </monster>
+    
+      <monster name="Geisha">
+        <image src="images/townsprites/11geishafront1.gif"/>
+        <text name="WOLLEN WIR DIE NACHT ZUSAMMEN VERBRINGEN ?"/>
+      </monster>
+    
+      <monster name="Bushi">
+        <image src="images/townsprites/12bushifront1.gif"/>
+        <text name="ICH BIN EIN GROSSER SAMURAI,AUS DEM WEG !"/>
+      </monster>
+    
+      <monster name="Ninja">
+        <image src="images/townsprites/13ninjafront1.gif"/>
+        <text name="SOLL ICH FÜR EUCH JEMANDEN TÖTEN ?"/>
+      </monster>
+    
+      <monster name="Priester">
+        <image src="images/townsprites/14priesterfront1.gif"/>
+        <text name="BEREUE DEINE SÜNDEN, MEIN SOHN !"/>
+      </monster>
+    
+      <monster name="Händler">
+        <image src="images/townsprites/15haendlerfront1.gif"/>
+        <text name="ICH BIN GESCHÄFTLICH UNTERWEGS."/>
+      </monster>
+    
+      <monster name="Vampir">
+        <image src="images/townsprites/16vampirfront1.gif"/>
+        <text name="..."/>
+      </monster>
+    
+      <monster name="W.Spinne">
+        <image src="images/townsprites/17wspiderfront1.gif"/>
+        <text name="..."/>
+      </monster>
+    
+      <monster name="Riese">
+        <image src="images/townsprites/18riesefront1.gif"/>
+        <text name="RIESEN HABEN RIESIGE MUSKELN !!!"/>
+      </monster>
+    
+      <monster name="Schlange">
+        <image src="images/townsprites/19schlangefront1.gif"/>
+        <text name="SSSSSSSS!"/>
+      </monster>
+    
+      <monster name="Kopf">
+        <image src="images/townsprites/20kopffront1.gif"/>
+        <text name="WO IST MEIN KÖRPER ?"/>
+      </monster>
+    
+      <monster name="Shikome">
+        <image src="images/townsprites/21shikomefront1.gif"/>
+        <text name="SEID BLOSS VORSICHTIG! ICH BIN BÖSE!"/>
+      </monster>
+    
+      <monster name="Behemoth">
+        <image src="images/townsprites/22behemothfront1.gif"/>
+        <text name="BUH ! HEHEHE !"/>
+      </monster>
+    
+      <monster name="Fliegende Augen">
+        <image src="images/townsprites/23flyeyesfront1.gif"/>
+        <text name="HABT IHR MEINE KONTAKTLINSEN GESEHEN ?"/>
+      </monster>
+    
+      <monster name="Buddha">
+        <image src="images/townsprites/24buddhafront1.gif"/>
+        <text name="..."/>
+      </monster>
+    
+      <monster name="Shugenja">
+        <image src="images/townsprites/25shugenjafront1.gif"/>
+        <text name="ICH WERDE EUCH ETWAS VORZAUBERN !"/>
+      </monster>
+    
+      <monster name="Wache">
+        <image src="images/townsprites/26wachefront1.gif"/>
+        <text name="ZEIGT EURE PAPIERE !"/>
+      </monster>
+    
+      <monster name="Frau">
+        <image src="images/townsprites/27fraufront1.gif"/>
+        <text name="BESUCHT MICH DOCH HEUTE ABEND !"/>
+      </monster>
+    
+      <monster name="Pilger">
+        <image src="images/townsprites/28pilgerfront1.gif"/>
+        <text name="ICH BIN AUF PILGERFAHRT."/>
+      </monster>
+    
+      <monster name="Mörder">
+        <image src="images/townsprites/29moerderfront1.gif"/>
+        <text name="AUS DEM WEG. ICH BIN BEI DER ARBEIT."/>
+      </monster>
+    
+      <monster name="Mönch">
+        <image src="images/townsprites/30moenchfront1.gif"/>
+        <text name="MÖGE BUDDHA,DER HERR DICH BESCHÜTZEN !"/>
+      </monster>
+    
+      <monster name="Bauer">
+        <image src="images/townsprites/31bauerfront1.gif"/>
+        <text name="SPRECHT NICHT MIT MIR! ICH BIN NUR BAUER !"/>
+      </monster>
+    </monsters>
+  </leftpage>
+  <rightpage>
+    <li1>Monster</li1>
+    <pfl>
+      Eins der schwierigsten Probleme bei der Spieleprogrammierung ist die Ausgewogenheit zwischen
+      Gegnern und Spielfigur. Man muss die Gegner so dimensionieren, dass der Spieler zu jeder Zeit gefordert ist. 
+      Zu stark sollten die Feinde auch nicht sein. Wir haben uns bemüht, den goldenen Mittelweg zu finden.
+      <br/><br/>
+      Man konnte auf der Landkarte diverse Kreaturen finden. Viele haben sich solange friedlich verhalten, bis sie selber vom 
+      Spieler angegriffen wurden. Einige Monster erschienen nur des Nachts, andere konnten sich nur auf bestimmtem Terrain bewegen.
+      <br/><br/>
+      Alle Bewegungsdaten und Monsterwerte muss ich noch raussuchen. Auf der linken Seite sind primär alle Stadtmonster aufgelistet. In der Stadt
+      konnte man nicht kämpfen. Das Symbol für Kampf blieb ausgeschaltet.
+    </pfl>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+  </rightpage>
+ </content>
+</page>
+
+

@@ -1,0 +1,42 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/DatCity2
+0 "xx              " 01 2a
+17   "akuji"            prg 
+17   "takedo"           prg 
+17   "ukosa"            prg 
+17   "tokoro chian"     prg 
+17   "watashibune"      prg 
+17   "hayagake-do"      prg 
+17   "fujokawa"         prg 
+17   "ochi-na"          prg 
+17   "kokuso-do"        prg 
+17   "namazaki"         prg 
+17   "ubamachi"         prg 
+17   "samusa-toshi"     prg 
+17   "fuko-mura"        prg 
+17   "yugure"           prg 
+17   "tsusho-jo"        prg 
+17   "hayashi-tori"     prg 
+17   "yamabito"         prg 
+17   "sawa-byoki"       prg 
+17   "mawari-michi"     prg 
+17   "funatabi"         prg 
+17   "teijnashi"        prg 
+17   "maho-tori"        prg 
+17   "chuibukai"        prg 
+17   "shin-en"          prg 
+17   "minami-kado"      prg 
+17   "yogan-haikyo"     prg 
+17   "mizu-do"          prg 
+17   "nikkoyoku"        prg 
+17   "hinode-tori"      prg 
+17   "janguru"          prg 
+17   "kami-no-mura"     prg 
+17   "taiyo-hoka"       prg 
+17   "atsamui"          prg 
+17   "arfni-do"         prg 
+17   "atatakami"        prg 
+17   "kokoro-hi"        prg 
+17   "hi-do"            prg 
+17   "mokuteki"         prg 
+17   "kokoro-kazan"     prg 
+1 blocks free.

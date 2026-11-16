@@ -1,0 +1,133 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;wspr-eddi ==0801==
+   10 eob32768:init0:ba=32768:print"{clr}":f$="wsprite-tracker"
+   15 gosub20000
+   20 print"{clr}":center0,"wechselsprite tracker"
+   30 at1,2,"lfd:    ";lf:at0,3,"---------------------------------------"
+   40 at1,4,"name: ";na$(lf):at20,4,"sex:";sx(lf):at30,4,"art.:";ar(lf)
+   50 at1,6,"waffe  :";wa(lf)
+   55 at18,6,"srate:";sr(lf)
+   60 at1,8,"to hit :";ht(lf):at20,8,"dam:";da(lf)
+   70 at1,10,"armor  :";ac(lf)
+   80 at1,12,"speed  :";sp(lf):at17,12,"exper.:";ex(lf)
+   90 at1,14,"farbe  :";fa(lf):at14,14,"vor/hint.: ";hi$(lf)
+  100 at1,16,"attack : ";ak$(lf):at14,16,"tag/nacht: ";tn$(lf)
+  105 at31,16,"fly: ";fl$(lf)
+  120 at 1,18,"zeichen:";ze(lf):at15,18,"auf zchn: ";az$(lf)
+  140 at 0,20,"---------------------------------------"
+  150 at1,21,"{rvon}cr{rvof} eingabe      {rvon}t{rvof}racken"
+  155 at1,22,"{rvon}+-{rvof} wahl         {rvon}p{rvof}rog save"
+  160 at1,23,"{rvon}l{rvof}oad            {rvon}s{rvof}ave{home}{rght}";
+  200 menu "pxlts+-"+chr$(13),a$
+  210 ifa$="l"thengosub400:goto20
+  220 ifa$="s"thengosub500:goto20
+  230 ifa$="x"thenend
+  240 ifa$="t"thengosub2000:goto20
+  260 ifa$=chr$(13)thengosub1000:goto200
+  270 ifa$="+"thenlf=lf+1:gosub300:goto20
+  280 ifa$="-"thenlf=lf-1:gosub300:goto20
+  290 ifa$="p"thenopen1,8,15,"s:wspr-eddi":close1:save"wspr-eddi":goto20
+  300 iflf>dthenlf=0
+  310 iflf<0thenlf=d
+  320 return
+  390 :
+  400 rem load
+  405 :
+  410 gosub800:open1,8,2,"wspr.seq/"+a$
+  420 fori=0tod
+  430 take1,na$(i),sx(i),ar(i),wa(i),ht(i),ac(i),sp(i),ex(i)
+  440 take1,fa(i),hi$(i),ak$(i),tn$(i),fl$(i),sr(i),da(i),ze(i),az$(i)
+  450 next:close1:return
+  500 :
+  510 rem save
+  520 :
+  525 gosub800:open1,8,15,"s:wspr.seq/"+a$:close1
+  527 open1,8,2,"wspr.seq/"+a$+",s,w":fori=0tod
+  530 print#1,na$(i)
+  540 print#1,sx(i)
+  550 print#1,ar(i)
+  560 print#1,wa(i)
+  580 print#1,ht(i)
+  590 print#1,ac(i)
+  600 print#1,sp(i)
+  610 print#1,ex(i)
+  620 print#1,fa(i)
+  630 print#1,hi$(i)
+  640 print#1,ak$(i)
+  650 print#1,tn$(i)
+  660 print#1,fl$(i)
+  670 print#1,sr(i)      :rem neu
+  680 print#1,da(i)      :rem neu
+  690 print#1,ze(i)
+  695 print#1,az$(i)
+  697 next:close1:return
+  800 at1,24,"{rvon}e{rvof}nglisch/{rvon}d{rvof}eutsch ? ";:menu"ed",a$
+  810 at1,24,"                      ";:return
+ 1000 fetch7,4,12,na$(lf):ifna$(lf)=""then1000
+ 1010 fetch25,4,1,sx(lf):ifsx(lf)>3then1010
+ 1015 fetch36,4,1,ar(lf):ifar(lf)>2then1015
+ 1020 fetch10,6,2,wa(lf):ifwa(lf)>19then1020
+ 1025 fetch25,6,2,sr(lf):ifsr(lf)>15then1025
+ 1030 fetch10,8,3,ht(lf):ifht(lf)>255then1030
+ 1035 fetch25,8,3,da(lf):ifda(lf)>255then1035
+ 1040 fetch10,10,3,ac(lf):ifac(lf)>255then1040
+ 1050 fetch10,12,1,sp(lf):ifsp(lf)>7then1050
+ 1055 fetch25,12,3,ex(lf):ifex(lf)>255then1055
+ 1060 fetch10,14,2,fa(lf):iffa(lf)>15then1060
+ 1065 fetch25,14,1,hi$(lf),"hv"
+ 1070 fetch10,16,1,ak$(lf),"jn"
+ 1075 fetch25,16,1,tn$(lf),"tn"
+ 1077 fetch36,16,1,fl$(lf),"jn"
+ 1090 fetch10,18,2,ze(lf):ifze(lf)>62then1090
+ 1095 fetch25,18,1,az$(lf),"jn"
+ 1100 print"{home}{rght}";:return
+ 2000 at1,24,"{rvon}s{rvof}tadt / {rvon}l{rvof}and ? ";:menu"sl",a$
+ 2010 at1,24,"                  ";:occupy32768,32768+10*256,0
+ 2020 kk=0:bv=32768:bs=bv+256
+ 2025 fori=0to31
+ 2039 pokebv+0*32+i,wa(kk)
+ 2040 pokebv+1*32+i,ht(kk)
+ 2060 pokebv+2*32+i,ac(kk)
+ 2069 pokebv+3*32+i,ex(kk)
+ 2070 pokebv+4*32+i,da(kk)
+ 2071 a=fa(kk)
+ 2072 ifhi$(kk)="h"thena=aor16
+ 2074 ifak$(kk)="j"thena=aor32
+ 2076 iftn$(kk)="n"thena=aor64
+ 2078 iffl$(kk)="j"thena=aor128
+ 2079 pokebv+5*32+i,a
+ 2089 pokebv+6*32+i,sp(kk)+sr(kk)*16
+ 2100 a=ze(kk)
+ 2102 ifaz$(kk)="j"thena=aor64
+ 2104 a=aor128
+ 2109 pokebv+7*32+i,a
+ 2110 :
+ 2150 a=sx(kk)+ar(kk)*4
+ 2159 pokebv+512-32+i,a
+ 2160 v$=na$(kk):varrambs,v$
+ 2170 bs=bs+len(v$)
+ 2200 kk=kk+1:ifa$="l"then2250
+ 2210 ifkk=8thenkk=32:goto2250
+ 2220 ifkk=24thenkk=36:goto2250
+ 2230 ifkk=36thenkk=12:goto2250
+ 2240 ifkk=40thenkk=28
+ 2250 next
+ 2260 if bs>bv+512-32 then center24,"string zu lang":keyboard:return
+ 2300 ifa$="l"thenme$="land":adrlod32768+512,"enemy 3"
+ 2310 ifa$="s"thenme$="stadt":adrlod32768+512,"enemy 3a"
+ 2320 me$=me$+"diskette einlegen -->"
+ 2330 center24,me$:menu "x ",aa$:ifaa$="x"then return
+ 2340 blwrite 32768,10,34,13
+ 2350 return
+19998 :
+19999 end
+20000 d=39
+20005 dimna$(d),sx(d),ar(d),wa(d),po$(d),ht(d),ac(d),sp(d),ex(d),sr(d),da(d)
+20010 dimfa(d),hi$(d),ak$(d),tn$(d),fl$(d),hl(d),hh(d),ze(d),az$(d)
+20020 tn$="1234567890 "
+20030 t$="abcdefghijklmnopqrstuvwxyz1234567890!#$%&'()+-\@*^:;=,./ <>?[]{SHIFT-*}_"
+21000 return
+22000 hi=int(a/256):lo=a-hi*256:return
+

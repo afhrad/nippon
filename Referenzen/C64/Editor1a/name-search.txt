@@ -1,0 +1,73 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;name search ==0801==
+   10 ifzz=0thenzz=1:load"name.erw",8,1
+   20 sys49152:d=600
+   25 dim a$(d),a(d),tw$(39),b$(15)
+   26 f$="{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}{CBM-@}"
+   27 fori=0to39:readtw$(i):next
+   30 poke53280,0:poke53281,0:poke646,1
+   32 t$=chr$(16):t1$=t$+"15":t2$=t$+"30":t3$=t$+"45":t4$=t$+"60":t5$=t$+"75"
+   33 t6$=t$+"90"
+   50 print"{clr}"
+   60 print"{down}{down}{down} {rvon}l{rvof}aden der namen"
+   80 print"{down} s{rvon}u{rvof}chen der namen"
+   85 print"{down} {rvon}d{rvof}rucken der namen"
+   87 print"{down} l{rvon}i{rvof}ste der namen"
+   90 poke198,0:wait198,1:geta$
+  100 if a$="u"then 300
+  110 if a$="d"then 800
+  120 if a$="l"then 350
+  130 if a$="i"then 900
+  150 goto90
+  300 for tw=0 to 39:gosub400
+  305 fori=0to15:ifb$(i)<>""thena$(c)=b$(i):c=c+1:a(c)=tw:print"{home}"c
+  306 next
+  307 next
+  310 poke198,0:wait198,1:geta$
+  315 open1,8,15,"s:namen":close1
+  320 open1,8,2,"namen,s,w"
+  330 fori=1tod:print#1,a$(i):print#1,a(i):next:close1
+  340 goto 50
+  350 rem ---------
+  360 open1,8,2,"namen":forc=1tod
+  370 take1,a$(c),a(c)
+  372 a$(c)=a$(c)+left$(f$,15-len(a$(c)))
+  373 a$(c)=a$(c)+str$(a(c)):print"{home}"f$;"{home}";c;":";a$(c)
+  380 next c
+  390 close1:quicksrt
+  395 goto 50
+  400 rem ---------------------------
+  410 rem laden der daten
+  420 rem ---------------------------
+  580 a$="q/"+tw$(tw)
+  585 open1,8,2,a$
+  592 take1,a$,a$,a,a,a,a,a$
+  593 fori=0to19:take1,a:next
+  600 fori=0to15
+  610 take1,a,a,a,a,a,b$(i),a,a,a,a,a,a
+  620 next
+  630 close1
+  660 return
+  800 rem ---- print ---
+  810 c=0: open1,4:cmd1:printchr$(27)chr$(64)chr$(27)"a"chr$(5)chr$(27)chr$(15);
+  815 printchr$(27)"s"chr$(1):                forc=1to141
+  817 printleft$(a$(c),15)tw$(val(right$(a$(c),2)))t2$;
+  820 printleft$(a$(c+141),15)tw$(val(right$(a$(c+141),2)))t4$;
+  822 printleft$(a$(c+282),15)tw$(val(right$(a$(c+282),2)))t6$;
+  823 printleft$(a$(c+423),15)tw$(val(right$(a$(c+423),2)))
+  830 next
+  840 print#1:close1
+  850 goto50
+  900 rem------
+  910 fori=1tod:printa$(i):next:goto50
+ 1000 data akuji,takedo,ukosa,tokoro chian,watashibune,hayagake-do,fujokawa
+ 1010 data ochi-na,kokuso-do,namazaki,ubamachi,samusa-toshi,fuko-mura,yugure
+ 1020 data tsusho-jo,hayashi-tori,yamabito,sawa-byoki,mawari-michi,funatabi
+ 1030 rem -------
+ 1040 data teijnashi,maho-tori,chuibukai,shin-en,minami-kado,yogan-haikyo
+ 1050 data mizu-do,nikkoyoku,hinode-tori,janguru,kami-no-mura,taiyo-hoka
+ 1060 data atsamui,arfni-do,atatakami,kokoro-kazan,kokoro-hi,hi-do,mokuteki
+ 1070 data ulti-tori
+

@@ -1,0 +1,624 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;chardat-eddi ==0801==
+   10 eob9*4096:init0:print"{lgrn}"
+   17 :
+   18 ep=7
+   19 :
+   20 dim by(255)   :rem characterdaten
+   21 dim in(63)    :rem fetch puffer
+   22 dim mi(ep,63) :rem fetch minimum
+   23 dim ma(ep,63) :rem fetch maximum
+   24 dim xp(ep,63) :rem fetch spalte
+   25 dim yp(ep,63) :rem fetch zeile
+   26 dim zb(ep,63) :rem zugehoeriges byte
+   27 dim an(ep)    :rem anzahl daten
+   49 :
+   50 ba=9*4096:nr$=" 1234567890"
+   55 ta$="abcdefghijklmnopqrstuvwxyz.*"+nr$
+   60 gosub 32000   :rem daten einlesen
+   70 gosub 35000   :rem var init
+   90 rem -------------------------------
+   91 rem hauptmenu
+   92 rem -------------------------------
+  100 hd$="chardat-eddi":gosub 30000
+  200 box 9,5,30,18
+  210 at 10,6,"<e>ditieren"
+  220 at 10,8,"<l>aden"
+  230 at 10,10,"<s>peichern"
+  240 at 10,12,"<t>racken"
+  250 at 10,14,"<p>rogramm speichern"
+  260 at 10,17,"<x>it"
+  270 at 1,1
+  300 menu"elstpx",hm$,1
+  310 if hm$="e" then gosub 1000
+  320 if hm$="l" then gosub 2000
+  330 if hm$="s" then gosub 3000
+  340 if hm$="t" then gosub 4000
+  350 if hm$="p" then gosub 5000
+  360 if hm$="x" then gosub 6000
+  500 er$="":gosub31000:goto100
+  990 rem ------------------------------
+  991 rem editieren
+  992 rem ------------------------------
+ 1000 hd$="editieren":gosub 30000
+ 1100 box 8,5,30,16
+ 1110 at 9, 6,"<p>ositionen
+ 1120 at 9, 7,"<f>aehigkeit
+ 1130 at 9, 8,"<z>eit"
+ 1140 at 9, 9,"<s>tatus"
+ 1150 at 9,10,"<a>rtefakte/spells"
+ 1160 at 9,11,"<r>aetsel/flueche"
+ 1170 at 9,12,"<w>affen/armors/skill"
+ 1180 at 9,13,"<e>quipment"
+ 1190 at 9,15,"<x>it"
+ 1200 at 1,1
+ 1300 menu "pfzsarwex",em$,1
+ 1310 if em$="p" then gosub 10000
+ 1320 if em$="f" then gosub 11000
+ 1330 if em$="z" then gosub 12000
+ 1340 if em$="s" then gosub 13000
+ 1350 if em$="a" then gosub 14000
+ 1360 if em$="r" then gosub 15000
+ 1370 if em$="w" then gosub 16000
+ 1380 if em$="e" then gosub 17000
+ 1390 if em$="x" then return
+ 1500 er$="":gosub31000:goto1000
+ 1990 rem -----------------------------
+ 1991 rem laden
+ 1992 rem -----------------------------
+ 2000 at1,22,"                                      ":at1,22,"filename:"
+ 2010 fetch 11,22,16,f$,ta$
+ 2020 open1,8,3,f$+",s,r"
+ 2030 fori=0to255:input#1,by(i):next
+ 2040 close1
+ 2050 gosub 35000
+ 2060 return
+ 2990 rem -----------------------------
+ 2991 rem speichern
+ 2992 rem -----------------------------
+ 3000 at1,22,"                                      ":at1,22,"filename:"
+ 3010 fetch 11,22,16,f$,ta$
+ 3020 open1,8,15,"s:"+f$:close1
+ 3030 open1,8,3,f$+",s,w"
+ 3040 fori=0to255:print#1,by(i):next
+ 3050 close1
+ 3060 return
+ 3990 rem -----------------------------
+ 3991 rem tracken
+ 3992 rem -----------------------------
+ 4000 er$="bootdiskette einlegen"
+ 4010 gosub 31000:keyboard
+ 4020 fori=0to255:pokeba+i,by(i):next
+ 4025 :
+ 4030 if by(33)=255 then4040
+ 4032 a=by(32)+by(33)*256:b=by(34)+by(35)*256
+ 4034 pokeba+32,int(a/16):pokeba+33,a-int(a/16)*16
+ 4036 pokeba+34,int(b/16):pokeba+35,b-int(b/16)*16
+ 4040 if by(37)=255 then4060
+ 4042 a=by(36)+by(37)*256:b=by(38)+by(39)*256
+ 4044 pokeba+36,int(a/16):pokeba+37,a-int(a/16)*16
+ 4046 pokeba+38,int(b/16):pokeba+39,b-int(b/16)*16
+ 4055 :
+ 4060 blwrite ba,1,18,17
+ 4070 poke ba,255
+ 4080 blwrite ba,1,18,18
+ 4090 return
+ 4990 rem -----------------------------
+ 4991 rem programm speichern
+ 4992 rem -----------------------------
+ 5000 er$="diskette einlegen"
+ 5010 gosub 31000:keyboard
+ 5020 open1,8,15,"s:chardat-eddi":close1
+ 5030 save"chardat-eddi",8
+ 5040 return
+ 5990 rem -----------------------------
+ 5991 rem exit
+ 5992 rem -----------------------------
+ 6000 er$="daten gesichert ? (j/n)"
+ 6010 gosub 31000
+ 6020 menu "jn",a$
+ 6030 ifa$="n" then return
+ 6040 print"{clr}":end
+ 9990 rem -----------------------------
+ 9991 rem editieren positionen
+ 9992 rem -----------------------------
+10000 hd$="positionen/"+hd$
+10005 gosub30000
+10010 box 0,4,18,14:box 19,4,39,14
+10050 at  1, 5,"mapflag :";by(0)
+10060 at  1, 6,"stadtnr :";by(1)
+10070 at  1, 7,"shape   :";by(12)
+10080 at  1, 9,"xposlo  :";by(2)
+10090 at  1,10,"xposhi  :";by(3)
+10100 at  1,12,"yposlo  :";by(4)
+10110 at  1,13,"yposhi  :";by(5)
+10120 at 20, 5,"shipxlo :";by(32)
+10130 at 20, 6,"shipxhi :";by(33)
+10140 at 20, 7,"shipylo :";by(34)
+10150 at 20, 8,"shipyhi :";by(35)
+10160 at 20,10,"steedxlo:";by(36)
+10170 at 20,11,"steedxhi:";by(37)
+10180 at 20,12,"steedylo:";by(38)
+10190 at 20,13,"steedyhi:";by(39)
+10490 :
+10500 en=0:l=3:gosub 34000:return
+10890 :
+10900 data 0,255,11,5,0   :rem mapflg
+10901 data 0,255,11,6,1   :rem citynr
+10902 data 0,1,11,7,12    :rem shape
+10903 data 0,255,11,9,2   :rem xposlo
+10904 data 0,2,11,10,3    :rem xposhi
+10905 data 0,255,11,12,4  :rem yposlo
+10906 data 0,3,11,13,5    :rem yposhi
+10907 data 0,255,30,5,32  :rem shipxpl
+10908 data 0,1,30,6,33    :rem shipxph
+10909 data 0,255,30,7,34  :rem shipypl
+10910 data 0,1,30,8,35    :rem shipyph
+10911 data 0,255,30,10,36 :rem steexpl
+10912 data 0,1,30,11,37   :rem steexph
+10913 data 0,255,30,12,38 :rem steeypl
+10914 data 0,1,30,13,39   :rem steeyph
+10988 :
+10989 data -1,-1,-1,-1,-1
+10990 rem -----------------------------
+10991 rem editieren faehigkeiten
+10992 rem -----------------------------
+11000 hd$="faehigkeit/"+hd$
+11005 gosub30000
+11010 box 0,4,18,10:box 19,4,39,10
+11020 box 0,11,18,16
+11050 at  1, 5,"momstr  :";by(48)
+11060 at  1, 6,"momdex  :";by(49)
+11070 at  1, 7,"momhlh  :";by(50)
+11080 at  1, 8,"momhtp  :";by(51)
+11090 at  1, 9,"momwit  :";by(52)
+11100 at 20, 5,"maxstr  :";by(53)
+11110 at 20, 6,"maxdex  :";by(54)
+11120 at 20, 7,"maxhlh  :";by(55)
+11130 at 20, 8,"maxhtp  :";by(56)
+11140 at 20, 9,"maxwit  :";by(57)
+11150 at  1,12,"momwaffe:";by(13)
+11160 at  1,13,"momskill:";by(15)
+11170 at  1,14,"momarmor:";by(14)
+11180 at  1,15,"momspell:";by(16)
+11490 :
+11500 en=1:l=3:gosub 34000:return
+11890 :
+11900 data 0,48,11,5,48  :rem momstr
+11901 data 0,48,11,6,49  :rem momdex
+11902 data 0,48,11,7,50  :rem momhlh
+11903 data 0,48,11,8,51  :rem momhtp
+11904 data 0,48,11,9,52  :rem momwit
+11905 data 0,48,30,5,53  :rem maxstr
+11906 data 0,48,30,6,54  :rem maxdex
+11907 data 0,48,30,7,55  :rem maxhlh
+11908 data 0,48,30,8,56  :rem maxhtp
+11909 data 0,48,30,9,57  :rem maxwit
+11910 data 0,19,11,12,13 :rem momweapon
+11911 data 0,3,11,13,15  :rem momskill
+11912 data 0,8,11,14,14  :rem momarmor
+11913 data 0,255,11,15,16:rem momspell
+11988 :
+11989 data -1,-1,-1,-1,-1
+11990 rem -----------------------------
+11991 rem editieren zeit
+11992 rem -----------------------------
+12000 hd$="zeit/"+hd$
+12005 gosub30000
+12010 box 0,4,18,11:box 19,4,39,7
+12020 box 0,12,18,14
+12050 at  1, 5,"minute  :";by(6)
+12060 at  1, 6,"stunde  :";by(7)
+12070 at  1, 7,"tag     :";by(8)
+12080 at  1, 8,"monat   :";by(9)
+12090 at  1, 9,"jahr    :";by(10)
+12095 at  1,10,"jahrhi  :";by(11)
+12100 at 20, 5,"hunger  :";by(23)
+12110 at 20, 6,"schlafen:";by(21)
+12120 at  1,13,"alter   :";by(28)
+12490 :
+12500 en=2:l=3:gosub 34000:return
+12890 :
+12900 data 0,59,11,5,6    :rem minute
+12901 data 0,23,11,6,7    :rem stunde
+12902 data 0,30,11,7,8    :rem tag
+12903 data 0,11,11,8,9    :rem monat
+12904 data 0,255,11,9,10  :rem jahrlo
+12905 data 0,255,11,10,11 :rem jahrhi
+12906 data 0,48,30,5,23   :rem hunger
+12907 data 0,48,30,6,21   :rem schlafen
+12908 data 0,255,11,13,28 :rem alter
+12989 data -1,-1,-1,-1,-1
+12990 rem -----------------------------
+12991 rem editieren status
+12992 rem -----------------------------
+13000 hd$="status/"+hd$
+13005 gosub 30000      
+13010 box 0,4,18,8:box 19,4,39,7
+13050 at  1, 5,"level   :";by(60)
+13060 at  1, 6,"exptslo :";by(19)
+13070 at  1, 7,"exptshi :";by(20)
+13080 at 20, 5,"goldlo  :";by(64)
+13090 at 20, 6,"goldhi  :";by(65)
+13490 :
+13500 en=3:l=3:gosub 34000:return
+13890 :
+13900 data 0,255,11,5,60   :rem level
+13901 data 0,255,11,6,19   :rem exptslo
+13902 data 0,255,11,7,20   :rem exptshi
+13903 data 0,255,30,5,64   :rem goldlo
+13904 data 0,255,30,6,65   :rem goldhi
+13989 data -1,-1,-1,-1,-1
+13990 rem -----------------------------
+13991 rem editieren artefakt/spells
+13992 rem -----------------------------
+14000 hd$="artefakte, spells/"+hd$
+14005 gosub 30000
+14010 fori=0to7:in(i)=0:in(i+10)=0
+14012 if by(66)and2^i then in(i)=1
+14015 if by(69)and2^i then in(i+10)=1
+14017 next
+14020 fori=0to1:in(i+8)=0:in(i+18)=0
+14022 if by(67)and2^i then in(i+8)=1
+14025 if by(70)and2^i then in(i+18)=1
+14027 next
+14035 box 0,3,18,5:box 19,3,39,5
+14040 box 0,6,18,17:box 19,6,39,17
+14045 at1,4,"artefakte":at20,4,"spells"
+14050 at  1, 7,"s. toshi:";in(0)
+14060 at  1, 8,"blast p.:";in(1)
+14070 at  1, 9,"floete  :";in(2)
+14080 at  1,10,"spiegel :";in(3)
+14090 at  1,11,"3 r@der :";in(4)
+14100 at  1,12,"amul. hi:";in(5)
+14110 at  1,13,"ring ig.:";in(6)
+14120 at  1,14,"k. kugel:";in(7)
+14130 at  1,15,"spellbk :";in(8)
+14140 at  1,16,"inschr. :";in(9)
+14150 at 20, 7,"hypnose :";in(10)
+14160 at 20, 8,"slow    :";in(11)
+14170 at 20, 9,"charge  :";in(12)
+14180 at 20,10,"schild  :";in(13)
+14190 at 20,11,"heilen  :";in(14)
+14200 at 20,12,"pass    :";in(15)
+14210 at 20,13,"wenden  :";in(16)
+14220 at 20,14,"spiegelb:";in(17)
+14230 at 20,15,"furcht  :";in(18)
+14240 at 20,16,"exit    :";in(19)
+14490 :
+14500 en=4:l=1:gosub 33000
+14510 by(66)=0:by(69)=0:fori=0to7
+14520 ifin(i)thenby(66)=by(66)or2^i
+14530 ifin(i+10)thenby(69)=by(69)or2^i
+14540 next
+14550 by(67)=0:by(70)=0:fori=0to1
+14560 ifin(i+8)then by(67)=by(67)or2^i
+14570 ifin(i+18)then by(70)=by(70)or2^i
+14580 next
+14590 return
+14890 :
+14900 data 0,1,11,7,0  :rem s. toshi
+14901 data 0,1,11,8,0  :rem blast p.
+14902 data 0,1,11,9,0  :rem floete
+14903 data 0,1,11,10,0 :rem spiegel
+14904 data 0,1,11,11,0 :rem 3 r@der
+14905 data 0,1,11,12,0 :rem amul. hi
+14906 data 0,1,11,13,0 :rem ring ig.
+14907 data 0,1,11,14,0 :rem k. kugel
+14908 data 0,1,11,15,0 :rem spellbk
+14909 data 0,1,11,16,0 :rem inschrift
+14910 data 0,1,30,7,0  :rem hypnose
+14911 data 0,1,30,8,0  :rem slow
+14912 data 0,1,30,9,0  :rem charge
+14913 data 0,1,30,10,0 :rem schild
+14914 data 0,1,30,11,0 :rem heilen
+14915 data 0,1,30,12,0 :rem pass
+14916 data 0,1,30,13,0 :rem wenden
+14917 data 0,1,30,14,0 :rem spiegelb
+14918 data 0,1,30,15,0 :rem furcht
+14919 data 0,1,30,16,0 :rem exit
+14988 :
+14989 data -1,-1,-1,-1,-1
+14990 rem -----------------------------
+14991 rem editieren raetsel,flueche
+14992 rem -----------------------------
+15000 hd$="raetsel, flueche/"+hd$
+15005 gosub 30000
+15008 fori=0to7
+15010 in(i)=0:in(i+8)=0:in(i+16)=0
+15012 if by(71)and2^i then in(i)=1
+15015 if by(72)and2^i then in(i+8)=1
+15017 if by(68)and2^i then in(i+16)=1
+15020 next
+15025 if (by(68)and1)=0 then by(29)=255
+15030 box 0,4,18,21:box 19,4,39,9
+15035 at 0,21,"{CBM-Q}":at 18,21,"{CBM-E}"
+15040 at1,3,"raetsel":at20,3,"flueche"
+15050 at  1, 5," 0:";in(0)
+15060 at  1, 6," 1:";in(1)
+15070 at  1, 7," 2:";in(2)
+15080 at  1, 8," 3:";in(3)
+15090 at  1, 9," 4:";in(4)
+15100 at  1,10," 5:";in(5)
+15110 at  1,11," 6:";in(6)
+15120 at  1,12," 7:";in(7)
+15130 at  1,13," 8:";in(8)
+15140 at  1,14," 9:";in(9)
+15150 at  1,15,"10:";in(10)
+15160 at  1,16,"11:";in(11)
+15170 at  1,17,"12:";in(12)
+15180 at  1,18,"13:";in(13)
+15190 at  1,19,"14:";in(14)
+15200 at  1,20,"15:";in(15)
+15210 at 20, 5,"summon monst.:";in(16)
+15220 at 20, 6,"nicht reden  :";in(17)
+15230 at 20, 7,"nicht lesen  :";in(18)
+15240 at 20, 8,"hitpt regen. :";in(19)
+15250 at 20,11,"monstertyp   :";by(29)
+15490 :
+15500 en=5:l=1:gosub33000
+15510 by(71)=0:by(72)=0:by(68)=0
+15520 fori=0to7
+15530 ifin(i)thenby(71)=by(71)or2^i
+15540 ifin(i+8)thenby(72)=by(72)or2^i
+15550 ifin(i+16)thenby(68)=by(68)or2^i
+15560 next
+15570 if in(16)=0 then 15600
+15580 fetch 35,11,3,by(29)
+15590 if by(29)>31then15580
+15600 return
+15890 :
+15900 data 0,1,5,5,0  :rem 0
+15901 data 0,1,5,6,0  :rem 1
+15902 data 0,1,5,7,0  :rem 2
+15903 data 0,1,5,8,0  :rem 3
+15904 data 0,1,5,9,0  :rem 4
+15905 data 0,1,5,10,0 :rem 5
+15906 data 0,1,5,11,0 :rem 6
+15907 data 0,1,5,12,0 :rem 7
+15908 data 0,1,5,13,0 :rem 8
+15909 data 0,1,5,14,0 :rem 9
+15910 data 0,1,5,15,0 :rem 10
+15911 data 0,1,5,16,0 :rem 11
+15912 data 0,1,5,17,0 :rem 12
+15913 data 0,1,5,18,0 :rem 13
+15914 data 0,1,5,19,0 :rem 14
+15915 data 0,1,5,20,0 :rem 15
+15916 data 0,1,35,5,0 :rem summon m.
+15917 data 0,1,35,6,0 :rem no talk
+15918 data 0,1,35,7,0 :rem no read
+15919 data 0,1,35,8,0 :rem no hit-reg
+15988 :
+15989 data -1,-1,-1,-1,-1
+15990 rem -----------------------------
+15991 rem editieren waffen,armor,skill
+15992 rem -----------------------------
+16000 hd$="waffen, armor, skill/"+hd$
+16005 gosub30000
+16010 box 0,3,12,20:box 13,3,22,17
+16020 box 23,3,39,12
+16050 at  1, 4,"tanto   :";by(128)
+16060 at  1, 5,"kama    :";by(129)
+16070 at  1, 6,"shuriken:";by(130)
+16080 at  1, 7,"bo-stick:";by(131)
+16090 at  1, 8,"nunchaku:";by(132)
+16100 at  1, 9,"katana  :";by(133)
+16110 at  1,10,"han-kyu :";by(134)
+16120 at  1,11,"sasumata:";by(135)
+16130 at  1,12,"yari    :";by(136)
+16140 at  1,13,"dai-kyu :";by(137)
+16150 at  1,14,"ono     :";by(138)
+16160 at  1,15,"nagamaki:";by(139)
+16170 at  1,16,"no-dachi:";by(140)
+16180 at  1,17,"+katana :";by(141)
+16190 at  1,18,"+no-da. :";by(142)
+16200 at  1,19,"+shurik.:";by(143)
+16210 at 14, 4,"skill:";by(112)
+16220 at 14, 5,"skill:";by(113)
+16230 at 14, 6,"skill:";by(114)
+16240 at 14, 7,"skill:";by(115)
+16250 at 14, 8,"skill:";by(116)
+16260 at 14, 9,"skill:";by(117)
+16270 at 14,10,"skill:";by(118)
+16280 at 14,11,"skill:";by(119)
+16290 at 14,12,"skill:";by(120)
+16300 at 14,13,"skill:";by(121)
+16310 at 14,14,"skill:";by(122)
+16320 at 14,15,"skill:";by(123)
+16330 at 14,16,"skill:";by(124)
+16340 at 24, 4,"grey garb   :";by(144)
+16350 at 24, 5,"brown robe  :";by(145)
+16360 at 24, 6,"ashigaru a. :";by(146)
+16370 at 24, 7,"samurai a.  :";by(147)
+16380 at 24, 8,"steel garb  :";by(148)
+16390 at 24, 9,"buddhas robe:";by(149)
+16400 at 24,10,"m. ashigaru :";by(150)
+16410 at 24,11,"master sam. :";by(151)
+16490 :
+16500 en=6:l=1:gosub 34000:return
+16890 :
+16900 data 0,1,11,4,128  :rem tanto
+16901 data 0,3,21,4,112  :rem s tanto
+16902 data 0,1,11,5,129  :rem kama
+16903 data 0,3,21,5,113  :rem s kama
+16904 data 0,1,11,6,130  :rem shuriken
+16905 data 0,3,21,6,114  :rem s shurik
+16906 data 0,1,11,7,131  :rem bo-stick
+16907 data 0,3,21,7,115  :rem s bo-st
+16908 data 0,1,11,8,132  :rem nunchaku
+16909 data 0,3,21,8,116  :rem s nunch
+16910 data 0,1,11,9,133  :rem katana
+16911 data 0,3,21,9,117  :rem s katana
+16912 data 0,1,11,10,134 :rem han-kyu
+16913 data 0,3,21,10,118 :rem s han-ky
+16914 data 0,1,11,11,135 :rem sasumata
+16915 data 0,3,21,11,119 :rem s sasum
+16916 data 0,1,11,12,136 :rem yari
+16917 data 0,3,21,12,120 :rem s yari
+16918 data 0,1,11,13,137 :rem dai-kyu
+16919 data 0,3,21,13,121 :rem s dai-ky
+16920 data 0,1,11,14,138 :rem ono
+16921 data 0,3,21,14,122 :rem s ono
+16922 data 0,1,11,15,139 :rem nagamaki
+16923 data 0,3,21,15,123 :rem s nagama
+16924 data 0,1,11,16,140 :rem no-dachi
+16925 data 0,3,21,16,124 :rem s no-dac
+16926 data 0,1,11,17,141 :rem + katana
+16927 data 0,1,11,18,142 :rem + no-dac
+16928 data 0,1,11,19,143 :rem + shurik
+16929 data 0,1,38,4,144  :rem greygarb
+16930 data 0,1,38,5,145  :rem brown rb
+16931 data 0,1,38,6,146  :rem ashigaru
+16932 data 0,1,38,7,147  :rem samur a.
+16933 data 0,1,38,8,148  :rem steel gb
+16934 data 0,1,38,9,149  :rem buddh rb
+16935 data 0,1,38,10,150 :rem m ashig.
+16936 data 0,1,38,11,151 :rem m samu.
+16988 :
+16989 data -1,-1,-1,-1,-1
+16990 rem -----------------------------
+16991 rem editieren equipment
+16992 rem -----------------------------
+17000 hd$="equipment/"+hd$
+17005 gosub30000
+17010 box 0, 4,18,13:box 19, 4,39,13
+17020 :              box 19,14,39,20
+17050 at  1, 5,"reis       :";by(152)
+17060 at  1, 6,"fisch      :";by(153)
+17070 at  1, 7,"bambus     :";by(154)
+17080 at  1, 8,"soja-b.    :";by(155)
+17090 at  1, 9,"fruechte   :";by(156)
+17100 at  1,10,"honig      :";by(157)
+17110 at 20, 5,"rucksack   :";by(171)
+17120 at 20, 6,"schluessel :";by(172)
+17130 at 20, 7,"weihrauch  :";by(173)
+17140 at 20, 8,"uhr        :";by(174)
+17150 at 20, 9,"wachhund   :";by(175)
+17160 at 20,10,"tor-symbol :";by(176)
+17170 :
+17180 at 20,12,"sklaven    :";by(189)
+17190 rem
+17200 rem
+17210 rem
+17220 rem
+17230 at 20,15,"ausdauer   :";by(200)
+17240 at 20,16,"schwimmen  :";by(201)
+17250 at 20,17,"verstecken :";by(202)
+17260 at 20,18,"infravision:";by(203)
+17270 at 20,19,"magie      :";by(204)
+17490 :
+17500 en=7:l=3:gosub 34000:return
+17890 :
+17900 data 0,255,14,5,152  :rem reis
+17901 data 0,255,14,6,153  :rem fisch
+17902 data 0,255,14,7,154  :rem bambus
+17903 data 0,255,14,8,155  :rem soja b.
+17904 data 0,255,14,9,156  :rem fruecht
+17905 data 0,255,14,10,157 :rem honig
+17906 data 0,255,33,5,171  :rem rucks.
+17907 data 0,255,33,6,172  :rem schlues
+17908 data 0,255,33,7,173  :rem weihr
+17909 data 0,255,33,8,174  :rem uhr
+17910 data 0,255,33,9,175  :rem wachhun
+17911 data 0,255,33,10,176 :rem torsymb
+17912 data 0,255,33,12,189 :rem sklaven
+17913 rem
+17914 rem
+17915 rem
+17916 rem
+17917 rem
+17918 data 0,255,33,15,200 :rem ausdaue
+17919 data 0,255,33,16,201 :rem schwim
+17920 data 0,255,33,17,202 :rem verstec
+17921 data 0,255,33,18,203 :rem infra
+17922 data 0,255,33,19,204 :rem magie
+17988 :
+17989 data -1,-1,-1,-1,-1
+19990 rem -----------------------------
+19991 rem menuscreen
+19992 rem -----------------------------
+20000 gosub 30000:box 9,5,30,18
+20100 at 10,6,"<e>ditieren"
+20110 at 10,8,"<l>aden"
+20120 at 10,10,"<s>peichern"
+20130 at 10,12,"<t>racken"
+20140 at 10,14,"<p>rogramm speichern"
+20150 at 10,17,"<x>it"
+20160 at 1,1
+20500 return
+29990 rem -----------------------------
+29991 rem hauptmaske
+29992 rem -----------------------------
+30000 print"{clr}"
+30010 box 0,0,39,2
+30020 box 0,21,39,23
+30030 center 1,hd$
+30040 return
+30990 rem -----------------------------
+30991 rem hinweise/fehler
+30992 rem -----------------------------
+31000 at1,22,"                                      "
+31010 center 22,er$
+31020 return
+31990 rem -----------------------------
+31991 rem editierdaten einlesen
+31992 rem -----------------------------
+32000 print"{clr}"
+32005 center 10,"daten werden gelesen"
+32010 restore
+32020 forj=0toep:i=0
+32030 readmi(j,i),ma(j,i)
+32040 readxp(j,i),yp(j,i),zb(j,i)
+32050 if mi(j,i)<>-1theni=i+1:goto32030
+32060 an(j)=i-1:next
+32070 return
+32990 rem -----------------------------
+32991 rem editier eingaberoutine
+32992 rem -----------------------------
+33000 i=0:up=33120:dn=33110
+33020 rem   fetchex 33130,133
+33100 fetch xp(en,i),yp(en,i),l,x,nr$,up,dn
+33110 f= 1:goto 33200
+33120 f=-1
+33200 ifx<mi(en,i)orx>ma(en,i)then33100
+33210 in(i)=x
+33220 i=i+f
+33230 if i>an(en) then return
+33240 if i< 0 then return
+33250 goto 33100
+33990 rem -----------------------------
+33991 rem daten transfer
+33992 rem -----------------------------
+34000 fori=0toan(en)
+34010 in(i)=by(zb(en,i)):next
+34020 gosub 33000
+34030 fori=0toan(en)
+34040 by(zb(en,i))=in(i):next
+34050 return
+34990 rem -----------------------------
+34991 rem start init
+34992 rem -----------------------------
+35000 by( 29)=255   :rem cursetyp
+35005 by( 32)=255   :rem shipxlo
+35006 by( 33)=255   :rem shipxhi
+35010 by( 36)=149   :rem steedxlo
+35020 by( 37)=  0   :rem steedxhi
+35030 by( 38)= 93   :rem steedylo
+35040 by( 39)=  0   :rem steedyhi
+35050 by(  2)=243   :rem plrxlo
+35060 by(  3)=  0   :rem plrxhi
+35070 by(  4)= 15   :rem plrylo
+35080 by(  5)=  1   :rem plryhi
+35090 by( 26)= 40   :rem resistctr
+35100 by( 27)= 40   :rem resistptr
+35110 by(255)= 10   :rem shipdamctr
+35120 fori=80to87   :rem laden
+35130 by(i)=1:next  :rem artefakte
+35140 by( 10)=170   :rem jahr lo
+35150 by( 11)=  2   :rem jahr hi
+35160 by( 28)= 20   :rem alter
+35180 by( 95)=128   :rem ptime-flg
+35900 return
+

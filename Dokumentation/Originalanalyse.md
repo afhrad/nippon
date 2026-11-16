@@ -1,0 +1,305 @@
+# Analyse des Originals
+
+Befunde aus den Original-Disketten und dem Assembler-Quelltext.
+
+**Kennzeichnung der Sicherheit:**
+✅ belegt (im Quelltext oder in den Daten nachgewiesen) ·
+🟡 begründete Annahme (noch zu prüfen) ·
+❓ offen → [Offene-Fragen.md](Offene-Fragen.md)
+
+Stand: Sitzung 1, 2026-11-16
+
+---
+
+## 1. Die Disketten
+
+14 D64-Images, je 170 KB (Standard 1541, 35 Spuren).
+
+### Spieldisketten
+
+| Image | Rolle |
+|---|---|
+| `NIPPON1A (V2).D64` | ✅ Bootdiskette, Titel „NIPPON (C)M&T'88" |
+| `NIPPON1B.D64` | ✅ Datendiskette ohne Dateisystem |
+| `NIPPON2A.D64` | ✅ Datendiskette ohne Dateisystem |
+| `NIPPON2B.D64` | ✅ Datendiskette ohne Dateisystem |
+| `CHEATEDA.D64` / `CHEATEDB.D64` | ✅ Fassung mit Cheat, Startdatei `NIPPON CHEATED` |
+
+Inhalt der Bootdiskette:
+
+| Datei | Lädt nach | Größe | Bedeutung |
+|---|---|---|---|
+| `NIPPON` | `$0801` | 6.247 | ✅ Startprogramm (BASIC-Zeile + Maschinencode), enthält den Hinweis „R. HOPPE" |
+| `@` | `$4700` | 15.210 | 🟡 Titel-/Einleitungsbild |
+| `A` | `$0800` | 51.200 | ✅ Hauptprogramm, `$0800`–`$CBFF` |
+| `B` | `$E000` | 8.192 | ✅ Nachlader unter dem KERNAL-ROM |
+| `MASTER COPY` | `$0801` | 4.835 | 🟡 Kopierprogramm für Sicherungskopien |
+
+**Die drei Datendisketten besitzen kein Directory und keine BAM.** Fast jeder Sektor
+ist belegt. Das Spiel adressiert sie direkt über Spur und Sektor. ✅
+
+### Quelltext-Disketten
+
+`SOURCEA.D64` enthält das Hauptprogramm in sechs Modulen, `SOURCEB.D64` die
+Systemteile und Testprogramme. Beide enthalten auch den Assembler selbst.
+
+### Werkzeug-Disketten
+
+`EDITOR1A/B` (Zeichensatz-, Text-, Rätsel-, Händler-, Namenseditor, Animator,
+Sprites, Musik), `MAPEDIT` (Karten- und Stadteditor), `MAPS` (Kartendaten),
+`DATCITY1/2` (Stadtdaten). Das sind die Entwicklungswerkzeuge von 1986–88. Für
+die Neuimplementierung sind sie wertvoll, weil sie die **Datenformate** offenlegen.
+
+---
+
+## 2. Der Quelltext
+
+### Format
+
+Die Quelldateien liegen in einem **selbst entwickelten Assembler-Format** vor. Der
+zugehörige Assembler (`ASS`) liegt auf denselben Disketten. ✅
+
+- Zeilen enden mit `$0D` (CR).
+- Befehle sind als **einzelne Token-Bytes** `$80`–`$C3` gespeichert.
+- Aufbau einer Zeile: `[Label][Token][Operand]`.
+- Reihenfolge der Token: `DAT EQU LDA LDX LDY STA STX STY TAX TAY TXA TYA TXS TSX
+  PLA PHA PLP PHP ADC SBC INC DEC INX DEX INY DEY AND ORA EOR CMP CPX CPY BIT BCC
+  BCS BEQ BNE BMI BPL BVC BVS JMP JSR ASL LSR ROL ROR CLC CLD CLI CLV SEC SED SEI
+  NOP RTS RTI BRK ORG ??? RUN LOA LOC CUT IFZ IFN END ELS`
+- Besonderheiten gegenüber üblichem 6502-Assembler:
+  - `<` und `>` **hinter** dem Ausdruck bedeuten Low- und High-Byte
+    (`LDA #NMIROUT<`).
+  - `IFZ` / `IFN` / `ELS` / `END` sind bedingte Übersetzung.
+  - `DAT` legt Daten ab, auch Zeichenketten in Hochkommata.
+
+Das Werkzeug `Werkzeuge/detok.py` wandelt diese Dateien in lesbaren Text um. Die
+Ergebnisse liegen in `Referenzen/C64/SourceA/` und `SourceB/` als `*.asm`.
+
+### Module auf SOURCEA
+
+| Modul | Zeilen | Lädt nach | Inhalt |
+|---|---|---|---|
+| `LABEL` | 675 | — | ✅ Gemeinsame Konstanten und Sprungtabellen aller Module |
+| `PROCS` | 3.826 | `$0800` | ✅ Dienstroutinen: Ein-/Ausgabe, Floppy, Text, Menü, Rechnen |
+| `NIPPON` | 3.683 | `$2400` | ✅ Hauptprogramm: Spielablauf, Welt, Kampf, Speichern |
+| `ICONS` | 3.457 | `$4000` | ✅ Darstellung, Symbole, Bildschirmaufbau |
+| `INTERRUPTS` | 1.135 | `$5BA0` | ✅ Raster- und NMI-Interrupts |
+| `TEXTE` | 589 | `$6500` | ✅ Spieltexte und Textverwaltung |
+| `EINLEITUNG` | 405 | `$9000` | ✅ Vorspann |
+
+Zusammen rund **13.000 Zeilen** 6502-Assembler.
+
+### Speicheraufteilung ✅
+
+Aus `LABEL.asm`:
+
+```
+$0800  PR   PROCS        Dienstroutinen
+$2400  NI   NIPPON       Hauptprogramm
+$4000  ICS  ICONS        Darstellung
+$5BA0  IRQ  INTERRUPTS   Interrupts
+$6500  TXT  TEXTE        Texte
+$9000  EIN  EINLEITUNG   Vorspann
+$E000  B                 Nachlader
+```
+
+Die Module rufen sich über **Sprungtabellen** mit festen Abständen von 3 Bytes auf
+(`STIMER EQU PR`, `LTIMER EQU PR+$03`, `NPRINT EQU PR+$06` …). Das ist für uns
+günstig: Die Tabelle in `LABEL.asm` ist praktisch ein Inhaltsverzeichnis aller
+öffentlichen Funktionen des Spiels.
+
+### Einsprungpunkte des Hauptprogramms ✅
+
+Die Sprungtabelle am Anfang von `NIPPON.asm` nennt die zentralen Vorgänge des
+Spiels:
+
+```
+KALTSTART  ENEMY      SPRSHADE   MAPLOAD    CITYLOAD   SAVEGAME
+ATTCKEND   ASLEEP     DISPLAY    LEAVESHIP  CALCABI    GAMEEND
+COMPMOVE   KOLLISION  SPRONSCR   PLRHIT     PLSPRANI   PLRONSCR
+```
+
+Daraus ablesbar: Es gibt Gegner, Kämpfe, Schiffsreisen (`LEAVESHIP`), Schlafen
+(`ASLEEP`), berechnete Fähigkeiten (`CALCABI`, 🟡 „calculate abilities"), ein
+Spielende (`GAMEEND`) und computergesteuerte Bewegung (`COMPMOVE`).
+
+### Abgleich Quelltext ↔ ausgeliefertes Spiel ✅
+
+Die mitgelieferten Objektdateien wurden gegen die Spieldatei `A` der Bootdiskette
+geprüft:
+
+| Objekt | Adresse | Länge | Übereinstimmung |
+|---|---|---|---|
+| `PRO` (PROCS) | `$0800` | 7.107 | **100 %** |
+| `NIP` (NIPPON) | `$2400` | 7.003 | **100 %** |
+| `ICO` (ICONS) | `$4000` | 7.058 | **100 %** |
+| `INT` (INTERRUPTS) | `$5BA0` | 2.360 | **100 %** |
+| `B TEXTE` | `$6500` | 4.096 | **100 %** |
+| `EIN` (EINLEITUNG) | `$9000` | 736 | 0,8 % — wird separat nachgeladen |
+
+**Der vorliegende Quelltext ist der des veröffentlichten Spiels**, keine ältere
+Fassung. Das ist die Grundlage für [E-001](Entscheidungen.md) und
+[E-002](Entscheidungen.md).
+
+---
+
+## 3. Laden und Floppy
+
+Das Spiel benutzt **nicht** die Laderoutinen des Betriebssystems. ✅
+
+- Eigenes serielles Protokoll direkt über CIA2 (`TALK`, `LISTEN`, `IECIN`,
+  `IECOUT`, `UNTALK` in `PROCS.asm`).
+- Eigener Code läuft **in der Floppy** (`SourceB/1541-QUE.asm`, Zugriff auf VIA1/VIA2
+  der 1541) — ein Schnelllader.
+- `LDMAPEXE` in `PROCS.asm` lädt die Landkarte **während des Spiels im Hintergrund**
+  häppchenweise nach, 16 Bytes je Aufruf, gesteuert über die Bewegungsrichtung des
+  Spielers.
+- Die Adressierung erfolgt über `Zeile × 20 + Spalte` → Spur/Sektor (`GETTUS`).
+  Grenzen im Code: Spalte < 20, Zeile < 32. ✅
+
+**Für die Neuimplementierung ist dieser gesamte Bereich gegenstandslos** ([E-001](Entscheidungen.md)).
+Er bleibt dennoch interessant, weil die Lade-Logik verrät, **wie die Welt aufgeteilt**
+ist.
+
+---
+
+## 4. Daten der Spielwelt
+
+Die Formate sind entschlüsselt und in einem eigenen Dokument beschrieben:
+→ **[Datenformate.md](Datenformate.md)**
+
+Kurzfassung:
+
+- **Weltkarte:** 320 × 512 Felder, ein Byte je Feld, 64 Geländearten. Die vier
+  Dateien `Maps/1`–`4` ergeben zusammengehängt die ganze Welt. ✅
+- **Städte:** 39 Orte, je eine Karte von 64 × 64 Feldern mit 64 Kacheln. ✅
+- **Figuren:** je Stadt Namen und 11 Zahlenwerte pro Figur; Bedeutung teilweise
+  noch offen. 🟡
+
+Ortsnamen (39): akuji, arfni-do, atatakami, atsamui, chuibukai, fujokawa,
+fuko-mura, funatabi, hayagake-do, hayashi-tori, hi-do, hinode-tori, janguru,
+kami-no-mura, kokoro-hi, kokoro-kazan, kokuso-do, maho-tori, mawari-michi,
+minami-kado, mizu-do, mokuteki, namazaki, nikkoyoku, ochi-na, samusa-toshi,
+sawa-byoki, shin-en, taiyo-hoka, takedo, teijnashi, tokoro chian, tsusho-jo,
+ubamachi, ukosa, ulti-tori, watashibune, yamabito, yogan-haikyo, yugure.
+
+### Texte
+
+In `SourceA/TEXTE.asm` liegen die Spieltexte als `DAT`-Zeilen. ✅
+
+**Textkodierung:** Zeichenketten enden dadurch, dass beim **letzten Zeichen Bit 7
+gesetzt** ist (`'DIE PERLE VON K' 201` → `201 = 'I' + 128` → „DIE PERLE VON KI"). ✅
+Umlaute sind über PETSCII-Sonderzeichen abgebildet (`@` → Ä, `[` → Ö). 🟡
+
+**Die neun Artefakte** (aus `ARTEFLIST`): ✅
+
+```
+DEN STEIN VON TOSHI · DIE PERLE VON KI · DIE FLÖTE · DEN SPIEGEL DER ERDE
+DREI RÄDER · DAS AMULET VON H… · DEN RING VON IGAKU · DIE KRISTALLKUGEL
+DAS SPRUCHBUCH
+```
+
+🟡 Das Sammeln dieser Artefakte dürfte der Kern der Spielhandlung sein.
+
+### Grafik und Ton
+
+Auf `EDITOR1B` liegen die Gestaltungsdaten: ✅ Zeichensätze (`zs …`), Bilder
+(`pic 0`–`pic 5`), Sprites (`man spr`, `enemy 1`–`4`, `weapons`, `armors`, `icons`,
+`ship/steed`, `spell icons`, `shots`), Animationen und Musik (`music`,
+`sound.rout`). Auf `SOURCEB` zusätzlich `NIPPON MUSIC` und `SOUND` (554 Zeilen
+Quelltext).
+
+---
+
+## 5. Die zweite Quelle: aufbereitete Daten von 1991 und später
+
+Neben den C64-Disketten liegt in `Referenzen/` eine **umfangreiche Aufbereitung des
+Spielinhalts**, offenbar für eine Webseite erstellt. Sie ist für das Projekt
+mindestens so wertvoll wie der Quelltext, weil sie Inhalte bereits in lesbarer Form
+enthält. ✅
+
+### PC-Werkzeuge von 1991
+
+`Referenzen/Maps/SHOWMAP/SHOWMAP.C` und `SHOWCITY/SHOWCITY.C`, beide von **R. Hoppe**,
+Juli 1991, in Borland-C. Sie zeichnen Welt- und Stadtkarten und enthalten die
+**vollständigen Kacheltabellen mit deutschen Namen**. Damit war das Kartenformat in
+wenigen Minuten geklärt, wofür sonst mühsames Rückübersetzen nötig gewesen wäre.
+
+Derselbe Name „R. HOPPE" steht im Startprogramm der Spieldiskette. ❓ Rolle noch zu
+klären (Frage E1).
+
+### Aufbereitete Spieldaten (`Referenzen/Daten/`)
+
+| Datei | Umfang | Inhalt |
+|---|---|---|
+| `towns.xml` | 370 KB | **562 Figuren** in 40 Städten: Position, Typ, Beweglichkeit, Händlerware, sämtliche Dialoge mit Fragen und Antworten |
+| `story.xml` | 70 KB | Die vollständige Rahmenhandlung als Fließtext (≈ 68.500 Zeichen) |
+| `loesung.xml` | 19 KB | **Komplettlösung** mit 188 Einzelschritten |
+| `haendler.xml` | 14 KB | 28 Händler, 77 Waren, Reaktionstexte |
+| `raetsel.xml` | 8 KB | 32 Rätsel mit je zwei Antworten |
+| `monster.xml` | 6,5 KB | 32 Monster mit Bild und Spruch |
+| `spells.xml` | 5,3 KB | 11 Zaubersprüche mit Beschreibung |
+| `town-summary.xml` | 5,3 KB | Übersicht der 40 Orte |
+| `teleporter.xml` | 1,9 KB | 13 Teleporter mit Koordinaten und Zielstadt |
+| `sounds.xml` | 4,3 KB | 16 Klänge |
+
+Beispiel für den Detailgrad (aus `towns.xml`):
+
+```
+Wushi-san, Bushi, Waffenschule
+Ware: TANTO, KAMA, SHURIKEN, BO-STAB, NUNCHAKU
+Text: „Wollt Ihr bei mir für eure Waffen trainieren?"
+Reaktion: bestechen:2, freundlich:2, normal:2
+```
+
+Das Feld `answertype` ist besonders aufschlussreich: Es belegt, dass Figuren
+**unterschiedlich auf Gesprächshaltungen reagieren** (bestechen, freundlich, normal,
+fromm …) — ein Spielmechanismus, der sonst erst mühsam aus dem Assembler hätte
+erschlossen werden müssen.
+
+### Grafik in modernen Formaten
+
+| Ordner | Inhalt |
+|---|---|
+| `Zeichensatz/Land/` | 64 Geländekacheln als PNG, benannt und nummeriert |
+| `Zeichensatz/Stadt/` | 64 Stadtkacheln als PNG |
+| `townfont/` | 64 Stadtkacheln als GIF |
+| `landsprites/` | 31 Weltkarten-Figuren (Gegner) |
+| `townsprites/` | 32 Stadtfiguren (Monster, Mönch, Geisha, Wache …) |
+| `sprites/` | 20 Handlungssymbole: Angreifen, Gehen, Sprechen, Ausrüstung, Status, Meditieren, Spruch lernen, Zaubern, Schwimmen, Teleport, Essen … |
+| `townmaps/` | 40 fertig gezeichnete Stadtkarten als PNG |
+
+Die 20 Handlungssymbole in `sprites/` sind faktisch **die Befehlsliste des Spiels**
+und damit der direkte Einstieg in Frage D1 (Bedienung).
+
+### Einordnung
+
+Diese Sammlung verschiebt den Projektschwerpunkt spürbar. Inhalt, Texte, Dialoge und
+Lösung liegen bereits aufbereitet vor. Was im Assembler noch gesucht werden muss,
+sind vor allem die **Regeln und Formeln** — nicht mehr die Inhalte.
+
+⚠️ Einschränkung: Diese Dateien sind eine **Interpretation** der Originaldaten,
+keine Originaldaten. Wo sie dem C64-Quelltext widersprechen, gilt nach
+[E-002](Entscheidungen.md) der Quelltext. Zu prüfen ist insbesondere der
+Unterschied zwischen 39 Städten auf den C64-Disketten und 40 Einträgen in
+`towns.xml` und `town-summary.xml` (Frage B17).
+
+---
+
+## 6. Was daraus für die Neuimplementierung folgt
+
+1. **Die Spielregeln sind vollständig rekonstruierbar.** Alle Formeln stehen in
+   `NIPPON.asm` und `PROCS.asm`.
+2. **Die Inhalte sind vollständig vorhanden** — Karten, Städte, Figuren, Texte,
+   Grafik, Musik —, und zu großen Teilen bereits aufbereitet (Abschnitt 5).
+3. **Die Formate sind entschlüsselbar,** weil die Werkzeuge mitgeliefert sind. Wo ein
+   Format unklar ist, ist das zugehörige Werkzeug der Schlüssel. Das hat sich
+   zweimal bewährt: beim Assembler-Format über `ASS` und beim Kartenformat über
+   `SHOWMAP.C`.
+4. **Der technisch anspruchsvollste Teil des Originals** (Schnelllader, Nachladen im
+   Hintergrund, Speicherakrobatik unter dem ROM) **entfällt ersatzlos.**
+5. **Karten und Grafiken sind sofort verwendbar.** Weltkarte und Stadtkarten lassen
+   sich bereits auslesen und darstellen, die Kacheln liegen als PNG vor.
+
+Der verbleibende Aufwand liegt im Verstehen und Übertragen der Spiellogik — nicht
+in der Technik und nur noch zum Teil in den Inhalten.

@@ -1,0 +1,22 @@
+# Betriebssystem
+.DS_Store
+Thumbs.db
+
+# Editoren
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+
+# Node (ab Implementierungsphase)
+node_modules/
+dist/
+build/
+*.log
+
+# Temporäres
+/tmp/
+*.tmp

@@ -1,0 +1,62 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;monsttxt eddi ==0801==
+   30 init0:eob32768:dimte$(31),tp$(31):cr=1
+   31 lo$="                     ":lo$=lo$+lo$+lo$+lo$+lo$
+   32 t$="abcdefghijklmnopqrstuvwxyz1234567890!#$%&'()+-@*^:;=,./<>?[] _":lf=0
+   35 print"{clr}":center1,"monster texte"
+   40 box 0,0,39,2
+   50 box 8,5,30,8:at0,3,"lf:"
+   60 at1,15,"save {rvon}p{rvof}rogram":at1,17,"{rvon}l{rvof}oad data":at1,19,"{rvon}s{rvof}ave data"
+   70 at1,21,"{rvon}cr{rvof} edit":at1,23,"{rvon}i{rvof}nfo":at20,15,"{rvon}+-{rvof} wahl":at20,17,"{rvon}c{rvof}-file"
+   75 gosub315
+   80 menu "xspli+-c"+chr$(13),a$
+   90 ifa$="x"thenend
+  100 ifa$="p"thenopen1,8,15,"s:monsttxt eddi":close1:save"monsttxt eddi":goto35
+  110 ifa$="+"thenlf=lf+1:gosub300:goto80
+  120 ifa$="-"thenlf=lf-1:gosub300:goto80
+  130 ifa$=chr$(13)thengosub480:goto80
+  140 ifa$="s"thengosub400:goto35
+  150 ifa$="l"thengosub450:goto35
+  160 ifa$="c"thengosub500:goto35
+  300 iflf<0thenlf=31
+  310 iflf>31thenlf=0
+  315 at3,3,"    {left}{left}{left}{left}"lf
+  320 woutp9,6,29,7,te$(lf)
+  330 return
+  400 gosub8000:open1,8,15,"s:monsttxt.seq/"+a$:close1
+  405 open1,8,2,"monsttxt.seq/"+a$+",s,w"
+  410 fori=0to31:print#1,te$(i):print#1,tp$(i):next:close1:return
+  450 gosub8000:open1,8,2,"monsttxt.seq/"+a$
+  455 fori=0to31:take 1,te$(i),tp$(i):next:close1
+  460 gosub315:return
+  480 winp9,6,29,7,te$(lf),t$,0;te$:te$(lf)=te$
+  490 gosub21500:tp$(lf)=aa$:return
+  500 ba=8*4096:la=0:occupyba,ba+3*256,0
+  510 fori=0to31
+  520 iflen(tp$(i))=0then570
+  530 a$=tp$(i):varram ba+la,a$
+  550 la=la+len(tp$(i))
+  560 lf=i:gosub315
+  570 next
+  580 ifla>3*256then:center24,"zu lang":menu " ",a$:return
+  590 center24,"diskette einlegen":menu " ",a$
+  595 open1,8,15,"s:monsttxtdt/"+v$:close1
+  600 adrsav "monsttxtdt/"+v$,8*4096,8*4096+la,30976
+  610 return
+ 8000 at27,23,"{rvon}e{rvof}ng/{rvon}d{rvof}eu ? ":menu "de",a$:at27,23,"           ";
+ 8010 v$=a$:return
+21500 rem ----------------------------
+21501 rem strings in pokes wandeln
+21502 rem ----------------------------
+21510 a$=te$(lf)+right$(lo$,42-len(te$(lf)))
+21520 a$(1)=left$(a$,21):a$(2)=right$(a$,21)
+21540 fork=1to2:j=22
+21545 j=j-1:ifj=0ora$(k)=left$(lo$,21)thena$(k)="":next:goto21575
+21550 ifmid$(a$(k),j,1)<>" "thena$(k)=left$(a$(k),j):goto21570
+21560 goto21545
+21570 nextk
+21575 aa$=a$(1)
+21580 aa$=aa$+chr$(cr)+a$(2):return
+

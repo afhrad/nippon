@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="ISO-8859-15" ?>
+<page>
+ <content title="Die Zaubersprüche">
+  <leftpage>
+    <spells>
+      <spell name="Saimuji" image="saimuji.png">
+        Dieses Pergament Enthält einen mächtigen 
+        Spruch namens Saimuji mit dem man jede Person hypnotisieren  
+        kann. Sie wird dann alle ihre Geheimnisse verraten.     
+        Jedoch Vorsicht ! Die Magie erschreckt andere Stadtbewohner!
+      </spell>
+    
+      <spell name="Yukuri" image="yukuri.png">
+        Yukuri ist ein Kraftfeld, welches die Zeit beeinflusst.  
+        Ihr könnt damit aber die Zeit nur um gewisse Stunden vorstellen. Bedenkt wohl,
+        daß Ihr dabei ebenfalls älter, hungriger und müder werdet.
+      </spell>
+    
+      <spell name="Kajiboru" image="kajiboru.png">
+        Kajiboru  ist ein Spruch ,der eure Zauberkraft auf andere Artefakte    
+        überträgt. für einen Moment wird die Energie sichtbar und ihr könnt sie mit der
+        Hand auf eure Artefakte übertragen. Dann werdet ihr schwächer.
+      </spell>
+    
+      <spell name="Kamban" image="kamban.png">
+        Erhöht euren Schutz mit diesem Spruch. Kamban wird dich  
+        vor jeglichem Schaden eines Angriffs bewahren. die Dauer ist
+        jedoch begrenzt. Um die volle Wirkung zu erzielen, ruft  
+        während des Kampfes das wort 'Yakijok'  
+      </spell>
+    
+      <spell name="Naosu" image="naosu.png">
+        Der Spruch Naosu hilft Euch, Wunden zu versorgen.      
+        Er stillt jede Form des Blutens und erneuert abgetrennte  
+        Gliedmaßen (außer dem Kopf).Allerdings sind die Kräfte nicht so 
+        stark,wie ein Kräutertrank eines Doktors.
+      </spell>
+    
+      <spell name="Tsuranuku" image="tsuranuku.png">
+        Tsuranuku zieht Energie aus Weghindernissen, wie Gebäuden,
+        Felsen, Bäumen, usw. Ihr könnt sie ohne Probleme durchschreiten. Allerdings muß  
+        eine gewisse Kraft in einer Opferschale den Göttern überlassen werden.       
+      </spell>
+    
+      <spell name="Mukeru" image="mukeru.png">
+        Der Spruch Mukeru läßt eure Feinde zu Freunden werden. Ihr 
+        könnt ihn zum Beispiel verwenden, um einen angreifenden  
+        Drachen zu beschwichtigen. Er kehrt aber auch gleichzeitig Freunde zu Feinden um.    
+      </spell>
+    
+      <spell name="Mosha" image="mosha.png">
+        Mit der Anwendung dieser Magie wird ein Abbild Eurer selbst erzeugt.       
+        Alle Angreifer werden getäuscht und greifen euer Spiegelbild an. 
+        Das Ziehen einer Waffe bricht die Illusion und entlarvt den Zauberer.    
+      </spell>
+    
+      <spell name="Kyofu" image="kyofu.png">
+        Dieser Spruch erzeugt ein dämonisches Trugbild im Geiste eines jeden Lebewesens.  
+        Jeder wird versuchen sich von der Quelle fortzubewegen um sein Leben zu retten. Die 
+        Vision bleibt dem Illusionisten jedoch unbekannt.     
+      </spell>
+    
+      <spell name="Deguchi" image="deguchi.png">
+         Ein kleiner, nützlicher Spruch für ver(w)irrte Wanderer.
+         Deguchi teleportiert den Zaubernden aus einer Stadt oder aus 
+         den Tiefen einer Höhle heraus. Die Macht reicht nicht um das Land Nippon zu verlassen 
+      </spell>
+    
+      <spell name="Am Ende des Spiels">
+        Gesegnet ihr nun seid. Bereit zu betreten die heiligste aller Stätten.   
+        Tief im Süden an der Grenze zum 'Nichts'. Ihr müßt suchen. An des Labyrinthens 
+        Ende der Schrein verborgen ist. Ruft die Götter inmitten der 6.
+      </spell>
+    </spells>
+  </leftpage>
+  <rightpage>
+    <li1>Zaubersprüche</li1>
+    <pfl>
+      Der Einsatz von Magie war in Nippon unverzichtbar. Dieses Feature wurde bereits bei der Planung des Spiels mit einbezogen.
+      Im Handbuch werden die Zaubersprüche nicht beschrieben. Wenn man einen Spruch fand, musste man sich die Beschreibung merken.
+    </pfl>
+    <li2>Kurzbeschreibung</li2>
+    <ul>
+      <li><b>Saijmuji</b> - Ein Spruch, mit dem man jede Person in der Stadt ausquetschen konnte. Nach Anwendung des Spruches konnte man mit
+      niemandem mehr reden, da alle Leute Angst vor der Magie hatten. Sinnvoll, um alle Informationen über eine Person zu erhalten.</li>
+      <li><b>Yukuri</b> - Man konnte damit die Zeit um ein paar Stunden vorstellen. Sinnvoll, wenn man des nächtens überdrüssig war und
+      den Morgen schnell erleben wollte.</li>
+      <li><b>Kajiboru</b> - Artefakte konnte man nur einmal pro Tag benutzen. Mit Hilfe dieses Spruches, konnte man die Kraft des Artefaktes
+      erneut "aufladen".</li>
+      <li><b>Kamban</b> - Steigert die Rüstung für eine gewisse Zeit.</li>
+      <li><b>Naosu</b> - Heilung.</li>
+      <li><b>Tsuranuku</b> - Hiermit konnte man durch Hindernisse, wie Wände, Berge, etc. hindurchgehen. Es gab Orte, die man nur auf diese
+      Weise erreichen konnte.</li>
+      <li><b>Mukeru</b> - Lässt Feinde zu Freunden werden und umgekehrt. Sinnvoll bei Kämpfen, die schwierig waren.</li>
+      <li><b>Mosha</b> - Stellt ein Spiegelbild seiner selbst in die Landschaft. Die Feinde greifen dann das Spiegelbild an.</li>
+      <li><b>Kyofu</b> - Erzeugt Angst. Feinde flüchten vor einem.</li>
+      <li><b>Deguchi</b> - Verlässt eine Stadt direkt. Man musste sich nicht mehr zum Ausganbg begeben.</li>
+    </ul>
+  </rightpage>
+  <centerpage>
+  </centerpage>
+ </content>
+</page>
+
+

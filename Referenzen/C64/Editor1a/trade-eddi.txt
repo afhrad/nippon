@@ -1,0 +1,206 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;trade eddi ==0801==
+   25 ifzz=0thenzz=1:load"trade.obj",8,1
+   30 init0:eob4*4096+8*256
+   40 dim ha$(15,15),pr(15,15),he$(15),b(15),a(15),lb(15,15),h(15),p(15),g(15)
+   45 dim t(15),t$(15,3)
+   46 fori=1to5:lo$=lo$+"                     ":next:cr=1
+   50 t1$="abcdefghijklmnopqrstuvwxyz1234567890!#$%&'()+- :;[]<>,./?*@^_"
+   80 :
+   90 rem titelscreen
+   95 lf=0
+  100 printchr$(147);
+  110 box 0,0,39,2
+  130 center 1,"trade eddi"
+  160 at1,3,"haendler :"spc(7)"preis  lb"
+  170 rem box 0,4,17,21,5:box 18,4,23,21:box 24,4,27,21
+  180 at 28,5,"{rvon}t{rvof}rade lst"
+  200 at 28,7,"t{rvon}r{rvof}acker"
+  220 at 28,9,"{rvon}s{rvof}ave lst"
+  240 at 28,11,"{rvon}l{rvof}oad lst"
+  260 at 28,13,"{rvon}+-{rvof} wahl"
+  280 at 28,15,"t{rvon}e{rvof}xte
+  290 at 28,17,"{rvon}i{rvof}nfo"
+  295 at 28,19,"{rvon}p{rvof}rint"
+  350 rembox 0,22,17,24
+  380 gosub1000
+  400 :
+  410 rem tastschleife
+  420 :
+  430 menu "px+-slirte"+chr$(13),t$
+  432 ift$="i"thengosub10000:goto100
+  435 ift$="x"thenend
+  440 ift$="+"thenlf=lf+1:gosub500:goto430
+  445 ift$="p"thengosub30000:goto430
+  450 ift$="-"thenlf=lf-1:gosub500:goto430
+  460 ift$="s"thengosub2000:goto95
+  465 ift$="l"thengosub3000:goto95
+  470 ift$="t"then700
+  475 ift$="e"thengosub7000:goto100
+  480 ift$="r"then4000
+  490 ift$=chr$(13)thengosub600:goto430
+  500 iflf>15thenlf=0
+  510 iflf<0thenlf=15
+  520 gosub1000  :rem ausgabe
+  530 return
+  600 :
+  610 rem eingabe
+  620 :
+  630 fori=0to15:fetch 1,5+i,16,ha$(lf,i),t1$:next:fori=0to15
+  640 fetch19,5+i,4,pr(lf,i),t1$
+  652 rem   fetch25,5+i,2,lb(lf,i),t1$
+  655 next:fetch1,23,16,he$(lf),t1$
+  660 return
+  670 :
+  680 rem complete file poken
+  690 :
+  700 ba=5*4096+16:fori=0to15:b(i)=0:next
+  705 fill1,5,16,20,32,5:fill19,5,22,20,32,5:at1,23,"                "
+  710 forlf=0to15
+  715 at 1,5+lf,he$(lf)
+  720 fori=0to15
+  725 : iflen(ha$(lf,i))<>0thenb(lf)=b(lf)+1:goto730
+  727 : goto760
+  730 : a$=ha$(lf,i):varram ba,a$
+  760 ba=ba+len(ha$(lf,i)):next
+  765 at 19,5+lf,b(lf)
+  770 nextlf:a(0)=0
+  780 fori=0to14:a(i+1)=a(i)+b(i):next
+  790 fori=0to15:poke5*4096+i,a(i):next
+  795 at27,23,"{rvon}diskette -->{rvof}{home}"
+  800 keyboard:open1,8,15,"s:trade list/"+v$:close1
+  810 adrsav"trade list/"+v$,5*4096,ba,7*4096+4*256
+  820 goto95
+ 1000 :
+ 1010 rem ausgabe auf schirm
+ 1015 :
+ 1020 fill1,5,16,20,32,5:fill19,5,22,20,32,5:fill25,5,26,20,32,5
+ 1022 fori=0to15:at 1,5+i,ha$(lf,i)
+ 1025 at 19,5+i,right$(str$(pr(lf,i)),len(str$(pr(lf,i)))-1)
+ 1027 at 25,5+i,right$(str$(lb(lf,i)),len(str$(lb(lf,i)))-1):next
+ 1030 at11,3,"   {left}{left}{left}"lf:at1,23,"                ":at1,23,he$(lf)
+ 1100 return
+ 1999 end
+ 2000 gosub8000:open1,8,15,"s:trade.seq/"+a$:close1
+ 2005 open1,8,2,"trade.seq/"+a$+",s,w"
+ 2010 fori=0to15:print#1,he$(i):print#1,t$(i,1):print#1,t$(i,2):print#1,t$(i,3)
+ 2015 next
+ 2020 fori=0to15:forj=0to15:print#1,ha$(i,j):print#1,pr(i,j):print#1,lb(i,j)
+ 2030 next:next:close1:return
+ 3000 gosub8000:open1,8,2,"trade.seq/"+a$+",s,r"
+ 3010 fori=0to15:take1,he$(i),t$(i,1),t$(i,2),t$(i,3):next
+ 3020 fori=0to15:forj=0to15:take1,ha$(i,j),pr(i,j),lb(i,j):next:next:close1
+ 3030 return
+ 3900 :
+ 3910 rem tracker-file
+ 3920 :
+ 4000 rem
+ 4030 adrlod32768,"haendler 1"
+ 4035 occupy 20480,32768,0
+ 4040 sys 18432,0
+ 4050 ba=21056:fori=0to15:h(i)=ba+i*768:next
+ 4060 ba=21072:fori=0to15:p(i)=ba+i*768:next
+ 4070 ba=21104:fori=0to15:g(i)=ba+i*768:next
+ 4080 ba=21120:fori=0to15:t(i)=ba+i*768:next
+ 4090 fill1,5,16,20,32,5:fill19,5,22,20,32,5:fill25,5,26,20,32,5
+ 4100 forlf=0to15
+ 4105 iflf=8then:adrlod32768,"haendler 2":sys18432,1
+ 4110 at1,5+lf,he$(lf)
+ 4120 : a$=he$(lf)
+ 4130 : varram h(lf),he$(lf)
+ 4150 : fori=0to15
+ 4160 : hb=int(pr(lf,i)/256):lb=pr(lf,i)-256*hb
+ 4170 : pokep(lf)+(i*2),lb:pokep(lf)+(i*2)+1,hb
+ 4180 : nexti
+ 4190 : for i=0to15 :pokeg(lf)+i,lb(lf,i):nexti
+ 4200 la=0
+ 4210 fori=1to3
+ 4220 :  a$=t$(lf,i):gosub21500
+ 4230 :  varram t(lf)+la,aa$:rem  poket(lf)+la+len(aa$)-1,asc(right$(aa$,1))+128
+ 4250 la=la+len(aa$):next i
+ 4260 ifla>128thenprint"{clr}string zu lang bei haendler"lf:end
+ 4300 nextlf
+ 4310 at27,23,"{rvon}city disk ->{rvof}{home}"
+ 4320 menu " x",t$:ift$="x"then95
+ 4330 at27,23,"            "
+ 4335 blwrite 20480,48,31,2
+ 4340 goto4310
+ 7000 print"{clr}"
+ 7010 rem center 1,"trade eddi"
+ 7020 box 0,0,22,6
+ 7030 box 0,7,22,13
+ 7040 box 0,14,22,20
+ 7045 box 0,21,17,23
+ 7050 at24,3,"_ kauft"
+ 7060 at24,10,"_ kauft nicht"
+ 7070 at24,17,"_ kein geld"
+ 7090 gosub7300
+ 7100 menu "+-_"+chr$(13),t$
+ 7110 ift$="_"thenreturn
+ 7120 ift$="+"thenlf=lf+1:goto7140
+ 7125 ift$="-"thenlf=lf-1:goto7140
+ 7130 ift$=chr$(13)then7170
+ 7140 iflf>15thenlf=0
+ 7150 iflf<0thenlf=15
+ 7160 gosub7300:goto7100
+ 7170 winp1,1,21,5,t$(lf,1),t1$,0;a$:t$(lf,1)=a$
+ 7175 t$(lf,1)=t$(lf,1)+right$(lo$,105-len(t$(lf,1)))
+ 7180 winp1,8,21,12,t$(lf,2),t1$,0;a$:t$(lf,2)=a$
+ 7185 t$(lf,2)=t$(lf,2)+right$(lo$,105-len(t$(lf,2)))
+ 7190 winp1,15,21,19,t$(lf,3),t1$,0;a$:t$(lf,3)=a$
+ 7195 t$(lf,3)=t$(lf,3)+right$(lo$,105-len(t$(lf,3)))
+ 7200 goto7100
+ 7300 woutp1,1,21,5,t$(lf,1)
+ 7310 woutp1,8,21,12,t$(lf,2)
+ 7320 woutp1,15,21,19,t$(lf,3)
+ 7330 at 1,22,"                ":at1,22,he$(lf) :return
+ 8000 at 27,23,"{rvon}e{rvof}ng/{rvon}d{rvof}eu ? ";:menu "ed",a$:v$=a$
+ 8010 at 27,23,"           ";:return
+10000 print"{clr}":center0,"info":print
+10010 print:print"speicherbelegung:     $5000-$a100"
+10020 print"{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}"
+10030 print:print"2 block zeichensatzgrafik":print
+10040 print"        ram:$5000 (20480)  erster (512)"
+10050 print"---------------------------------------"
+10060 print"1 block haendlerdaten":print
+10070 print"        ram:$5200 (20992)  erster (256)"
+10080 print"---------------------------------------"
+10090 print" diskette: spur 31/02   insg.48 bloecke"
+10100 print"----------------------------------------"
+10110 print"hiresbild      :$8000-$a000"
+10120 print"farbe          :$a000-$a100"
+11000 keyboard:return
+21500 rem ----------------------------
+21501 rem strings in pokes wandeln
+21502 rem ----------------------------
+21520 a$(1)=left$(a$,21):a$(2)=mid$(a$,22,21):a$(3)=mid$(a$,43,21)
+21530 a$(4)=mid$(a$,64,21):a$(5)=right$(a$,21)
+21540 fork=1to5:j=22
+21545 j=j-1:ifj=0ora$(k)=left$(lo$,21)thenjj(k)=0:next:goto21575
+21550 ifmid$(a$(k),j,1)<>" "thenjj(k)=j:goto21570
+21560 goto21545
+21570 nextk
+21575 aa$=chr$(0):fork=1to5
+21580 ifleft$(a$(k),jj(k))=""then21600
+21590 aa$=aa$+chr$(cr)+left$(a$(k),jj(k))
+21600 next:return
+30000 rem ------------------------
+30010 rem print tradelist
+30020 rem ------------------------
+30030 open1,4:cmd1:printchr$(27)chr$(64);:tb$=chr$(16)
+30040 printchr$(27)chr$(15);
+30050 printchr$(27)"s"chr$(1);
+30060 printchr$(27)"a"chr$(5);
+30070 en=0:for i=0 to 15:gosub30080:print:print:next:print#1:close1:return
+30080 if ha$(i,0)=""thenreturn
+30090 print"haendler"i;tb$"15";
+30100 printhe$(i)
+30110 c=0
+30115 if ha$(i,c)=""thenreturn
+30120 printtb$"15"en;tb$"20"c;tb$"25";
+30130 printha$(i,c);tb$"48";pr(i,c)
+30135 c=c+1:en=en+1:ifc=16thenreturn
+30140 goto30115
+

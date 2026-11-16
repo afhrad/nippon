@@ -1,0 +1,20 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;garbage ==c700==
+18584 runhfn{CTRL-A}gosubinput#right$step.gosubcolor{CTRL-G}step{ensh}gosubcolorvolclose{del}posd
+35017 rdotdeletestep7input{CTRL-A}fn-inputefn.inputfstep
+  169 inputhstep
+19589 gosubinputright$fn7inputmfn8inputnfneval/rdot{CTRL-F}fnfval0dloadnclose
+45066 9left$>e{$0a}stop3{CTRL-X}step{CTRL-B}{$65}einputestop{CTRL-B}locatefclose
+ 5360 close{CTRL-B}>eval4stop{CTRL-L}rdot{CTRL-G}let>eval3stop{stop} %right${CTRL-X}step{wht}{$65}einputestop{CTRL-B}locateflechr${CTRL-X}step{CTRL-G}{$65}einputestop{CTRL-B}locateflechr$fneval1rdot{ensh}fnfval2rdot{stop}l2left$close
+45066 {$68}left$>e{$0a}stop{$62}close{stop}>ehlet{CTRL-X}>e{$65}einputo{$68}{$65}finputpclose{CTRL-D}>enotstep{wht}{CTRL-X}{$65}einputestop{CTRL-B}locatefstep{CTRL-B}{CTRL-X}{$65}einputestop{CTRL-B}locatefletrdotscratchfnevalordot{CTRL-F}fnfvalpdloadnot>edload{del}close{CTRL-B}>eval4stop{CTRL-L}rdot{CTRL-G}let>eval3stop{stop} %right${CTRL-X}step{stop}{$65}einputestop{CTRL-B}locatefldochr$close{stop}>ehlet>e{CTRL-X}{$65}einpute{$68}{$65}finputflopenchr$fngright$
+18597 right$
+ 2380 right$step5input{CTRL-A}fnminput3fnninput4/inputright$rdot{CTRL-V}fnginputqfnhinputrstep~inputestep~inputf onleft$lrndleft$fnginputqfnhinputrstep~inputestepsininputf onleft$fnkinputqfnlinputrstep~inputestep~inputf onleft$lrndleft$close
+19857 fnevalqrdot{dish}fnfvalrrdot{CTRL-B}dload{CTRL-O}locatemrdot{CTRL-B}locatenlocateqrdotsshapelocaterlloadleft$locatemrdot{CTRL-B}locaten{$60}/input#right$right$7dloadg elseleft$l{ensh}right$step{CTRL-A}gosubinputright$ elseleft$step5input{CTRL-A}{$60}step7input{CTRL-A}step
+57513 inputf renumberleft$/inputright$dload{CTRL-K}step
+41129 inputf renumberleft$ closeright${$60}new close
+17809 left$rdotkeylocatefmid$rdotcopy{$60}close{del}posdimright$printd
+43511  gosubcolor{CTRL-G}/input#right$input{CTRL-A}{$68}+{$68}not{$68}x{$60}close{CTRL-B}>einputjlet>einputilet>einputsnotfng8drawsinputgor&aschfnhright$paintrdot{grn}step{CTRL-A}gosubinputright$print#{CTRL-X}{$65}ginputkstop{CTRL-B}locatehfnhinputlstep
+49321 inputhl6right$let>ionglettan~rdotdeleteclose{CTRL-A}fnm8drawsinputmoneor{CTRL-B}ascnleft$fnnone{$60}helphelphelp
+

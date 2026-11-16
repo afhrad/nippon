@@ -1,0 +1,51 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;name.erw ==c000==
+ 2189 {stop}steptangosub{ensh}{stop}{$60} {$73}
+ 1680  {$79}
+43431 getinputdeletesteptaninputrenumberclose
+63877 {CTRL-X}{$69}{wht}inputmonitorlocatedeleterdot{CTRL-B}locaterenumber>deletedloadpudefdec{$7a}rdot{CTRL-G}left$str$keydload{home}rdotheader{CTRL-X}fndelete{$65}monitorinputdeletefnrenumber{$69}
+  160 dloadjoy>deleteinputuleft$>deleteinputvleft${CTRL-X}fn{$7a}{$65}keyinput{$7a}stop{CTRL-B}locate{$7b}stepdecinputwsteptaninputxfn{CTRL-A}input{CTRL-B}{$78}step5input{CTRL-A}>deleteinputyleft$>deleteinputzleft$>delete+close
+22417 left$rdotkeylocatezlocatexmid${CTRL-P}dloadfn{CTRL-B}input{CTRL-A}x t
+34215 renumber{CTRL-F}searchdectantroffpeek{CTRL-A}{CTRL-D}takedectansstr$
+18770 tepatnsstr$
+18773 cksrtdectan{swlc}val{CTRL-A}
+34556 whilerun8scaleror{CTRL-A}{$60}{$69}{CTRL-B}input($fea2){home}int{$0a}hmid${CTRL-P}monitorsqrdimuntilstep
+42264 /{$69}{$0a}input{CTRL-Y}fn0{$69}
+40984 {CTRL-B}>/{$65}/+left$>/{$65}0not8runscale{stop}input{esc}hprint#scale
+53320 {CTRL-B}rdotrdotnew{stop}int{CTRL-Y}verify{$0a}mid${CTRL-P}key{CTRL-X}fn{$0a}{$65}{CTRL-L}+fn{CTRL-K}{$65}
+jinput{CTRL-O}run{$6a}stop{CTRL-F}scale{CTRL-A}or{CTRL-B}asc{CTRL-O}input{swlc}close
+ 5765 left$>{swlc}input{CTRL-W}left$>{swlc}input{CTRL-X}close
+ 4229 left$>{$0a}input{down}left$>{$0a}input{rvon}new
+ 5829 stop{stop}scnclrfn{CTRL-V}input{rght}close
+ 6097 rdot{CTRL-G}left$str${rght}stoprenamechar{CTRL-A}or{down}{CTRL-X}fn{$0a}{$69}{stop}input{$0a}stopright$locate{CTRL-K}orvalstoponrdotgosubclose
+ 4997 left$>{CTRL-L}input{del}left$>{CTRL-L}input{CTRL-U}new
+ 5061 stop{stop}scnclrfn{home}input{rght}close
+ 5329 rdot{CTRL-G}left$str${rght}stoprenamechar{CTRL-A}or{home}8fn{CTRL-L}scale{stop}input{CTRL-L}orright$asc
+stopvalorinput#stopexprdotexpfn
+val{CTRL-K}stop{$69}rdot{CTRL-F}fn{$0a}val{CTRL-L}or{$61}new{CTRL-B}close{CTRL-B}int{CTRL-P}on{CTRL-L}int{home}on{$0a}mid$let{CTRL-P}copy{CTRL-X}fn{$0a}{$69}{stop}input{$0a}stop{CTRL-B}locate{CTRL-K}8fn{CTRL-L}scale{stop}input{CTRL-L}or{CTRL-B}asc
+fn
+val{CTRL-K}stop5rdotcosfn{CTRL-L}val{$0a}orfrestop+rdotfrefn{esc}hfn{red}hfn{CTRL-L}input{esc}fn
+input{red}{CTRL-X}stopfn{CTRL-X}fn{CTRL-Y}{$69}{stop}input{CTRL-Y}stop{CTRL-A}left$input#{CTRL-Z}str${red}stopverifyrdot&val{esc}stopremor fn{CTRL-Y}to{CTRL-Z}str$
+stop{dish}rdotgraphicval{CTRL-L}stop{CTRL-B}ortronsqrsshapewhileorpeekdimwhilesshape($feb0)logspc(untilcontrdotint{$68}input{red}{$68}input{esc}spc({red}char
+64678 contnew
+59402 char{del}stoprenumber{$60}directory{down}~
+  255 directory~~
+  255 directory{down}~
+  255 directory{down}~
+  255 directorypaint~
+  255 ~{down}~
+  255 bload~
+  255 directory{CTRL-P}~
+  255 directory{CTRL-P}~
+  255 directory{down}~
+  255 directory{down}~
+  255 directory{down}~
+  255 directory{down} monitor^ cont/ tab(absdim=input#<inputsgnnew{wht}step
+46485 mid${CTRL-P}usingclose
+10953 dload{CTRL-G}left$str$sgnrdotrenamedload{grn}{CTRL-X}input#{CTRL-B}left$print#{$65}=inputintfn<inputabsstop{CTRL-B}locateabsfnsgn8draw{CTRL-B}inputusrascusrfn{CTRL-B}inputsgn while^ cont/fn($64)inputposfn{$65}inputsqr while^ sysusrdimfre while^ sysusrmid$dimorfn=inputdeletefn<inputrenumberfnsgninputkey charatnnew{CTRL-B}close{CTRL-B}>posverifymonitormid$let{CTRL-P}renumber untilatnfnwhileinputrndor{CTRL-F} getatnlfatnfnusrrdot{stop}lendatninputkeyfnintinputdeletefnabsinputrenumber charatn 
+ 8198 getatnl7atn mid$atnstep
+
+;*** Machine language part skipped. ***
+

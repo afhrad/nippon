@@ -1,0 +1,383 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/DatCity1
+
+
+;q_yugure yugure
+d@monental
+ 57 
+ 118 
+ 1 
+ 5 
+00
+ 114 
+ 34 
+ 0 
+ 255 
+ 255 
+ 255 
+ 255 
+ 255 
+ 255 
+ 255 
+ 255 
+ 0 
+ 1 
+ 0 
+ 0 
+ 0 
+ 4 
+ 1 
+ 192 
+ 0 
+ 28 
+ 12 
+ 132 
+ 198 
+ 28 
+okami-san
+ 2 
+ 2 
+ 66 
+ 4 
+ 146 
+ 1 
+ 6 
+ 30 
+ 147 
+ 199 
+ 28 
+happa-san
+ 2 
+ 130 
+ 2 
+ 2 
+ 137 
+ 2 
+ 6 
+ 76 
+ 130 
+ 195 
+ 28 
+teono-san
+ 2 
+ 2 
+ 2 
+ 0 
+ 205 
+ 11 
+ 114 
+ 72 
+ 133 
+ 64 
+ 28 
+hailer
+ 2 
+ 2 
+ 2 
+ 12 
+ 114 
+ 5 
+ 114 
+ 12 
+ 159 
+ 64 
+ 28 
+caramba
+ 2 
+ 2 
+ 82 
+ 3 
+ 134 
+ 5 
+ 8 
+ 54 
+ 27 
+ 64 
+ 20 
+elce-chan
+ 1 
+ 1 
+ 0 
+ 0 
+ 85 
+ 0 
+ 58 
+ 22 
+ 4 
+ 193 
+ 20 
+kanri-san
+ 1 
+ 2 
+ 0 
+ 0 
+ 193 
+ 0 
+ 34 
+ 104 
+ 1 
+ 197 
+ 44 
+nusubito
+ 1 
+ 1 
+ 2 
+ 0 
+ 240 
+ 0 
+ 4 
+ 98 
+ 4 
+ 64 
+ 28 
+wanatonga
+ 1 
+ 1 
+ 1 
+ 0 
+ 118 
+ 0 
+ 122 
+ 84 
+ 12 
+ 64 
+ 12 
+taikutsu-na
+ 1 
+ 1 
+ 0 
+ 0 
+ 51 
+ 0 
+ 116 
+ 60 
+ 9 
+ 195 
+ 14 
+kitte-shushuka
+ 2 
+ 1 
+ 1 
+ 0 
+ 220 
+ 0 
+ 116 
+ 32 
+ 18 
+ 64 
+ 28 
+habahabazukzuk
+ 1 
+ 1 
+ 2 
+ 0 
+ 237 
+ 0 
+ 86 
+ 30 
+ 23 
+ 64 
+ 52 
+saienchosa
+ 1 
+ 2 
+ 1 
+ 0 
+ 177 
+ 0 
+ 86 
+ 66 
+ 2 
+ 194 
+ 28 
+tsukonin
+ 2 
+ 2 
+ 2 
+ 0 
+ 164 
+ 0 
+ 22 
+ 78 
+ 28 
+ 194 
+ 6 
+nimmun
+ 2 
+ 1 
+ 0 
+ 0 
+ 254 
+ 0 
+ 128 
+ 128 
+ 0 
+ 64 
+ 0 
+
+ 2 
+ 1 
+ 0 
+ 0 
+ 6 
+ 0 
+schaut nur, diese    rassigen hunde !     m[chtet ihr einen    kaufen ?
+ 2 
+mein reis kommt von  den feldern n[rdlich der s]mpfe.          habt ihr hunger ?
+ 2 
+ich bin der schmied  des nordens.         vom kleinsten tanto  bis zur ono k[nnt ihralles kaufen.
+ 2 
+willkommen im hospi- tal von yugure.      braucht ihr hilfe ?
+ 2 
+die hochschule der   waffen von yugure    begr]^t euch.        bleibt ein paar jahrebei uns !
+ 2 
+guten tag.           m[chtet ihr meine    schokolade probieren?
+ 1 
+ich bin der verwalteraller g]ter in der   burg.
+ 2 
+ich habe den ring vonigaku gestohlen.     doch dann kam 'sie' !
+ 2 
+bitte sehr !         bedient euch !
+ 1 
+zzzzzzzzzzzzzzzzz
+ 1 
+schaut nur, all die  vielen b]cher, die   ich in meinem leben  angesammelt habe !
+ 2 
+vorsicht !           dieses magische feld bringt euch zu den   sieben seen der reue.
+ 2 
+das zeichen der      ruhe !
+ 2 
+die stadt leidet nochheute unter dem erd- beben von vor 214    jahren !
+ 2 
+meine mission f]hrte mich bis in diese    stadt. hier hoffte   ich das zu bekommen, was ich suche.
+ 2 
+
+ 1 
+ja
+nehmt diesen !       er ist mein lieb-    lingshund !
+x
+sie w]rden euch gut  besch]tzen !
+
+
+
+
+ja
+die felder geh[ren   mir .
+x
+er schmeckt aber aus-gezeichnet !
+
+
+
+
+ja
+wosonst findet ihr   ein so gutes angebot?
+x
+wenn ihr aber        magische waffen habenwollt, m]^t ihr nach 'shin-en' gehen.
+
+
+
+
+ja
+dann legt euch bitte nieder !
+x
+auf wiedersehen !
+
+
+
+
+ja
+was m[chtet ihr ler- nen ?
+x
+dann geht bitte !
+
+1
+
+
+schokolade
+ich mag schokolade !
+
+
+
+
+
+
+walter ?
+'ver'-walter !!!     ich pr]fe die waffen und r]stungen der    stadt.
+g]ter
+wir sammeln waffen   und r]stungen, um    eines tages die welt zu erobern.
+
+
+
+
+gestohlen
+ich bekam die weisungvon einem d@mon.     wir sind ihnen unter-tan und dienen ihnen.
+'sie'
+'sie' kam aus nama-  zaki und hei^t baka- mana, oder so.       sie hat ihn 'mir' ge-stohlen !
+
+1
+
+
+bedienen
+nehmt nur das gold ! es geh[rt mir sowiesonicht.               ich wurde hier nur   eingemauert.
+
+1
+
+
+
+
+zzzzzzzz ?
+zzzzzzzzzzzzzzzz
+
+
+
+
+
+
+b]cher
+einige enthalten so- gar landkarten der   stadt.               ich fand sie in altemger]mpel !
+leben
+mein leben wird wohl bald dem ende ent-   gegengehen.
+
+
+
+
+feld
+wenn ihr es betretet,so werdet ihr durch  fremde kr@fte dorthinversetzt.
+seen
+die stadt hayagake-doist nicht weit ent-  fernt von dort, wo   ihr heraustreten wer-det.
+
+
+
+
+zeichen
+auf dem teppich ist  ein zeichen ange-    bracht.
+ruhe
+das zeichen der ruhe findet ihr auch in   der landschaft der   w]ste, in der n@he   von tokoro-chian
+
+
+
+
+erdbeben
+das erdbeben, welchesyukosha vernichtete.
+leiden
+viele geb@ude sind   noch bauf@llig.
+
+
+
+
+mission
+ich wurde aus maho-  tori geschickt, um   den spruch 'kaji-    boru' zu suchen.
+suchen
+in fuko-mura sagte   man mir, da^ er in   einem vulkan vergra- ben sein soll.
+
+
+
+
+1
+1
+
+1
+
+
+
+
+

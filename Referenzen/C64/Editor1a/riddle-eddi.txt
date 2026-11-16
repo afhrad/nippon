@@ -1,0 +1,138 @@
+   30 init 0:eob 5*4096
+   46 for i=1 to 5:lo$=lo$+"                     ":next :cr=1
+   50 t1$="abcdefghijklmnopqrstuvwxyz1234567890!#$%&'()+- :;[]<>,./?*@^_"
+   60 dim ri$(15),an$(15,4),co(15,4),ab(15)
+   70 ab$(1)="str":ab$(2)="agi":ab$(3)="hlt":ab$(5)="pow":ab$(0)="   "
+  190 print "{clr}":center1,"riddle eddi"
+  195 at 1,3,"riddle :"
+  200 box 0,4,22,10
+  285 box 0,0,4,2
+  290 at 27,4,"{rvon}+-{rvof} wahl"
+  300 at 27,6,"{rvon}x{rvof}it"
+  310 at 27,8,"{rvon}l{rvof}oad"
+  320 at 27,10,"{rvon}s{rvof}ave"
+  330 at 27,12,"{rvon}t{rvof}racker"
+  335 at 27,14,"{rvon}i{rvof}nfo"
+  337 at 27,16,"{rvon}p{rvof}rint"
+  340 at 27,18,"{rvon}1{rvof} str":at 27,19,"{rvon}2{rvof} agi":at 27,20,"{rvon}3{rvof} hlt":at 27,21,"{rvon}4{rvof} pow{home}"
+  390 gosub 1000
+  -------------------------------------- MENU
+  400 menu "p1234+-lstix"+chr$(13),t$
+  405 if t$="i" then gosub 10000:goto 190
+  410 if t$="+" then lf=lf+1:goto 500
+  420 if t$="-" then lf=lf-1:goto 500
+  430 if t$="l" then 650
+  440 if t$="s" then 600
+  445 if t$="p" then gosub 31000:goto 400
+  450 if t$=chr$(13) then  700
+  455 if t$="1" then ab(lf)=1:gosub 1000:goto 400
+  460 if t$="2" then ab(lf)=2:gosub 1000:goto 400
+  470 if t$="3" then ab(lf)=3:gosub 1000:goto 400
+  475 if t$="4" then ab(lf)=5:gosub 1000:goto 400
+  480 if t$="t" then 800
+  490 if t$="x" then end
+  500 if lf>15 then lf=0
+  510 if lf<0 then lf=15
+  515 gosub 1000:goto 400
+  -------------------------------------- SAVE
+  600 gosub 8000:open 1,8,15,"s:riddle.seq/"+a$:close 1
+  610 open 1,8,2,"riddle.seq/"+a$+",s,w":for i=0 to 15:print #1,ri$(i):print #1,ab(i):next 
+  620 for i=0 to 15:for j=1 to 4:print #1,co(i,j):print #1,an$(i,j):next j,i:close1:goto 400
+  -------------------------------------- LOAD
+  650 gosub 8000:open 1,8,2,"riddle.seq/"+a$:for i=0 to 15:take 1,ri$(i),ab(i):next 
+  660 for i=0 to 15:for j=1 to 4:take 1,co(i,j),an$(i,j):next j,i:close 1:goto 390
+  -------------------------------------- ENTER EDIT
+  700 winp 1,5,21,9,ri$(lf),t1$,0;a$:ri$(lf)=a$
+  710 fetch 1,12,21,an$(lf,1),t1$
+  720 fetch 1,15,21,an$(lf,2),t1$
+  730 fetch 1,18,21,an$(lf,3),t1$
+  740 fetch 1,21,21,an$(lf,4),t1$
+  750 for i=1 to 4:if co(lf,i)=0 then a$="n":goto 760
+  755 a$="j"
+  760 fetch 24,((i-1)*3)+12,1,a$,"jn"
+  770 if a$="j" then co(lf,i)=255:goto 780
+  775 co(lf,i) = 0
+  780 next i:goto 400
+  790 :
+  791 :
+  792 :
+  -------------------------------------- TRACKER
+  800 ba = 5*4096:occupy 20480,24576,0 : REM Fill $5000-
+  810 for i = 0 to 15
+  815   if len(ri$(i)) = 0 then 910
+  820   for k=1 to 4:poke ba+i*256+(k-1),co(i,k):next k
+  830   poke ba+i*256+4,ab(i)-1
+  840   a$=ri$(i):gosub 21500
+  850   varram ba+i*256+16,aa$
+  860   la=0:for k=1 to 4:a$=an$(i,k)
+  880     varram ba+i*256+128+la,a$
+  890     la=la+len(a$)
+  900   next k
+  910 next i
+  920 at 28,23,"city disk a":menu " x",a$
+  930 if a$="x" then 190
+  940 blwrite 20480,8,34,0
+  950 at 28,23,"city disk b":menu " x",a$
+  960 if a$="x" then 190
+  970 blwrite 22528,8,34,0
+  980 goto 190
+  999 end
+ 1000 woutp 1,5,21,9,ri$(lf)
+ 1005 at 9,3,"   {left}{left}{left}"lf
+ 1010 at 1,12,"                     ":at 1,12,an$(lf,1)
+ 1020 at 1,15,"                     ":at 1,15,an$(lf,2)
+ 1030 at 1,18,"                     ":at 1,18,an$(lf,3)
+ 1040 at 1,21,"                     ":at 1,21,an$(lf,4)
+ 1050 for i=1 to 4
+ 1060   if co(lf,i)=0 then :at 24,((i-1)*3)+12,"n":goto 1080
+ 1070   at 24,((i-1)*3)+12,"j"
+ 1080 next 
+ 1090 at 1,1,ab$(ab(lf))
+ 1100 return
+-------------------------------------- LANGUAGE SELECT
+ 8000 at 27,0,"{rvon}e{rvof}ng/{rvon}d{rvof}eu ? ";:menu "de",a$:at 27,0,"           ":return
+-------------------------------------- INFO
+10000 print "{clr}":center0,"info":print :print 
+10010 print "speicherbelegung:     $5000-$6000"
+10020 print "{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}":print 
+10030 print "ram:$5000 (20480) code (255=wahr)   (4)"
+10040 print "    $5004 (20484) code (ability)    (1)"
+10050 print "    $5010 (20496) haupttext    max(112)"
+10060 print "    $5080 (20608) 4 fragen       a (21)"
+10070 print "---------------------------------------"
+10080 print " diskette: spur 34/01      insg.8 block"
+11000 keyboard:return
+21500 rem ----------------------------
+21501 rem strings in poke s wandeln
+21502 rem ----------------------------
+21510 a$=a$+right$(lo$,105-len(a$))
+21520 a$(1)=left$(a$,21):a$(2)=mid$(a$,22,21):a$(3)=mid$(a$,43,21)
+21530 a$(4)=mid$(a$,64,21):a$(5)=right$(a$,21)
+21540 for k=1 to 5:j=22
+21545   j=j-1:if j=0ora$(k)=left$(lo$,21) then jj(k)=0:next :goto 21580
+21550   if mid$(a$(k),j,1)<>" " then jj(k)=j:goto 21570
+21560   goto 21545
+21570 next k
+21580 aa$="":for k=1 to 5:aa$=aa$+chr$(cr)+left$(a$(k),jj(k)):next :return
+-------------------------------------- PRINT
+31000 open 1,4:cmd 1:tb$=chr$(16)
+31040 print chr$(27)chr$(64);
+31050 print chr$(27)"a"chr$(5);
+31060 print chr$(27)"s"chr$(1);
+31070 print chr$(27)chr$(15);
+31080 for lf=0 to 15
+31090   ri$(lf)=ri$(lf)+left$(lo$,105-len(ri$(lf)))
+31100   print lf;tb$"04";"{CBM-A}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{CBM-S}";
+31110   print tb$"40"ab$(ab(lf))
+31120   x$=" ":if co(lf,1)=255 then x$=">"
+31130   print tb$"04";"{SHif T--}"left$(ri$(lf),21)"{SHif T--}";tb$"30";x$an$(lf,1)
+31140   x$=" ":if co(lf,2)=255 then x$=">"
+31150   print tb$"04";"{SHif T--}"mid$(ri$(lf),22,21)"{SHif T--}";tb$"30";x$an$(lf,2)
+31160   x$=" ":if co(lf,3)=255 then x$=">"
+31170   print tb$"04";"{SHif T--}"mid$(ri$(lf),43,21)"{SHif T--}";tb$"30";x$an$(lf,3)
+31180   x$=" ":if co(lf,4)=255 then x$=">"
+31190   print tb$"04";"{SHif T--}"mid$(ri$(lf),64,21)"{SHif T--}";tb$"30";x$an$(lf,4)
+31200   print tb$"04";"{SHif T--}"mid$(ri$(lf),85,21)"{SHif T--}"
+31210   print tb$"04";"{CBM-Z}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{CBM-X}";:print :print 
+31220 next lf:return
+

@@ -1,0 +1,7 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Maps
+0 "xx              " df 2a
+162  "1"                prg 
+162  "2"                prg 
+162  "3"                prg 
+162  "4"                prg 
+16 blocks free.

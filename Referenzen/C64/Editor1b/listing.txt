@@ -1,0 +1,88 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1b
+0 "city disk 1     " c1 2a
+3    "loader"           prg 
+3    "editor.tab"       prg 
+24   "editor.bef"       prg 
+9    "zs ed"            prg 
+0    "----------------" prg 
+35   "char eddi 5.2"    prg 
+0    "----------------" prg 
+53   "zs tracker"       prg 
+1    "anidatas 1"       prg 
+1    "anidatas 2"       prg 
+2    "zs low jap"       prg 
+2    "zs low nor"       prg 
+4    "zs big jap"       prg 
+9    "zs 1 a"           prg 
+9    "zs 1"             prg 
+9    "zs 2"             prg 
+40   "start"            prg 
+0    "----------------" prg 
+2    "einleitung"       prg 
+1    "einleitung.obj"   prg 
+2    "pictransq"        prg 
+3    "picexe"           prg 
+9    "pic zs"           prg 
+9    "pic 0"            prg 
+9    "pic 1"            prg 
+9    "pic 2"            prg 
+9    "pic 3"            prg 
+9    "pic 4"            prg 
+9    "pic 5"            prg 
+0    "----------------" prg 
+11   "animator"         prg 
+5    "anibas.obj"       prg 
+1    "anidatas 1b"      prg 
+3    "zs 16/16 ani"     prg 
+5    "test 1"           prg 
+5    "test 2"           prg 
+0    "----------------" prg 
+9    "lower screen"     prg 
+9    "zs lower"         prg 
+5    "vram disp"        prg 
+2    "cram disp"        prg 
+0    "----------------" prg 
+6    "shotdat bas"      prg 
+0    "----------------" prg 
+2    "div spr"          prg 
+5    "weapons"          prg 
+7    "armors"           prg 
+6    "icons"            prg 
+5    "ship/steed"       prg 
+3    "steed"            prg 
+3    "spell icons"      prg 
+1    "magarmspr"        prg 
+3    "man spr"          prg 
+9    "enemy 1"          prg 
+9    "enemy 2"          prg 
+9    "enemy 3"          prg 
+9    "enemy 3a"         prg 
+9    "enemy 4"          prg 
+9    "shots"            prg 
+1    "shots 2"          prg 
+0    "----------------" prg 
+1    "artefpos"         prg 
+3    "citypos"          prg 
+0    "----------------" del<
+9    "start pic"        prg 
+9    "start pic zs"     prg 
+5    "start pic vr"     prg 
+3    "start pic cr"     prg 
+0    "----------------" prg 
+9    "display pic"      prg 
+9    "zs loader"        prg 
+3    "rainbow spr"      prg 
+9    "loader pic"       prg 
+9    "zs man"           prg 
+0    "----------------" prg 
+8    "labelpr"          prg 
+9    "zs service"       prg 
+9    "pic service"      prg 
+14   "sound.rout"       prg 
+8    "music"            prg 
+6    "zs scroll"        prg 
+1    "kat"              prg 
+2    "arm"              prg 
+4    "end map"          prg 
+91   "nippon demo"      prg 
+17 blocks free.

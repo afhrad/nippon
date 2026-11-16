@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<page>
+ <content title="Händler in Nippon">
+  <centerpage>
+    <merchants>
+      <merchant type="Waffen">
+        <img src="images/haendler/waffen.png"/>
+        <success text="Trainiert gut für Euer &lt;WARE&gt;"/>
+        <abort text="Sayonara ! Beehrt mich wieder !"/>
+        <nomoney text="Ohne Geld kann ich euch nicht helfen."/>
+        <wares>
+          <item name="Tanto" value="200"/>
+          <item name="Kama" value="350"/>
+          <item name="Shuriken" value="400"/>
+          <item name="Bo-Stab" value="650"/>
+          <item name="Nunchaku" value="700"/>
+          <item name="Katana" value="2000"/>
+          <item name="Han-Kyu" value="3200"/>
+          <item name="Sasumata" value="3400"/>
+          <item name="Yari" value="3450"/>
+          <item name="Dai-Kyu" value="4000"/>
+          <item name="Ono" value="4500"/>
+          <item name="Nagamaki" value="5000"/>
+          <item name="No-Dachi" value="5500"/>
+          <item name="Jin-Katana" value="6000"/>
+          <item name="Jin-No-Dachi" value="7000"/>
+          <item name="Jin-Shuriken" value="8000"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Rüstungen">
+        <img src="images/haendler/ruestungen.png"/>
+        <success text="Ihr sollt gut beschützt werden von meiner &lt;WARE&gt;"/>
+        <abort text="Stets zu euren Diensten,Fremder !"/>
+        <nomoney text="Versucht nicht mich zu betrügen !"/>
+        <wares>
+          <item name="Bauernkluft" value="100"/>
+          <item name="Mönchsrobe" value="550"/>
+          <item name="Ashigaru" value="1000"/>
+          <item name="Samurai" value="2000"/>
+          <item name="Stahl Rüstung" value="3700"/>
+          <item name="Robe Buddhas" value="4500"/>
+          <item name="Ashigaru-Maho" value="6000"/>
+          <item name="Meister Samurai" value="8000"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Nahrung">
+        <img src="images/haendler/nahrung.png"/>
+        <success text="Ich hoffe sie munden, meine &lt;WARE&gt;"/>
+        <abort text="Möget ihr nie Hunger leiden, Fremder !"/>
+        <nomoney text="Wir geben Bettlern nichts zu essen !"/>
+        <wares>
+          <item name="Portionen Reis" value="1"/>
+          <item name="Fische" value="5"/>
+          <item name="Bambussprossen" value="10"/>
+          <item name="Soja-Bohnen" value="20"/>
+          <item name="Früchte" value="30"/>
+          <item name="Honigwaben" value="100"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Waffenschule">
+        <img src="images/haendler/waffenschule.png"/>
+        <success text="Ich lehre euch die Benutzung eines Eurer &lt;WARE&gt;"/>
+        <abort text="Auf Wiedersehen."/>
+        <nomoney text="Ich kann euch leider nicht helfen !"/>
+        <wares>
+          <item name="Tanto" value="100"/>
+          <item name="Kama" value="100"/>
+          <item name="Shuriken" value="150"/>
+          <item name="Bo-Stab" value="200"/>
+          <item name="Nunchaku" value="200"/>
+          <item name="Katana" value="300"/>
+          <item name="Han-Kyu" value="500"/>
+          <item name="Sasumata" value="1000"/>
+          <item name="Yari" value="2000"/>
+          <item name="Dai-Kyu" value="2500"/>
+          <item name="Ono" value="4000"/>
+          <item name="Nagamaki" value="4500"/>
+          <item name="No-Dachi" value="7000"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Laden">
+        <img src="images/haendler/laden.png"/>
+        <success text="Wie ich sehe, braucht ihr &lt;WARE&gt;"/>
+        <abort text="Sayonara."/>
+        <nomoney text="Leider habt ihr nicht genug Gold !"/>
+        <wares>
+          <item name="Säcke" value="10"/>
+          <item name="Schlüssel" value="10"/>
+          <item name="Weihrauch" value="10"/>
+          <item name="Uhren" value="100"/>
+          <item name="Wachhunde" value="700"/>
+          <item name="Tor-Symbole" value="300"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Badehaus">
+        <img src="images/haendler/badehaus.png"/>
+        <success text="Ich fühle mich geehrt doch jetzt geniesst die &lt;WARE&gt;"/>
+        <abort text="Alles gute für Euch !"/>
+        <nomoney text="Wie könnte ich euch ohne Gold helfen ?"/>
+        <wares>
+          <item name="Reinigung" value="10"/>
+          <item name="Massage" value="20"/>
+          <item name="Nacht zu zweit" value="100"/>
+          <item name="Zeremonie" value="120"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Reparaturen">
+        <img src="images/haendler/reparaturen.png"/>
+        <success text="Ich repariere euch Eure &lt;WARE&gt;"/>
+        <abort text="Ich hoffe, wir sehen uns bald wieder."/>
+        <nomoney text="Ihr habt kein Gold mehr!"/>
+        <wares>
+          <item name="Waffe" value="100"/>
+          <item name="Rüstung" value="200"/>
+          <item name="Galeere" value="300"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Beschwörer">
+        <img src="images/haendler/beschwoerer.png"/>
+        <success text="Dieser Fluch wird nicht länger wirken. Ihr werdet wieder &lt;WARE&gt;"/>
+        <abort text="Viel Glück auf Euren Wegen..."/>
+        <nomoney text="Ohne Geld kann ich nicht helfen."/>
+        <wares>
+          <item name="frei sein" value="200"/>
+          <item name="sprechen" value="100"/>
+          <item name="lesen" value="300"/>
+          <item name="heilen" value="250"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Pferdehändler">
+        <img src="images/haendler/pferde.png"/>
+        <success text="Ihr werdet zufrieden sein. Ich werde Euer &lt;WARE&gt;"/>
+        <abort text="Ihr seid stets ein willkommener Kunde."/>
+        <nomoney text="Wollt Ihr mich verschaukeln ?"/>
+        <wares>
+          <item name="Pferd pflegen" value="250"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Sklavenhändler">
+        <img src="images/haendler/sklaven.png"/>
+        <success text="Ihr habt gut gewählt. Er ist wirklich ein starker &lt;WARE&gt;"/>
+        <abort text="Ich danke euch für Euren Besuch !"/>
+        <nomoney text="Dieser Sklave ist zu teuer für Euch !"/>
+        <wares>
+          <item name="Sklave" value="100"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Schiffe">
+        <img src="images/haendler/schiffe.png"/>
+        <success text="Schön. Ein gutes Schiff, Eure &lt;WARE&gt;"/>
+        <abort text="Eine angenehme Reise wünsche ich Euch !"/>
+        <nomoney text="Ich bekomme 'GOLD' dafür !!!"/>
+        <wares>
+          <item name="Galeere" value="1500"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Der Heiler">
+        <img src="images/haendler/heiler.png"/>
+        <success text="Wohl denn ! Ich werde euch &lt;WARE&gt;"/>
+        <abort text="Es war mir eine Ehre Euch zu helfen."/>
+        <nomoney text="Auf dieser Welt ist nichts umsonst."/>
+        <wares>
+          <item name="heilen" value="200"/>
+          <item name="kräftigen" value="300"/>
+          <item name="genesen" value="350"/>
+          <item name="verjüngen" value="100"/>
+          <item name="altern lassen" value="100"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Die Taverne">
+        <img src="images/haendler/taverne.png"/>
+        <success text="Seid gegrüßt ! Ich gebe Euch heute ein &lt;WARE&gt;"/>
+        <abort text="Ich hoffe,wir sehen uns wieder !"/>
+        <nomoney text="Ohne Geld müsst ihr in den Ställen schlafen."/>
+        <wares>
+          <item name="Zimmer" value="50"/>
+          <item name="Zimmer+Bad" value="60"/>
+          <item name="Zimmer+Frühst." value="60"/>
+          <item name="Zimmer+Weib" value="200"/>
+        </wares>
+      </merchant>
+    
+      <merchant type="Der Sensei">
+        <img src="images/haendler/sensei.png"/>
+        <success text="Ihr seid mir ein guter Schüler gewesen in &lt;WARE&gt;"/>
+        <abort text="Sayonara."/>
+        <nomoney text="Meine Dienste sind mehr Wert,als ihr Gold besitzt !"/>
+        <wares>
+          <item name="Ausdauer" value="1000"/>
+          <item name="Schwimmen" value="2000"/>
+          <item name="Verstecken" value="2500"/>
+          <item name="Infravision" value="4000"/>
+          <item name="Zaubern" value="5000"/>
+        </wares>
+      </merchant>
+    </merchants>  
+  </centerpage>
+ 
+  <leftpage>
+    <merchants-townlist>
+      <merchant type="Waffen">
+        <townlist>
+          <town name="Shin-en"/>
+          <town name="Ochi-na"/>
+          <town name="Atsamui"/>
+          <town name="Tsusho-jo"/>
+          <town name="Mizu-do"/>
+          <town name="Watashibune"/>
+          <town name="Yugure"/>
+          <town name="Kami-no-mura"/>
+          <town name="Taiyo-hoka"/>
+          <town name="Sawa-byoki"/>
+          <town name="Arfni-do"/>
+          <town name="Akuji"/>
+          <town name="Kokoro-hi"/>
+          <town name="Tokoro chian"/>
+          <town name="Namazaki"/>
+          <town name="Hinode-tori"/>
+          <town name="Mokuteki"/>
+          <town name="Samusa-toshi"/>
+          <town name="Minami-kado"/>
+          <town name="Takedo"/>
+          <town name="Janguru"/>
+          <town name="Mawarimichi"/>
+          <town name="Chuibukai"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Rüstungen">
+        <townlist>
+          <town name="Shin-en"/><town name="Hi-do"/><town name="Funatabi"/><town name="Akuji"/><town name="Yogan-haikyo"/><town name="Namazaki"/><town name="Hinode-tori"/><town name="Takedo"/><town name="Janguru"/><town name="Atatakami"/><town name="Chuibukai"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Nahrung">
+        <townlist>
+          <town name="Kokoro-kazan"/><town name="Shin-en"/><town name="Ochi-na"/><town name="Atsamui"/><town name="Watashibune"/><town name="Yugure"/><town name="Yamabito"/><town name="Sawa-byoki"/><town name="Arfni-do"/><town name="Akuji"/><town name="Yogan-haikyo"/><town name="Tokoro chian"/><town name="Samusa-toshi"/><town name="Nikkoyoku"/><town name="Mawarimichi"/><town name="Ukosa"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Waffenschule">
+        <townlist>
+          <town name="Ochi-na"/><town name="Kokuso-do"/><town name="Yugure"/><town name="Akuji"/><town name="Kokoro-hi"/><town name="Hinode-tori"/><town name="Nikkoyoku"/><town name="Mawarimichi"/><town name="Atatakami"/><town name="Fuko-mura"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Laden">
+        <townlist>
+          <town name="Kokoro-kazan"/><town name="Hi-do"/><town name="Ochi-na"/><town name="Atsamui"/><town name="Tsusho-jo"/><town name="Watashibune"/><town name="Ubamachi"/><town name="Funatabi"/><town name="Yugure"/><town name="Yamabito"/><town name="Kami-no-mura"/><town name="Arfni-do"/><town name="Kokoro-hi"/><town name="Namazaki"/><town name="Samusa-toshi"/><town name="Minami-kado"/><town name="Takedo"/><town name="Fujokawa"/><town name="Nikkoyoku"/><town name="Fuko-mura"/><town name="Chuibukai"/><town name="Ukosa"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Badehaus">
+        <townlist>
+          <town name="Teijnashi"/><town name="Kokoro-kazan"/><town name="Ochi-na"/><town name="Atsamui"/><town name="Tsusho-jo"/><town name="Kokuso-do"/><town name="Kami-no-mura"/><town name="Sawa-byoki"/><town name="Akuji"/><town name="Samusa-toshi"/><town name="Minami-kado"/><town name="Nikkoyoku"/><town name="Janguru"/><town name="Atatakami"/><town name="Fuko-mura"/><town name="Chuibukai"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Reparaturen">
+        <townlist>
+          <town name="Tsusho-jo"/><town name="Watashibune"/><town name="Yamabito"/><town name="Taiyo-hoka"/><town name="Samusa-toshi"/><town name="Ukosa"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Beschwörer">
+        <townlist>
+          <town name="Shin-en"/><town name="Ochi-na"/><town name="Atsamui"/><town name="Watashibune"/><town name="Ubamachi"/><town name="Sawa-byoki"/><town name="Arfni-do"/><town name="Atatakami"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Pferdehändler">
+        <townlist>
+          <town name="Kokoro-kazan"/><town name="Hi-do"/><town name="Ochi-na"/><town name="Namazaki"/><town name="Hinode-tori"/><town name="Hayashi-tori"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Sklavenhändler">
+        <townlist>
+          <town name="Shin-en"/><town name="Atsamui"/><town name="Ubamachi"/><town name="Funatabi"/><town name="Arfni-do"/><town name="Minami-kado"/><town name="Nikkoyoku"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Schiffe">
+        <townlist>
+          <town name="Tsusho-jo"/><town name="Watashibune"/><town name="Funatabi"/><town name="Janguru"/><town name="Chuibukai"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Der Heiler">
+        <townlist>
+          <town name="Kokoro-kazan"/><town name="Atsamui"/><town name="Watashibune"/><town name="Ubamachi"/><town name="Yugure"/><town name="Kami-no-mura"/><town name="Sawa-byoki"/><town name="Akuji"/><town name="Hayagake-do"/><town name="Tokoro chian"/><town name="Fujokawa"/><town name="Atatakami"/><town name="Chuibukai"/><town name="Ukosa"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Die Taverne">
+        <townlist>
+          <town name="Atsamui"/><town name="Kokuso-do"/><town name="Ubamachi"/><town name="Yamabito"/><town name="Kami-no-mura"/><town name="Kokoro-hi"/><town name="Tokoro chian"/><town name="Namazaki"/><town name="Atatakami"/>
+        </townlist>
+      </merchant>
+    
+      <merchant type="Der Sensei">
+        <townlist>
+          <town name="Teijnashi"/><town name="Kokuso-do"/><town name="Mizu-do"/><town name="Arfni-do"/><town name="Hayagake-do"/>
+        </townlist>
+      </merchant>
+    </merchants-townlist>  
+  </leftpage>
+  <rightpage>
+    <li1>Ein paar Worte zu Händlern</li1>
+    <li2>Das Händlerbild</li2>
+  </rightpage>
+ </content>
+</page>

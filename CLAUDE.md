@@ -1,0 +1,76 @@
+# Nippon — C64-Legacy-Projekt
+
+Refaktorierung des 1986 von Thorsten Sommermann auf dem C64 entwickelten Rollenspiels
+**Nippon** (veröffentlicht 1988 bei Markt & Technik) mit dem Ziel, es im Browser
+spielbar zu machen.
+
+## Grundregeln
+
+- **Projektsprache ist Deutsch.** Dokumentation, Kommentare, Commit-Messages und
+  Variablennamen in neuem Code: deutsch, wo es natürlich ist. Etablierte englische
+  Fachbegriffe (Sprite, Tile, Interrupt) bleiben englisch.
+- **Jede Arbeitssitzung wird protokolliert** in [GESPRAECHSLOG.md](GESPRAECHSLOG.md).
+  Dort stehen Gespräch, Überlegungen und Entscheidungen — kein Programmcode.
+- **Entscheidungen werden festgehalten** in
+  [Dokumentation/Entscheidungen.md](Dokumentation/Entscheidungen.md), bevor danach
+  gearbeitet wird.
+- **Das Original ist die Wahrheit.** Bei jeder Frage zum Spielverhalten gilt der
+  Assembler-Quelltext in `Referenzen/C64/SourceA/` und `SourceB/`, nicht die Erinnerung
+  und nicht die Vermutung. Was dort nicht belegt ist, kommt nach
+  [Dokumentation/Offene-Fragen.md](Dokumentation/Offene-Fragen.md).
+
+## Gewählter Weg: Neuimplementierung (Weg 3)
+
+Das Spiel wird **nicht emuliert**, sondern anhand des Original-Quelltextes in
+TypeScript neu geschrieben. Die wesentlichen Spielelemente bleiben erhalten, die
+Bedienung darf modernisiert werden.
+
+Begründung und verworfene Alternativen: [Dokumentation/Entscheidungen.md](Dokumentation/Entscheidungen.md) (E-001).
+
+## Dokumentenübersicht
+
+| Dokument | Inhalt |
+|---|---|
+| [GESPRAECHSLOG.md](GESPRAECHSLOG.md) | Fortlaufendes Protokoll aller Sitzungen |
+| [Dokumentation/Projektziele.md](Dokumentation/Projektziele.md) | Was erhalten bleibt, was modernisiert wird |
+| [Dokumentation/Entscheidungen.md](Dokumentation/Entscheidungen.md) | Nummerierte Entscheidungen mit Begründung |
+| [Dokumentation/Originalanalyse.md](Dokumentation/Originalanalyse.md) | Befunde aus Disketten, Quelltext und Begleitmaterial |
+| [Dokumentation/Datenformate.md](Dokumentation/Datenformate.md) | Entschlüsselte Dateiformate, Kacheltabellen |
+| [Dokumentation/Offene-Fragen.md](Dokumentation/Offene-Fragen.md) | Was wir über das Spiel noch herausfinden müssen |
+| [Dokumentation/Werkzeuge.md](Dokumentation/Werkzeuge.md) | Bedienung der Analyse-Werkzeuge |
+
+## Verzeichnisstruktur
+
+```
+Referenzen/
+  C64/                   Original-Disketten (*.D64) und daraus extrahierte Dateien
+    SourceA/ SourceB/    Detokenisierter Assembler-Quelltext (*.asm)
+    DatCity1/ DatCity2/  Stadtdaten: Figuren und Karten
+    Editor1a/ Editor1b/  Entwicklungswerkzeuge von 1986–88
+    MapEdit/ Maps/       Karteneditor und Weltkartendaten
+  Daten/                 Aufbereiteter Spielinhalt als XML (Städte, Story, Lösung,
+                         Händler, Rätsel, Monster, Sprüche, Teleporter)
+  Maps/                  Stadtkarten als PC-Dateien + Betrachter in C (R. Hoppe, 1991)
+  Zeichensatz/           Gelände- und Stadtkacheln als PNG (je 64)
+  landsprites/ townsprites/ sprites/ townfont/ townmaps/
+                         Grafik in modernen Formaten
+Werkzeuge/               Python-Werkzeuge zur Analyse der Originaldaten
+Dokumentation/           Projektdokumentation (siehe oben)
+  Bilder/                Erzeugte Abbildungen zur Dokumentation
+```
+
+Alles unterhalb von `Referenzen/` ist **Lesematerial und wird nicht verändert**
+([E-006](Dokumentation/Entscheidungen.md)). Ausnahme: neu extrahierte Dateien
+dürfen ergänzt werden.
+
+**Zwei Quellenarten, unterschiedliches Gewicht:** `Referenzen/C64/` ist das
+Original. `Referenzen/Daten/` und die Grafikordner sind eine spätere Aufbereitung
+und damit eine Interpretation. Bei Widersprüchen gilt das Original.
+
+## Arbeitsweise
+
+1. Vor größeren Schritten den Stand in `GESPRAECHSLOG.md` und
+   `Dokumentation/Entscheidungen.md` prüfen.
+2. Erkenntnisse über das Original sofort in `Originalanalyse.md` festhalten —
+   die Analyse ist der eigentliche Projektwert, der Code folgt daraus.
+3. Commit-Messages auf Deutsch, Form: `Bereich: Was geändert wurde`.

@@ -1,0 +1,43 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/DatCity1
+0 "xx              " ts 2a
+16   "q/yugure"         seq 
+16   "q/samusa-toshi"   seq 
+17   "q/ubamachi"       seq 
+18   "q/fujokawa"       seq 
+18   "q/kokuso-do"      seq 
+14   "q/hayagake-do"    seq 
+17   "q/watashibune"    seq 
+18   "q/takedo"         seq 
+17   "q/akuji"          seq 
+18   "q/ukosa"          seq 
+17   "q/tokoro chian"   seq 
+17   "q/namazaki"       seq 
+16   "q/ochi-na"        seq 
+18   "q/fuko-mura"      seq 
+18   "q/tsusho-jo"      seq 
+13   "q/hayashi-tori"   seq 
+14   "q/yamabito"       seq 
+18   "q/sawa-byoki"     seq 
+16   "q/mawari-michi"   seq 
+18   "q/funatabi"       seq 
+12   "q/teijnashi"      seq 
+14   "q/maho-tori"      seq 
+17   "q/chuibukai"      seq 
+18   "q/shin-en"        seq 
+17   "q/minami-kado"    seq 
+12   "q/yogan-haikyo"   seq 
+16   "q/mizu-do"        seq 
+18   "q/nikkoyoku"      seq 
+16   "q/hinode-tori"    seq 
+18   "q/janguru"        seq 
+17   "q/kami-no-mura"   seq 
+17   "q/taiyo-hoka"     seq 
+16   "q/atsamui"        seq 
+17   "q/arfni-do"       seq 
+18   "q/atatakami"      seq 
+15   "q/kokoro-kazan"   seq 
+18   "q/kokoro-hi"      seq 
+14   "q/hi-do"          seq 
+12   "q/mokuteki"       seq 
+19   "q/ulti-tori"      seq 
+0 blocks free.

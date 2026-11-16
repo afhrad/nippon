@@ -1,0 +1,48 @@
+| 3    | "loader"           | prg | | 
+| 3    | "editor.tab"       | prg | | 
+| 24   | "editor.bef"       | prg | | 
+| 9    | "zs ed"            | prg | | 
+| 0    | "----------------" | prg | | 
+| 97   | "texteddi"         | prg | | 
+| 11   | "stat/seq"         | seq | | 
+| 0    | "----------------" | prg | | 
+| 22   | "trade eddi"       | prg | | 
+| 2    | "trade.obj"        | prg | | 
+| 6    | "trade.que"        | prg | | 
+| 34   | "trade.seq/d"      | seq | | 
+| 3    | "trade list/d"     | prg | | 
+| 37   | "haendler 1"       | prg | | 
+| 37   | "haendler 2"       | prg | | 
+| 0    | "----------------" | prg | | 
+| 15   | "wspr-eddi"        | prg | | 
+| 11   | "wspr.seq/d"       | seq | | 
+| 9    | "enemy 3"          | prg | | 
+| 9    | "enemy 3a"         | prg | | 
+| 0    | "----------------" | prg | | 
+| 6    | "spell eddi"       | prg | | 
+| 23   | "spell.seq/d"      | seq | | 
+| 0    | "----------------" | prg | | 
+| 7    | "monsttxt eddi"    | prg | | 
+| 4    | "monsttxtdt/d"     | prg | | 
+| 7    | "monsttxt.seq/d"   | seq | | 
+| 0    | "----------------" | prg | | 
+| 16   | "riddle eddi"      | prg | | 
+| 12   | "riddle.seq/d"     | seq | | 
+| 0    | "----------------" | prg | | 
+| 66   | "chardat-eddi"     | prg | | 
+| 5    | "chardat.beginner" | seq | | 
+| 5    | "chardat.strong"   | seq | | 
+| 5    | "chardat.nils"     | seq | | 
+| 5    | "chardat.test"     | seq | | 
+| 0    | "----------------" | prg | | 
+| 8    | "name search"      | prg | | 
+| 7    | "name.erw"         | prg | | 
+| 31   | "namen"            | seq | | 
+| 3    | "garbage"          | prg | | 
+| 0    | "----------------" | prg | | 
+| 7    | "md-bas"           | prg | | 
+| 8    | "md-que"           | prg | | 
+| 2    | "md-obj"           | prg | | 
+| 9    | "md-zs"            | prg | | 
+| 18   | "q/tokoro chian"   | seq | | 
+78 blocks free.

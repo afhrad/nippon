@@ -1,0 +1,818 @@
+    1 charset 49152,63488
+   50 eob 40960:init0
+   60 gosub 20000 :rem varinit
+  110 he$="texteddi 10.0"
+  111 fo$=" "
+  112 gosub  40000 :rem menuscreen
+  120 at 1,1:menu "S{f7}pzihagkhdtsml_+-,."+chr$(13),a$,1:at  1,1," "
+  121 if  a$=cr$ and sc=0  then  120
+  122 if  a$=cr$ and sc=2  then  2000
+  125 if  a$=cr$ and sc=1  then  1000
+  127 if  a$=cr$ and sc=3  then  3000
+  132 if  a$="h" then  gosub 40400:goto  110
+  140 if  a$="l" then  gosub   400:goto  110
+  145 if  a$="i" then  gosub 30000:goto  110
+  147 if  a$="a" then  gosub 60000:goto  110
+  150 if  a$="s" then  gosub   700:goto  110
+  155 if  a$="z" then  gosub  7000:goto  110
+  160 if  a$="_" then  end
+  170 if  a$="k" then  sc=1:goto  41000
+  180 if  a$="d" then  sc=2:goto  42000
+  190 if  a$="t" then  sc=3:goto  43000
+  200 if  a$="m" then  sc=4:gosub 44000:gosub 6000:goto  110
+  202 if  a$="S" then open 1,8,15,"s:texteddi":close 1:save"texteddi":goto  120
+  205 if  a$="p" then gosub 52000:goto  110
+  210 if  a$="+" then lf=lf+1:goto  380
+  220 if  a$="-" then lf=lf-1:goto  380
+  225 if  a$="g"and(sc=2 or sc=3) then :fetch 6,1,2,lf,tn$:goto  380
+  227 if  a$="{f7}" then print"{clr}";:dir:keyboard:sc=0:goto  110
+  230 if  a$="," then fr=fr-1:goto  370
+  240 if  a$="." then fr=fr+1:goto  370
+  370 if  fr>4 then fr=1
+  375 if  fr<1 then fr=4
+  376 if  sc=3 then 43200
+  377 goto  120
+  380 if lf>15 then lf=0
+  390 if lf<0 then lf=15
+  391 if sc=2 then 42150
+  392 if sc=3 then 43200
+  395 goto  120
+  400 rem ---------------------------
+  410 rem laden der dat en
+  420 rem ---------------------------
+  430 he$="laden":fo$=" "
+  432 gosub  40000 :rem mainscreen
+  480 box 5,7,34,9
+  485 at 6,8,"nummer der stadt:"
+  490 fetch 23,8,2,tw:if tw>40 then 490
+  495 if tw=-1 then 110
+  500 at 6,8,h5$:at 6,8,"loading: "tw$(tw)
+  550 dv=qf:gosub 30300 :rem checkdrive
+  560 if c=1 then 110
+  580 a$="q/"+tw$(tw)
+  585 dv=qf:gosub 30400 :rem open file
+  592 take 1,sn$,rn$,xp,yp,fz,wz,wz$
+  593 for i=0  to  19:take 1,n(i):next 
+  600 for i=0   to   15
+  610 take 1,px(i),py(i),ty(i),pd(i),pa(i),pn$(i),a1(i),a2(i),a3(i),hd(i),b(i)
+  620 take 1,mw(i):next :for i=0  to  15:take 1,h$(i),a(i):next 
+  630 for i=0  to  15:for j=1  to  4:take 1,ft$(i,j),an$(i,j):next :next :close 1
+  642 bu=0:for lf=0  to  15:gosub 30600:bu=bu+a::b(lf)=a:next 
+  650 bf=3072-bu:lf=0
+  660 return
+  700 rem ---------------------------
+  710 rem saven der dat en
+  720 rem ---------------------------
+  730 he$="speichern":fo$=" "
+  732 gosub  40000 :rem mainscreen
+  780 box 5,7,34,9
+  790 at 6,8,"nummer der stadt:"
+  795 fetch 23,8,2,tw:if tw>40 then 790
+  800 if tw=-1 then 110
+  810 at 6,8,h5$:at 6,8,"saving: "tw$(tw)
+  820 dv=qf:gosub 30300 :rem checkdrive
+  825 if c=1 then 110
+  830 a$="q/"+tw$(tw)
+  850 open 1,qf,15,"s:"+a$:close 1
+  860 open 1,qf,2,a$+",s,w"
+  870 print#1,sn$:print#1,rn$:print#1,xp:print#1,yp:print#1,fz:print#1,wz
+  890 print#1,wz$:for i=0  to  19:print#1,n(i):next 
+  900 for i=0  to  15:print#1,px(i):print#1,py(i):print#1,ty(i):print#1,pd(i)
+  910 print#1,pa(i):print#1,pn$(i):print#1,a1(i):print#1,a2(i):print#1,a3(i)
+  920 print#1,hd(i):print#1,b(i):print#1,mw(i):next 
+  930 for i=0  to  15:print#1,h$(i):print#1,a(i):next 
+  940 for i=0  to  15:for j=1  to  4:print#1,ft$(i,j):print#1,an$(i,j)
+  950 next :next :close 1
+  960 return
+ 1000 rem ------------------------
+ 1010 rem header dat en
+ 1020 rem ------------------------
+ 1030 fetch  12,4,12,sn$,t$
+ 1040 fetch  12,5,14,rn$,t$
+ 1050 fetch  18,6,3,xp,tn$:if xp>127 then 1050
+ 1060 fetch  22,6,3,yp,tn$:if yp>127 then 1060
+ 1070 fetch  18,7,3,n(0),tn$:if n(0)>255 then 1070
+ 1080 fetch  22,7,3,n(1),tn$:if n(1)>255 then 1080
+ 1090 fetch  33,7,3,n(2),tn$:if n(2)>255 then 1090
+ 1100 fetch  18,8,3,n(3),tn$:if n(3)>255 then 1100
+ 1110 fetch  22,8,3,n(4),tn$:if n(4)>255 then 1110
+ 1120 fetch  18,9,3,n(5),tn$:if n(5)>255 then 1120
+ 1130 fetch  22,9,3,n(6),tn$:if n(6)>255 then 1130
+ 1140 fetch  18,10,3,n(7),tn$:if n(7)>255 then 1140
+ 1150 fetch  22,10,3,n(8),tn$:if n(8)>255 then 1150
+ 1160 fetch  18,11,3,n(9),tn$:if n(9)>255 then 1160
+ 1170 fetch  22,11,3,n(10),tn$:if n(10)>255 then 1170
+ 1180 fetch  10,12,3,n(11),tn$:if n(11)>255 then 1180
+ 1190 fetch  24,12,2,n(12),tn$:if n(12)>64orn(12)=0 then 1190
+ 1200 fetch  35,12,1,n(13),tn$:if n(13)>1 then 1200
+ 1220 fetch  24,13,2,n(15),tn$:if n(15)>255 then 1220
+ 1230 fetch  35,13,3,n(16),tn$:if n(16)>255 then 1230
+ 1240 fetch  10,14,2,fz,tn$:if fz>63 then 1240
+ 1250 fetch  24,14,3,wz,tn$:if wz>255 then 1250
+ 1260 fetch  35,14,2,wz$,"01"
+ 1270 fetch  10,15,3,n(17),tn$:if n(17)>255 then 1270
+ 1280 fetch  24,15,3,n(18),tn$:if n(18)>255 then 1280
+ 1290 fetch  35,15,3,n(19),tn$:if n(19)>255 then 1290
+ 1300 goto  120
+ 2000 rem ------------------------
+ 2010 rem personendat en
+ 2020 rem ------------------------
+ 2030 fetch 7,4,14,pn$(lf),t$
+ 2040 fetch 18,5,2,px(lf),tn$:px(lf)=px(lf)*2:if px(lf)>127 then 2040
+ 2050 fetch 21,5,2,py(lf),tn$:py(lf)=py(lf)*2:if py(lf)>127 then 2050
+ 2060 fetch 6,6,2,a,tn$:if a>31 then 2060
+ 2070 ty(lf)=ty(lf)and128 or a
+ 2075 at 11,6,"                 ":at 11,6,ps$(a)")":a=0
+ 2080 at 11,7:menu "wafsgbrlcphodtrm-"+cr$,a$,1
+ 2085 if a$=cr$ then 2110
+ 2090 if a$="-" then ty(lf)=ty(lf)and127:at 11,7,"-------------":goto  2110
+ 2095 for i=0  to  15:if left$(hd$(i),1)=a$ then a=i
+ 2096 next 
+ 2100 at 11,7,"             ":at 11,7,hd$(a):hd(lf)=a:ty(lf)=ty(lf)or128
+ 2110 at 32,7:menu"jn"+cr$,a$,1:if a$="j" then :at 32,7,"ja  ":a2(lf)=a2(lf)and127
+ 2120 if a$="n" then :at 32,7,"nein":a2(lf)=a2(lf)or128
+ 2130 fetch 13,8,2,a,tn$:if a>15 then 2130
+ 2140 a=a*16:a3(lf)=a3(lf)and15ora
+ 2150 fetch 27,8,2,mw(lf),tn$:if mw(lf)>15 then 2150
+ 2155 gosub 30100
+ 2160 winp 27,10,27,16,x$," x",0;a1$:a1$=a1$+right$(al$,7-len(a1$))
+ 2170 z=0:pa(lf)=0:for i=1  to  7:a$=mid$(a1$,i,1)
+ 2180 if a$=" " then 2240
+ 2230 pa(lf)=pa(lf)or2^(i-1)
+ 2240 next 
+ 2255 gosub 2310
+ 2260 at 14,18:menu"0123456789-"+cr$,a$,1
+ 2265 if a$=cr$ then 2300
+ 2270 if a$="-" then pd(lf)=64:at 14,18,"--":goto  2300
+ 2280 fetch 14,18,2,a,tn$:if a>63 then 2280
+ 2290 pd(lf)=pd(lf)and63 or a or 192
+ 2300 goto  120
+ 2310 fetch 34,10,1,a,"01234":a1(lf)=a
+ 2320 fetch 34,11,1,a,"01234":a2(lf)=(a2(lf)and128)ora
+ 2330 fetch 34,12,1,a,"01234":a3(lf)=(a3(lf)and240)ora :return
+ 3000 rem ------------------------
+ 3010 rem textdat en
+ 3020 rem ------------------------
+ 3025 gosub 30600:rem bytes/pers
+ 3027 bf=bf+a:gosub 30200
+ 3030 winp17,4,37,8,h$(lf),t$,0;a$:h$(lf)=a$
+ 3035 array h$(lf),0,a:bf=bf-a
+ 3040 gosub 30200
+ 3045 a(lf)=0
+ 3050 fetch  8,16,10,ft$(lf,1),t$:if ft$(lf,1)<>"" then a(lf)=a(lf)+1
+ 3070 fetch  26,16,10,ft$(lf,2),t$:if ft$(lf,2)<>"" then a(lf)=a(lf)+1
+ 3080 fetch  8,17,10,ft$(lf,3),t$:if ft$(lf,3)<>"" then a(lf)=a(lf)+1
+ 3090 fetch  26,17,10,ft$(lf,4),t$:if ft$(lf,4)<>"" then a(lf)=a(lf)+1
+ 3100 if a(lf)=0 then 3045
+ 3105 for i=1  to  a(lf):bf=bf-len(ft$(lf,i)):next :gosub 30200
+ 3110 for i=1  to  a(lf):fr=i:numset fr,8,14
+ 3120 winp 17,10,37,14,an$(lf,i),t$,0;a$:an$(lf,i)=a$:array an$(lf,i),0,a
+ 3130 if a$="" then 3120
+ 3140 bf=bf-a:gosub 30200
+ 3150 next  i:array h$(lf),0,a:b(lf)=a
+ 3155 for i=1  to  a(lf):array h$(lf),0,a:b(lf)=b(lf)+len(ft$(lf,i))+a:next 
+ 3160 goto  120
+ 6000 rem ----------------------------
+ 6010 rem pokeschleif e
+ 6020 rem ----------------------------
+ 6135 occupy 40960,48640,0
+ 6140 varram ad(1),sn$
+ 6160 varram ad(2),rn$
+ 6165 a=0:if left$(wz$,1)="1" then a=aor2
+ 6166 if right$(wz$,1)="1" then a=aor1
+ 6167 a=aor n(19)*16
+ 6170 pokead(1)+26,xp
+ 6171 pokead(1)+27,yp
+ 6172 pokead(1)+28,n(7):pokead(1)+29,n(8)
+ 6173 pokead(1)+30,n(9):pokead(1)+31,n(10)
+ 6175 pokead(1)+32,(n(12)-1)or128*n(13)
+ 6177 pokead(1)+33,n(11)
+ 6178 pokead(1)+34,n(15)
+ 6180 pokead(1)+35,fz:pokead(1)+36,wz
+ 6181 pokead(1)+37,n(16)
+ 6182 pokead(1)+38,n(17)
+ 6183 pokead(1)+39,n(18)
+ 6185 pokead(1)+40,n(3):pokead(1)+41,n(4):pokead(1)+42,n(5)
+ 6187 pokead(1)+43,n(6):pokead(1)+44,n(0)
+ 6188 pokead(1)+45,n(1):pokead(1)+46,n(2)
+ 6189 pokead(1)+47,a
+ 6190 for i=0  to  15
+ 6200 : pokead(7)+i,ty(i)
+ 6205 : pokead(8)+i,pd(i)
+ 6207 : pokead(9)+i,pa(i)
+ 6240 : pokead(17)+i,a1(i)
+ 6242 : pokead(18)+i,a2(i)
+ 6244 : pokead(19)+i,a3(i)
+ 6250 : pokead(20)+i,hd(i) or (mw(i)*16)
+ 6255 next 
+ 6263 for i=0  to  15
+ 6264 : if len(pn$(i))=0 then px(i)=255:py(i)=255: goto  6267
+ 6265 varram ad(10)+14*i,pn$(i)
+ 6266 : next i
+ 6267 for i=0  to  15
+ 6268 : pokead(5)+i,px(i)
+ 6269 : pokead(6)+i,py(i)
+ 6270 next 
+ 6272 rem -----------------------------
+ 6273 rem strings poken
+ 6274 rem -----------------------------
+ 6279 bt=36864:ba=45568:kk=-1:hh=0:rem $b200
+ 6280 kk=kk+1
+ 6282 if  kk=16 then 6430
+ 6283 s1=0:if (ty(kk)and128)=128 then s1=1:hh=hh+1
+ 6284 if  pf=1  then 6295 :rem ohne ausgabe
+ 6285 poke199,s1
+ 6290 if  kk<8  then :numsetb(kk),4+kk*4,4
+ 6292 if  kk>7  then :numsetb(kk),4+(kk-8)*4,5
+ 6293 poke199,0
+ 6295 if  px(kk)>127 then 6280
+ 6320 ht(kk)=int(bt/256)
+ 6322 lt(kk)=bt-(ht(kk)*256)
+ 6330 array h$(kk),ba,a:bt=bt+(a-ba):ba=a
+ 6340 hz(kk)=int(bt/256)
+ 6342 lz(kk)=bt-(hz(kk)*256)
+ 6350 a=0:for j=1  to  a(kk)
+ 6360 : varram ba,ft$(kk,j):a=len(ft$(kk,j))
+ 6370 : bt=bt+a:ba=ba+a
+ 6380 next 
+ 6382 ha(kk)=int(bt/256)
+ 6383 la(kk)=bt-(ha(kk)*256)
+ 6390 for j=1  to  a(kk)
+ 6400 : array an$(kk,j),ba,a:bt=bt+(a-ba):ba=a
+ 6415 next 
+ 6420 goto  6280
+ 6430 for i=0 to 15
+ 6432 : pokead(11)+i,lt(i)
+ 6440 : pokead(12)+i,ht(i)
+ 6442 : pokead(13)+i,lz(i)
+ 6444 : pokead(14)+i,hz(i)
+ 6450 : pokead(15)+i,la(i)
+ 6452 : pokead(16)+i,ha(i)
+ 6454 next :if  pf=1 then 6470
+ 6455 a=0:for i=0 to 15:a=a+b(i):next 
+ 6460 b=3072-a:at 13,9,b:at 13,10,a:at 13,8,hh
+ 6470 if tw=11 or tw=31  then  poke47874,65
+ 6475 a$=tw$(tw):dv=mf:gosub 30300
+ 6500 if  qf=mf  then gosub 30500:center22,"mapdisk einlegen":keyboard
+ 6510 adrlod 40960,tw$(tw),mf
+ 6530 if  qf=cd or mf=cd  then gosub 30500:center22,"citydisk einlegen":keyboard
+ 6535 if tw>19 then t=tw-20:goto  6539
+ 6536 t=tw
+ 6539 open 1,cd,15:open 2,cd,2,"#":print#1,"u1 2 0 35 16";:print#1,"b-p 2 255";
+ 6540 get#2,a$:close 1:close 2:if a$="2"andtw<20  then 6545
+ 6542 if a$="3"andtw>19  then 6545
+ 6543 gosub 30500:center22,"falsche diskette !":keyboard:goto   6539
+ 6545 blwrite 40960,30,tr(t),se(t),cd
+ 6550 return
+ 7000 rem ------------------------------
+ 7002 rem stat istik
+ 7005 rem ------------------------------
+ 7010 he$="stat istik auswertung":fo$=" "
+ 7020 gosub 40000:gosub 45000
+ 7050 for  tw=0  to  39
+ 7055 at  1,19,h5$:at 1,19,tw$(tw)
+ 7060 gosub  580 :rem laden der stadt
+ 7070 va=16:for i=15 to 0step-1
+ 7080 if px(i)>127 then va=i
+ 7090 next 
+ 7100 ap=ap+va
+ 7110 if  n(7)<>255  then as=as+1
+ 7115 by=by+bu
+ 7120 for  lf=0  to  va-1
+ 7130 if  (ty(lf)and128)=0 then  7160
+ 7135 if  hd(lf)=14 then  7150
+ 7140 ah=ah+1
+ 7150 ah(hd(lf))=ah(hd(lf))+1
+ 7160 a=ty(lf)and127:sp(a)=sp(a)+1
+ 7170 aw=aw+a(lf)+1
+ 7180 next  lf
+ 7190 numset ah(0),9,4,ah(1),21,4
+ 7200 numset ah(2),9,5,ah(3),21,5
+ 7210 numset ah(4),9,6,ah(5),21,6
+ 7220 numset ah(6),9,7,ah(8),21,7
+ 7230 numset ah(9),9,8,ah(10),21,8
+ 7240 numset ah(11),9,9,ah(12),21,9
+ 7250 numset ah(13),9,10,ah(15),21,10
+ 7260 numset ap,24,12,ah,24,13
+ 7270 numset as,24,14,aw,24,15,by,24,17
+ 7300 next  tw
+ 7400 center 22,"ausdruck (j/n) ? ":menu "jn",a$,1
+ 7410 if  a$="n" then  return
+ 8000 open 1,4:cmd1
+ 8010 printchr$(27)chr$(64);
+ 8020 print"s t a t i s t i k":printchr$(27)chr$(15)h6$
+ 8030 print"anzahl der personen   :"ap"  ="int(100/640*ap)"%"
+ 8040 print"anzahl der haendler   :"ah
+ 8050 print"anzahl der stat uen    :"as
+ 8060 print"anzahl der textscreens:"aw
+ 8070 print"bytes text            :"int(by/1024)"k ("by")   =";
+ 8075 printint(100/122880*by)"%"
+ 8100 printh6$
+ 8110 printhp$(0)tb$"15"ah(0)tb$"20"hp$(1)tb$"35"ah(1)
+ 8120 printhp$(2)tb$"15"ah(2)tb$"20"hp$(3)tb$"35"ah(3)
+ 8130 printhp$(4)tb$"15"ah(4)tb$"20"hp$(5)tb$"35"ah(5)
+ 8140 printhp$(6)tb$"15"ah(6)tb$"20"hp$(8)tb$"35"ah(8)
+ 8150 printhp$(9)tb$"15"ah(9)tb$"20"hp$(10)tb$"35"ah(10)
+ 8160 printhp$(11)tb$"15"ah(11)tb$"20"hp$(12)tb$"35"ah(12)
+ 8170 printhp$(13)tb$"15"ah(13)tb$"20"hp$(15)tb$"35"ah(15)
+ 8180 printh6$
+ 8190 for i=0 to 15
+ 8200 printps$(i)tb$"15"sp(i)tb$"20"ps$(i+16)tb$"35"sp(i+16)
+ 8210 next :printh6$
+ 8500 print#1:close 1:return
+19999 end
+20000 dim px(15),py(15),ty(15),pd(15)
+20010 dim pa(15),lt(15),ht(15),lz(15)
+20020 dim hz(15),la(15),ah(15)
+20030 dim ha(15),a1(15),a2(15),a3(15)
+20040 dim ad(22),pn$(15),hd(15)
+20050 dim an$(15,4),mw(15),tw$(39)
+20060 dim tr(19),se(19),hd$(15),hp$(15)
+20070 dim h$(15),a(15),b(15),ft$(15,4)
+20080 dim ps$(31),n(20),cs$(63),cl$(63)
+20085 dim sp(31),wa$(15,15)
+20090 res to re
+20100 for i=1 to 22:readad(i)
+20110 ad(i)=ad(i)+8704:next 
+20120 for i=0 to 39:readtw$(i)     :next 
+20130 for i=0 to 19:readtr(i),se(i):next 
+20140 for i=0 to 15:readhd$(i)     :next 
+20150 for i=0 to 15:readhp$(i)     :next 
+20160 for i=0 to 31:readps$(i)     :next 
+20170 for i=0 to 63:readcs$(i)     :next 
+20180 for i=0 to 63:readcl$(i)     :next 
+20185 for  i=0 to 15 :read a
+20186 for k=0 to a:read wa$(i,k):next :next 
+20190 tn$="1234567890 "
+20200 t$=tn$+"abcdefghijklmnopqrstuvwxyz!#$%&'()+-\*@:;=,./<>?[]^_"
+20210 cr=1:bf=3072:wz=255:fz=1:tt$="20"
+20220 cr$=chr$(13):sc=0:fr=1:wz$="00"
+20230 for i=0 to 15:px(i)=128:py(i)=128:next 
+20280 tb$=chr$(16):
+20290 h6$="{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}{CBM-T}":h6$=h6$+h6$+h6$
+20300 h6$=h6$+left$(h6$,16)
+20310 h5$="                            "
+20320 f1=0:qf=8:cd=8:mf=8:dd=8
+20330 for i=1 to 21*5:al$=al$+" ":next 
+20900 return
+21000 dat a 36352,36364,36378,36386,36400,36416,36432,36448,36464,36480,36704
+21010 dat a 36720,36736,36752,36768,36784,36800,36816,36832,36848,36853,36858
+21020 rem -----------
+21030 rem stadtnamen
+21040 rem -----------
+21050 dat a akuji,take do,ukosa, to koro chian,wat ashibune,hayagake-do,fujokawa
+21060 dat a ochi-na,kokuso-do,namazaki,ubamachi,samusa- to shi,fuko-mura,yugure
+21070 dat a tsusho-jo,hayashi- to ri,yamabi to ,sawa-byoki,mawari-michi,funat abi
+21080 rem -----------
+21090 dat a teijnashi,maho- to ri,chuibukai,shin-en,minami-kado,yogan-haikyo
+21100 dat a mizu-do,nikkoyoku,hinode- to ri,janguru,kami-no-mura,taiyo-hoka
+21110 dat a at samui,arfni-do,at at akami,kokoro-kazan,kokoro-hi,hi-do,mokuteki
+21120 dat a ulti- to ri
+21130 rem ------------
+21140 rem track/sec to r
+21150 rem ------------
+21160 dat a 1,0,2,9,3,18,5,6,6,15,8,3,9,12,11,0,12,9,13,18,15,6,16,15,18,3,19,14
+21170 dat a 21,6,22,17,24,9,26,2,27,14,29,8
+21180 rem ----------------------
+21190 rem haendler bezeichnungen
+21200 rem ----------------------
+21210 dat a weapons,armours,food,skills,g.s to re,bat h,repairs,liquors,curses
+21220 dat a pferde,henchman,ocean service,doc to r,tavern,riddle,master
+21230 rem ----------------------
+21240 dat a waffen,ruestungen,nahrung,waffenschule,laden,badehaus,reparat uren
+21250 dat a getraenke,beschwoerer,pferde,sklaven,schif fe,dok to r,taverne,raetsel
+21260 dat a sensei
+21270 rem ------------------
+21280 rem personentypennamen
+21290 rem ------------------
+21300 dat a fledermaus,spinne,oger,viper,kopf,uba,behemoth,magman,etwas
+21310 dat a philosoph,wache,geisha,bushi,ninja,priester,haendler,vampir
+21320 dat a wasser spinne,riese,schlange,kopf,shikome,behemoth,augen,buddha
+21330 dat a shugenja,wache,frau,pilger,moerder,moench,bauer
+21340 rem ------------------
+21350 rem zeichennamen stadt
+21360 rem ------------------
+21370 dat a wasser,land,steinfliesen,boden gruen,teppich 1,teppich 2,holzboden
+21380 dat a kachelboden,wand,mauer,saeule,shoijwand,shoijwand,shoijtuer
+21390 dat a shoijtuer,baum,busch,lampe,teppich 3,vase,kl.buddha,buddha,buddha
+21400 dat a buddha
+21410 dat a buddha,scroll,waffe,ruestung,drugs,mag.feld,schif f,gold,schale,feuer
+21420 dat a space l,space r,space,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,r,s,t,u,v,w,y
+21430 dat a z,wechselzeichen,void,shade
+21440 rem  -----------------
+21450 rem  zeichennamen land
+21460 rem  -----------------
+21470 dat a wasser,berge,land,huegel,winterland,winterberge,sumpf,baum,palme
+21480 dat a bruecke,bruecke,fuji,fuji,fuji,fuji,wasser,wasser,wasser,feuer
+21490 dat a feuer,feuer,feuer,feuer,feuer,feuer,feuer,feuer,wald,wald,wald,wald
+21500 dat a wald,wald,wald,wald,wald,palme,pass,pass,pass,pass,pass,pass
+21510 dat a schif f,schaedel,burg,burg,burg,burg,fuji,fuji,schloss,schloss
+21520 dat a schrein,schule,steed,hermit,stadt,stadt,dorf,gat e,gat e,void,shade
+21600 rem ----------------------
+21605 rem waren namen
+21610 rem ----------------------
+21620 dat a 15,tan to ,kama,shuriken,bo-stab,nunchaku,kat ana,han-kyu,sasumat a
+21630 dat a yari,dai-kyu,ono,nagamaki,no-dachi,jin-kat ana,jin-no-dachi
+21640 dat a jin-shuriken
+21650 dat a 7,bauernkluft,moenchsrobe,ashigaru,samurai,stahlruestung,robe buddhas
+21660 dat a ashigaru-maho,meister samurai
+21670 dat a 5,portion reis,fische,bambus,sojabohnen,fruechte,honig
+21680 dat a 12,tan to ,kama,shuriken,bo-stab,nunchaku,kat ana,han-kyu,sasumat a
+21690 dat a yari,dai-kyu,ono,nagamaki,no-dachi
+21700 dat a 5,sack,schluessel,weihrauch,uhr,wachhund, to r-symbol
+21710 dat a 3,reinigung,massage,nacht zu zweit,zeremonie
+21720 dat a 2,waffe,ruestung,galeere
+21725 dat a 0,x
+21730 dat a 3,frei sein,sprechen,lesen,heilen
+21740 dat a 0,pferd pflegen
+21750 dat a 0,sklave
+21760 dat a 0,galeere
+21770 dat a 4,heilen,kraeftigen,genesen,verjuengen,altern
+21780 dat a 3,zimmer,zimmer+bad,zimmer+fruehst.,zimmer+weib
+21790 dat a 0,x
+21795 dat a 4,ausdauer,schwimmen,verstecken,infravision,zaubern
+29997 rem -------------------------
+29998 rem floppy install
+29999 rem -------------------------
+30000 he$="floppy installat ion"
+30010 fo$=" "
+30020 gosub  40000 :rem mainscreen
+30030 box  10,7,29,12
+30040 at 11,8,"quellfiles:";qf
+30045 at 11,9,"mapfiles  :";mf
+30047 at 11,10,"citydisk  :";cd
+30048 at 11,11,"dat adisk  :";dd
+30050 fetch 23,8,2,qf
+30055 fetch 23,9,2,mf
+30056 fetch 23,10,2,cd
+30057 fetch 23,11,2,dd
+30060 if  qf=10 or mf=10 or cd=10  then  30070
+30065 return
+30070 gosub 30500:center22,"nur eine floppy (8) einschalten"
+30080 keyboard
+30090 open 1,8,15:print#1,"m-w";chr$(119)chr$(0)chr$(2)chr$(42)chr$(74)
+30095 close 1:return
+30100 rem ---- nr.fragenstring ----
+30110 x$="":z=0:for i=0 to 6
+30120 if  (pa(lf)and2^i)=0  then  x$=x$+" ":goto  30170
+30160 x$=x$+"x"
+30170 next :return
+30200 rem ---- bf ausgeben ---
+30210 at  13,18,"    ":if bf<>abs(bf) then poke199,1
+30220 numsetbf,13,18:poke199,0
+30230 return
+30300 rem ---- checkdrive ----
+30305 c=0:if pf=0 then  gosub 30500
+30310 open 1,dv,15:close 1
+30320 if st<>-128 then return
+30330 center22,"device not present"
+30340 keyboard:c=1:return
+30400 rem ---- open file ----
+30405 if pf=0 then gosub 30500
+30410 open 1,dv,2,a$:close 1
+30420 open 3,dv,15:input#3,a:close 3
+30430 if a=0 then open 1,dv,2,a$:return
+30435 if a=62  then gosub 30500:center22,"diskette wenden":keyboard:goto  30405
+30440 center22,"disk error":keyboard
+30450 goto  30410
+30500 rem ---- unteres feld loeschen
+30520 at 1,22,"                                      "
+30530 return
+30600 rem ---- bytes fuer person ber.
+30610 a1=0:a2=0:a3=0:array h$(lf),0,a1:for i=1 to a(lf):a2=a2+len(ft$(lf,i))
+30620 array an$(lf,i),0,a:a3=a3+a:next :a=a1+a2+a3:return
+39000 end
+39997 rem ----------------------------
+39998 rem mainscreen
+39999 rem ----------------------------
+40000 print"{home}"
+40010 box  0,0,39,2,1,0,1
+40020 box  0,21,39,23,1,0,1
+40180 center1,he$
+40181 center22,fo$
+40190 fill 0,3,39,20,32,1
+40399 return
+40400 rem --------------------------
+40410 rem helpscreen
+40420 rem --------------------------
+40430 he$="helpscreen":fo$=" "
+40440 gosub  40000 :rem mainscreen
+40450 box 5,3,34,19
+40460 at  6,4,"<l> laden der dat en"
+40470 at  6,5,"<s> speichern der dat en"
+40480 at  6,6,"<a> alle st@dte tracken"
+40490 at  6,7,"<m> memory"
+40500 at  6,8,"<k> header eingeben"
+40510 at  6,9,"<d> personendat en"
+40520 at 6,10,"<t> textdat en"
+40540 at 6,11,"<i> floppy install"
+40550 at 6,12,"<g> goto   lfd"
+40560 at 6,13,"<+> lfd +1"
+40570 at 6,14,"<-> lfd -1"
+40575 at 6,15,"<p> print file"
+40576 at 6,16,"<z> stat istik"
+40580 at 6,18,"<_> exit"
+40800 keyboard:return
+40900 rem --------------------------
+40910 rem headerscreen
+40920 rem --------------------------
+41000 he$="city header":fo$=""
+41001 gosub  40000 :rem mainscreen
+41005 box  0,20,39,23,1,0,1:center21,"direc: S=0  ,W=1"
+41007 center22,"shape: Q=192,S=194,X=196,W=198"
+41020 at 0,4,"  stadtname:"
+41025 print"  region   :"
+41030 print"  position player    /"
+41035 print"  position gat e      /      gat e:"
+41040 print"  position ship      /"
+41055 print"  position sleep     /"
+41060 print"  position buddha    /"
+41070 print"  position char      /"
+41075 print"  zeichen:    anzahl   :    direc :"
+41077 print"  nummer aus warenlst. :    typart:"
+41080 print"  fuellz.:    wechselz.:    wzbits:"
+41090 print"  speed  :    shape    :    wzcol :"
+41110 rem  box  0,3,39,16
+41200 rem ---------------------------
+41210 rem ausfuellen der maske 1
+41220 rem ---------------------------
+41230 at 12,4,sn$:at 12,5,rn$
+41240 numset xp,18,6,yp,22,6
+41250 numset n(0),18,7,n(1),22,7,n(2),33,7
+41260 numset n(3),18,8,n(4),22,8
+41270 numset n(5),18,9,n(6),22,9
+41280 numset n(7),18,10,n(8),22,10
+41290 numset n(9),18,11,n(10),22,11
+41300 numset n(11),10,12
+41310 numset n(12),24,12
+41320 numset n(13),35,12
+41340 numset n(15),24,13
+41350 numset fz   ,10,14
+41360 numset wz   ,24,14
+41370 numset n(16),35,13
+41380 numset n(17),10,15
+41390 numset n(18),24,15
+41400 numset n(19),35,15
+41410 at 35,14,wz$
+41890 goto  120
+41900 rem ---------------------------
+41910 rem personscreen
+41920 rem ---------------------------
+42000 he$=" lfd:       personendat en            "
+42001 fo$=" "
+42010 gosub  40000 :rem mainscreen
+42020 at 0,4,"  name:"
+42030 print"  position player   /"
+42040 print"  typ:    ("
+42050 print"  h@ndler :                bild:"
+42060 print"  listanfang:     listende:"
+42065 print"                          O{CBM-@}P"
+42070 print"  ansprechart :   inferior{CBM-H} {CBM-N} a.1:"
+42080 print"                     pious{CBM-H} {CBM-N} a.2:"
+42090 print"                    normal{CBM-H} {CBM-N} a.3:"
+42100 print"                  friendly{CBM-H} {CBM-N}"
+42110 print"                offer gold{CBM-H} {CBM-N}"
+42120 print"                  superior{CBM-H} {CBM-N}"
+42130 print"                  threat en{CBM-H} {CBM-N}"
+42135 print"                          L{CBM-T}{SHif T-@}"
+42137 print"  auf zeichen:"
+42138 box 1,3,38,19
+42150 rem --------------------------
+42160 rem ausfuellen der maske 2
+42170 rem --------------------------
+42180 at 6,1,"  ":numsetlf,6,1
+42200 at 7,4,"              ":at 7,4,pn$(lf):a=int(px(lf)/2):b=int(py(lf)/2)
+42210 at 18,5,"  ":at 21,5,"  ":numset a,18,5,b,21,5:a=ty(lf)and63
+42215 at 6,6,"  ":numset a,6,6:at 11,7,"          "
+42217 at 11,6,"                  ":at 11,6,ps$(a)")"
+42220 if (ty(lf)and128)=128 then :at 11,7,hd$(hd(lf)):goto  42235
+42230 at 11,7,"-------------"
+42235 if  (a2(lf)and128) =128 then :at 32,7,"nein":goto  42240
+42237 at 32,7,"ja  "
+42240 a=(a3(lf)and240)/16:at 13,8,"  ":at 27,8,"  "
+42250 numset a,13,8,mw(lf),27,8
+42260 gosub 30100: rem x$ erstellen
+42320 woutp27,10,27,16,x$
+42325 a1=a1(lf):a2=a2(lf)and15:a3=a3(lf)and15:numset a1,34,10,a2,34,11,a3,34,12
+42327 at 14,18,"   "
+42330 if (pd(lf)and128)=128 then  a=pd(lf)and63:numseta,14,18:goto  42900
+42340 at 14,18,"--"
+42900 goto  120
+42910 rem ----------------------------
+42915 rem screen 3
+42920 rem ----------------------------
+43000 he$=" lfd:          textdat en             "
+43001 fo$=" "
+43010 gosub  40000 :rem mainscreen
+43020 box 16,3,38,9
+43030 at  2,5,"haupttext"
+43040 box 16,9,38,15
+43050 at  16,9,"{CBM-Q}":at 38,9,"{CBM-W}"
+43055 at  2,12,"antwort auf"
+43060 at  2,14,"frage"
+43160 at  2,16,"frg 1:            frg 2:"
+43170 at  2,17,"frg 3:            frg 4:"
+43180 at  2,18,"bytes free:"
+43200 rem ---------------------------
+43210 rem ausfuellen der maske 3
+43220 rem ---------------------------
+43230 woutp 17,4,37,8,h$(lf)
+43240 woutp 17,10,37,14,an$(lf,fr):at 8,16,"          ":at 8,16,ft$(lf,1)
+43250 at  26,16,"          ":at  26,16,ft$(lf,2)
+43260 at  8,17,"          ":at  8,17,ft$(lf,3)
+43265 at  26,17,"          ":at  26,17,ft$(lf,4)
+43270 at 6,1,"  ":numset fr,8,14,lf,6,1:gosub 30200
+43280 goto  120
+44000 rem ---------------------------
+44010 rem screen 4
+44020 rem ---------------------------
+44030 he$="memory":fo$=" "
+44040 gosub  40000 :rem mainscreen
+44050 box  1,3,38,6
+44060 box  1,7,38,11
+44070 at 2,8,"anz.h@ndl :"
+44080 at 2,9,"b. free   :"
+44090 at 2,10,"b. used   :"
+44180 return
+45000 rem ---------------------------
+45010 rem maske 5
+45020 rem ---------------------------
+45030 at  1,4,"waffen :    r]stung:"
+45040 print" nahrung:    skills :"
+45050 print" laden  :    bad    :"
+45060 print" repairs:    fluch  :"
+45070 print" pferde :    sklaven:"
+45080 print" schif fe:    heiler :"
+45090 print" taverne:    sensei :"
+45100 print
+45110 print" anzahl der personen   :"
+45120 print" anzahl der h@ndler    :"
+45130 print" anzahl der stat uen    :"
+45140 print" anzahl der textscreens:"
+45150 print
+45160 print" bytes text            :"
+45900 return
+50000 rem -------------------------
+50010 rem personprint dat en
+50020 rem -------------------------
+50022 box  10,7,29,12,1,0,1
+50025 at  11,9, "printing      "
+50026 at  11,10,tw$(tw)+"-dat en"
+50030 open 1,4:cmd1
+50040 printchr$(27)chr$(64);
+50050 printchr$(27)"c"chr$(69);
+50060 print"stadt: "tw;"("tw$(tw)")"
+50070 printchr$(27)chr$(15)h6$
+50080 print"region"tb$tt$" "rn$
+50090 print"position player"tb$tt$xp"/"yp
+50100 print"fuellzeichen"tb$tt$" "cs$(fz)
+50110 print"wechselzeichen"tb$tt$;
+50120 if wz=255 then print" keins"
+50130 if wz<>255 then print" "cl$(wz)
+50140 print"farbe:"tb$tt$;n(19)
+50150 print"bit:"tb$tt$" "wz$:print"typart:"tb$tt$;
+50160 if n(16)=255 then print" niemand"
+50170 if n(16)=128 then print" menschen"
+50180 if n(16)=192 then print" alle"
+50190 if n(16)=160 then print" monster"
+50200 if n(16)<32 then print" "ps$(n(16))
+50210 print"gat e"tb$tt$n(0)"/"n(1)
+50220 print"nr."tb$tt$n(2)
+50230 print"ship"tb$tt$n(3)"/"n(4)
+50240 print"sleep"tb$tt$n(5)"/"n(6)
+50250 print"buddha"tb$tt$n(7)"/"n(8)
+50260 print"char"tb$tt$n(9)"/"n(10)
+50270 print"nr."tb$tt$n(11)
+50280 print"anz"tb$tt$n(12)
+50290 print"direct."tb$tt$n(13)
+50300 print"ware"tb$tt$n(15)
+50310 print"shape"tb$tt$" ";
+50320 if  n(18)=192 then print"up"
+50330 if  n(18)=194 then print"down"
+50340 if  n(18)=196 then print"left"
+50350 if  n(18)=198 then print"right"
+50360 print"speed:"tb$tt$n(17)
+50370 printh6$
+50380 va=16:for i=15 to 0step-1
+50390 if px(i)>127 then va=i
+50400 next :ah=0
+50410 print"nr"tb$"04";"name"tb$"21";"x/y pos typ"tb$"43";"haendler";
+50420 printtb$"58";"ware"tb$"65";"zeichen"tb$"80";"ufnfgub";tb$"90";"fragen":print
+50430 for  lf=0 to va-1
+50440 printlf;tb$"04"pn$(lf);tb$"20";
+50450 printpx(lf)/2;"/";py(lf)/2;
+50460 printtb$"30";:a=ty(lf)and128
+50470 printps$(ty(lf)and127);tb$"43";
+50480 if  a=128 then printhp$(hd(lf));:ah=ah+1
+50490 printtb$"57";:if a<>128 then 50520
+50500 a=(a3(lf) and 240)/16:b=mw(lf)
+50510 printa"-"a+(b-1);
+50520 printtb$"65";
+50530 a=pd(lf)and192
+50540 if a=192 then printcs$(pd(lf)and63);
+50550 printtb$"80";:gosub 50640:printx$;
+50560 printtb$"90";:for i=1 to a(lf)
+50570 if  ft$(lf,i)="x" then print"nein ";:next :print:goto  50590
+50580 printft$(lf,i)" ";:next :print
+50590 next lf:printh6$
+50600 printtb$"57";"s t a t i s t i k":print:print
+50610 print"anzahl der haendler:"ah
+50620 print"freie bytes        :"bf:print:gosub 50800
+50630 printchr$(12):print#1:close 1:return
+50640 rem ---- nr.fragenstring ----
+50650 x$="":z=0:for ii=0 to 6
+50660 if  (pa(lf)and2^ii)=0  then  50710
+50670 z=z+1:if z=1 then a=a1(lf)
+50680 if z=2 then a=a2(lf)and127
+50690 if z=3 then a=a3(lf)and15
+50700 x$=x$+right$(str$(a),1):next :return
+50710 x$=x$+".":next :return
+50720 print#1:close 1:return
+50800 for  lf=0 to va-1
+50810 if  (ty(lf)and128)=0 then 50860
+50820 a1=(a3(lf)and240)/16
+50830 a2=mw(lf):printhp$(hd(lf))tb$"14";:if hd(lf)=14 then printmw(lf):goto  50860
+50840 for i=a1  to  a1+a2-1
+50845 if i=(a1+a2-1) then printwa$(hd(lf),i);:next  i:print:goto  50860
+50850 printwa$(hd(lf),i)",";:next  i:print
+50860 next lf:return
+51000 rem -------------------------
+51010 rem personprint texte
+51020 rem -------------------------
+51022 box  10,7,29,13,1,0,1
+51025 at  11,9, "printing      "
+51026 at  11,10,tw$(tw)+"-texte"
+51030 open 1,4:cmd1
+51040 printchr$(27)chr$(64);
+51050 print"stadt: "tw;"("tw$(tw)")"
+51060 printchr$(27)"s"chr$(1);
+51070 printchr$(27)"a"chr$(5);
+51080 printchr$(27)"c"chr$(0)chr$(11);
+51090 printchr$(27)chr$(15)h6$
+51100 va=16:for i=15 to 0step-1
+51110 if px(i)>127 then va=i
+51120 next 
+51130 for  lf=0  to  va-1
+51140 printstr$(lf)tb$"07"pn$(lf)":"
+51150 ft$(lf,0)="haupttext"
+51160 printtb$"04";
+51170 for kk=0 to a(lf)
+51180 if  ft$(lf,kk)="x" then ft$(lf,kk)="nein"
+51190 print "   ";ft$(lf,kk);left$(al$,14-len(ft$(lf,kk)));"           ";
+51200 next kk:print
+51210 printtb$"04";:for kk=0 to a(lf):print"{CBM-A}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{CBM-S} ";:next :print
+51220 an$(lf,0)=h$(lf)
+51230 for kk=0 to a(lf)
+51240 an$(lf,kk)=an$(lf,kk)+left$(al$,105-len(an$(lf,kk))):next 
+51250 printtb$"04";:for kk=0 to a(lf)
+51260 print"{SHif T--}"left$(an$(lf,kk),21)"{SHif T--} ";:next 
+51270 print:printtb$"04";:for kk=0 to a(lf)
+51280 print"{SHif T--}"mid$(an$(lf,kk),22,21)"{SHif T--} ";:next 
+51290 print:printtb$"04";:for kk=0 to a(lf)
+51300 print"{SHif T--}"mid$(an$(lf,kk),43,21)"{SHif T--} ";:next 
+51310 print:printtb$"04";:for kk=0 to a(lf)
+51320 print"{SHif T--}"mid$(an$(lf,kk),64,21)"{SHif T--} ";:next 
+51330 print:printtb$"04";:for kk=0 to a(lf)
+51340 print"{SHif T--}"mid$(an$(lf,kk),85,21)"{SHif T--} ";:next :print
+51350 printtb$"04";:for kk=0 to a(lf):print"{CBM-Z}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{SHif T-*}{CBM-X} ";:next :print
+51360 print
+51370 next  lf
+51380 if va<16  then   printchr$(12)
+51385 for i=1 to 8:print:next 
+51390 print#1
+51400 close 1:return
+52000 rem ------------------------
+52005 rem print
+52010 rem ------------------------
+52020 he$="printmenu":fo$=" "
+52030 gosub  40000
+52040 box  10,7,29,13
+52050 at  11,9, "von stadt     "
+52055 at  11,10,"bis stadt     "
+52060 at  11,11,"{rvon}d{rvof}at en/{rvon}t{rvof}exte:"
+52070 fetch  26,9,2,t1
+52075 fetch  26,10,2,t2
+52080 at  26,11:menu "dt",z$,1
+52100 if  z$="d" then  for  tw=t1  to  t2:gosub 550:gosub 50000:next :return
+52110 if  z$="t" then  for  tw=t1  to  t2:gosub 550:gosub 51000:next :return
+60000 rem --------------------------
+60005 rem alle staedte tracken
+60010 rem --------------------------
+60015 he$="alle st@dte tracken"
+60030 fo$=" "
+60040 gosub  40000 :rem mainscreen
+60050 box  10,7,29,10
+60060 at 11,8,"von stadt:0"
+60070 at 11,9,"bis stadt:39"
+60080 fetch 21,8,2,ug
+60090 fetch 21,9,2,og
+60100 if  og<ug  then 60080
+60110 if  ug>39 or og>39 or ug<0 or og<0  then  return
+60120 for  tw=ug  to  og:pf=1
+60125 gosub  30500  :rem scr.clr
+60127 center 22,tw$(tw)
+60130 gosub  550    :rem laden
+60140 gosub  6000   :rem memory
+60150 next 
+60160 pf=0:return
+

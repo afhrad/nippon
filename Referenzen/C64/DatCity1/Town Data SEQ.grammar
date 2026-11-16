@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ufwb version="1.24">
+    <grammar name="Nippon Town SEQ" start="id:1" author="Thorsten Sommermann" uti="public.data">
+        <description>Grammatik für mein Datei-Format</description>
+        <structure name="Datei" id="1" encoding="ISO_8859-1:1987" endian="big" signed="no">
+            <string name="Region" id="4" fillcolor="CBFF8E" type="fixed-length" length="16" encoding="ANSI_X3.4-1968"/>
+        </structure>
+    </grammar>
+</ufwb>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<page>
+ <content title="Teleporter in Nippon">
+  <leftpage>
+    <teleporter>
+      <teleport name="Kokai" position="135,392" town="Atatakami"/>
+      <teleport name="Mori" position="249,222" town="Funatabi"/>
+      <teleport name="Genkan" position="125,120" town="Akuji"/>
+      <teleport name="Seishin" position="501,70" town="Arfni-do"/>
+      <teleport name="Yama" position="331,376" town="Yogan-Haikyo"/>
+      <teleport name="Yokuda" position="447,282" town="Mawarimichi"/>
+      <teleport name="Yashi" position="263,642" town="Janguru"/>
+      <teleport name="Hashi" position="291,686" town="Tsusho-jo"/>
+      <teleport name="Taiyo" position="121,602" town="Taiyo-hoka"/>
+      <teleport name="Kazan" position="343,806" town="Samusa-toshi"/>
+      <teleport name="Kodoku" position="53,500" town="Kokoro-hi"/>
+      <teleport name="Kurai" position="267,354" town="Atsamuji"/>
+      <teleport name="Keiho" position="143,1020" town="Maho-tori"/>
+    </teleporter>
+  </leftpage>
+  <rightpage>
+    <li1>Ein paar Worte zu Teleportern</li1>
+    <pfl>Teleporter waren ein unverzichtbares Reisemittel in Nippon. Man benötigte einen Torsymbol, um auf dem Land ein magisches Tor zu betreten. Dieses
+    Symbol konnte man im <a href="haendler.html#Laden">Laden</a> kaufen.<br/>
+    Jedes Tor transportierte den Spieler in eine damit verbundene Stadt (siehe links). In der Stadt befand sich ebenfalls ein Gegenstück zum
+    magischen Tor und wenn ich mich recht entsinne, war der Rückweg nicht überall der gleiche.
+    <br/> <br/>
+    Ich sollte vielleicht mal eine Karte mit den Verbindungswegen zeichnen...
+    </pfl>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+  </rightpage>
+ </content>
+</page>

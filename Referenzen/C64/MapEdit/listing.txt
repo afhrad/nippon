@@ -1,0 +1,37 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/MapEdit
+0 "nippon          " ni 2a
+1    "map editor"       prg 
+16   "me"               prg 
+9    "zs 1 e"           prg 
+9    "zs 1 p"           prg 
+1    "f+s 1"            prg 
+8    "f+s dat land"     prg 
+0    "----------------" prg 
+2    "city editor"      prg 
+9    "f+s dat town/c"   prg 
+7    "f+s dat town/m"   prg 
+2    "fs/c"             prg 
+1    "fs/m"             prg 
+15   "ce"               prg 
+9    "zs"               prg 
+9    "pr"               prg 
+0    "----------------" prg 
+162  "4 end map"        prg 
+17   "ulti-tori"        prg 
+0    "----------------" prg 
+60   "m editor quel"    prg 
+60   "c editor quel"    prg 
+0    "----------------" prg 
+80   "n-infos 2"        prg 
+36   "n-infos 1"        prg 
+0    "----------------" prg 
+11   "tracker"          prg 
+4    "pseudovics"       prg 
+2    "disk verteiler"   prg 
+1    "scan.bas"         prg 
+3    "scan"             prg 
+46   "tracker1-que"     prg 
+6    "tracker2-que"     prg 
+4    "v"                prg 
+4    "c"                prg 
+69 blocks free.

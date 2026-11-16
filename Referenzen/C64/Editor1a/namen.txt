@@ -1,0 +1,1204 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;namen kasumaji
+ 0 
+chang-wen-poh
+ 0 
+cha-in-ma-il
+ 0 
+lu-ku-lus
+ 0 
+slai-er-san
+ 0 
+kikeriki-chan
+ 0 
+skusi-san
+ 0 
+sobokuro
+ 0 
+nawatnu-san
+ 0 
+omi-toma-sama
+ 0 
+kirikuri-chan
+ 0 
+sumotori
+ 0 
+sanhuji
+ 0 
+taro der weise
+ 0 
+so-ja
+ 0 
+aisatsu-san
+ 0 
+toshokan-in
+ 1 
+majo-san
+ 1 
+hikki-hakki
+ 1 
+keisatsukan
+ 1 
+mukaeru
+ 1 
+chesu-no-koma
+ 1 
+akojawa
+ 1 
+ninosuji
+ 1 
+miryoku
+ 1 
+nok-on-ju
+ 1 
+naja-gutzo
+ 1 
+benten
+ 1 
+tosasage
+ 1 
+isha
+ 2 
+akedo
+ 2 
+rampu-san
+ 2 
+tokoya-san
+ 2 
+koboyashi
+ 2 
+mayowasu
+ 2 
+kyojusha
+ 2 
+seishimbyo
+ 2 
+sojus
+ 2 
+wakasaji
+ 2 
+buddha
+ 2 
+so-sei-es
+ 2 
+mikoju
+ 2 
+ha-ssu-was
+ 2 
+bat
+ 2 
+koryo
+ 2 
+ryokan
+ 3 
+buki-san
+ 3 
+chingis-kan
+ 3 
+wanostoji
+ 3 
+ta-tagre-is
+ 3 
+shoka-no
+ 3 
+shoco-la-de
+ 3 
+yosutebito
+ 3 
+medatanei
+ 3 
+ninjin-san
+ 3 
+kodomo
+ 3 
+aniwoji
+ 3 
+kamisori
+ 4 
+irakusa
+ 4 
+chumoku
+ 4 
+dumpfi
+ 4 
+heia-gen
+ 4 
+auhauer-ha
+ 4 
+akushu
+ 4 
+tsokker
+ 4 
+qwerty
+ 4 
+don-yoku
+ 4 
+ayatolla
+ 4 
+shujin
+ 4 
+razamataz
+ 4 
+watashi-san
+ 4 
+torikowashi
+ 4 
+ryoyojo
+ 4 
+sensei
+ 5 
+kiyoi-san
+ 5 
+misa-san
+ 5 
+gishiki
+ 5 
+bannin
+ 5 
+kutsuju-shita
+ 5 
+nomin
+ 5 
+buddha
+ 5 
+fuji-san
+ 5 
+sukkuu
+ 5 
+hakubutsukan
+ 6 
+urite
+ 6 
+dokusha
+ 6 
+kotowaza
+ 6 
+kann-se-in
+ 6 
+kara-ben-nemsi
+ 6 
+shiteki
+ 6 
+maneku
+ 6 
+igaku
+ 6 
+tashikain
+ 6 
+hashiru
+ 6 
+buddha
+ 6 
+kochi-san
+ 6 
+don-kikong
+ 7 
+habakuk-san
+ 7 
+oishii-mono
+ 7 
+shitai-shitsu
+ 7 
+oshi-san
+ 7 
+kyu-kyu
+ 7 
+el-shindo
+ 7 
+imbaifu
+ 7 
+junsatsu
+ 7 
+narabi jumin
+ 7 
+buddha
+ 7 
+shimbun
+ 7 
+no
+ 7 
+keshinroku
+ 7 
+hanami
+ 7 
+tekito-na
+ 7 
+danchi
+ 8 
+surugeta
+ 8 
+hakkensha
+ 8 
+deshi
+ 8 
+kakuso
+ 8 
+mori-ranna
+ 8 
+ningen
+ 8 
+bugei-sama
+ 8 
+uchiki-na
+ 8 
+thokoch-san
+ 8 
+carsten-jes
+ 8 
+mao-tse-tung
+ 8 
+spider
+ 8 
+spider
+ 8 
+spider
+ 8 
+kaji
+ 8 
+tsuyoi
+ 9 
+musuko
+ 9 
+gesocks
+ 9 
+josampu
+ 9 
+kirameku
+ 9 
+senko
+ 9 
+sempukujo
+ 9 
+annai-san
+ 9 
+bakamono
+ 9 
+mark
+ 9 
+denwa
+ 9 
+jabba
+ 9 
+han shi fei so
+ 9 
+simsala-bim
+ 9 
+seikatsu
+ 10 
+buddha
+ 10 
+izakalimba
+ 10 
+shinjau
+ 10 
+tana-san
+ 10 
+koji-san-wasa
+ 10 
+saradana
+ 10 
+tyro-sufa
+ 10 
+on-shujin
+ 10 
+seijin
+ 10 
+hokonin
+ 10 
+yumei-na
+ 10 
+teisha
+ 10 
+onna
+ 10 
+fledder
+ 10 
+take-san
+ 10 
+atsui-san
+ 11 
+yufuku-na
+ 11 
+seihon-koyo
+ 11 
+kutsu-rogu
+ 11 
+inn-no-esa
+ 11 
+gakusha
+ 11 
+kanshisha
+ 11 
+soheiwana
+ 11 
+yotsusho
+ 11 
+kitaeru
+ 11 
+sumu-san
+ 11 
+niwo
+ 11 
+sagasu-san
+ 11 
+urs
+ 11 
+jo-achim
+ 11 
+nynyoku
+ 12 
+kunren-suru
+ 12 
+shinamono
+ 12 
+ramadan
+ 12 
+besserisdas
+ 12 
+ul-rike
+ 12 
+gensho
+ 12 
+hatshij
+ 12 
+noroma
+ 12 
+sojifu
+ 12 
+shimpai
+ 12 
+samba-pa-ti
+ 12 
+jochu
+ 12 
+renshu-suru
+ 12 
+taizai
+ 12 
+okami-san
+ 12 
+happa-san
+ 13 
+teono-san
+ 13 
+hailer
+ 13 
+caramba
+ 13 
+elce-chan
+ 13 
+kanri-san
+ 13 
+nusubito
+ 13 
+wanatonga
+ 13 
+taikutsu-na
+ 13 
+kitte-shushuka
+ 13 
+habahabazukzuk
+ 13 
+saienchosa
+ 13 
+tsukonin
+ 13 
+nimmun
+ 13 
+shuri-san
+ 13 
+bukken-san
+ 14 
+yukki
+ 14 
+abiru-chan
+ 14 
+ki-mono
+ 14 
+dokemono
+ 14 
+jo-kurt
+ 14 
+o-sama
+ 14 
+toritsukenin
+ 14 
+oyakata
+ 14 
+kodoku
+ 14 
+kabin-san
+ 14 
+tomu-san
+ 14 
+matsu-san
+ 14 
+kogueru-san
+ 14 
+zuji-tosha
+ 14 
+tay-no-songo
+ 14 
+kojinsha
+ 15 
+kami-kaze
+ 15 
+hon-da
+ 15 
+mokuji-shimo
+ 15 
+sansibar
+ 15 
+joshi-naji
+ 15 
+buddha
+ 15 
+up-sala
+ 15 
+norbert
+ 15 
+herbert
+ 15 
+thomas
+ 15 
+dubi-doo
+ 15 
+ana-tol
+ 16 
+ashiato
+ 16 
+semmonka
+ 16 
+bo-ing
+ 16 
+rasmus
+ 16 
+hazubeki-no
+ 16 
+hajiru
+ 16 
+buddha
+ 16 
+zugai
+ 16 
+kizamime
+ 16 
+hifuka-i
+ 16 
+jusu-fukuro
+ 17 
+hachimitsu
+ 17 
+ikusa-san
+ 17 
+on-yoku
+ 17 
+yomu-san
+ 17 
+marcusan
+ 17 
+shoko
+ 17 
+bijotsuka
+ 17 
+shinwa
+ 17 
+kenkyujo
+ 17 
+gyoshonin
+ 17 
+ichiba
+ 17 
+uiuiui
+ 17 
+numa
+ 17 
+furonin
+ 17 
+manabu-san
+ 17 
+arasoi-san
+ 18 
+shinjin
+ 18 
+tanteji
+ 18 
+zappa-dong
+ 18 
+u-ta
+ 18 
+annette
+ 18 
+kotpui
+ 18 
+shihaisha
+ 18 
+ogon
+ 18 
+shuto
+ 18 
+hon-yakusha
+ 18 
+maguro
+ 18 
+sokuseki-no
+ 18 
+uso-wo-tsuko
+ 18 
+shukuji
+ 18 
+wakamono
+ 18 
+udo
+ 19 
+koban
+ 19 
+r]diger
+ 19 
+thorsten
+ 19 
+daitomo
+ 19 
+jojo
+ 19 
+senko-san
+ 19 
+doyo
+ 19 
+shiyakusho
+ 19 
+dorei
+ 19 
+shinko-suru
+ 19 
+genjumin
+ 19 
+to-el-pel
+ 19 
+niwa
+ 19 
+buddha
+ 19 
+daitokai
+ 20 
+tojik
+ 20 
+zabyb
+ 20 
+kado-sakuin
+ 20 
+furo
+ 20 
+momoku-no
+ 20 
+en-no-gyoja
+ 20 
+miwakuteki-no
+ 20 
+taka
+ 21 
+kasai
+ 21 
+michishinbe
+ 21 
+sosa-san
+ 21 
+sosi-san
+ 21 
+kyodasho
+ 21 
+dai-ichi-no
+ 21 
+kata-maran
+ 21 
+ei-ornu
+ 21 
+uriba
+ 21 
+namori-san
+ 22 
+shibo-san
+ 22 
+shofu
+ 22 
+shiri
+ 22 
+kagi-san
+ 22 
+sabishii
+ 22 
+fune
+ 22 
+senkyaku
+ 22 
+referi
+ 22 
+kado-san
+ 22 
+kojo-suru
+ 22 
+matsu-tojo
+ 22 
+kojibumi
+ 22 
+jikkenshitsu
+ 22 
+byoki-no
+ 22 
+kaijkoba
+ 22 
+chikara
+ 23 
+hoshi-suru
+ 23 
+kuzu
+ 23 
+din-ner
+ 23 
+geijutsu
+ 23 
+han-tei
+ 23 
+chobo
+ 23 
+shian-suru
+ 23 
+kyaku
+ 23 
+kage-mizu
+ 23 
+noroi
+ 23 
+sofu
+ 23 
+saino
+ 23 
+shunkan
+ 23 
+yofuku-na
+ 23 
+kirei-na
+ 23 
+tosatsu-suru
+ 24 
+jomashukunin
+ 24 
+osu-uma
+ 24 
+buddha
+ 24 
+tsuwaranai
+ 24 
+manuko
+ 24 
+bakkuru
+ 24 
+kappu-keki
+ 24 
+kokujin
+ 24 
+sakka
+ 24 
+hanikami
+ 24 
+yushi
+ 24 
+atsumeru
+ 24 
+katakoto
+ 24 
+seishonen
+ 24 
+kasai-hochiki
+ 24 
+hogo
+ 25 
+kaen
+ 25 
+atsui-inu
+ 25 
+taimatsu
+ 25 
+guzen
+ 25 
+torawareta
+ 25 
+mokugekisha
+ 25 
+yokujo
+ 25 
+ukabu
+ 26 
+moguru
+ 26 
+yakuso
+ 26 
+yueisha
+ 26 
+kyumei
+ 26 
+naifu
+ 26 
+puru
+ 26 
+sensuifu
+ 26 
+tenugui
+ 26 
+kaisujipantsu
+ 26 
+onsen
+ 26 
+shochoteki
+ 26 
+dj
+ 27 
+kome
+ 27 
+buddha
+ 27 
+buddha
+ 27 
+jozu-na
+ 27 
+shokubutsuen
+ 27 
+kinka
+ 27 
+banzai
+ 27 
+gandalf
+ 27 
+junkai
+ 27 
+uzumaki
+ 27 
+massaij
+ 27 
+otoko
+ 27 
+inori
+ 27 
+kizukarenai
+ 27 
+fukano-na
+ 27 
+kachiki-na
+ 28 
+tanren-suru
+ 28 
+uchikorosu
+ 28 
+yoroi
+ 28 
+kioku-subeki
+ 28 
+omoitsuki
+ 28 
+su-zuki
+ 28 
+kukunai
+ 28 
+kage
+ 28 
+uzi
+ 28 
+sven
+ 28 
+schnassn
+ 28 
+unso
+ 28 
+boto
+ 29 
+biru-gaisha
+ 29 
+morasanai
+ 29 
+haibutsu
+ 29 
+frank
+ 29 
+yumi
+ 29 
+hakushi
+ 29 
+taishikan
+ 29 
+utsukushisa
+ 29 
+heieki
+ 29 
+tabi
+ 29 
+shinkonfufu
+ 29 
+yodako
+ 29 
+shitsubo
+ 29 
+shampoo
+ 29 
+garakuta
+ 29 
+tosatsuba
+ 30 
+yakusha
+ 30 
+fuchigi-na
+ 30 
+wakiyaku
+ 30 
+baidoku
+ 30 
+shinu
+ 30 
+shuryoka
+ 30 
+zeikin
+ 30 
+daimyo
+ 30 
+nozeisha
+ 30 
+baishunfu
+ 30 
+baishunfu-no
+ 30 
+sakenomi
+ 30 
+shinshitsu
+ 30 
+masutado
+ 30 
+kombo
+ 30 
+kado
+ 31 
+niwashi
+ 31 
+amaterasu
+ 31 
+yatsu
+ 31 
+hokosha
+ 31 
+mifune
+ 31 
+yakuza
+ 31 
+kankaku
+ 31 
+kyofu
+ 31 
+buddha
+ 31 
+hana-shi-aite
+ 31 
+jo mei
+ 31 
+teibo
+ 31 
+moji
+ 31 
+kanki
+ 31 
+akkan
+ 31 
+shitsumai-puru
+ 32 
+katasa
+ 32 
+aikagi
+ 32 
+nogareru
+ 32 
+kufuku
+ 32 
+norou
+ 32 
+doku
+ 32 
+kada-wer
+ 32 
+hido
+ 32 
+josei
+ 32 
+nemuru
+ 32 
+henka
+ 32 
+daimyo
+ 32 
+atama ga ita
+ 32 
+tairiku
+ 32 
+manian
+ 32 
+kamotsu
+ 33 
+takenoko
+ 33 
+heiwa
+ 33 
+sensei
+ 33 
+kadabra
+ 33 
+buddha
+ 33 
+muyo-no
+ 33 
+gen-ya
+ 33 
+netsu
+ 33 
+jogensha
+ 33 
+kogasu
+ 33 
+komasharu
+ 33 
+miru
+ 33 
+kokoromiru
+ 33 
+mizuumi
+ 33 
+izakaja
+ 33 
+kogu
+ 34 
+toboshii
+ 34 
+hanganka
+ 34 
+on-yoka
+ 34 
+naguriei
+ 34 
+tsuiho-suru
+ 34 
+tate
+ 34 
+fujinka-i
+ 34 
+wo omon
+ 34 
+yumoa
+ 34 
+damasu
+ 34 
+mamoru
+ 34 
+sosaku
+ 34 
+aruku
+ 34 
+uranji
+ 34 
+furasuko
+ 34 
+boroichi
+ 35 
+kyusoku
+ 35 
+buddha
+ 35 
+kakureba
+ 35 
+chifusu
+ 35 
+buratsuku
+ 35 
+ankoku
+ 35 
+fukuro-koji
+ 35 
+haijshiratsu
+ 35 
+mimiyori-na
+ 35 
+nakunaru
+ 35 
+himitsu
+ 35 
+sam-son
+ 35 
+guru-guru
+ 35 
+ekitai
+ 36 
+darashinai
+ 36 
+jisshusei
+ 36 
+nettai
+ 36 
+dagaki
+ 36 
+yadoya
+ 36 
+fukuro
+ 36 
+somei
+ 36 
+nyugaku
+ 36 
+seito
+ 36 
+shinju-na
+ 36 
+unchin
+ 36 
+owari
+ 36 
+yabu
+ 36 
+kyotan
+ 36 
+bag-wahni
+ 36 
+kemuri
+ 37 
+muteki-no
+ 37 
+buddha
+ 37 
+rakuen
+ 37 
+yatuka-na
+ 37 
+kaizo
+ 37 
+arikata
+ 37 
+yume
+ 37 
+shiru
+ 37 
+jo-so
+ 37 
+hannes
+ 37 
+buddha
+ 37 
+furumono
+ 38 
+juyo-na
+ 38 
+kyutokusha
+ 38 
+kage no oi
+ 38 
+shogai
+ 38 
+moon
+ 38 
+fawn
+ 39 
+dardin
+ 39 
+perinian
+ 39 
+yew
+ 39 
+briti-lo
+ 39 
+ambrosia
+ 39 
+gulch
+ 39 
+hell-fire
+ 39 
+dawn
+ 39 
+montor-ea
+ 39 
+montor-we
+ 39 
+doom
+ 39 
+exodus
+ 39 
+grey
+ 39 
+morinia
+ 39 
+
+ 39 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+
+ 0 
+

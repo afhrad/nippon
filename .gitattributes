@@ -1,0 +1,19 @@
+# Originaldaten sind binär und dürfen niemals umkodiert werden
+*.D64      binary
+*.MAP      binary
+*.EXE      binary
+*.OBJ      binary
+*.prg      binary
+Referenzen/C64/DatCity1/** binary
+Referenzen/C64/DatCity2/** binary
+Referenzen/C64/Maps/**     binary
+Referenzen/C64/Editor1a/** binary
+Referenzen/C64/Editor1b/** binary
+Referenzen/C64/MapEdit/**  binary
+
+# Aufbereitete Dateien: Zeilenenden so lassen, wie sie sind
+Referenzen/Daten/*.xml -text
+Referenzen/Maps/**/*.C -text
+
+*.png binary
+*.gif binary

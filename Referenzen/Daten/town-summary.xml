@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="ISO-8859-15" ?>
+<page>
+ <content title="Städte">
+  <leftpage>
+    <towns>
+      <town name="Akuji" position="249,313" region="Tree Road"/>
+      <town name="Takedo" position="271,311" region="Island of Benten" raetsel="Rätsel 1"/>
+      <town name="Ukosa" position="284,348" region="Little Canyon" raetsel="Rätsel 2"/>
+      <town name="Tokoro chian" position="254,414" region="Oasis of Peace"/>
+      <town name="Watashibune" position="271,482" region="South Coast"/>
+      <town name="Hayagake-do" position="182,486" region="South Hills" raetsel="Rätsel 3" ability="Ausdauer"/>
+      <town name="Fujokawa" position="147,301" region="Valley of soil" raetsel="Rätsel 4"/>
+      <town name="Ochi-na" position="109,209" region="Cape Woods" raetsel="Rätsel 0"/>
+      <town name="Kokuso-do" position="172,192" region="Schoolyard" ability="Verstecken"/>
+      <town name="Namazaki" position="246,202" region="Woods of Benten" ability="Flöte"/>
+      <town name="Ubamachi" position="121,85" region="Witch Isles" raetsel="Rätsel 7"/>
+      <town name="Samusa-toshi" position="135,49" region="Cold Island"/>
+      <town name="Fuko-mura" position="496,118" region="Carrion Swamps"/>
+      <town name="Yugure" position="511,96" region="Demonvalley"/>
+      <town name="Tsusho-jo" position="415,139" region="Ice Bay"/>
+      <town name="Hayashi-tori" position="364,212" region="Endless Forest" raetsel="Rätsel 5" ability="Gem"/>
+      <town name="Yamabito" position="335,321" region="Stream Valley" raetsel="Rätsel 6"/>
+      <town name="Sawa-byoki" position="564,402" region="Swamp of Dreams"/>
+      <town name="Mawarimichi" position="571,341" region="Haunted Island"/>
+      <town name="Funatabi" position="270,572" region="Jungles"/>
+      <town name="Teijnashi" position="510,448" region="Island of Magic" raetsel="Rätsel 8"/>
+      <town name="Maho-tori" position="510,456" region="Fires of Magic"/>
+      <town name="Chuibukai" position="513,632" region="Jungles"/>
+      <town name="Shin-en" position="620,624" region="Jungles"/>
+      <town name="Minami-kado" position="431,711" region="Forest of Light" raetsel="Rätsel 14"/>
+      <town name="Yogan-haikyo" position="368,688" region="Lava fields"/>
+      <town name="Mizu-do" position="358,676" region="Hills of Fire" ability="Swim"/>
+      <town name="Nikkoyoku" position="387,627" region="Sun clearing" raetsel="Rätsel 12"/>
+      <town name="Hinode-tori" position="250,700" region="Shrine's Island"/>
+      <town name="Janguru" position="210,660" region="Jungles"/>
+      <town name="Kami-no-mura" position="120,612" region="Sun-Island"/>
+      <town name="Taiyo-hoka" position="89,717" region="Sun-Island" raetsel="Rätsel 13"/>
+      <town name="Atsamui" position="153,896" region="Icefire valley"/>
+      <town name="Arfni-do" position="176,950" region="Sea of Doom" raetsel="Rätsel 9"/>
+      <town name="Atatakami" position="219,921" region="Wood of Fire"/>
+      <town name="Kokoro-kazan" position="337,813" region="Vulcano Island" raetsel="Rätsel 11"/>
+      <town name="Kokoro-hi" position="497,946" region="Fire Island"/>
+      <town name="Hi-do" position="564,900" region="Flame Island" raetsel="Rätsel 10"/>
+      <town name="Mokuteki" position="628,1004" region="Void" raetsel="Rätsel 15"/>
+      <town name="Ulti-tori" position="44,290" region="Isles of Luck"/>
+    </towns>
+  </leftpage>
+  <rightpage>
+    <li1>40 Städte</li1>
+    <pfl>
+      Die erste Stadt war Akuji. Sie war quasi immer unser "Testcase". An ihr wurden alle Spritebewegungsroutinen, die Schattentechnik, etc. ausprobiert. Auch für den 
+      Texteddie musste Akuji zuerst herhalten. Später kamen in loser Reihenfolge Takedo, Ukosa, Watashibune und Funatabi hinzu. Damit schafften wir erstmal einen Grundstock 
+      an Städten, mit denen man erste Tests (reingehen, rauskommen, teleportieren, Stadtkarten, etc.) fahren konnte.
+    </pfl>
+    <contentbox>
+      <summary>Eine Stadt namens "Ulti-Tori" ?</summary>
+      <text>
+        Die Stadt Ulti-Tori warf bei einigen Leuten, die uns schrieben, viele Fragen auf. <br/>
+        Was ist der tiefere Sinn dieser Stadt, sie hat scheinbar nichts mit Nippon zu tun. Das ist durchaus korrekt. Ulti-Tori war von uns eine Widmung an Ultima 3, welches 
+        bis dahin unser grosses Vorbild und nicht getoppte Rollenspiel auf dem C64 war.
+        <br/>
+        <br/>
+        Wir schauten uns die Kartenstruktur auf den Ultima 3 Disketten an und fanden, dass die Karte von der Grösse her genau den Dimensionen einer unserer Städte entsprach.
+        Danach war es sehr einfach, die Karte zu konvertieren und einzubinden. Alle Personen, die dort standen, verkörperten eine Stadt in Ultima. 
+        Deshalb auch die seltsamen Texte.
+      </text>
+    </contentbox>
+    <li3>Regionen</li3>
+    <pfl>
+      Die Regionsnamen sind interessanterweise immer noch auf englisch. Wir wollten Nippon ursprünglich mehrsprachig rausbringen und fingen damit auf englisch an. Es gibt sogar noch
+      ein Bildschirmfoto, auf dem ein <a href="towndetail.html?town=Watashibune#AUHAUER-HA">Mönch in Watashibune</a> ein <a href="personen.html#Haiku">Haiku</a> auf englisch rezitiert (ist mittlerweile ein "Running-Joke" bei uns).
+    </pfl>
+    
+  </rightpage>
+ </content>
+</page>
+
+

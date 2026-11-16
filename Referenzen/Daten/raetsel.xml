@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="ISO-8859-15" ?>
+<page>
+ <content title="Die Rätsel">
+  <leftpage>
+    <riddles-summary>
+    
+      <riddle town="Ochi-na" ability="Stärke"/>
+      <riddle town="Takedo" ability="Geschick"/>
+      <riddle town="Ukosa" ability="Gesundheit"/>
+      <riddle town="Hayagake-do" ability="Magie"/>
+      <riddle town="Fujokawa" ability="Geschick"/>
+      <riddle town="Hayashi-tori" ability="Gesundheit"/>
+      <riddle town="Yamabito" ability="Gesundheit"/>
+      <riddle town="Ubamachi" ability="Stärke"/>
+      <riddle town="Teijnashi" ability="Stärke"/>
+      <riddle town="Arfni-do" ability="Geschick"/>
+      <riddle town="Hi-do" ability="Magie"/>
+      <riddle town="Kokoro-kazan" ability="Magie"/>
+      <riddle town="Nikkoyoku" ability="Stärke"/>
+      <riddle town="Taiyo-hoka" ability="Stärke"/>
+      <riddle town="Minami-kado" ability="Magie"/>
+      <riddle town="Mokuteki" ability="Geschick"/>
+    </riddles-summary>
+  </leftpage>
+  <rightpage>
+    <li1>Rätsel</li1>
+    <pfl>
+      Nachdem man mit einem grossen gelben Buddha gesprochen hatte, wurde einem ein Rätsel gestellt. Es gab diverse Optionen, um entweder auf die Frage
+      nicht einzugehen, abzubrechen oder eine falsche Antwort zu geben.
+    </pfl>
+    <p>
+      Hatte man das Rätsel gelöst, so wurde man mit der Steigerung einer Fähigkeit belohnt.
+    </p>
+    
+    <contentbox>
+      <summary>Antworten des Buddha</summary>
+      <text>
+        <h5>Rätsel bereits gelöst</h5>
+        IHR HABT MEIN RÄTSEL BEREITS GELÖST, TOSHIRO !
+        <h5>Rätsel korrekt gelöst</h5>
+        ICH SEGNE EUCH, TOSHIRO ! DIE RICHTIGE ANTWORT WAR: 
+        <h5>Rätsel falsch gelöst</h5>
+        FLUCH ÜBER EUCH ! DAS WAR FALSCH !! 
+        <h5>Abbruch</h5>
+        FEIGLING ! 
+      </text>
+    </contentbox>
+  </rightpage>
+  <centerpage>
+    <riddles>
+      <riddle town="Ochi-na" ability="Stärke">
+        <text>
+          Am Anfang der Welt wurde der erste Baum erschaffen. Sagt mir wo er heute verehrt wird.
+        </text>
+        <answer name="Ukosa"/>
+        <answer name="Ubamachi"/>
+        <answer name="Takedo" correct="yes"/>
+        <answer name="Tokoro-chian"/>
+      </riddle>
+    
+    
+      <riddle town="Takedo" ability="Geschick">
+        <text>
+          Es lebte einst ein mächtiger Tenno in Nippon. Sein Name war über alle Grenzen bekannt. Wie hiess er?
+        </text>
+        <answer name="Itsuwari-no"/>
+        <answer name="Ayamatta-toro"/>
+        <answer name="Ayamari-takedo"/>
+        <answer name="Subarashii" correct="yes"/>
+      </riddle>
+    
+      <riddle town="Ukosa" ability="Gesundheit">
+        <text>
+          Die Göttin Amaterasu entwarf ein Zeichen des Friedens und der Ruhe.wo findet man es in der Lanschaft ?
+        </text>
+        <answer name="bei Yugure"/>
+        <answer name="bei Tokoro-chian" correct="yes"/>
+        <answer name="bei Kokoro-kazan"/>
+        <answer name="bei Yogan-haikyo"/>
+      </riddle>
+    
+      <riddle town="Hayagake-do" ability="Magie">
+        <text>
+          Es lebte einst ein Hengst, bekannt als 'Pferd der Götter'. Wer kerkerte es ein und hält es gefangen?
+        </text>
+        <answer name="Hachiman (Kriegsgott)" correct="yes"/>
+        <answer name="Saradana der Mörder"/>
+        <answer name="Shiwa Göttin der Pein"/>
+        <answer name="Huso-toro 'Ki'-Regent"/>
+      </riddle>
+    
+      <riddle town="Fujokawa" ability="Geschick">
+        <text>
+          Der grosse Shugenja En-No-Gyoja schrieb eine Anzahl von Schriften. Wieviele Sprüche erfand er ?
+        </text>
+        <answer name="neun Sprüche"/>
+        <answer name="zwölf Sprüche"/>
+        <answer name="zehn Sprüche" correct="yes"/>
+        <answer name="sechzehn Sprüche"/>
+      </riddle>
+    
+      <riddle town="Hayashi-tori" ability="Gesundheit">
+        <text>
+          Der Buddha Amida war der erste Erleuchtete der Welt. in welchem Tempel lebte er auf der Welt Nippon ?
+        </text>
+        <answer name="Tempel von Namazaki"/>
+        <answer name="Tempel des Hojitsu"/>
+        <answer name="Tempel von Ochi-na" correct="yes"/>
+        <answer name="Schrein von Maho-tori"/>
+      </riddle>
+    
+      <riddle town="Yamabito" ability="Gesundheit">
+        <text>
+          Auf der Insel der Dämonen gab es einst drei Städte. Welche Stadt wurde von einem Vulkan verschlungen ?
+        </text>
+        <answer name="Yusodaki" correct="yes"/>
+        <answer name="Yasashita "/>
+        <answer name="Yusishima"/>
+        <answer name="Yosudoka"/>
+      </riddle>
+    
+      <riddle town="Ubamachi" ability="Stärke">
+        <text>
+          Einst gab es Kriegszauberer. Sie kämpften in  einer  kriegerischen Zeit. Wie heißen diese Kriege ?
+        </text>
+        <answer name="Kämpfe der Shugenjas"/>
+        <answer name="Kriege der Macht"/>
+        <answer name="Kriege von Shatun" correct="yes"/>
+        <answer name="Schlacht von Yugure"/>
+      </riddle>
+    
+      <riddle town="Teijnashi" ability="Stärke">
+        <text>
+          Die Prinzessin Kikori hatte einen Verehrer,der alles für sie machen wollte. Nennt mir seinen Namen !
+        </text>
+        <answer name="Daisaja"/>
+        <answer name="Tama-shita" correct="yes"/>
+        <answer name="Onoyuki"/>
+        <answer name="Motorola"/>
+      </riddle>
+    
+      <riddle town="Arfni-do" ability="Geschick">
+        <text>
+          Welch berühmter Seefahrer lernte in dieser Schule die Geheimnisse des Sehens in der Nacht ?
+        </text>
+        <answer name="Yodako" correct="yes"/>
+        <answer name="Yadoko"/>
+        <answer name="Yikodi"/>
+        <answer name="Yo kurt"/>
+      </riddle>
+    
+      <riddle town="Hi-do" ability="Magie">
+        <text>
+          Eine silberne Flöte lockt wilde Tiere an. Was verraten diese Tiere dem Benutzer der Flöte ?
+        </text>
+        <answer name="Stackpointerstand"/>
+        <answer name="ihren Nistplatz"/>
+        <answer name="die Windrichtung"/>
+        <answer name="eine Siedlung nahebei" correct="yes"/>
+      </riddle>
+    
+      <riddle town="Kokoro-kazan" ability="Magie">
+        <text>
+          Sagt an : Warum existiert die Fährverbindung  zwischen  Watashibune und Funatabi jetzt  nicht  mehr ?
+        </text>
+        <answer name="der Fährmann starb" correct="yes"/>
+        <answer name="Piratenüberfälle"/>
+        <answer name="zu wenig Speicher"/>
+        <answer name="häufige Unwetter"/>
+      </riddle>
+    
+      <riddle town="Nikkoyoku" ability="Stärke">
+        <text>
+          Welchen Zweck hat der schwarze Schnee der Ubas im Norden des Landes ? Bedenkt es wohl !
+        </text>
+        <answer name="Zauberkraft" correct="yes"/>
+        <answer name="Nahrung"/>
+        <answer name="gar keinen"/>
+        <answer name="Potenzsteigerung"/>
+      </riddle>
+    
+      <riddle town="Taiyo-hoka" ability="Stärke">
+        <text>
+          Von Takedo aus strömt das Wasser in die Meere. Wie heißt der Flußarm, der nach Süden fließt ?
+        </text>
+        <answer name="Kawa" correct="yes"/>
+        <answer name="Wojina, der Reißende"/>
+        <answer name="er hat keinen Namen"/>
+        <answer name="Rauros"/>
+      </riddle>
+    
+      <riddle town="Minami-kado" ability="Magie">
+        <text>
+          Wie lang sind die Nächte von Nippon, gemessen in Stunden ? Flunkert nicht !
+        </text>
+        <answer name="24 Stunden"/>
+        <answer name="12 Stunden "/>
+        <answer name="8 Stunden"/>
+        <answer name="6 Stunden" correct="yes"/>
+      </riddle>
+    
+      <riddle town="Mokuteki" ability="Geschick">
+        <text>
+          Nun, da ihr die Berge geweiht habt, sagt mir den geringsten zeitlichen Abstand zwischen ihnen.
+        </text>
+        <answer name="47 Jahre"/>
+        <answer name="75 Jahre"/>
+        <answer name="22 Jahre" correct="yes"/>
+        <answer name="12 Jahre"/>
+      </riddle>
+    </riddles>  
+  </centerpage>
+ </content>
+</page>
+
+

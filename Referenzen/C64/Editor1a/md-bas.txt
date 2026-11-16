@@ -1,0 +1,73 @@
+/Users/sommermannt/Projects/Nippon/C64 Stuff/Nippon/Editor1a
+
+
+;md-bas ==0801==
+    1 ifzz=0thenzz=1:load"editor.tab",8,1
+    2 ifzz=1thenzz=2:load"editor.bef",8,1
+    5 sys 50176
+   10 eob 4096:charset1024,4096:dimcn$(39):ba = 8192
+   15 adrlod49152,"md-obj"
+   17 adrlod4096,"md-zs"
+   20 fori=0to39:readcn$(i):next:fori=1to4:readhn$(i):next
+   22 z$="0123456789 "
+   23 l$="                                      "
+   25 print"{clr}"
+   30 center 1,"mapdrucker"
+   40 at 2,5,"<h>auptkarte"
+   50 at 2,7,"<s>tadtkarte"
+   60 at 2,10,"<x>it"
+   70 menu "hsx",a$
+   80 if a$="h"then gosub 1000
+   90 if a$="s"then gosub 2000
+  100 if a$="x"then print"{clr}":end
+  110 goto25
+  990 :
+  991 rem-----------------------
+  992 :
+ 1000 center 23,"hauptkartendisk einlegen"
+ 1010 keyboard
+ 1020 fori=1to4
+ 1030 :   at 1,20,"teil"i
+ 1050 :   adrlod ba,hn$(i)
+ 1060 :   sys49152,255
+ 1070 next
+ 1080 return
+ 1990 :
+ 1991 rem---------------------
+ 1992 :
+ 2000 at 1,20,"welche stadt? (255=alle):"
+ 2010 fetch 27,20,3,i,z$
+ 2015 center 23,"stadtkartendisk einlegen":keyboard
+ 2020 if i>39 then 2100
+ 2030 gosub 2200
+ 2040 return
+ 2050 :
+ 2100 fori=0to38
+ 2110 gosub 2200
+ 2130 next
+ 2140 return
+ 2190 :
+ 2200 at 1,20,l$
+ 2205 at 1,20,"in druck:"i,cn$(i)
+ 2210 adrlodba,cn$(i)
+ 2220 sys49152,i
+ 2230 return
+19990 :
+19991 rem---------------------
+19992 :
+21020 rem -----------
+21030 rem stadtnamen
+21040 rem -----------
+21050 data akuji,takedo,ukosa,tokoro chian,watashibune,hayagake-do,fujokawa
+21060 data ochi-na,kokuso-do,namazaki,ubamachi,samusa-toshi,fuko-mura,yugure
+21070 data tsusho-jo,hayashi-tori,yamabito,sawa-byoki,mawari-michi,funatabi
+21080 rem -----------
+21090 data teijnashi,maho-tori,chuibukai,shin-en,minami-kado,yogan-haikyo
+21100 data mizu-do,nikkoyoku,hinode-tori,janguru,kami-no-mura,taiyo-hoka
+21110 data atsamui,arfni-do,atatakami,kokoro-kazan,kokoro-hi,hi-do,mokuteki
+21120 data ulti-tori
+21990 :
+21991 :
+21992 :
+22000 data "1","2","3","4"
+
