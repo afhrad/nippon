@@ -602,3 +602,88 @@ mit 300 Gold und bloßen Händen. Der Charakter ist 20 Jahre alt und hat damit
 
 Alle Regeln, die den Charakter betreffen, sind rekonstruiert. Was bleibt:
 das Rätselsystem, das Gegnerverhalten und die Gesprächsmechanik.
+
+---
+
+## Sitzung 6 — 2026-11-16
+
+### Auftrag
+
+**TS:** „weiter mit dem Rätselsystem".
+
+### Der Fortschrittsmechanismus des Spiels
+
+Die Vermutung aus Sitzung 5 hat sich bestätigt, und zwar deutlicher als erwartet.
+Rätsel steigern die Maximalwerte nicht um einen Betrag, sondern **springen auf
+feste Stufen: 12, 24, 36, 47**. Vom Startwert 8 aus sind das genau vier Sprünge
+je Fähigkeit — und bei vier steigerbaren Fähigkeiten genau **16 Rätsel**. Die
+Zahlen gehen glatt auf, das ist kein Zufall, sondern Entwurf.
+
+Damit lässt sich die Struktur des ganzen Spiels in einem Satz sagen: Erkunden
+liefert Wissen, Wissen löst Rätsel, Rätsel heben die Maximalwerte, und
+Lebenszeit begrenzt, wie viel davon in Können umgesetzt werden kann. Gold und
+Erfahrungspunkte sind demgegenüber Nebengrößen.
+
+Besonders deutlich wird das bei der Magie: `MAXWIT` beginnt bei 0. Selbst nach
+dem Sensei-Kauf für 5.000 Gold bleibt der Vorrat leer, bis das erste
+Magie-Rätsel gelöst ist. Magie ist damit doppelt verdient — einmal mit Gold,
+einmal mit Wissen.
+
+### Die Härte des Systems
+
+Jedes Rätsel wird nur einmal gestellt. Eine falsche Antwort bringt einen Fluch
+**und** kostet die Fähigkeitsstufe endgültig. Man darf die Antwort verweigern und
+den Text noch einmal lesen, aber nicht zweimal raten. Das ist unversöhnlich, und
+ich halte es für richtig so — es macht das Zuhören in den Städten wertvoll.
+
+Denn das ist der eigentliche Kniff: Die Rätsel fragen **Wissen über die Spielwelt**
+ab. Orte, Personen, Geschichte, Zahlenverhältnisse. Raten hilft nicht, nur
+Erkunden und Zuhören.
+
+### Zwei Rätsel bestätigen unsere eigene Analyse
+
+Beim Durchgehen der Rätseltexte bin ich auf zwei Antworten gestoßen, die
+Befunde aus früheren Sitzungen unabhängig bestätigen:
+
+In Fujokawa lautet die richtige Antwort **„zehn Sprüche"**. Damit ist Frage A23
+entschieden: Das Spiel kennt zehn Zaubersprüche, die Angabe von elf auf der
+Webseite ist ein Fehler. Schöner hätte sich das nicht klären lassen — das Spiel
+beantwortet die Frage selbst.
+
+In Minami-kado wird gefragt, wie lang die Nächte von Nippon sind. Antwort:
+**6 Stunden**. Genau das hatte ich in Sitzung 3 aus `LIGHTCHK` herausgelesen,
+Nacht von 22:00 bis 04:00.
+
+Das gibt mir Zuversicht für die bisherige Arbeit: Die aus dem Assembler
+gewonnenen Zahlen decken sich mit dem, was das Spiel selbst als Wissen abfragt.
+
+### Ein mutmaßlicher Fehler
+
+An einer Stelle bin ich hängengeblieben. Beim Lösen eines Rätsels nimmt der Code
+einen laufenden Stärkebonus des Heilers zurück, damit dieser beim Ablaufen nicht
+den neuen Maximalwert überschreibt. Die Prüfung lautet `CPX #STR` — `SHOPRAM+4`
+ist aber ein Index von 0 bis 4, während `STR` als Bitmaske mit dem Wert 1
+definiert ist. Geprüft wird damit auf Index 1, also Geschick statt Stärke.
+
+Wenn ich das richtig lese, könnte ein Stärke-Rätsel, das man während eines
+aktiven „kräftigen" löst, seine Wirkung wieder verlieren. Das ist ein schmaler
+Sonderfall, aber ein echter.
+
+Ich habe es als Frage A34 notiert und **nicht** stillschweigend korrigiert. Nach
+[E-002](Dokumentation/Entscheidungen.md) ist der Quelltext maßgeblich, und ob
+ein Fehler im Original behoben wird, sollte eine bewusste Entscheidung sein — am
+besten von dem, der ihn vor fast vierzig Jahren geschrieben hat.
+
+### Noch eine Lücke in den Webdaten
+
+`raetsel.xml` führt 15 Rätsel auf, das Spiel kennt 16. Es fehlt eines der
+Kategorie Gesundheit — die Verteilung lautet dort 4 Geschick, 4 Magie, 4 Stärke,
+aber nur 3 Gesundheit. Notiert als C6. Das ist nach den Städten und den Sprüchen
+die dritte kleine Lücke in der Aufbereitung; die Struktur stimmt aber jedes Mal,
+es fehlt nur jeweils ein Eintrag.
+
+### Stand
+
+Das Regelwerk ist bis auf zwei Blöcke rekonstruiert: Es fehlen das
+Gegnerverhalten und die Gesprächsmechanik mit den sieben Tonfällen. Danach
+liegt das Spiel vollständig als Spezifikation vor.

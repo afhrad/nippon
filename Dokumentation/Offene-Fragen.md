@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 5, 2026-11-16
+Stand: Sitzung 6, 2026-11-16
 
 ---
 
@@ -34,6 +34,9 @@ Zeitsystem und Regeneration → [Magiesystem.md](Magiesystem.md).
 **In Sitzung 5 beantwortet:** A6 (Hunger, Müdigkeit, Krankheit), A26 (die vier
 Flüche) und A31 (Startcharakter) → [Zustaende.md](Zustaende.md).
 
+**In Sitzung 6 beantwortet:** A32 (Rätselsystem) und A23 (es sind zehn Sprüche —
+ein Rätsel im Spiel bestätigt das) → [Raetselsystem.md](Raetselsystem.md).
+
 | # | Frage | Quelle |
 |---|---|---|
 | A7 | Wie bewegen sich Gegner, wann greifen sie an? | QT `COMPMOVE`, `ENEMY` |
@@ -48,15 +51,14 @@ Flüche) und A31 (Startcharakter) → [Zustaende.md](Zustaende.md).
 | A20 | Welcher Gegner ist **Nr. 10**? In `landsprites/` fehlt er, seine Werte sind beachtlich (Abwehr 100, 60 Erfahrungspunkte). | TS, QT |
 | A21 | War der **unsichtbare Spielervorteil** Absicht? Der Spieler würfelt seinen Angriff ab der Hälfte seines Wertes, Gegner ab null. | TS |
 | A22 | War die **Verzerrung in `GHRANDOM`** Absicht oder Nebenwirkung der Bitmasken-Lösung? Das entscheidet, ob wir sie als Spielregel oder als Eigenart übernehmen. | TS |
-| A23 | `spells.xml` nennt **elf** Zaubersprüche, der Quelltext kennt **zehn**. Welcher ist zu viel — oder fehlt einer? | TS, QT |
 | A24 | Was bewirkt *Kyofu* (`FEARFLG`) genau im Verhalten der Gegner? | QT |
 | A25 | Warum lässt *Deguchi* die **Stadt Nr. 38** nicht verlassen? Welche Stadt ist das? | TS, QT |
 | A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |
 | A28 | Warum sollte man für **„altern lassen"** bezahlen? Verlangt eine Aufgabe ein bestimmtes Alter? | TS, QT |
 | A29 | Wirkt der **Gesprächstonfall auf Preise**, oder nur auf Gespräche? | QT |
 | A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
-| A32 | Wie genau steigern **Rätsel** die Maximalwerte? Um wie viel je Rätsel, und gibt es eine Begrenzung? | QT `SHOP14`, `riddles` |
 | A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
+| A34 | **Mutmaßlicher Fehler in `SHOP14`:** Der Code prüft `CPX #STR` (Wert 1 = Index von DEX), wo Index 0 (STR) gemeint scheint. Ein Stärke-Rätsel während „kräftigen" könnte dadurch verloren gehen. Absicht oder Fehler? | TS, QT |
 
 ## B — Datenformate
 
@@ -89,6 +91,7 @@ Abgleich mit dem Original.
 | C3 | Wie verhält sich `story.xml` zum Vorspann im Spiel? Ist das der Originaltext oder eine spätere Ausarbeitung? | TS, QT `EINLEITUNG.asm` |
 | C4 | Vollständige Schreibweise des Artefakts „DAS AMULET VON H…" | QT |
 | C5 | Gibt es noch das Originalhandbuch? Karte, Beilagen? | TS, EXT |
+| C6 | Das Spiel kennt **16 Rätsel**, `raetsel.xml` führt nur **15** auf. Es fehlt eines der Kategorie Gesundheit. | AUF, DAT |
 
 ## D — Bedienung und Modernisierung
 
@@ -127,9 +130,7 @@ Vorschlag für die kommende Sitzung, in dieser Reihenfolge:
 1. **Handbuch sichern.** Es liegt nur auf der Webseite, nicht in `Referenzen/`.
    Es ist die beste Einzelquelle zum Spiel und sollte als Datei ins Projekt — am
    besten von Thorsten direkt aus seinen Unterlagen.
-2. **A32** — das Rätselsystem. Es ist der einzige Weg, die Maximalwerte zu
-   steigern, und damit der eigentliche Fortschrittsmechanismus des Spiels.
-3. **A7 und A8** — Gegnerverhalten und Begegnungen: wann und wo welche Gegner
+2. **A7 und A8** — Gegnerverhalten und Begegnungen: wann und wo welche Gegner
    auftauchen.
 4. **A12** — die Gesprächsmechanik mit den sieben Tonfällen, zusammen mit A29.
 5. **C2 und C1** — die Originaltexte herauslösen und stichprobenartig gegen

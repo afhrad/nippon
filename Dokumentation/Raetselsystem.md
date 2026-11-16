@@ -1,0 +1,192 @@
+# Das Rätselsystem
+
+Rekonstruiert aus `SourceA/ICONS.asm` (`SHOP14`), abgeglichen mit
+`Referenzen/Daten/raetsel.xml`.
+
+**Das Rätselsystem ist der zentrale Fortschrittsmechanismus des Spiels.** Es ist
+der einzige Weg, die Maximalwerte des Charakters zu steigern — und damit die
+Voraussetzung für alles andere.
+
+Stand: Sitzung 6, 2026-11-16
+
+---
+
+## 1. Ablauf ✅
+
+Rätselsteller sind besondere Figuren in Städten (Händlertyp 14). Jeder stellt
+genau **ein** Rätsel.
+
+1. Die Rätselnummer steht in den oberen 4 Bit von `FIXPSHOP` der Figur, also
+   **0 bis 15**.
+2. Gelöste Rätsel sind in `RIDDLES` vermerkt, einer **2-Byte-Bitmaske für
+   16 Rätsel**. Ein bereits gelöstes Rätsel wird nicht erneut gestellt.
+3. Die Rätseldaten werden von **Spur 34** der Stadtdiskette geladen.
+4. Der Rätseltext erscheint, danach ein Menü mit **vier Antworten**.
+5. Genau **eine Antwort ist richtig** (`SHOPRAM[Index] ≠ 0`).
+
+Man kann die Antwort verweigern und ohne Folgen gehen. Man kann sich den Text
+auch erneut anzeigen lassen. **Eine falsche Antwort ist dagegen endgültig.**
+
+---
+
+## 2. Bei richtiger Antwort: der Wertesprung ✅
+
+Das Rätsel bestimmt über `SHOPRAM+4`, **welche Fähigkeit** steigt. Die Steigerung
+ist kein Zuwachs, sondern ein Sprung auf die **nächste feste Stufe**:
+
+```
+unter 12  →  12
+unter 24  →  24
+unter 36  →  36
+sonst     →  47
+```
+
+Gesetzt werden **Maximalwert und aktueller Wert gleichzeitig**.
+
+Für einen Startcharakter mit STR 8 ([Zustaende.md](Zustaende.md)) ergibt das die
+Laufbahn:
+
+```
+8  →  12  →  24  →  36  →  47
+```
+
+Also **vier Rätsel je Fähigkeit**. Das deckt sich exakt mit den 16 Rätseln:
+**4 Fähigkeiten × 4 Stufen**.
+
+### Welche Fähigkeiten gesteigert werden ✅
+
+| Fähigkeit | Intern | Rätsel |
+|---|---|---|
+| Stärke | `STR` | 4 |
+| Geschick | `DEX` | 4 |
+| Gesundheit | `HLH` | 4 |
+| Magie | `WIT` | 4 |
+
+**Trefferpunkte werden nicht direkt gesteigert.** Sie ergeben sich über
+`MAXHTP = (GES + STR) / 2` ([Kampfsystem.md](Kampfsystem.md)). Wer beide auf 47
+bringt, erhält 47 Trefferpunkte.
+
+### Warum das alles trägt
+
+Ohne Rätsel bleibt ein Charakter auf 8 / 5 / 9 / 8 stehen. Mit allen 16 Rätseln
+erreicht er 47 / 47 / 47 / 47. Das ist fast der sechsfache Wert — und es gibt
+**keinen anderen Weg dorthin**. Erfahrungspunkte bringen nur Stufen, die wiederum
+nur gesellschaftlichen Stand und Gegnerstärke beeinflussen.
+
+Besonders greift das bei der Magie: `MAXWIT` startet bei **0**. Selbst nach dem
+Sensei-Kauf „Zaubern" für 5.000 Gold bleibt der Vorrat leer, bis das erste
+Magie-Rätsel gelöst ist.
+
+---
+
+## 3. Bei falscher Antwort: ein Fluch ✅
+
+```
+Sind bereits alle vier Flüche aktiv  →  nichts geschieht
+Sonst: ein zufälliger noch freier Fluch wird gesetzt
+```
+
+Die vier Flüche und ihre Heilung stehen in [Zustaende.md](Zustaende.md). Die
+Kosten einer falschen Antwort liegen also zwischen 100 und 300 Gold beim
+Beschwörer — **und das Rätsel bleibt ungelöst.**
+
+Da jedes Rätsel nur einmal gestellt wird, kostet eine falsche Antwort
+dauerhaft eine Fähigkeitsstufe. Das Spiel kennt hier keine zweite Chance.
+
+---
+
+## 4. Die 16 Rätsel ✅ 🟡
+
+Aus `raetsel.xml`. Die Webseite führt **15** Rätsel auf — ein Rätsel der
+Kategorie Gesundheit fehlt dort (Frage C6).
+
+| Stadt | Fähigkeit | Richtige Antwort |
+|---|---|---|
+| Takedo | Geschick | Subarashii |
+| Ukosa | Gesundheit | bei Tokoro-chian |
+| Hayagake-do | Magie | Hachiman (Kriegsgott) |
+| Fujokawa | Geschick | **zehn Sprüche** |
+| Hayashi-tori | Gesundheit | Tempel von Ochi-na |
+| Yamabito | Gesundheit | Yusodaki |
+| Ubamachi | Stärke | Kriege von Shatun |
+| Teijnashi | Stärke | Tama-shita |
+| Arfni-do | Geschick | Yodako |
+| Hi-do | Magie | eine Siedlung nahebei |
+| Kokoro-kazan | Magie | der Fährmann starb |
+| Nikkoyoku | Stärke | Zauberkraft |
+| Taiyo-hoka | Stärke | Kawa |
+| Minami-kado | Magie | **6 Stunden** |
+| Mokuteki | Geschick | 22 Jahre |
+
+Die Rätsel fragen durchweg **Wissen über die Spielwelt** ab: Orte, Personen,
+Geschichte, Zahlenverhältnisse. Man kann sie nicht erraten, sondern muss die Welt
+erkundet und mit den Leuten gesprochen haben. Damit ist der
+Fortschrittsmechanismus unmittelbar an das Erkunden gekoppelt — nicht an Kämpfe
+und nicht an Gold.
+
+### Zwei Rätsel bestätigen unsere Analyse ✅
+
+Zwei Antworten sind unabhängige Gegenproben zu Befunden früherer Sitzungen:
+
+- **Fujokawa:** „zehn Sprüche" bestätigt, dass das Spiel **zehn** Zaubersprüche
+  kennt. Die Angabe von elf in `spells.xml` ist ein Fehler der Webseite.
+  **Damit ist Frage A23 beantwortet.**
+- **Minami-kado:** „Wie lang sind die Nächte von Nippon?" → **6 Stunden**. Genau
+  das ergab die Analyse von `LIGHTCHK`: Nacht von 22:00 bis 04:00
+  ([Magiesystem.md](Magiesystem.md)).
+
+Das ist eine erfreuliche Bestätigung: Die aus dem Assembler gewonnenen Zahlen
+stimmen mit dem überein, was das Spiel selbst als Wissen abfragt.
+
+---
+
+## 5. Eine auffällige Stelle im Code 🟡
+
+Beim Lösen eines Rätsels prüft `SHOP14`, ob gerade ein befristeter Stärkebonus
+des Heilers („kräftigen", siehe [Handel.md](Handel.md)) aktiv ist. Ist das der
+Fall, wird er zuerst zurückgenommen, damit er beim Ablaufen nicht den neuen
+Maximalwert überschreibt.
+
+Der Vergleich dafür lautet:
+
+```
+LDX SHOPRAM+4      ; Index der Fähigkeit, 0 = STR
+CPX #STR           ; STR ist als Konstante 1 definiert
+BNE ...            ; also wird gegen Index 1 = DEX geprüft
+```
+
+`SHOPRAM+4` ist ein **Index** (0–4), `STR` dagegen eine **Bitmaske** mit dem Wert
+1. Der Code prüft damit auf Geschick statt auf Stärke.
+
+🟡 Das sieht nach einer Verwechslung von Index und Bitmaske aus. Die Folge wäre
+gering, aber real: Löst man ein **Stärke**-Rätsel, während „kräftigen" aktiv ist,
+wird der Bonus nicht zurückgenommen, und beim Ablaufen fällt `MAXSTR` wieder auf
+den alten Wert — **die erspielte Stufe ginge verloren**.
+
+Zu klären, ob das wirklich ein Fehler ist (Frage A34). Nach
+[E-002](Entscheidungen.md) würde ein echter Fehler im Original zunächst
+übernommen; ob wir ihn beheben, ist eine bewusste Entscheidung und keine
+Nebenbei-Korrektur.
+
+---
+
+## 6. Was das für die Neuimplementierung bedeutet
+
+Das Rätselsystem ist vollständig rekonstruiert, Frage A32 ist beantwortet.
+
+Die Struktur des Spiels lässt sich jetzt in einem Satz sagen:
+
+> **Erkunden liefert Wissen, Wissen löst Rätsel, Rätsel heben die Maximalwerte,
+> und Lebenszeit begrenzt, wie viel man davon in Können umsetzen kann.**
+
+Gold und Erfahrung sind dabei Nebengrößen. Das sollte beim Nachbau erkennbar
+bleiben:
+
+1. **Die vier Stufen 12 / 24 / 36 / 47 sind feste Sprünge**, keine Zuwächse. Wer
+   sie durch gleichmäßiges Steigern ersetzt, nimmt den Rätseln ihr Gewicht.
+2. **Eine falsche Antwort ist unwiderruflich** und kostet eine Stufe für immer.
+   Diese Härte gehört zum Spiel.
+3. **Rätsel setzen Erkundung voraus.** Die Antworten stehen nicht im Handbuch,
+   sondern in der Welt.
+
+Offen: C6 (das fehlende 16. Rätsel) und A34 (die auffällige Codestelle).
