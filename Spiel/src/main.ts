@@ -5,6 +5,7 @@ import { Bytekarte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
 import { neuerHeld } from "./held";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
+import { knopfdruck } from "./knopf";
 import { schrittAnimieren, stehen } from "./animation";
 import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
@@ -174,14 +175,21 @@ async function start(): Promise<void> {
 
   /** Das gewählte Symbol anwenden. */
   function ausloesen(): void {
-    if (gewaehlt === 0) { angreifen(); return; }
-    if (gewaehlt === 1) { kampfVerlassen(); return; }
-    if (gewaehlt === 2) { sprechen(); return; }
-    if (ort.art === "welt") {
-      const hier = staedte.stadtAn(held.spalte, held.zeile);
-      if (hier) { betreten(hier); return; }
+    // Der Ort geht vor dem Symbol — siehe knopf.ts und PLAYERC im Original.
+    const was = knopfdruck(
+      ort.art === "welt",
+      ort.art === "welt" ? staedte.stadtAn(held.spalte, held.zeile) : undefined,
+      gewaehlt,
+    );
+    if (was.art === "stadt") { betreten(was.stadt); return; }
+
+    switch (was.nr) {
+      case 0: angreifen(); return;
+      case 1: kampfVerlassen(); return;
+      case 2: sprechen(); return;
+      default:
+        meldung = weltdaten.symbole[was.nr]?.toUpperCase() ?? "";
     }
-    meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
   }
 
   /** Symbol 1: Angreifen. Nur auf dem Land, und nur wenn Gegner da sind. */

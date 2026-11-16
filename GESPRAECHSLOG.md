@@ -1445,3 +1445,52 @@ und prüft das Bild gegen diese Erwartung. Ich prüfe den Code gegen sich selbst
 Für die weitere Arbeit heißt das: Bei allem Sichtbaren lohnt die Frage, ob es
 sich auch **bewegt** — und ich sollte öfter fragen, statt das Standbild für
 fertig zu halten.
+
+---
+
+## Sitzung 17 — 2026-11-16
+
+### Fehlermeldung von TS
+
+**TS:** „Enter/Space zum Betreten funktioniert nicht"
+
+### Ursache
+
+In `ausloesen()` wurde zuerst das gewählte Symbol ausgewertet und erst danach
+geprüft, ob die Figur auf einer Stadt steht. Voreingestellt ist Symbol 2
+(„Gehen"), und dessen Behandlung kehrte sofort zurück — die Stadtprüfung wurde
+nie erreicht. Seit dem Abschalten des Kampfes tat „Gehen" zudem gar nichts mehr,
+sodass der Knopf vollständig wirkungslos war.
+
+Das war kein Flüchtigkeitsfehler in der Umsetzung, sondern eine falsch
+übernommene Reihenfolge. Im Original steht sie andersherum:
+
+```
+PLAYERC   JSR SEARCHEXE      ; erst der Ort
+          BMI PLAYERCA       ; nichts da → Symbolmenü
+          BEQ PLAYERCB       ; Stadt → CITYLOAD
+PLAYERCA  JMP ICONMAIN
+```
+
+Der Ort geht also vor dem Symbol. Steht man auf einer Stadt, öffnet der Knopf
+die Stadt, gleichgültig was gewählt ist.
+
+### Behoben
+
+Die Entscheidung liegt jetzt in `src/knopf.ts` als eigene Funktion mit dem
+Verweis auf `PLAYERC`. Dadurch ist sie prüfbar, und die Reihenfolge steht an
+einer Stelle statt verstreut im Ablauf.
+
+Fünf Tests dazu, darunter einer, der genau den gemeldeten Fall festhält: Mit
+dem voreingestellten Symbol „Gehen" muss das Betreten gelingen. Zusammen jetzt
+85 Tests.
+
+### Was ich daraus mitnehme
+
+Die bisherigen 80 Tests prüften alle die Regeln — Kampf, Magie, Schatten,
+Gespräche — aber **keiner prüfte das Zusammenspiel der Bedienung**. Genau dort
+saß der Fehler. Ich hatte das Betreten in Sitzung 11 nur über den
+Entwicklungsschalter `?stadt=0` angesehen und nie den Weg über den Knopf.
+
+Für die weitere Arbeit: Wenn ich eine Abkürzung zum Prüfen einbaue, prüft sie
+nicht den Weg, den der Spieler nimmt. Den muss ich zusätzlich gehen.
