@@ -13,6 +13,7 @@ import test from "node:test";
 
 import { schritt, zeitSchritt } from "../src/bewegung";
 import { Bytekarte } from "../src/karte";
+import { neuerHeld } from "../src/held";
 import type { Charakter, Weltdaten } from "../src/typen";
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -29,13 +30,7 @@ const welt = new Bytekarte(
 );
 
 function held(): Charakter {
-  const s = beschreibung.start;
-  return {
-    spalte: s.spalte, zeile: s.zeile, blick: "unten",
-    str: s.str, bew: s.bew, ges: s.ges, tre: s.tre, wit: s.wit,
-    gold: s.gold, alter: s.alter,
-    minute: 0, stunde: s.stunde, tag: s.tag, monat: s.monat, jahr: s.jahr,
-  };
+  return neuerHeld(beschreibung.start);
 }
 
 test("Die Karte hat die Maße des Originals", () => {

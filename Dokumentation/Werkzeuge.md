@@ -121,6 +121,7 @@ python3 Werkzeuge/export.py          # oder: cd Spiel && npm run daten
 | `stadtkarten.bin` | 40 Städte à 64 × 64 Felder |
 | `staedte.json` | Städte, Weltpositionen, 565 Personen mit Texten, Teleporter |
 | `figur.png`, `gestalten.png`, `symbole.png` | Sprites |
+| `kampf.json` | 20 Waffen, 9 Rüstungen, 32 Gegner mit allen Werten |
 | `welt.json` | Kennzahlen, Kacheltabelle, Startwerte |
 
 Die erzeugten Dateien sind eingecheckt, damit der Bau des Spiels nicht von den

@@ -1,0 +1,858 @@
+{
+ "waffen": [
+  {
+   "nr": 0,
+   "name": "Tanto",
+   "schaden": 2,
+   "treffer": 12,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 1,
+   "name": "Kama",
+   "schaden": 3,
+   "treffer": 14,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 2,
+   "name": "Shuriken",
+   "schaden": 3,
+   "treffer": 16,
+   "fernwaffe": true,
+   "nutztAb": true
+  },
+  {
+   "nr": 3,
+   "name": "Bo-Stab",
+   "schaden": 4,
+   "treffer": 16,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 4,
+   "name": "Nunchaku",
+   "schaden": 5,
+   "treffer": 20,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 5,
+   "name": "Katana",
+   "schaden": 6,
+   "treffer": 25,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 6,
+   "name": "Han-Kyu",
+   "schaden": 6,
+   "treffer": 25,
+   "fernwaffe": true,
+   "nutztAb": true
+  },
+  {
+   "nr": 7,
+   "name": "Sasumata",
+   "schaden": 7,
+   "treffer": 30,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 8,
+   "name": "Yari",
+   "schaden": 7,
+   "treffer": 30,
+   "fernwaffe": true,
+   "nutztAb": true
+  },
+  {
+   "nr": 9,
+   "name": "Dai-Kyu",
+   "schaden": 8,
+   "treffer": 34,
+   "fernwaffe": true,
+   "nutztAb": true
+  },
+  {
+   "nr": 10,
+   "name": "Ono",
+   "schaden": 8,
+   "treffer": 34,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 11,
+   "name": "Nagamaki",
+   "schaden": 9,
+   "treffer": 38,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 12,
+   "name": "No-Dachi",
+   "schaden": 10,
+   "treffer": 42,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 13,
+   "name": "Jin-Katana",
+   "schaden": 11,
+   "treffer": 47,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 14,
+   "name": "Jin-No-Dachi",
+   "schaden": 12,
+   "treffer": 51,
+   "fernwaffe": false,
+   "nutztAb": true
+  },
+  {
+   "nr": 15,
+   "name": "Jin-Shuriken",
+   "schaden": 12,
+   "treffer": 51,
+   "fernwaffe": true,
+   "nutztAb": true
+  },
+  {
+   "nr": 16,
+   "name": "Feuerball",
+   "schaden": 9,
+   "treffer": 35,
+   "fernwaffe": true,
+   "nutztAb": false
+  },
+  {
+   "nr": 17,
+   "name": "Kanone",
+   "schaden": 8,
+   "treffer": 30,
+   "fernwaffe": true,
+   "nutztAb": false
+  },
+  {
+   "nr": 18,
+   "name": "Klaue",
+   "schaden": 6,
+   "treffer": 15,
+   "fernwaffe": false,
+   "nutztAb": false
+  },
+  {
+   "nr": 19,
+   "name": "Hände",
+   "schaden": 1,
+   "treffer": 0,
+   "fernwaffe": false,
+   "nutztAb": false
+  }
+ ],
+ "ruestungen": [
+  {
+   "nr": 0,
+   "name": "Bauernkluft",
+   "abwehr": 30
+  },
+  {
+   "nr": 1,
+   "name": "Mönchsrobe",
+   "abwehr": 50
+  },
+  {
+   "nr": 2,
+   "name": "Ashigaru",
+   "abwehr": 70
+  },
+  {
+   "nr": 3,
+   "name": "Samurai",
+   "abwehr": 95
+  },
+  {
+   "nr": 4,
+   "name": "Stahl-Rüstung",
+   "abwehr": 120
+  },
+  {
+   "nr": 5,
+   "name": "Robe Buddhas",
+   "abwehr": 145
+  },
+  {
+   "nr": 6,
+   "name": "Ashigaru-Maho",
+   "abwehr": 170
+  },
+  {
+   "nr": 7,
+   "name": "Meister-Samurai",
+   "abwehr": 207
+  },
+  {
+   "nr": 8,
+   "name": "keine",
+   "abwehr": 0
+  }
+ ],
+ "gegner": [
+  {
+   "nr": 0,
+   "name": "Fledermaus",
+   "trefferpunkte": 6,
+   "waffe": 18,
+   "treffer": 20,
+   "abwehr": 10,
+   "erfahrung": 35,
+   "schaden": 172,
+   "farbe": [
+    120,
+    120,
+    120
+   ],
+   "tempo": 17,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "gestalt": 0,
+   "schwelle": 0
+  },
+  {
+   "nr": 1,
+   "name": "Spinne",
+   "trefferpunkte": 8,
+   "waffe": 18,
+   "treffer": 40,
+   "abwehr": 15,
+   "erfahrung": 25,
+   "schaden": 11,
+   "farbe": [
+    80,
+    80,
+    80
+   ],
+   "tempo": 18,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "gestalt": 1,
+   "schwelle": 0
+  },
+  {
+   "nr": 2,
+   "name": "Oger",
+   "trefferpunkte": 18,
+   "waffe": 3,
+   "treffer": 80,
+   "abwehr": 35,
+   "erfahrung": 15,
+   "schaden": 41,
+   "farbe": [
+    120,
+    105,
+    196
+   ],
+   "tempo": 67,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 2,
+   "schwelle": 200
+  },
+  {
+   "nr": 3,
+   "name": "Viper",
+   "trefferpunkte": 10,
+   "waffe": 18,
+   "treffer": 30,
+   "abwehr": 20,
+   "erfahrung": 25,
+   "schaden": 5,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 34,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 3,
+   "schwelle": 160
+  },
+  {
+   "nr": 4,
+   "name": "Kopf",
+   "trefferpunkte": 20,
+   "waffe": 0,
+   "treffer": 60,
+   "abwehr": 45,
+   "erfahrung": 20,
+   "schaden": 40,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 84,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 4,
+   "schwelle": 100
+  },
+  {
+   "nr": 5,
+   "name": "Uba",
+   "trefferpunkte": 10,
+   "waffe": 4,
+   "treffer": 50,
+   "abwehr": 25,
+   "erfahrung": 20,
+   "schaden": 14,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 101,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 5,
+   "schwelle": 100
+  },
+  {
+   "nr": 6,
+   "name": "Behemoth",
+   "trefferpunkte": 25,
+   "waffe": 5,
+   "treffer": 70,
+   "abwehr": 30,
+   "erfahrung": 30,
+   "schaden": 7,
+   "farbe": [
+    148,
+    224,
+    137
+   ],
+   "tempo": 86,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 6,
+   "schwelle": 220
+  },
+  {
+   "nr": 7,
+   "name": "Magman",
+   "trefferpunkte": 35,
+   "waffe": 16,
+   "treffer": 120,
+   "abwehr": 15,
+   "erfahrung": 40,
+   "schaden": 34,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 120,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "gestalt": 7,
+   "schwelle": 230
+  },
+  {
+   "nr": 8,
+   "name": "Tengu",
+   "trefferpunkte": 35,
+   "waffe": 2,
+   "treffer": 100,
+   "abwehr": 40,
+   "erfahrung": 35,
+   "schaden": 143,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 170,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "gestalt": 8,
+   "schwelle": 240
+  },
+  {
+   "nr": 9,
+   "name": "Wani",
+   "trefferpunkte": 30,
+   "waffe": 19,
+   "treffer": 80,
+   "abwehr": 80,
+   "erfahrung": 25,
+   "schaden": 46,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 91,
+   "nurNachts": true,
+   "immerFeindlich": true,
+   "gestalt": 9,
+   "schwelle": 245
+  },
+  {
+   "nr": 10,
+   "name": "Unbekannt",
+   "trefferpunkte": 40,
+   "waffe": 1,
+   "treffer": 100,
+   "abwehr": 100,
+   "erfahrung": 60,
+   "schaden": 96,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 140,
+   "nurNachts": true,
+   "immerFeindlich": true,
+   "gestalt": 10,
+   "schwelle": 245
+  },
+  {
+   "nr": 11,
+   "name": "Dargon",
+   "trefferpunkte": 50,
+   "waffe": 16,
+   "treffer": 150,
+   "abwehr": 50,
+   "erfahrung": 50,
+   "schaden": 130,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 205,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 11,
+   "schwelle": 250
+  },
+  {
+   "nr": 12,
+   "name": "Bushi",
+   "trefferpunkte": 15,
+   "waffe": 5,
+   "treffer": 80,
+   "abwehr": 30,
+   "erfahrung": 30,
+   "schaden": 11,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 87,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "gestalt": 12,
+   "schwelle": 128
+  },
+  {
+   "nr": 13,
+   "name": "Ninja",
+   "trefferpunkte": 15,
+   "waffe": 2,
+   "treffer": 40,
+   "abwehr": 25,
+   "erfahrung": 25,
+   "schaden": 38,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 86,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 13,
+   "schwelle": 100
+  },
+  {
+   "nr": 14,
+   "name": "Priester",
+   "trefferpunkte": 10,
+   "waffe": 3,
+   "treffer": 70,
+   "abwehr": 20,
+   "erfahrung": 20,
+   "schaden": 9,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 84,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 14,
+   "schwelle": 0
+  },
+  {
+   "nr": 15,
+   "name": "Händler",
+   "trefferpunkte": 5,
+   "waffe": 0,
+   "treffer": 50,
+   "abwehr": 20,
+   "erfahrung": 20,
+   "schaden": 3,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 82,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "gestalt": 15,
+   "schwelle": 0
+  },
+  {
+   "nr": 16,
+   "name": "Vampir",
+   "trefferpunkte": 8,
+   "waffe": 18,
+   "treffer": 20,
+   "abwehr": 10,
+   "erfahrung": 35,
+   "schaden": 207,
+   "farbe": [
+    120,
+    120,
+    120
+   ],
+   "tempo": 17,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "gestalt": 0,
+   "schwelle": 0
+  },
+  {
+   "nr": 17,
+   "name": "Weiße Spinne",
+   "trefferpunkte": 10,
+   "waffe": 18,
+   "treffer": 40,
+   "abwehr": 15,
+   "erfahrung": 25,
+   "schaden": 6,
+   "farbe": [
+    80,
+    80,
+    80
+   ],
+   "tempo": 18,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "gestalt": 1,
+   "schwelle": 0
+  },
+  {
+   "nr": 18,
+   "name": "Riese",
+   "trefferpunkte": 20,
+   "waffe": 10,
+   "treffer": 50,
+   "abwehr": 35,
+   "erfahrung": 15,
+   "schaden": 8,
+   "farbe": [
+    120,
+    105,
+    196
+   ],
+   "tempo": 67,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 2,
+   "schwelle": 200
+  },
+  {
+   "nr": 19,
+   "name": "Schlange",
+   "trefferpunkte": 12,
+   "waffe": 18,
+   "treffer": 30,
+   "abwehr": 20,
+   "erfahrung": 25,
+   "schaden": 2,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 34,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 3,
+   "schwelle": 160
+  },
+  {
+   "nr": 20,
+   "name": "Kopf",
+   "trefferpunkte": 20,
+   "waffe": 0,
+   "treffer": 60,
+   "abwehr": 45,
+   "erfahrung": 20,
+   "schaden": 8,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 84,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 4,
+   "schwelle": 100
+  },
+  {
+   "nr": 21,
+   "name": "Shikome",
+   "trefferpunkte": 12,
+   "waffe": 2,
+   "treffer": 50,
+   "abwehr": 25,
+   "erfahrung": 20,
+   "schaden": 5,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 101,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 5,
+   "schwelle": 100
+  },
+  {
+   "nr": 22,
+   "name": "Behemoth",
+   "trefferpunkte": 25,
+   "waffe": 5,
+   "treffer": 70,
+   "abwehr": 30,
+   "erfahrung": 30,
+   "schaden": 7,
+   "farbe": [
+    148,
+    224,
+    137
+   ],
+   "tempo": 86,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 6,
+   "schwelle": 220
+  },
+  {
+   "nr": 23,
+   "name": "Fliegende Augen",
+   "trefferpunkte": 45,
+   "waffe": 19,
+   "treffer": 120,
+   "abwehr": 50,
+   "erfahrung": 40,
+   "schaden": 64,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 120,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "gestalt": 7,
+   "schwelle": 230
+  },
+  {
+   "nr": 24,
+   "name": "Harpie",
+   "trefferpunkte": 40,
+   "waffe": 8,
+   "treffer": 80,
+   "abwehr": 30,
+   "erfahrung": 30,
+   "schaden": 138,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 170,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "gestalt": 8,
+   "schwelle": 240
+  },
+  {
+   "nr": 25,
+   "name": "Seeschlange",
+   "trefferpunkte": 35,
+   "waffe": 19,
+   "treffer": 80,
+   "abwehr": 80,
+   "erfahrung": 25,
+   "schaden": 5,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 91,
+   "nurNachts": true,
+   "immerFeindlich": true,
+   "gestalt": 9,
+   "schwelle": 245
+  },
+  {
+   "nr": 26,
+   "name": "Wolke",
+   "trefferpunkte": 50,
+   "waffe": 5,
+   "treffer": 100,
+   "abwehr": 70,
+   "erfahrung": 50,
+   "schaden": 64,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 140,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "gestalt": 10,
+   "schwelle": 245
+  },
+  {
+   "nr": 27,
+   "name": "Tatsu",
+   "trefferpunkte": 60,
+   "waffe": 16,
+   "treffer": 180,
+   "abwehr": 70,
+   "erfahrung": 70,
+   "schaden": 130,
+   "farbe": [
+    148,
+    224,
+    137
+   ],
+   "tempo": 255,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "gestalt": 11,
+   "schwelle": 250
+  },
+  {
+   "nr": 28,
+   "name": "Pilger",
+   "trefferpunkte": 15,
+   "waffe": 7,
+   "treffer": 60,
+   "abwehr": 25,
+   "erfahrung": 25,
+   "schaden": 1,
+   "farbe": [
+    120,
+    120,
+    120
+   ],
+   "tempo": 82,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 12,
+   "schwelle": 128
+  },
+  {
+   "nr": 29,
+   "name": "Mörder",
+   "trefferpunkte": 10,
+   "waffe": 0,
+   "treffer": 40,
+   "abwehr": 45,
+   "erfahrung": 35,
+   "schaden": 107,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 86,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 13,
+   "schwelle": 100
+  },
+  {
+   "nr": 30,
+   "name": "Mönch",
+   "trefferpunkte": 12,
+   "waffe": 19,
+   "treffer": 100,
+   "abwehr": 60,
+   "erfahrung": 60,
+   "schaden": 9,
+   "farbe": [
+    103,
+    182,
+    189
+   ],
+   "tempo": 85,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "gestalt": 14,
+   "schwelle": 0
+  },
+  {
+   "nr": 31,
+   "name": "Bauer",
+   "trefferpunkte": 8,
+   "waffe": 4,
+   "treffer": 40,
+   "abwehr": 20,
+   "erfahrung": 20,
+   "schaden": 7,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 83,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "gestalt": 15,
+   "schwelle": 0
+  }
+ ],
+ "handWaffe": 19,
+ "ohneRuestung": 8,
+ "sofortTodAb": 245,
+ "abnutzungAb": 255,
+ "abnutzungBis": 3
+}

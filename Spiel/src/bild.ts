@@ -4,6 +4,7 @@ import {
 } from "./typen";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
+import type { Gegner, Kampfdaten } from "./kampf";
 
 const SPRITE_BREITE = 24;
 const SPRITE_HOEHE = 21;
@@ -17,6 +18,7 @@ export interface Szene {
   kacheln: HTMLImageElement;
   held: Charakter;
   personen: readonly Person[];
+  gegner: readonly Gegner[];
   gewaehlt: number;
   meldung: string;
   /** Mehrzeilige Einblendung über dem Bild, etwa ein Gespräch. */
@@ -42,6 +44,7 @@ export class Anzeige {
     private readonly symbole: HTMLImageElement,
     private readonly gestalten: HTMLImageElement,
     private readonly staedte: Staedte,
+    private readonly kampf: Kampfdaten,
   ) {
     const ctx = leinwand.getContext("2d", { alpha: false });
     if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
@@ -71,8 +74,10 @@ export class Anzeige {
 
     this.zeichneKarte(s);
     this.zeichnePersonen(s);
+    this.zeichneGegner(s);
     this.zeichneFigur(s.held);
-    this.zeichneStatus(s.held, s.meldung);
+    this.zeichneStatus(s.held, s.meldung,
+      (this.kampf.waffen[s.held.waffe]?.name ?? "?").toUpperCase());
     this.zeichneSymbolleiste(s.gewaehlt);
     if (s.einblendung) this.zeichneEinblendung(s.einblendung);
   }
@@ -108,6 +113,28 @@ export class Anzeige {
     }
   }
 
+  private zeichneGegner(s: Szene): void {
+    const links = s.held.spalte - FIGUR_SPALTE;
+    const oben = s.held.zeile - FIGUR_ZEILE;
+    for (const g of s.gegner) {
+      const x = g.spalte - links;
+      const y = g.zeile - oben;
+      if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
+      const art = this.kampf.gegner[g.art];
+      if (!art) continue;
+      const f = art.farbe;
+      const bild = this.gestaltMitFarbe(
+        art.gestalt * this.staedte.lagenJeGestalt,
+        `rgb(${f[0]},${f[1]},${f[2]})`,
+      );
+      this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
+      if (g.feindlich) {
+        this.ctx.fillStyle = "#e05050";
+        this.ctx.fillRect(x * KACHEL + 6, y * KACHEL - 6, 4, 3);
+      }
+    }
+  }
+
   /** Sprites liegen weiß vor; Farbe kommt aus der Gegnertabelle (ECOL). */
   private gestaltMitFarbe(lage: number, farbe: string): HTMLCanvasElement {
     const schluessel = `${lage}|${farbe}`;
@@ -139,7 +166,7 @@ export class Anzeige {
     );
   }
 
-  private zeichneStatus(held: Charakter, meldung: string): void {
+  private zeichneStatus(held: Charakter, meldung: string, waffenname: string): void {
     const c = this.ctx;
     c.fillStyle = "#101828";
     c.fillRect(0, FENSTER_HOEHE, BILD_BREITE, BILD_HOEHE - FENSTER_HOEHE);
@@ -148,7 +175,7 @@ export class Anzeige {
     c.textBaseline = "top";
     c.fillStyle = "#c8c8d8";
     c.fillText(`STR ${z(held.str)}  BEW ${z(held.bew)}  GES ${z(held.ges)}  `
-      + `TRE ${z(held.tre)}`, 4, FENSTER_HOEHE + 4);
+      + `TRE ${z(held.tre)}  W ${waffenname}`, 4, FENSTER_HOEHE + 4);
 
     c.fillStyle = "#9090a8";
     c.fillText(`${z(held.stunde)}:${z(held.minute)} UHR   ${held.tag}.${held.monat}. `

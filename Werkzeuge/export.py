@@ -204,6 +204,83 @@ def gestaltbild():
     return zeilen, breite, hoehe, anzahl
 
 
+WAFFEN = ["Tanto", "Kama", "Shuriken", "Bo-Stab", "Nunchaku", "Katana", "Han-Kyu",
+          "Sasumata", "Yari", "Dai-Kyu", "Ono", "Nagamaki", "No-Dachi",
+          "Jin-Katana", "Jin-No-Dachi", "Jin-Shuriken",
+          "Feuerball", "Kanone", "Klaue", "Hände"]
+
+RUESTUNGEN = ["Bauernkluft", "Mönchsrobe", "Ashigaru", "Samurai", "Stahl-Rüstung",
+              "Robe Buddhas", "Ashigaru-Maho", "Meister-Samurai", "keine"]
+
+# PARMOR aus NIPPON.asm
+PARMOR = [30, 50, 70, 95, 120, 145, 170, 207, 0]
+
+GEGNER = ["Fledermaus", "Spinne", "Oger", "Viper", "Kopf", "Uba", "Behemoth",
+          "Magman", "Tengu", "Wani", "Unbekannt", "Dargon", "Bushi", "Ninja",
+          "Priester", "Händler", "Vampir", "Weiße Spinne", "Riese", "Schlange",
+          "Kopf", "Shikome", "Behemoth", "Fliegende Augen", "Harpie",
+          "Seeschlange", "Wolke", "Tatsu", "Pilger", "Mörder", "Mönch", "Bauer"]
+
+# Erscheinungsschwellen je Art & 15 (SETMENDAT in NIPPON.asm)
+SETMENDAT = [0, 0, 200, 160, 100, 100, 220, 230, 240, 245, 245, 250, 128, 100, 0, 0]
+
+
+def spielbinary():
+    """Die Spieldatei A der Bootdiskette, ohne Ladeadresse, mit ihrer Basis."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from d64 import directory, read_chain
+
+    d = open(os.path.join(REF, "NIPPON1A (V2).D64"), "rb").read()
+    _, _, _, dateien = directory(d)
+    eintrag = next(f for f in dateien if f["name"] == "A")
+    inhalt = read_chain(d, eintrag["t"], eintrag["s"])
+    return inhalt[2:], inhalt[0] | inhalt[1] << 8
+
+
+def kampfdaten():
+    """Waffen-, Rüstungs- und Gegnerwerte aus dem Spiel-Binary."""
+    rumpf, basis = spielbinary()
+    hole = lambda adr, n: list(rumpf[adr - basis:adr - basis + n])
+
+    schaden = hole(0x7580 + 40, 20)       # SHOTDAM
+    treffer = hole(0x7580 + 60, 20)       # SHOTHIT
+    art = hole(0x7580 + 20, 20)           # SHOTCOL, Bit 7 = Fernwaffe
+    hpts = hole(0x7540, 32)               # EHPTS
+    felder = {name: hole(0x7C00 + i * 0x20, 32) for i, name in enumerate(
+        ["waffe", "treffer", "abwehr", "erfahrung", "schaden", "farbe", "tempo", "wesen"])}
+
+    return {
+        "waffen": [{
+            "nr": i, "name": WAFFEN[i],
+            "schaden": schaden[i], "treffer": treffer[i],
+            "fernwaffe": bool(art[i] & 128),
+            "nutztAb": i < 16,
+        } for i in range(20)],
+        "ruestungen": [{"nr": i, "name": RUESTUNGEN[i], "abwehr": PARMOR[i]}
+                       for i in range(9)],
+        "gegner": [{
+            "nr": i, "name": GEGNER[i],
+            "trefferpunkte": hpts[i],
+            "waffe": felder["waffe"][i] & 31,
+            "treffer": felder["treffer"][i],
+            "abwehr": felder["abwehr"][i],
+            "erfahrung": felder["erfahrung"][i],
+            "schaden": felder["schaden"][i],
+            "farbe": list(C64[felder["farbe"][i] & 15]),
+            "tempo": felder["tempo"][i],
+            "nurNachts": bool(felder["farbe"][i] & 64),
+            "immerFeindlich": bool(felder["farbe"][i] & 32),
+            "gestalt": i & 15,
+            "schwelle": SETMENDAT[i & 15],
+        } for i in range(32)],
+        "handWaffe": 19,
+        "ohneRuestung": 8,
+        "sofortTodAb": 245,
+        "abnutzungAb": 255,
+        "abnutzungBis": 3,
+    }
+
+
 def gegnerfarben():
     """ECOL aus dem Spiel-Binary: eine Farbe je Art (0–31). Siehe Kampfsystem.md."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -341,6 +418,10 @@ if __name__ == "__main__":
         }, f, ensure_ascii=False, indent=1)
     print(f"staedte.json    {sum(len(s['personen']) for s in liste)} Personen")
 
+    with open(os.path.join(ZIEL, "kampf.json"), "w", encoding="utf-8") as f:
+        json.dump(kampfdaten(), f, ensure_ascii=False, indent=1)
+    print("kampf.json      20 Waffen, 9 Rüstungen, 32 Gegner")
+
     with open(os.path.join(ZIEL, "welt.json"), "w", encoding="utf-8") as f:
         json.dump({
             "breite": kb, "hoehe": kh,
@@ -353,6 +434,7 @@ if __name__ == "__main__":
             "start": {"spalte": 121, "zeile": 135,
                       "str": 8, "bew": 5, "ges": 9, "tre": 8, "wit": 0,
                       "gold": 300, "alter": 20,
+                      "waffe": 19, "ruestung": 8,
                       "stunde": 14, "tag": 4, "monat": 10, "jahr": 682},
         }, f, ensure_ascii=False, indent=1)
     print("welt.json")

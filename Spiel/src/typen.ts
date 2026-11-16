@@ -34,6 +34,7 @@ export interface Weltdaten {
     str: number; bew: number; ges: number; tre: number; wit: number;
     gold: number; alter: number;
     stunde: number; tag: number; monat: number; jahr: number;
+    waffe: number; ruestung: number;
   };
 }
 
@@ -41,7 +42,20 @@ export interface Charakter {
   spalte: number;
   zeile: number;
   blick: Richtung;
+  /** Aktuelle Werte; `tre` ist die angezeigte Zahl, `treBruch` ein Anteil in 1/256. */
   str: number; bew: number; ges: number; tre: number; wit: number;
+  treBruch: number;
+  /** Persönliche Höchstwerte; am Anfang niedrig, durch Rätsel steigerbar. */
+  maxStr: number; maxBew: number; maxGes: number; maxWit: number;
   gold: number; alter: number;
   minute: number; stunde: number; tag: number; monat: number; jahr: number;
+  /** Ausrüstung: Waffe 0–19, Rüstung 0–8. */
+  waffe: number; ruestung: number;
+  /** Waffenkenntnis je Waffe, 0–3 (entspricht 25 % bis 100 %). */
+  kenntnisse: number[];
+  /** Abnutzungszähler je Platz in WAREN. */
+  schaeden: number[];
+  erfahrung: number; stufe: number;
+  /** Während eines Kampfes gesammelt, erst beim Beenden gutgeschrieben. */
+  erfahrungZaehler: number; beuteZaehler: number;
 }

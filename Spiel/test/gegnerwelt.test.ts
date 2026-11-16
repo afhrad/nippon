@@ -1,0 +1,144 @@
+/** Prüft Erscheinen, Ziehen und Angreifen der Gegner. */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { Gegnerwelt, istNacht, zielfeld } from "../src/gegnerwelt";
+import { GEGNER_PLAETZE, type Kampfdaten, type Zufall } from "../src/kampf";
+import { Bytekarte } from "../src/karte";
+import { neuerHeld } from "../src/held";
+import type { Charakter } from "../src/typen";
+
+const hier = dirname(fileURLToPath(import.meta.url));
+const daten = JSON.parse(
+  readFileSync(join(hier, "..", "public", "daten", "kampf.json"), "utf8"),
+) as Kampfdaten;
+
+/** Eine freie Wiese, 200 × 200 Felder. */
+function wiese(): Bytekarte {
+  return new Bytekarte(new Uint8Array(200 * 200).fill(2), 200, 200, ["Wasser", "Berge", "Land"]);
+}
+
+function held(): Charakter {
+  const h = neuerHeld({
+    spalte: 100, zeile: 100, str: 8, bew: 5, ges: 9, tre: 8, wit: 0,
+    gold: 300, alter: 20, stunde: 12, tag: 4, monat: 10, jahr: 682,
+    waffe: 19, ruestung: 8,
+  });
+  return h;
+}
+
+/** Zufallsquelle mit fester Folge. */
+function folge(...werte: number[]): Zufall {
+  let i = 0;
+  return () => werte[i++ % werte.length]!;
+}
+
+test("Es erscheinen höchstens drei Gegner", () => {
+  const w = new Gegnerwelt(daten, folge(0, 0, 50, 7, 3, 9));
+  const k = wiese();
+  const h = held();
+  for (let i = 0; i < 20; i++) w.erscheinenLassen(k, h);
+  assert.ok(w.gegner.length <= GEGNER_PLAETZE, `${w.gegner.length} Gegner`);
+});
+
+test("Ein erschienener Gegner hat die Werte seiner Art", () => {
+  // erster Wurf wählt die Art: 0 → Fledermaus (Schwelle 0, erscheint immer)
+  const w = new Gegnerwelt(daten, folge(0, 0, 5, 3, 1, 2));
+  const g = w.erscheinenLassen(wiese(), held());
+  assert.ok(g, "kein Gegner erschienen");
+  assert.equal(g.art, 0);
+  assert.equal(g.trefferpunkte, daten.gegner[0]!.trefferpunkte);
+});
+
+test("Gegner erscheinen nicht direkt neben der Figur", () => {
+  const w = new Gegnerwelt(daten, folge(0, 0, 9, 3, 1, 2));
+  const h = held();
+  const g = w.erscheinenLassen(wiese(), h);
+  if (g) {
+    const nah = Math.abs(g.spalte - h.spalte) <= 2 && Math.abs(g.zeile - h.zeile) <= 2;
+    assert.equal(nah, false, "Gegner stand zu nah");
+  }
+});
+
+test("Gegner erscheinen nicht auf unpassierbarem Grund", () => {
+  const nurWasser = new Bytekarte(
+    new Uint8Array(200 * 200).fill(0 | 64), 200, 200, ["Wasser"],
+  );
+  const w = new Gegnerwelt(daten, folge(0, 0, 5, 3, 1, 2, 8, 4));
+  for (let i = 0; i < 10; i++) w.erscheinenLassen(nurWasser, held());
+  assert.equal(w.gegner.length, 0);
+});
+
+test("Ein feindseliger Gegner greift an, wenn er daneben steht", () => {
+  const w = new Gegnerwelt(daten, folge(1));
+  const h = held();
+  w.gegner.push({
+    art: 2, spalte: h.spalte + 1, zeile: h.zeile,
+    trefferpunkte: 18, feindlich: true, wartet: 1,
+  });
+  const angreifer = w.ziehen(wiese(), h, false);
+  assert.equal(angreifer.length, 1);
+});
+
+test("Verstecken verhindert jeden Angriff", () => {
+  const w = new Gegnerwelt(daten, folge(1));
+  const h = held();
+  w.gegner.push({
+    art: 27, spalte: h.spalte + 1, zeile: h.zeile,
+    trefferpunkte: 60, feindlich: true, wartet: 1,
+  });
+  assert.equal(w.ziehen(wiese(), h, true).length, 0, "versteckt darf niemand angreifen");
+});
+
+test("Friedliche Gegner greifen nicht an", () => {
+  const w = new Gegnerwelt(daten, folge(1, 2));
+  const h = held();
+  w.gegner.push({
+    art: 15, spalte: h.spalte + 1, zeile: h.zeile,
+    trefferpunkte: 5, feindlich: false, wartet: 1,
+  });
+  assert.equal(w.ziehen(wiese(), h, false).length, 0);
+});
+
+test("Gegner laufen nicht ineinander oder in die Figur", () => {
+  const w = new Gegnerwelt(daten, folge(1, 0));
+  const h = held();
+  w.gegner.push(
+    { art: 0, spalte: h.spalte + 3, zeile: h.zeile, trefferpunkte: 6, feindlich: true, wartet: 1 },
+    { art: 0, spalte: h.spalte + 4, zeile: h.zeile, trefferpunkte: 6, feindlich: true, wartet: 1 },
+  );
+  for (let i = 0; i < 10; i++) w.ziehen(wiese(), h, false);
+  const plaetze = new Set(w.gegner.map((g) => `${g.spalte},${g.zeile}`));
+  assert.equal(plaetze.size, w.gegner.length, "zwei Gegner auf einem Feld");
+  assert.ok(!w.gegner.some((g) => g.spalte === h.spalte && g.zeile === h.zeile));
+});
+
+test("Gegner außerhalb des Fensters verschwinden", () => {
+  const w = new Gegnerwelt(daten, folge(1));
+  const h = held();
+  w.gegner.push({
+    art: 0, spalte: h.spalte + 80, zeile: h.zeile, trefferpunkte: 6,
+    feindlich: false, wartet: 9,
+  });
+  w.aufraeumen(h);
+  assert.equal(w.gegner.length, 0);
+});
+
+test("Das Zielfeld liegt in Blickrichtung", () => {
+  const h = held();
+  h.blick = "oben";
+  assert.deepEqual(zielfeld(h), [100, 99]);
+  h.blick = "rechts";
+  assert.deepEqual(zielfeld(h), [101, 100]);
+});
+
+test("Nachts erscheinen andere Wesen als am Tag", () => {
+  assert.equal(istNacht(23), true);
+  assert.equal(istNacht(12), false);
+  const nachtarten = daten.gegner.filter((g) => g.nurNachts).map((g) => g.name);
+  assert.ok(nachtarten.includes("Tatsu"), "Tatsu sollte ein Nachtwesen sein");
+  assert.ok(!nachtarten.includes("Händler"));
+});

@@ -1,0 +1,215 @@
+import type { Charakter } from "./typen";
+
+/** Zufallsquelle: liefert 0–255, wie `RANDOM` im Original. */
+export type Zufall = () => number;
+
+export interface Waffe {
+  nr: number; name: string; schaden: number; treffer: number;
+  fernwaffe: boolean; nutztAb: boolean;
+}
+export interface Ruestung { nr: number; name: string; abwehr: number }
+export interface Gegnerart {
+  nr: number; name: string; trefferpunkte: number; waffe: number;
+  treffer: number; abwehr: number; erfahrung: number; schaden: number;
+  farbe: [number, number, number]; tempo: number;
+  nurNachts: boolean; immerFeindlich: boolean;
+  gestalt: number; schwelle: number;
+}
+export interface Kampfdaten {
+  waffen: Waffe[]; ruestungen: Ruestung[]; gegner: Gegnerart[];
+  handWaffe: number; ohneRuestung: number;
+  sofortTodAb: number; abnutzungAb: number; abnutzungBis: number;
+}
+
+/** Ein Gegner auf dem Bildschirm. Höchstens drei gleichzeitig, wie im Original. */
+export interface Gegner {
+  art: number;
+  spalte: number;
+  zeile: number;
+  trefferpunkte: number;
+  feindlich: boolean;
+  /** Schritte bis zur nächsten Entscheidung (SMSTPCTR). */
+  wartet: number;
+}
+
+export const GEGNER_PLAETZE = 3;
+
+/**
+ * Der Zufallsgenerator des Originals (`GHRANDOM` in NIPPON.asm).
+ *
+ * Er zieht mit einer Bitmaske und **kappt** nach oben: Alles über dem
+ * Höchstwert wird auf den Höchstwert gesetzt. Dadurch ist der Höchstwert
+ * deutlich wahrscheinlicher als jeder andere Wert. Das ist keine
+ * Gleichverteilung und prägt die Balance — siehe Dokumentation/Kampfsystem.md.
+ */
+export function ghZufall(hoechst: number, mindest: number, zufall: Zufall): number {
+  let maske = 255;
+  let a = hoechst & 255;
+  for (let i = 8; i > 0; i--) {
+    const uebertrag = (a & 128) !== 0;
+    a = (a << 1) & 255;
+    if (uebertrag) break;
+    maske >>= 1;
+  }
+  let wert = zufall() & maske;
+  if (wert >= hoechst) wert = hoechst;
+  if (wert < mindest) wert = mindest;
+  return wert;
+}
+
+/** Angriffswert des Spielers mit der getragenen Waffe. */
+export function angriffswert(held: Charakter, daten: Kampfdaten): number {
+  const waffe = daten.waffen[held.waffe];
+  if (!waffe) return 0;
+  const basis = waffe.fernwaffe ? held.bew : held.str;
+  const kenntnis = held.waffe >= 16 ? 3 : (held.kenntnisse[held.waffe] ?? 0);
+  return (basis + waffe.treffer * (kenntnis + 1)) & 255;
+}
+
+/** Abwehrwert des Spielers: Beweglichkeit plus Rüstung. */
+export function abwehrwert(held: Charakter, daten: Kampfdaten): number {
+  return (held.bew + (daten.ruestungen[held.ruestung]?.abwehr ?? 0)) & 255;
+}
+
+export interface Hieb {
+  getroffen: boolean;
+  schaden: number;
+  getoetet: boolean;
+  meldung: string;
+}
+
+/** Der Spieler schlägt zu. */
+export function spielerSchlaegt(
+  held: Charakter, gegner: Gegner, daten: Kampfdaten, zufall: Zufall,
+): Hieb {
+  const art = daten.gegner[gegner.art]!;
+  const waffe = daten.waffen[held.waffe]!;
+
+  const angriff = ghZufall(angriffswert(held, daten), angriffswert(held, daten) >> 1, zufall);
+  const abwehr = ghZufall(art.abwehr, 0, zufall);
+
+  if (abwehr >= angriff) {
+    waffeNutztAb(held, daten, zufall);
+    return { getroffen: false, schaden: 0, getoetet: false, meldung: "DANEBEN." };
+  }
+
+  const schaden = (held.str >> 4) + waffe.schaden;
+  let getoetet = false;
+  if (zufall() >= daten.sofortTodAb) {
+    getoetet = true;                       // kritischer Treffer, rund 4 %
+  } else {
+    gegner.trefferpunkte -= schaden;
+    getoetet = gegner.trefferpunkte <= 0;
+  }
+  if (getoetet) {
+    held.erfahrungZaehler += art.erfahrung;
+    held.beuteZaehler += zufall() & 63;
+  }
+  return {
+    getroffen: true, schaden, getoetet,
+    meldung: getoetet ? `${art.name.toUpperCase()} FÄLLT.` : "TREFFER.",
+  };
+}
+
+/** Ein Gegner schlägt zu. */
+export function gegnerSchlaegt(
+  gegner: Gegner, held: Charakter, daten: Kampfdaten, zufall: Zufall,
+  schildAktiv = false,
+): Hieb {
+  const art = daten.gegner[gegner.art]!;
+  if (schildAktiv) {
+    return { getroffen: false, schaden: 0, getoetet: false, meldung: "DER SCHILD HÄLT." };
+  }
+
+  const angriff = ghZufall(art.treffer, 0, zufall);
+  const wert = abwehrwert(held, daten);
+  const abwehr = ghZufall(wert, wert >> 1, zufall);
+
+  // Sonderregeln, wenn der Spieler das Opfer ist (GETHITB in NIPPON.asm)
+  const wurf = zufall() & 15;
+  let getroffen: boolean;
+  if (wurf === 0) getroffen = false;
+  else if (wurf === 15) getroffen = true;
+  else getroffen = abwehr < angriff;
+
+  if (!getroffen) {
+    ruestungNutztAb(held, daten, zufall);
+    return { getroffen: false, schaden: 0, getoetet: false, meldung: "VERFEHLT." };
+  }
+
+  const tot = schadenAmSpieler(held, art.schaden);
+  ruestungNutztAb(held, daten, zufall);
+  return {
+    getroffen: true, schaden: art.schaden, getoetet: tot,
+    meldung: tot ? "IHR SEID VERSTORBEN." : `${art.name.toUpperCase()} TRIFFT.`,
+  };
+}
+
+/**
+ * Schaden am Spieler. Seine Trefferpunkte sind 16 Bit:
+ * `tre` ist die angezeigte Zahl, `treBruch` ein Anteil in 1/256.
+ * Abgezogen wird der doppelte Schadenswert (CALCDAM in NIPPON.asm).
+ */
+export function schadenAmSpieler(held: Charakter, schaden: number): boolean {
+  const gesamt = held.tre * 256 + held.treBruch - schaden * 2;
+  if (gesamt < 0) {
+    held.tre = 0;
+    held.treBruch = 0;
+    return true;
+  }
+  held.tre = gesamt >> 8;
+  held.treBruch = gesamt & 255;
+  return false;
+}
+
+/** Abnutzung: 1/256 je Prüfung, nach dem dritten Schaden ist der Gegenstand hin. */
+function abnutzen(
+  held: Charakter, platz: number, daten: Kampfdaten, zufall: Zufall,
+): boolean {
+  if (zufall() < daten.abnutzungAb) return false;
+  held.schaeden[platz] = (held.schaeden[platz] ?? 0) + 1;
+  return held.schaeden[platz]! >= daten.abnutzungBis;
+}
+
+function waffeNutztAb(held: Charakter, daten: Kampfdaten, zufall: Zufall): void {
+  if (!daten.waffen[held.waffe]?.nutztAb) return;
+  if (abnutzen(held, held.waffe, daten, zufall)) held.waffe = daten.handWaffe;
+}
+
+function ruestungNutztAb(held: Charakter, daten: Kampfdaten, zufall: Zufall): void {
+  if (held.ruestung >= daten.ohneRuestung) return;
+  if (abnutzen(held, 16 + held.ruestung, daten, zufall)) held.ruestung = daten.ohneRuestung;
+}
+
+/**
+ * Kampf beenden: Erst jetzt gibt es Erfahrung und Beute (ICON2 in ICONS.asm).
+ * Wer wegläuft, bekommt nichts.
+ */
+export function kampfBeenden(held: Charakter): { erfahrung: number; gold: number } {
+  const erfahrung = held.erfahrungZaehler;
+  const gold = held.beuteZaehler;
+  held.erfahrung = Math.min(65535, held.erfahrung + erfahrung);
+  held.gold = Math.min(65535, held.gold + gold);
+  held.erfahrungZaehler = 0;
+  held.beuteZaehler = 0;
+  held.stufe = Math.min(9, held.erfahrung >> 10);
+  return { erfahrung, gold };
+}
+
+/** Höchste Trefferpunkte: (Gesundheit + Stärke) / 2 (SETHTP in NIPPON.asm). */
+export function maxTrefferpunkte(held: Charakter): number {
+  return (held.ges >> 1) + (held.str >> 1);
+}
+
+/**
+ * Soll an dieser Stelle ein Gegner erscheinen?
+ * Die Schwelle sinkt mit der Charakterstufe — die Welt wird gefährlicher,
+ * je weiter man ist (SETMENEMY in NIPPON.asm).
+ */
+export function erscheint(
+  art: Gegnerart, stufe: number, nacht: boolean, zufall: Zufall,
+): boolean {
+  if (art.nurNachts && !nacht) return false;
+  if (art.schwelle === 0) return true;
+  return (art.schwelle - stufe) < zufall();
+}

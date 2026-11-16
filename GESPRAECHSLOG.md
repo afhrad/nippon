@@ -1121,3 +1121,70 @@ Arbeit nützlich.
 Die Kachelfarben stammen weiterhin aus `SHOWMAP.C` und `SHOWCITY.C`, nicht aus
 den echten C64-Farbdaten. Wo `ZS1FARBDT` herkommt, habe ich noch nicht gefunden —
 notiert als B20.
+
+---
+
+## Sitzung 12 — 2026-11-16
+
+### Auftrag
+
+**TS:** „weiter mit dem Kampfsystem".
+
+### Zuerst die Zahlen
+
+Alle Tabellen kamen aus dem Spiel-Binary in eine Datei: 20 Waffen mit Schaden,
+Trefferwert und Fernwaffen-Merkmal, 9 Rüstungen mit den Werten aus `PARMOR`,
+32 Gegnerarten mit Trefferpunkten, Waffe, Treffer, Abwehr, Erfahrung, Schaden,
+Farbe und Erscheinungsschwelle.
+
+Zwei Flaggen in `ECOL` habe ich dabei mit ausgewertet: Bit 6 bedeutet
+„erscheint nur nachts", Bit 5 „immer feindselig". Zehn Arten sind Nachtwesen,
+darunter Tatsu, Tengu und Harpie. Bemerkenswert ist, wer in der Liste der stets
+Feindseligen steht: neben Oger und Drache auch Priester, Mönch und Pilger. Auf
+der Weltkarte ist nicht jeder Mönch ein freundlicher Mönch.
+
+### Der Zufallsgenerator, und ein Test, der mich korrigiert hat
+
+`GHRANDOM` habe ich Befehl für Befehl nachgebaut. Beim Prüfen bin ich dann über
+meine eigene Erwartung gestolpert: Ich hatte angenommen, ein hoher Zufallswert
+liefere den Höchstwert. Tatsächlich wird **zuerst maskiert und erst danach
+gekappt** — 200 wird mit der Maske 31 zu 8, und das liegt unter dem Mindestwert.
+Der Test war falsch, nicht der Code.
+
+Das fand ich lehrreich: Hätte ich den Test an die Umsetzung angepasst, ohne
+nachzusehen, wäre mir entgangen, dass ich das Verfahren selbst falsch im Kopf
+hatte. Ich habe die Reihenfolge jetzt ausdrücklich im Testnamen festgehalten.
+
+Ein zweiter Test weist die Verzerrung nach: Über alle 256 Zufallswerte kommt der
+Höchstwert häufiger heraus als jeder andere. Das ist die Eigenart, vor der ich in
+Sitzung 2 gewarnt hatte, und sie ist jetzt gegen Veränderung abgesichert.
+
+### Was läuft
+
+Angreifen macht alle Umstehenden feindselig, wie im Original. Danach schlägt der
+Feuerknopf in Blickrichtung zu. Treffer, Schaden, der Soforttod mit rund vier
+Prozent, die Abnutzung der Ausrüstung nach dem dritten Schaden, der unsichtbare
+Spielervorteil beim Würfeln, die Sonderwürfe eins zu sechzehn — alles drin.
+
+Erfahrung und Beute sammeln sich während des Kampfes an und werden **erst beim
+Symbol „Gehen" gutgeschrieben**. Wer wegläuft, bekommt nichts.
+
+Gegner erscheinen nach der Schwellentabelle, höchstens drei gleichzeitig, nicht
+direkt neben der Figur und nicht auf unpassierbarem Grund. Ein Viertel von ihnen
+ist feindselig, sofern die Art es nicht ohnehin immer ist. Feindselige suchen
+den Spieler, friedliche ziehen ziellos umher.
+
+### Prüfen
+
+Elf weitere Tests für den Kampf und elf für die Gegnerwelt, zusammen jetzt 59.
+Sie sichern unter anderem die Waffentabelle gegen das Original ab, die
+Verzerrung in `GHRANDOM`, den 16-Bit-Schaden am Spieler, den Schild, die beiden
+Sonderwürfe, die Abnutzung, die Stufengrenze bei neun und dass Verstecken jeden
+Angriff verhindert.
+
+### Offen
+
+Die Trefferpunkte des Spielers werden noch nicht angezeigt, wenn sie sich ändern
+— die Statuszeile zeigt `TRE`, aber der Bruchteil bleibt unsichtbar. Das ist
+originalgetreu, fühlt sich aber beim Spielen womöglich unklar an. Außerdem fehlen
+die Geschosse: Fernwaffen schlagen derzeit wie Nahwaffen zu.

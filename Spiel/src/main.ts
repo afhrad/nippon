@@ -3,9 +3,17 @@ import { schritt } from "./bewegung";
 import { ansprechen, inReichweite, TONFAELLE } from "./gespraech";
 import { Bytekarte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
-import type { Charakter, Richtung, Weltdaten } from "./typen";
+import { neuerHeld } from "./held";
+import { Gegnerwelt, zielfeld } from "./gegnerwelt";
+import {
+  gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
+  type Kampfdaten,
+} from "./kampf";
+import type { Richtung, Weltdaten } from "./typen";
 
 const SCHRITT_MS = 140;
+/** Takt der Gegner, etwas langsamer als der Spieler. */
+const ZUG_MS = 220;
 
 const TASTEN: Record<string, Richtung> = {
   ArrowUp: "oben", ArrowDown: "unten", ArrowLeft: "links", ArrowRight: "rechts",
@@ -25,10 +33,12 @@ async function start(): Promise<void> {
   const leinwand = document.querySelector<HTMLCanvasElement>("#bild");
   if (!leinwand) throw new Error("Zeichenfläche fehlt");
 
-  const [weltdaten, weltbytes, staedte, kacheln, stadtkacheln, figur, symbole, gestalten] =
+  const [weltdaten, weltbytes, kampfdaten, staedte, kacheln, stadtkacheln,
+    figur, symbole, gestalten] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
+      fetch("daten/kampf.json").then((a) => a.json() as Promise<Kampfdaten>),
       Staedte.laden(),
       bildLaden("daten/kacheln.png"),
       bildLaden("daten/stadtkacheln.png"),
@@ -41,15 +51,13 @@ async function start(): Promise<void> {
     new Uint8Array(weltbytes), weltdaten.breite, weltdaten.hoehe,
     weltdaten.kacheln.map((k) => k.name),
   );
-  const anzeige = new Anzeige(leinwand, figur, symbole, gestalten, staedte);
+  const anzeige = new Anzeige(leinwand, figur, symbole, gestalten, staedte, kampfdaten);
+  const zufall = () => Math.floor(Math.random() * 256);
+  const gegnerwelt = new Gegnerwelt(kampfdaten, zufall);
 
   const s = weltdaten.start;
-  const held: Charakter = {
-    spalte: s.spalte, zeile: s.zeile, blick: "unten",
-    str: s.str, bew: s.bew, ges: s.ges, tre: s.tre, wit: s.wit,
-    gold: s.gold, alter: s.alter,
-    minute: 0, stunde: s.stunde, tag: s.tag, monat: s.monat, jahr: s.jahr,
-  };
+  const held = neuerHeld(s);
+  held.tre = maxTrefferpunkte(held);
   /** Position auf der Weltkarte, solange wir in einer Stadt sind. */
   let weltplatz = { spalte: s.spalte, zeile: s.zeile };
 
@@ -60,6 +68,9 @@ async function start(): Promise<void> {
   let einblendung: Einblendung = { art: "keine" };
   let gewaehlt = 1;
   let meldung = "NIPPON";
+  /** Im Kampf? Entspricht ATTACKFLG im Original. */
+  let imKampf = false;
+  let seitLetztemZug = 0;
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
 
@@ -71,6 +82,8 @@ async function start(): Promise<void> {
   }
 
   function betreten(stadt: Stadtdaten): void {
+    gegnerwelt.leeren();
+    imKampf = false;
     weltplatz = { spalte: held.spalte, zeile: held.zeile };
     ort = {
       art: "stadt", stadt,
@@ -148,6 +161,8 @@ async function start(): Promise<void> {
 
   /** Das gewählte Symbol anwenden. */
   function ausloesen(): void {
+    if (gewaehlt === 0) { angreifen(); return; }
+    if (gewaehlt === 1) { kampfVerlassen(); return; }
     if (gewaehlt === 2) { sprechen(); return; }
     if (ort.art === "welt") {
       const hier = staedte.stadtAn(held.spalte, held.zeile);
@@ -156,12 +171,82 @@ async function start(): Promise<void> {
     meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
   }
 
+  /** Symbol 1: Angreifen. Nur auf dem Land, und nur wenn Gegner da sind. */
+  function angreifen(): void {
+    if (ort.art !== "welt") {
+      meldung = "HIER NICHT.";
+      return;
+    }
+    if (!imKampf) {
+      if (gegnerwelt.gegner.length === 0) {
+        meldung = "HIER IST NIEMAND ZU BEKÄMPFEN.";
+        return;
+      }
+      // Wie im Original macht der Angriff alle Umstehenden feindselig.
+      for (const g of gegnerwelt.gegner) g.feindlich = true;
+      imKampf = true;
+      held.erfahrungZaehler = 0;
+      held.beuteZaehler = 0;
+      meldung = "ZUM ANGRIFF !";
+      return;
+    }
+    const [zs, zz] = zielfeld(held);
+    const ziel = gegnerwelt.an(zs, zz);
+    if (!ziel) {
+      meldung = "IHR SCHLAGT INS LEERE.";
+      return;
+    }
+    const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall);
+    meldung = hieb.meldung;
+    if (hieb.getoetet) gegnerwelt.entfernen(ziel);
+  }
+
+  /** Symbol 2: Gehen. Beendet den Kampf und schreibt Erfahrung und Beute gut. */
+  function kampfVerlassen(): void {
+    if (!imKampf) return;
+    imKampf = false;
+    const lohn = kampfBeenden(held);
+    meldung = lohn.erfahrung || lohn.gold
+      ? `${lohn.erfahrung} ERFAHRUNG, ${lohn.gold} GOLD.`
+      : "IHR ZIEHT WEITER.";
+  }
+
+  /** Ein Zug der Gegner, samt ihrer Angriffe. */
+  function gegnerzug(): void {
+    if (ort.art !== "welt") return;
+    const angreifer = gegnerwelt.ziehen(weltkarte, held, false);
+    for (const g of angreifer) {
+      const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall);
+      if (hieb.getroffen || hieb.meldung !== "VERFEHLT.") meldung = hieb.meldung;
+      if (hieb.getoetet) {
+        einblendung = {
+          art: "text", titel: "VERSTORBEN",
+          zeilen: ["IM KAMPF.", "", "VERSUCHT ES ERNEUT..."],
+        };
+        return;
+      }
+    }
+    gegnerwelt.aufraeumen(held);
+    if (!imKampf && gegnerwelt.gegner.length < 3) {
+      gegnerwelt.erscheinenLassen(weltkarte, held);
+    }
+  }
+
   function gehen(richtung: Richtung): void {
     const k = karte();
     if (ort.art === "stadt") {
       const ziel = { oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0] }[richtung];
       if (k.draussenAn(held.spalte + ziel[0]!, held.zeile + ziel[1]!)) {
         verlassen();
+        return;
+      }
+    }
+    if (ort.art === "welt") {
+      const dx = richtung === "links" ? -1 : richtung === "rechts" ? 1 : 0;
+      const dy = richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0;
+      if (gegnerwelt.an(held.spalte + dx, held.zeile + dy)) {
+        held.blick = richtung;
+        meldung = "DA STEHT JEMAND IM WEG.";
         return;
       }
     }
@@ -192,10 +277,14 @@ async function start(): Promise<void> {
       letzterSchritt = jetzt;
       gehen(richtung);
     }
+    if (einblendung.art === "keine" && jetzt - seitLetztemZug >= ZUG_MS) {
+      seitLetztemZug = jetzt;
+      gegnerzug();
+    }
     const szene: Szene = {
       karte: karte(),
       kacheln: ort.art === "welt" ? kacheln : stadtkacheln,
-      held, personen: personen(), gewaehlt, meldung,
+      held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
     };
     if (einblendung.art === "tonwahl") {
       szene.einblendung = {
