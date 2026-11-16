@@ -40,6 +40,7 @@ Begründung und verworfene Alternativen: [Dokumentation/Entscheidungen.md](Dokum
 | [Dokumentation/Kampfsystem.md](Dokumentation/Kampfsystem.md) | Charakterwerte, Trefferformeln, Waffen- und Gegnertabellen |
 | [Dokumentation/Magiesystem.md](Dokumentation/Magiesystem.md) | Zaubersprüche, Artefakte, Zeit, Alterung, Regeneration |
 | [Dokumentation/Handel.md](Dokumentation/Handel.md) | Händler, Preise, Dienstleistungen, Lebenszeit als Währung |
+| [Dokumentation/Zustaende.md](Dokumentation/Zustaende.md) | Hunger, Müdigkeit, Krankheit, Flüche, Startcharakter |
 | [Dokumentation/Offene-Fragen.md](Dokumentation/Offene-Fragen.md) | Was wir über das Spiel noch herausfinden müssen |
 | [Dokumentation/Werkzeuge.md](Dokumentation/Werkzeuge.md) | Bedienung der Analyse-Werkzeuge |
 

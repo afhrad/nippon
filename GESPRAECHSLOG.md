@@ -519,3 +519,86 @@ und Handel.
 
 Was den Charakter betrifft, fehlt noch der Block Hunger, Müdigkeit, Krankheit und
 Flüche. Danach bleiben Gegnerverhalten und Gesprächsmechanik.
+
+---
+
+## Sitzung 5 — 2026-11-16
+
+### Auftrag
+
+**TS:** „weiter mit Hunger, Müdigkeit, Krankheit und Flüchen".
+
+### Ein Netz aus Folgekosten
+
+Die vier Zustände sind mehr als Zeitdruck. Was mir beim Durchgehen auffiel: Jeder
+einzelne von ihnen **schaltet die natürliche Heilung ab** — also genau die
+Erholung, die ihn beheben würde. Wer hungert und krank ist, verliert vier
+Trefferpunkte pro Stunde und regeneriert nichts. Krankheit senkt zudem dauerhaft
+die Gesundheit, und weil `MAXHTP` aus Gesundheit und Stärke berechnet wird, sinkt
+damit auch die Obergrenze der Trefferpunkte.
+
+Das ist konsequent zu Ende gedacht, und es macht Versorgung zu einem echten
+Spielelement statt zu lästigem Beiwerk.
+
+### Die Zahlen hinter den Handbuchtexten
+
+Die vage Angabe „einige NIPPON-Stunden" aus dem Handbuch sind **genau 6 Stunden**
+zwischen der Müdigkeitswarnung und dem Zusammenbruch. Hunger kostet danach
+1 Trefferpunkt je Stunde, Krankheit 1 Gesundheit und 3 Trefferpunkte.
+
+Beim Essen ist mir eine hübsche Eigenheit aufgefallen: Reis ist mit 1 Stunde je
+Goldstück das mit Abstand wirtschaftlichste Essen, Honigwaben mit 0,12 das
+teuerste. Trotzdem sind Honigwaben sinnvoll — weil nur 20 Rationen in die Taschen
+passen. Man zahlt also nicht für Nährwert, sondern für Nährwert **je Ration**.
+Das ist eine stille, nirgends erklärte Abwägung.
+
+### Der Wachhund ist die beste Anschaffung des Spiels
+
+Beim Schlafen läuft je Spielstunde eine Warteschleife: 40 Durchläufe ohne
+Wachhund, **4 mit**. Der Schlaf vergeht also zehnmal schneller, und damit sinkt
+die Zeit, in der die Figur wehrlos daliegt, um 90 %. Für 700 Gold ist das die
+unauffälligste und zugleich wirksamste Kaufentscheidung — das Handbuch verrät
+davon nichts.
+
+### Die vier Flüche und ein durchdachtes Detail
+
+Flüche bekommt man durch falsch beantwortete Rätsel. Es sind vier: ein Verfolger,
+Stummheit, unlesbare Schrift und Siechtum. Die vier Dienste des Beschwörers —
+„frei sein", „sprechen", „lesen", „heilen" — entsprechen ihnen genau, und ihre
+Namen sagen, welchen sie aufheben. Eine saubere Eins-zu-eins-Zuordnung.
+
+Besonders gefallen hat mir eine Ausnahme im Code: Die Stummheit verbietet jedes
+Gespräch — **außer mit dem Beschwörer**. Ohne diese Ausnahme wäre der Fluch nicht
+heilbar und das Spiel in einer Sackgasse. Das ist bewusst abgefangen worden. Beim
+Nachbau müssen wir darauf achten, diese Ausnahme nicht zu verlieren.
+
+Der Verfolger passt sich außerdem der Charakterstufe an: erst ein Riese, dann ein
+Behemoth, dann eine Harpie und ab Stufe 3 Tatsu — der stärkste Gegner des Spiels.
+
+### Der Startcharakter, und was er über das Spiel verrät
+
+Zum Schluss habe ich die Datei `chardat.beginner` dekodiert. Sie ist eine
+Werteliste des Charaktereditors und entspricht byteweise dem Charakterblock.
+
+Das Ergebnis hat zwei Dinge erklärt, die ich vorher falsch eingeschätzt hatte:
+
+**Die Maximalwerte starten niedrig** — 8, 5, 9 und 8, nicht 48. Die 48 aus
+Sitzung 2 ist das absolute Limit, nicht der Normalfall. Dazwischen liegt das
+ganze Spiel. Gesteigert werden die Maxima durch Rätsel, und damit ist das
+Rätselsystem nicht Beiwerk, sondern **der eigentliche Fortschrittsmechanismus**.
+Ich habe es als nächsten Schritt vorgemerkt.
+
+**MAXWIT ist am Anfang 0.** Magie ist für einen neuen Charakter vollständig
+gesperrt. Erst der Sensei-Kauf „Zaubern" für 5.000 Gold öffnet sie, danach muss
+der Wert über Rätsel aufgebaut werden. Jetzt ergibt auch das Schweigen des
+Handbuchs über die Magie Sinn: Sie ist kein Grundbestandteil, sondern ein
+Spätspiel-Zweig, den man sich verdienen muss.
+
+Nebenbei: Das Spiel beginnt am 4. Tag des 10. Monats im **Jahr 682**, um 14 Uhr,
+mit 300 Gold und bloßen Händen. Der Charakter ist 20 Jahre alt und hat damit
+60 Jahre bis zum Tod — also rund 30 Schulungen.
+
+### Stand
+
+Alle Regeln, die den Charakter betreffen, sind rekonstruiert. Was bleibt:
+das Rätselsystem, das Gegnerverhalten und die Gesprächsmechanik.

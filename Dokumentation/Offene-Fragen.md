@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 4, 2026-11-16
+Stand: Sitzung 5, 2026-11-16
 
 ---
 
@@ -31,9 +31,11 @@ Zeitsystem und Regeneration → [Magiesystem.md](Magiesystem.md).
 **In Sitzung 4 beantwortet:** A5 (Handel und Preise) und A14 (Sklaven als Träger)
 → [Handel.md](Handel.md).
 
+**In Sitzung 5 beantwortet:** A6 (Hunger, Müdigkeit, Krankheit), A26 (die vier
+Flüche) und A31 (Startcharakter) → [Zustaende.md](Zustaende.md).
+
 | # | Frage | Quelle |
 |---|---|---|
-| A6 | Hunger und Müdigkeit: ab welchen Schwellen, mit welchen Folgen? (Zeit, Alterung und Regeneration sind geklärt.) | QT `PLRHUNGER`, `PLRSLEEP`, `PLRSICK` |
 | A7 | Wie bewegen sich Gegner, wann greifen sie an? | QT `COMPMOVE`, `ENEMY` |
 | A8 | Welche Werte haben die 32 Gegner (Angriff, Trefferpunkte, Verhalten)? | QT, ED `enemy 1`–`4`, `monsttxt eddi` |
 | A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
@@ -49,11 +51,12 @@ Zeitsystem und Regeneration → [Magiesystem.md](Magiesystem.md).
 | A23 | `spells.xml` nennt **elf** Zaubersprüche, der Quelltext kennt **zehn**. Welcher ist zu viel — oder fehlt einer? | TS, QT |
 | A24 | Was bewirkt *Kyofu* (`FEARFLG`) genau im Verhalten der Gegner? | QT |
 | A25 | Warum lässt *Deguchi* die **Stadt Nr. 38** nicht verlassen? Welche Stadt ist das? | TS, QT |
-| A26 | Welche **Flüche** (`CURSES`) gibt es, und wie wird man sie los? Bit 3 blockiert Magie und Heilung. | QT |
 | A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |
 | A28 | Warum sollte man für **„altern lassen"** bezahlen? Verlangt eine Aufgabe ein bestimmtes Alter? | TS, QT |
 | A29 | Wirkt der **Gesprächstonfall auf Preise**, oder nur auf Gespräche? | QT |
-| A30 | Was bewirken die Dienste von **Taverne, Beschwörer und Pferdehändler** im Einzelnen? | QT |
+| A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
+| A32 | Wie genau steigern **Rätsel** die Maximalwerte? Um wie viel je Rätsel, und gibt es eine Begrenzung? | QT `SHOP14`, `riddles` |
+| A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
 
 ## B — Datenformate
 
@@ -124,9 +127,8 @@ Vorschlag für die kommende Sitzung, in dieser Reihenfolge:
 1. **Handbuch sichern.** Es liegt nur auf der Webseite, nicht in `Referenzen/`.
    Es ist die beste Einzelquelle zum Spiel und sollte als Datei ins Projekt — am
    besten von Thorsten direkt aus seinen Unterlagen.
-2. **A6 und A26** — Hunger, Müdigkeit, Krankheit und Flüche: die Schwellen in
-   `PLRHUNGER`, `PLRSLEEP`, `PLRSICK`. Das ist der letzte Regelblock, der den
-   Charakter betrifft.
+2. **A32** — das Rätselsystem. Es ist der einzige Weg, die Maximalwerte zu
+   steigern, und damit der eigentliche Fortschrittsmechanismus des Spiels.
 3. **A7 und A8** — Gegnerverhalten und Begegnungen: wann und wo welche Gegner
    auftauchen.
 4. **A12** — die Gesprächsmechanik mit den sieben Tonfällen, zusammen mit A29.
