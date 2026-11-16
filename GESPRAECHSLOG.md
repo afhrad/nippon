@@ -1257,3 +1257,79 @@ Für den Rest des Projekts: Bei jedem Grafikformat zuerst den Darstellungsmodus
 im Quelltext nachsehen, nicht den Standard annehmen. Dasselbe steht noch für die
 Zeichensätze aus — ob die Karte im Mehrfarbenmodus läuft, habe ich bisher nicht
 geprüft.
+
+---
+
+## Sitzung 14 — 2026-11-16
+
+### Auftrag
+
+**TS:** Verweis auf ein Video des Spiels, dazu: „redesigne den mainscreen und
+achte auf den schattenwurf. die schattenroutine war eines der highlights des
+spiels"
+
+### Was ich nicht konnte
+
+**Ich kann keine Videos ansehen.** Bewegte Bilder sind mir nicht zugänglich; ich
+habe die Seite abgerufen, aber YouTube lädt Titel, Beschreibung und Transkript
+per JavaScript nach, sodass auch davon nichts ankam.
+
+Das habe ich vorweg gesagt, statt so zu tun, als hätte ich das Spiel gesehen.
+Stattdessen bin ich an die Quelle gegangen, die ohnehin maßgeblich ist — den
+Assembler.
+
+### Die Schattenroutine
+
+Sie ist tatsächlich bemerkenswert. Das Verfahren:
+
+Die Karte wird **vom Spieler nach außen** gezeichnet — erst seine Zeile, dann
+aufwärts, dann abwärts; innerhalb jeder Zeile von seiner Spalte nach rechts und
+nach links. Trifft das Zeichnen auf ein hohes Feld, wird der Bereich dahinter
+sofort mit einem Schattenzeichen überschrieben. Das Feld selbst kommt danach
+und bleibt sichtbar. Und beim Weiterzeichnen bricht die Zeile am ersten bereits
+beschatteten Feld ab.
+
+Aus diesen drei einfachen Regeln ergibt sich eine echte Sichtlinie: Man sieht
+eine unregelmäßige Lichtung um sich herum, begrenzt vom jeweils nächsten
+Hindernis. Auf einem C64 in Echtzeit, ohne eine einzige Multiplikation.
+
+Die Form des Schattens hängt davon ab, wo das Hindernis steht: in derselben
+Spalte ein senkrechter Streifen, in derselben Zeile ein waagerechter, schräg
+dahinter der ganze Viertelbereich. Das ist grob, sieht aber im Bild
+überzeugend aus — und es ist billig, was damals den Ausschlag gegeben haben
+dürfte.
+
+Zwei Feinheiten, die dazugehören: Die Schattenzeichen 252 bis 255 werden bei
+jedem Schritt weitergeschaltet, der Schatten flimmert also leicht. Und zu Pferd
+oder zu Schiff ist er abgeschaltet — man sieht dann über die Hindernisse hinweg.
+
+Dass die Infravision die Sprite-Priorität aufhebt, hatte ich in Sitzung 7 schon
+gefunden; jetzt fügt es sich zusammen: Sie lässt einen durch den Schatten sehen.
+
+### Der Bildschirm
+
+Beim Nachsehen für den Statusbereich fand ich etwas, das ich bisher falsch
+gemacht hatte: Das Original zeigt die Charakterwerte **nicht als Zahlen,
+sondern als senkrechte Balken** am linken Rand. Sieben Zeichen hoch, jedes für
+acht Einheiten, das unterste rot und die übrigen grün.
+
+Und eine Kleinigkeit, die mir gefällt: **Der Magiebalken erscheint erst, wenn
+man beim Sensei das Zaubern gelernt hat.** Vorher sind es vier Balken. Das passt
+genau zu dem, was ich in Sitzung 5 über `MAXWIT = 0` herausgefunden hatte — der
+Spieler sieht erst dann, dass es Magie überhaupt gibt.
+
+Das Textfeld heißt im Handbuch „Papierrolle"; das habe ich übernommen.
+
+### Prüfen
+
+Elf Tests für den Schattenwurf, zusammen jetzt 70. Sie sichern die drei
+Schattenformen, dass das Hindernis selbst sichtbar bleibt, dass das
+nächstgelegene gewinnt, dass die Gegenrichtung frei bleibt und dass der Schatten
+zu Pferd abgeschaltet ist.
+
+### Woran ich zweifle
+
+Ich habe das Spiel nie laufen sehen. Die Umsetzung folgt dem Quelltext, aber ob
+sie **aussieht** wie das Original, kann ich nicht beurteilen — besonders bei
+Farben, Flimmern und der genauen Aufteilung des Statusbereichs. Hier bin ich auf
+Thorstens Urteil angewiesen.

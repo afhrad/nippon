@@ -1,7 +1,12 @@
 import {
   BILD_BREITE, BILD_HOEHE, FENSTER_HOEHE, FENSTER_SPALTEN, FENSTER_ZEILEN,
-  FIGUR_SPALTE, FIGUR_ZEILE, KACHEL, type Charakter, type Richtung,
+  FIGUR_SPALTE, FIGUR_ZEILE, KACHEL, LEISTE_OBEN, STATUS_HOEHE, STATUS_OBEN,
+  type Charakter, type Richtung,
 } from "./typen";
+import { schattenwurf } from "./schatten";
+import {
+  TEXTFELD_BREITE, TEXTFELD_X, zeichneBalken, zeichnePapierrolle,
+} from "./statusfeld";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
 import type { Gegner, Kampfdaten } from "./kampf";
@@ -21,6 +26,10 @@ export interface Szene {
   gegner: readonly Gegner[];
   /** Farbe der Spielfigur, abhängig von der Rüstung (ARMCOLDTB). */
   figurfarbe: string;
+  /** Schatten abgeschaltet, etwa zu Pferd oder zu Schiff (SHADEFL). */
+  ohneSchatten?: boolean;
+  /** Magiebalken erst nach dem Sensei-Kauf (MSENSEI). */
+  magieGelernt?: boolean;
   gewaehlt: number;
   meldung: string;
   /** Mehrzeilige Einblendung über dem Bild, etwa ein Gespräch. */
@@ -76,21 +85,24 @@ export class Anzeige {
     c.fillStyle = "#000";
     c.fillRect(0, 0, BILD_BREITE, BILD_HOEHE);
 
-    this.zeichneKarte(s);
-    this.zeichnePersonen(s);
-    this.zeichneGegner(s);
+    const verdeckt = schattenwurf(
+      s.karte, s.held.spalte, s.held.zeile, s.ohneSchatten,
+    );
+    this.zeichneKarte(s, verdeckt);
+    this.zeichnePersonen(s, verdeckt);
+    this.zeichneGegner(s, verdeckt);
     this.zeichneFigur(s.held, s.figurfarbe);
-    this.zeichneStatus(s.held, s.meldung,
-      (this.kampf.waffen[s.held.waffe]?.name ?? "?").toUpperCase());
+    this.zeichneStatus(s);
     this.zeichneSymbolleiste(s.gewaehlt);
     if (s.einblendung) this.zeichneEinblendung(s.einblendung);
   }
 
-  private zeichneKarte(s: Szene): void {
+  private zeichneKarte(s: Szene, verdeckt: readonly boolean[]): void {
     const links = s.held.spalte - FIGUR_SPALTE;
     const oben = s.held.zeile - FIGUR_ZEILE;
     for (let y = 0; y < FENSTER_ZEILEN; y++) {
       for (let x = 0; x < FENSTER_SPALTEN; x++) {
+        if (verdeckt[y * FENSTER_SPALTEN + x]) continue;   // im Schatten
         const nr = s.karte.kachelAn(links + x, oben + y);
         this.ctx.drawImage(
           s.kacheln, nr * KACHEL, 0, KACHEL, KACHEL,
@@ -100,13 +112,14 @@ export class Anzeige {
     }
   }
 
-  private zeichnePersonen(s: Szene): void {
+  private zeichnePersonen(s: Szene, verdeckt: readonly boolean[]): void {
     const links = s.held.spalte - FIGUR_SPALTE;
     const oben = s.held.zeile - FIGUR_ZEILE;
     for (const p of s.personen) {
       const x = p.spalte - links;
       const y = p.zeile - oben;
       if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
+      if (verdeckt[y * FENSTER_SPALTEN + x]) continue;
       const lage = p.gestalt * this.staedte.lagenJeGestalt;
       const bild = this.gestaltMitFarbe(lage, this.staedte.farbeFuer(p.art));
       this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
@@ -117,13 +130,14 @@ export class Anzeige {
     }
   }
 
-  private zeichneGegner(s: Szene): void {
+  private zeichneGegner(s: Szene, verdeckt: readonly boolean[]): void {
     const links = s.held.spalte - FIGUR_SPALTE;
     const oben = s.held.zeile - FIGUR_ZEILE;
     for (const g of s.gegner) {
       const x = g.spalte - links;
       const y = g.zeile - oben;
       if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
+      if (verdeckt[y * FENSTER_SPALTEN + x]) continue;
       const art = this.kampf.gegner[g.art];
       if (!art) continue;
       const f = art.farbe;
@@ -183,31 +197,37 @@ export class Anzeige {
     this.ctx.drawImage(bild, FIGUR_SPALTE * KACHEL - 4, FIGUR_ZEILE * KACHEL - 3);
   }
 
-  private zeichneStatus(held: Charakter, meldung: string, waffenname: string): void {
+  /**
+   * Statusbereich nach dem Vorbild des Originals: links die senkrechten
+   * Balken der Charakterwerte, rechts das Textfeld als Papierrolle.
+   */
+  private zeichneStatus(s: Szene): void {
     const c = this.ctx;
-    c.fillStyle = "#101828";
-    c.fillRect(0, FENSTER_HOEHE, BILD_BREITE, BILD_HOEHE - FENSTER_HOEHE);
+    c.fillStyle = "#0c1018";
+    c.fillRect(0, STATUS_OBEN, BILD_BREITE, STATUS_HOEHE);
 
-    c.font = "8px monospace";
+    zeichneBalken(c, s.held, s.magieGelernt ?? false, 4, STATUS_OBEN + STATUS_HOEHE - 9);
+
+    const zeilen = s.meldung ? umbrechen(s.meldung, 52) : [];
+    zeichnePapierrolle(c, zeilen, TEXTFELD_X, STATUS_OBEN + 2,
+      TEXTFELD_BREITE, STATUS_HOEHE - 14);
+
+    // Zeile mit Zeit, Gold und getragener Waffe
+    c.font = "7px monospace";
     c.textBaseline = "top";
-    c.fillStyle = "#c8c8d8";
-    c.fillText(`STR ${z(held.str)}  BEW ${z(held.bew)}  GES ${z(held.ges)}  `
-      + `TRE ${z(held.tre)}  W ${waffenname}`, 4, FENSTER_HOEHE + 4);
-
-    c.fillStyle = "#9090a8";
-    c.fillText(`${z(held.stunde)}:${z(held.minute)} UHR   ${held.tag}.${held.monat}. `
-      + `JAHR ${held.jahr}   GOLD ${held.gold}`, 4, FENSTER_HOEHE + 14);
-
-    c.fillStyle = "#1a2438";
-    c.fillRect(4, FENSTER_HOEHE + 26, BILD_BREITE - 8, 20);
-    c.fillStyle = "#e0e0f0";
-    c.fillText(meldung.slice(0, 48), 8, FENSTER_HOEHE + 30);
+    c.fillStyle = "#8a93ad";
+    const waffe = (this.kampf.waffen[s.held.waffe]?.name ?? "?").toUpperCase();
+    const ruestung = (this.kampf.ruestungen[s.held.ruestung]?.name ?? "?").toUpperCase();
+    c.fillText(
+      `${z(s.held.stunde)}:${z(s.held.minute)}  ${s.held.tag}.${s.held.monat}.`
+      + ` ${s.held.jahr}   ${s.held.gold} GOLD   ${waffe} / ${ruestung}`,
+      TEXTFELD_X, STATUS_OBEN + STATUS_HOEHE - 10);
   }
 
   /** Alle 20 Symbole gleichzeitig (E-009). */
   private zeichneSymbolleiste(gewaehlt: number): void {
     const c = this.ctx;
-    const oben = BILD_HOEHE - SPRITE_HOEHE - 1;
+    const oben = LEISTE_OBEN + 1;
     const breite = BILD_BREITE / 20;
     for (let i = 0; i < 20; i++) {
       const x = Math.floor(i * breite);
@@ -249,7 +269,7 @@ export class Anzeige {
     const r = this.leinwand.getBoundingClientRect();
     const x = (klientX - r.left) / this.zoom;
     const y = (klientY - r.top) / this.zoom;
-    if (y < BILD_HOEHE - SPRITE_HOEHE - 2) return -1;
+    if (y < LEISTE_OBEN) return -1;
     const nr = Math.floor(x / (BILD_BREITE / 20));
     return nr >= 0 && nr < 20 ? nr : -1;
   }

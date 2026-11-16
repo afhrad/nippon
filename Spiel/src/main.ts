@@ -289,6 +289,7 @@ async function start(): Promise<void> {
       kacheln: ort.art === "welt" ? kacheln : stadtkacheln,
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
+      magieGelernt: held.maxWit > 0,
     };
     if (einblendung.art === "tonwahl") {
       szene.einblendung = {

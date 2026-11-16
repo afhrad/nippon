@@ -340,6 +340,63 @@ Probe der 20 Befehlssymbole: ![Symbole](Bilder/icons.png)
 
 ---
 
+## Der Schattenwurf ✅
+
+Das auffälligste Darstellungsmerkmal des Spiels. Hohes Gelände verdeckt, was
+dahinter liegt — erkennbar an **Bit 7** des Kartenbytes (Berge, Winterberge,
+Wald; in Städten Mauern, Wände und Säulen).
+
+**Wie es funktioniert** (`MPEXE`, `SHADERGT`, `SHADELFT`, `SPRSHADE`):
+
+1. Die Karte wird **vom Spieler nach außen** gezeichnet: erst seine Zeile, dann
+   aufwärts bis zum Rand, dann abwärts (`GETPRPTR`, `NEXTPRPTR`). Innerhalb
+   einer Zeile von seiner Spalte nach rechts, dann nach links.
+2. Trifft ein verdeckendes Feld, wird der Bereich dahinter mit dem
+   **Schattenzeichen** überschrieben:
+
+   | Lage zum Spieler | Schatten |
+   |---|---|
+   | gleiche Spalte | Streifen in dieser Spalte nach außen |
+   | gleiche Zeile | Streifen in dieser Zeile nach außen |
+   | schräg | der ganze Viertelbereich dahinter |
+
+3. Das Feld selbst wird **danach** gezeichnet und bleibt daher sichtbar.
+4. Beim weiteren Zeichnen bricht die Zeile am ersten bereits beschatteten Feld
+   ab (`MPEXERGTI`). Dadurch gewinnt immer das **nächstgelegene** Hindernis.
+
+**Die Schattenzeichen sind 252 bis 255** und werden bei jedem Schritt
+weitergeschaltet (`SHADECHR`) — der Schatten flimmert also leicht.
+
+**Sprites verschwinden darin:** `SPRSHADE` prüft die vier Zeichen unter jedem
+Sprite; liegt dort ein Wert über 251, bekommt das Sprite Hintergrundpriorität
+und verschwindet hinter dem Schatten.
+
+**Abschaltungen:**
+
+- `SHADEFL` — zu Pferd und zu Schiff sieht man über die Hindernisse hinweg.
+- `INFRAFLG` — Infravision hebt die Sprite-Priorität auf, Gegner werden auch
+  hinter Wald und Bergen sichtbar.
+
+---
+
+## Der Statusbereich ✅
+
+Das Original zeigt die Charakterwerte **nicht als Zahlen, sondern als senkrechte
+Balken** (`ABALKEN`, `SETBALKEN` in NIPPON.asm):
+
+- Je Balken ein Zeichen Breite, **sieben Zeichen Höhe**, jedes Zeichen steht für
+  **acht Einheiten** (Höchstwert 48).
+- Spalten 0, 1, 2, 3 und 5 (`SETBALKDT`).
+- Das unterste Segment ist **rot**, die darüber **grün** (Farbwerte 2 und 5).
+- **Der Magiebalken erscheint erst**, wenn man beim Sensei das Zaubern gelernt
+  hat (`MSENSEI`). Vorher sind es nur vier Balken — passend dazu, dass `MAXWIT`
+  bei null beginnt.
+
+Daneben liegt das Textfeld, das im Handbuch als **Papierrolle** beschrieben
+wird, mit fünf Zeilen (`UPOS`, `DPOS`, `ZANZ`).
+
+---
+
 ## Noch unentschlüsselt
 
 | Format | Datei | Frage |

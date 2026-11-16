@@ -12,6 +12,11 @@ export const FENSTER_SPALTEN = 20;
 export const FENSTER_ZEILEN = 8;
 export const FENSTER_HOEHE = FENSTER_ZEILEN * KACHEL; // 128
 
+/** Statusbereich darunter, darunter die Symbolleiste. */
+export const STATUS_HOEHE = 46;
+export const STATUS_OBEN = FENSTER_HOEHE;
+export const LEISTE_OBEN = STATUS_OBEN + STATUS_HOEHE;
+
 /** Die Figur steht fest in der Mitte des Fensters (ATTACKSPA 18 / ATTACKZEI 6). */
 export const FIGUR_SPALTE = 9;
 export const FIGUR_ZEILE = 3;
