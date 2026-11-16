@@ -1039,3 +1039,85 @@ aus `chardat.beginner`: 20 Jahre alt, 300 Gold, bloße Hände, 14 Uhr am 4. Tag 
 
 Als Nächstes stünden die Städte an — Betreten über die Stadtkacheln, Stadtkarte,
 Personen und Gespräche. Dafür sind alle Daten bereits erschlossen.
+
+---
+
+## Sitzung 11 — 2026-11-16
+
+### Auftrag
+
+**TS:** „weiter mit den Städten".
+
+### Wie man eine Stadt betritt
+
+Überraschend für mich: Das Spiel prüft **nicht**, ob man auf einer Stadtkachel
+steht. `SEARCHEXE` vergleicht die Spielerposition Byte für Byte mit einer Liste
+fester Orte — Städte, Tore, weitere Plätze — und nur bei genauer
+Übereinstimmung öffnet der Knopf die Stadt. Die Kachel ist bloß die sichtbare
+Markierung.
+
+Die Liste liegt in `Editor1b/citypos`, wieder als Assembler-Quelltext: 41 Städte,
+13 Tore, 6 weitere Orte. Beim Nachrechnen fiel die Gegenprobe günstig aus: Der
+erste Toreintrag lautet (135, 392), und `teleporter.xml` nennt für Kokai nach
+Atatakami genau diese Werte.
+
+### Drei Gegenproben, die alle aufgingen
+
+Diese Sitzung bestand zu großen Teilen aus Zuordnen, und dreimal hat sich eine
+Annahme sauber bestätigen lassen:
+
+**Personenpositionen.** Wushi-san steht in den Diskettendaten bei (16, 20). Geteilt
+durch zwei ergibt das Feld (8, 10) — und `towns.xml` gibt für ihn das Rechteck
+128,160 bis 144,176 Bildpunkte an, also dasselbe Feld. Positionen stehen auch
+hier in halben Feldern.
+
+**Gestalten.** `FIXPTYP & 31` trifft genau den Index der Figurenbilder auf der
+Webseite: 12 = Bushi, 15 = Händler, 30 = Mönch, 11 = Geisha. Der Sprite-Zeiger im
+Code nutzt allerdings nur `& 15`.
+
+**Warum nur 16 Gestalten für 32 Arten?** Weil je zwei Arten sich eine Gestalt
+teilen und sich allein durch die Farbe unterscheiden — Fledermaus und Vampir,
+Spinne und Weiße Spinne, Bushi und Pilger. Die Farbe kommt aus derselben
+`ECOL`-Tabelle, die ich in Sitzung 2 für den Kampf ausgelesen hatte. Eine
+sparsame Lösung, die mir gut gefällt.
+
+### Was jetzt läuft
+
+Man kann eine Stadt betreten und wieder verlassen, indem man an den Rand geht.
+Die Stadtkarte zeigt sich mit dem eigenen Zeichensatz, die Personen stehen an
+ihren Plätzen, in ihrer Gestalt und in ihrer Farbe.
+
+Ein Detail hat mich beim ersten Bild gefreut: In Akuji steht der Stadtname
+**als Buchstabenkacheln in der Karte**. Genau das hatte ich in Sitzung 1 aus der
+Kacheltabelle gelesen — Buchstaben sind dort eigene Kacheln —, aber es im Bild zu
+sehen ist etwas anderes als es in einer Tabelle zu lesen.
+
+### Das Gespräch, mit seiner Härte
+
+Angesprochen wird, wer direkt daneben steht. Es erscheint die Wahl aus den sieben
+Tonfällen, „Gold bietend" mit dem Hinweis auf die zehn Goldstücke.
+
+Die harte Regel aus Sitzung 8 habe ich **unverändert übernommen**: Wer den
+falschen Ton wählt, verschließt die Person für immer. Sie wird danach
+abgedunkelt dargestellt und schweigt. Nach [E-002](Dokumentation/Entscheidungen.md)
+gilt das Original, und ich halte die Regel für einen wesentlichen Teil des
+Spielgefühls — sie macht Zuhören wertvoll. Ob wir sie später mildern, sollte eine
+eigene, bewusste Entscheidung sein und nicht nebenbei passieren.
+
+### Prüfen
+
+Sechzehn weitere Tests gegen die Originaldaten, zusammen jetzt 24. Sie decken
+unter anderem ab, dass alle 40 Städte Namen, Region und Weltposition haben, dass
+keine zwei auf demselben Feld liegen, dass der Startplatz jeder Stadt begehbar
+ist, dass niemand mehr als drei Tonfälle annimmt — und das Gesprächsverhalten
+einschließlich des endgültigen Verschließens.
+
+Für die Sichtprüfung habe ich einen Entwicklungsschalter eingebaut: `?stadt=<nr>`
+startet unmittelbar in einer Stadt. Der bleibt drin, er ist für die weitere
+Arbeit nützlich.
+
+### Offen geblieben
+
+Die Kachelfarben stammen weiterhin aus `SHOWMAP.C` und `SHOWCITY.C`, nicht aus
+den echten C64-Farbdaten. Wo `ZS1FARBDT` herkommt, habe ich noch nicht gefunden —
+notiert als B20.

@@ -1,5 +1,5 @@
 import type { Charakter, Richtung } from "./typen";
-import type { Welt } from "./welt";
+import type { Karte } from "./karte";
 
 const VERSATZ: Record<Richtung, readonly [number, number]> = {
   oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0],
@@ -17,7 +17,7 @@ export interface Schrittergebnis {
  * ändert sich auch dann, wenn der Weg versperrt ist — wie im Original, wo man
  * sich erst dreht und dann geht.
  */
-export function schritt(welt: Welt, held: Charakter, richtung: Richtung): Schrittergebnis {
+export function schritt(welt: Karte, held: Charakter, richtung: Richtung): Schrittergebnis {
   held.blick = richtung;
   const [dx, dy] = VERSATZ[richtung];
   const spalte = held.spalte + dx;

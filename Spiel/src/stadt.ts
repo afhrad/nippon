@@ -1,0 +1,95 @@
+import { Bytekarte } from "./karte";
+
+export interface Person {
+  name: string;
+  /** Feldkoordinaten in der Stadt (bereits aus halben Feldern umgerechnet). */
+  spalte: number;
+  zeile: number;
+  haendler: boolean;
+  laden: number;
+  raetsel: number;
+  /** Bitmaske der angenommenen Tonfälle, Bits 0–6. */
+  toene: number;
+  gestalt: number;
+  art: number;
+  text: string;
+  /** Wurde die Person durch einen falschen Ton verschlossen? */
+  verschlossen?: boolean;
+}
+
+export interface Stadtdaten {
+  nr: number;
+  name: string;
+  region: string;
+  startSpalte: number;
+  startZeile: number;
+  weltSpalte?: number;
+  weltZeile?: number;
+  personen: Person[];
+}
+
+interface Beschreibung {
+  kante: number;
+  kacheln: { nr: number; name: string }[];
+  staedte: Stadtdaten[];
+  tore: { x: number; y: number }[];
+  lagenJeGestalt: number;
+  artfarben: [number, number, number][];
+}
+
+/** Alle 40 Städte mit Karten, Personen und Texten. */
+export class Staedte {
+  private readonly kachelnamen: string[];
+
+  private constructor(
+    private readonly beschreibung: Beschreibung,
+    private readonly karten: Uint8Array,
+  ) {
+    this.kachelnamen = beschreibung.kacheln.map((k) => k.name);
+  }
+
+  static async laden(): Promise<Staedte> {
+    const [beschreibung, karten] = await Promise.all([
+      fetch("daten/staedte.json").then((a) => a.json() as Promise<Beschreibung>),
+      fetch("daten/stadtkarten.bin").then((a) => a.arrayBuffer()),
+    ]);
+    return new Staedte(beschreibung, new Uint8Array(karten));
+  }
+
+  get kante(): number { return this.beschreibung.kante; }
+  get lagenJeGestalt(): number { return this.beschreibung.lagenJeGestalt; }
+  get alle(): readonly Stadtdaten[] { return this.beschreibung.staedte; }
+
+  farbeFuer(art: number): string {
+    const f = this.beschreibung.artfarben[art] ?? [255, 255, 255];
+    return `rgb(${f[0]},${f[1]},${f[2]})`;
+  }
+
+  /** Steht die Figur auf dem Zugang zu einer Stadt? */
+  stadtAn(spalte: number, zeile: number): Stadtdaten | undefined {
+    return this.beschreibung.staedte.find(
+      (s) => s.weltSpalte === spalte && s.weltZeile === zeile,
+    );
+  }
+
+  karteVon(nr: number): Bytekarte {
+    const kante = this.kante;
+    const anfang = nr * kante * kante;
+    return new Bytekarte(
+      this.karten.subarray(anfang, anfang + kante * kante),
+      kante, kante, this.kachelnamen,
+      63,                       // außerhalb: „Leer", nicht gesperrt — man geht hinaus
+    );
+  }
+
+  /** Personen einer Stadt in Feldkoordinaten. */
+  personenVon(nr: number): Person[] {
+    const stadt = this.beschreibung.staedte[nr];
+    if (!stadt) return [];
+    return stadt.personen.map((p) => ({
+      ...p,
+      spalte: p.spalte >> 1,    // die Daten stehen in halben Feldern
+      zeile: p.zeile >> 1,
+    }));
+  }
+}

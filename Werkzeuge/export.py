@@ -128,12 +128,168 @@ def spritebild(datei, farbe=(255, 255, 255, 255)):
     return zeilen, breite, hoehe, anzahl
 
 
+STADT_KANTE = 64
+
+# Die 16 Gestalten liegen als Sprites in enemy 1 bis enemy 4,
+# je Gestalt 8 Lagen (vier Richtungen à zwei Bildern).
+GESTALT_DATEIEN = ["enemy 1", "enemy 2", "enemy 3", "enemy 4"]
+LAGEN_JE_GESTALT = 8
+
+# Standardfarben des C64
+C64 = [(0, 0, 0), (255, 255, 255), (136, 57, 50), (103, 182, 189),
+       (139, 63, 150), (85, 160, 73), (64, 49, 141), (191, 206, 114),
+       (139, 84, 41), (87, 66, 0), (184, 105, 98), (80, 80, 80),
+       (120, 120, 120), (148, 224, 137), (120, 105, 196), (159, 159, 159)]
+
+# Kacheltabelle der Städte nach SHOWCITY.C (R. Hoppe, 1991)
+STADT_KACHELN = [
+    ("Wasser", BLAU), ("Land", GRUEN), ("Steinfliesen", DUNKELGRAU),
+    ("Boden grün", HELLGRUEN), ("Teppich 1", ROT), ("Teppich 2", HELLBLAU),
+    ("Holzboden", BRAUN), ("Kachelboden", CYAN), ("Wand", WEISS), ("Mauer", GELB),
+    ("Säule", HELLGRAU), ("Shoji-Wand w", HELLROT), ("Shoji-Wand s", HELLROT),
+    ("Shoji-Tür w", HELLROT), ("Shoji-Tür s", HELLROT), ("Baum", GRUEN),
+    ("Busch", GRUEN), ("Lampe", GELB), ("Teppich 3", HELLROT), ("Vase", HELLROT),
+    ("Buddha klein", HELLBLAU), ("Buddha ol", GELB), ("Buddha or", GELB),
+    ("Buddha ul", GELB), ("Buddha ur", GELB), ("Schriftrolle", BRAUN),
+    ("Waffe", HELLGRAU), ("Rüstung", HELLGRAU), ("Drogen", HELLBLAU),
+    ("Magisches Feld", MAGENTA), ("Schiff", BRAUN), ("Gold", GELB),
+    ("Opferschale", GELB), ("Feuer", ROT),
+    ("Schild links", CYAN), ("Schild rechts", CYAN), ("Schild", CYAN),
+] + [(f"Buchstabe {c}", CYAN) for c in "ABCDEFGHIJKLMNOPRSTUVWYZ"] + [
+    ("Tisch", CYAN), ("Void", SCHWARZ), ("Leer", SCHWARZ),
+]
+
 SYMBOLNAMEN = [
     "Angreifen", "Gehen", "Sprechen", "Ausrüstung", "Status", "Meditieren",
     "Programm", "Spruch wählen", "Zaubern", "Schwimmen", "Teleport", "Essen",
     "Infravision", "Gold sammeln", "Zeit", "Benutzen", "Suchen", "Schlafen",
     "Verstecken", "Öffnen",
 ]
+
+
+def kachelbild_aus(zeichensatz, tabelle):
+    """Baut aus einem Zeichensatz 64 Kacheln à 2 × 2 Zeichen."""
+    zs = lies(os.path.join(REF, "Editor1b", zeichensatz))
+    breite, hoehe = 64 * KACHEL_PUNKTE, KACHEL_PUNKTE
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    for nr in range(64):
+        vorn = BGI[tabelle[nr][1]] + (255,)
+        hinten = HINTERGRUND.get(tabelle[nr][1], STANDARD_HINTERGRUND) + (255,)
+        for viertel in range(4):            # 0 lo, 1 ro, 2 lu, 3 ru
+            zeichen = nr * 4 + viertel
+            ox = nr * KACHEL_PUNKTE + (viertel & 1) * 8
+            oy = (viertel >> 1) * 8
+            for y in range(8):
+                byte = zs[zeichen * 8 + y]
+                for x in range(8):
+                    an = byte >> (7 - x) & 1
+                    zeilen[oy + y][ox + x] = vorn if an else hinten
+    return zeilen, breite, hoehe
+
+
+def gestaltbild():
+    """Alle 128 Sprite-Lagen aus enemy 1 bis 4, weiß; eingefärbt wird im Spiel."""
+    d = b"".join(lies(os.path.join(REF, n)) for n in
+                 (os.path.join("Editor1b", f) for f in GESTALT_DATEIEN))
+    anzahl = len(d) // 64
+    breite, hoehe = anzahl * 24, 21
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    for n in range(anzahl):
+        for y in range(21):
+            for b in range(3):
+                byte = d[n * 64 + y * 3 + b]
+                for x in range(8):
+                    if byte >> (7 - x) & 1:
+                        zeilen[y][n * 24 + b * 8 + x] = (255, 255, 255, 255)
+    return zeilen, breite, hoehe, anzahl
+
+
+def gegnerfarben():
+    """ECOL aus dem Spiel-Binary: eine Farbe je Art (0–31). Siehe Kampfsystem.md."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from d64 import directory, read_chain
+
+    d = open(os.path.join(REF, "NIPPON1A (V2).D64"), "rb").read()
+    _, _, _, dateien = directory(d)
+    eintrag = next(f for f in dateien if f["name"] == "A")
+    inhalt = read_chain(d, eintrag["t"], eintrag["s"])
+    basis = inhalt[0] | inhalt[1] << 8
+    rumpf = inhalt[2:]
+    ecol = 0x7C00 + 0xA0 - basis           # EDATRAM + $A0
+    return [rumpf[ecol + i] & 15 for i in range(32)]
+
+
+def dat_bytes(zahlen):
+    """Bildet die Ablage des Assemblers nach: < 256 ein Byte, sonst zwei."""
+    aus = bytearray()
+    for z in zahlen:
+        if z < 256:
+            aus.append(z)
+        else:
+            aus += bytes((z & 255, z >> 8))
+    return aus
+
+
+def ortspositionen():
+    """Liest Stadt- und Torpositionen aus `Editor1b/citypos`.
+
+    Die Datei ist Assembler-Quelltext; jede Position belegt vier Bytes
+    (X und Y als 16-Bit-Werte, in halben Feldern).
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from detok import detok
+
+    text = detok(open(os.path.join(REF, "Editor1b", "citypos"), "rb").read())
+    gruppen, aktuell = {}, None
+    for zeile in text.splitlines():
+        teile = zeile.split()
+        if not teile or zeile.lstrip().startswith(";"):
+            continue
+        if teile[0] in ("CP", "GP", "DP"):
+            aktuell = teile[0]
+            gruppen[aktuell] = bytearray()
+            teile = teile[1:]
+        if aktuell and teile and teile[0] == "DAT":
+            gruppen[aktuell] += dat_bytes(int(t) for t in teile[1].split(","))
+
+    def paare(roh, anzahl):
+        return [{"x": roh[i * 4] | roh[i * 4 + 1] << 8,
+                 "y": roh[i * 4 + 2] | roh[i * 4 + 3] << 8}
+                for i in range(anzahl)]
+
+    return paare(gruppen.get("CP", b""), 41), paare(gruppen.get("GP", b""), 13)
+
+
+def staedte():
+    """Liest alle 40 Städte von den beiden Stadtdisketten."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import stadttexte
+
+    alle, karten = [], bytearray()
+    for disk, versatz in (("NIPPON2A", 0), ("NIPPON2B", 20)):
+        d = open(os.path.join(REF, f"{disk}.D64"), "rb").read()
+        for n in range(20):
+            s = stadttexte.lies_stadt(d, n)
+            karten += s["karte"]
+            alle.append({
+                "nr": versatz + n,
+                "name": s["name"],
+                "region": s["region"],
+                "startSpalte": s["startSpalte"],
+                "startZeile": s["startZeile"],
+                "personen": [{
+                    "name": p["name"],
+                    "spalte": p["spalte"], "zeile": p["zeile"],
+                    "haendler": p["haendler"],
+                    "laden": p["laden"],
+                    "raetsel": p["raetsel"],
+                    "toene": p["toene"],
+                    "gestalt": p["typ"] & 15,
+                    "art": p["typ"] & 31,
+                    "text": p["haupttext"],
+                } for p in s["personen"]],
+            })
+    return alle, bytes(karten)
 
 
 if __name__ == "__main__":
@@ -155,6 +311,35 @@ if __name__ == "__main__":
     zeilen, b, h, anzahl = spritebild("icons", (190, 190, 210, 255))
     png(os.path.join(ZIEL, "symbole.png"), b, h, zeilen)
     print(f"symbole.png     {b} × {h}  ({anzahl} Symbole)")
+
+    zeilen, b, h, anzahl = gestaltbild()
+    png(os.path.join(ZIEL, "gestalten.png"), b, h, zeilen)
+    print(f"gestalten.png   {b} × {h}  ({anzahl} Lagen)")
+
+    zeilen, b, h = kachelbild_aus("zs 2", STADT_KACHELN)
+    png(os.path.join(ZIEL, "stadtkacheln.png"), b, h, zeilen)
+    print(f"stadtkacheln.png {b} × {h}")
+
+    orte, tore = ortspositionen()
+    liste, karten = staedte()
+    for i, stadt in enumerate(liste):
+        if i < len(orte):
+            stadt["weltSpalte"] = orte[i]["x"] // 2
+            stadt["weltZeile"] = orte[i]["y"] // 2
+    with open(os.path.join(ZIEL, "stadtkarten.bin"), "wb") as f:
+        f.write(karten)
+    print(f"stadtkarten.bin {len(liste)} Städte à {STADT_KANTE}×{STADT_KANTE}")
+
+    with open(os.path.join(ZIEL, "staedte.json"), "w", encoding="utf-8") as f:
+        json.dump({
+            "kante": STADT_KANTE,
+            "kacheln": [{"nr": i, "name": n} for i, (n, _) in enumerate(STADT_KACHELN)],
+            "staedte": liste,
+            "tore": tore,
+            "lagenJeGestalt": LAGEN_JE_GESTALT,
+            "artfarben": [list(C64[f]) for f in gegnerfarben()],
+        }, f, ensure_ascii=False, indent=1)
+    print(f"staedte.json    {sum(len(s['personen']) for s in liste)} Personen")
 
     with open(os.path.join(ZIEL, "welt.json"), "w", encoding="utf-8") as f:
         json.dump({

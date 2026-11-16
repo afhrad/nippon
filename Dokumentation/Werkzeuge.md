@@ -105,6 +105,29 @@ Zeichnet beides im C64-Standardformat als PNG.
 
 ---
 
+## `export.py` — Spieldaten für den Browser
+
+```bash
+python3 Werkzeuge/export.py          # oder: cd Spiel && npm run daten
+```
+
+Überführt die Originaldaten nach `Spiel/public/daten/`:
+
+| Datei | Inhalt |
+|---|---|
+| `weltkarte.bin` | 320 × 512 Bytes, ein Byte je Feld |
+| `kacheln.png` | 64 Geländekacheln à 16 × 16 |
+| `stadtkacheln.png` | 64 Stadtkacheln à 16 × 16 |
+| `stadtkarten.bin` | 40 Städte à 64 × 64 Felder |
+| `staedte.json` | Städte, Weltpositionen, 565 Personen mit Texten, Teleporter |
+| `figur.png`, `gestalten.png`, `symbole.png` | Sprites |
+| `welt.json` | Kennzahlen, Kacheltabelle, Startwerte |
+
+Die erzeugten Dateien sind eingecheckt, damit der Bau des Spiels nicht von den
+Disketten abhängt.
+
+---
+
 ## Arbeitsablauf
 
 Die Originaldisketten sind bereits vollständig entpackt. Die Schritte sind nur zur

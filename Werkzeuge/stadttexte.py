@@ -79,12 +79,15 @@ def lies_stadt(d, nr):
         haupttext = text(txt[zeiger - 0x9000:]) if 0x9000 <= zeiger < 0x9C00 else ""
         personen.append(dict(
             nr=i, name=name, typ=typ, haendler=bool(typ & 128),
+            spalte=cdat[0x30 + i], zeile=cdat[0x40 + i],
             toene=cdat[0x70 + i] & 0x7F,
             verschlossen=bool(cdat[0x70 + i] & 128),
             laden=cdat[0x1F0 + i] & 15, raetsel=cdat[0x1F0 + i] >> 4,
             haupttext=haupttext))
     return dict(name=text(cdat[0x00:0x0C]), region=text(cdat[0x0C:0x1A]),
-                karte=karte, personen=personen)
+                karte=karte, personen=personen,
+                startSpalte=cdat[0x1A], startZeile=cdat[0x1B],
+                landkachel=cdat[0x24], fuellkachel=cdat[0x23] & 0x3F)
 
 
 TONNAMEN = ["untertänig", "fromm", "normal", "freundlich",

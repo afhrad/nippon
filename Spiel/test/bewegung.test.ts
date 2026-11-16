@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { schritt, zeitSchritt } from "../src/bewegung";
-import { Welt } from "../src/welt";
+import { Bytekarte } from "../src/karte";
 import type { Charakter, Weltdaten } from "../src/typen";
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -23,9 +23,10 @@ const beschreibung = JSON.parse(
 ) as Weltdaten;
 const felder = new Uint8Array(readFileSync(join(daten, "weltkarte.bin")));
 // Welt hat einen privaten Konstruktor für den Browser; hier bauen wir direkt.
-const welt = Reflect.construct(Welt, [
-  felder, beschreibung.breite, beschreibung.hoehe, beschreibung,
-]) as Welt;
+const welt = new Bytekarte(
+  felder, beschreibung.breite, beschreibung.hoehe,
+  beschreibung.kacheln.map((k) => k.name),
+);
 
 function held(): Charakter {
   const s = beschreibung.start;

@@ -1,0 +1,195 @@
+/** Prüft Stadtdaten und Gesprächsmechanik gegen die Originaldaten. */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { Bytekarte } from "../src/karte";
+import { ansprechen, angenommeneToene, inReichweite, BESTECHUNG, TONFAELLE } from "../src/gespraech";
+import type { Person } from "../src/stadt";
+import type { Charakter } from "../src/typen";
+
+const hier = dirname(fileURLToPath(import.meta.url));
+const daten = join(hier, "..", "public", "daten");
+
+interface Beschreibung {
+  kante: number;
+  kacheln: { nr: number; name: string }[];
+  staedte: {
+    nr: number; name: string; region: string;
+    startSpalte: number; startZeile: number;
+    weltSpalte?: number; weltZeile?: number;
+    personen: Person[];
+  }[];
+  tore: { x: number; y: number }[];
+  artfarben: number[][];
+}
+
+const b = JSON.parse(readFileSync(join(daten, "staedte.json"), "utf8")) as Beschreibung;
+const karten = new Uint8Array(readFileSync(join(daten, "stadtkarten.bin")));
+const namen = b.kacheln.map((k) => k.name);
+
+function karteVon(nr: number): Bytekarte {
+  const k = b.kante;
+  return new Bytekarte(karten.subarray(nr * k * k, (nr + 1) * k * k), k, k, namen, 63);
+}
+
+function held(): Charakter {
+  return {
+    spalte: 0, zeile: 0, blick: "unten",
+    str: 8, bew: 5, ges: 9, tre: 8, wit: 0,
+    gold: 300, alter: 20, minute: 0, stunde: 14, tag: 4, monat: 10, jahr: 682,
+  };
+}
+
+test("Es gibt 40 Städte mit Karten", () => {
+  assert.equal(b.staedte.length, 40);
+  assert.equal(b.kante, 64);
+  assert.equal(karten.length, 40 * 64 * 64);
+});
+
+test("Jede Stadt hat Namen, Region und eine Weltposition", () => {
+  for (const s of b.staedte) {
+    assert.ok(s.name.length > 2, `Stadt ${s.nr} ohne Namen`);
+    assert.ok(s.region.length > 2, `${s.name} ohne Region`);
+    assert.ok(s.weltSpalte !== undefined && s.weltSpalte < 320, `${s.name} Spalte`);
+    assert.ok(s.weltZeile !== undefined && s.weltZeile < 512, `${s.name} Zeile`);
+  }
+});
+
+test("Akuji ist die erste Stadt und liegt dort, wo citypos es angibt", () => {
+  const akuji = b.staedte[0]!;
+  assert.equal(akuji.name, "AKUJI");
+  assert.equal(akuji.region, "BAUMALLEE");
+  assert.deepEqual([akuji.weltSpalte, akuji.weltZeile], [124, 156]);
+});
+
+test("Keine zwei Städte liegen auf demselben Feld", () => {
+  const plaetze = new Set(b.staedte.map((s) => `${s.weltSpalte},${s.weltZeile}`));
+  assert.equal(plaetze.size, b.staedte.length);
+});
+
+test("Der Startplatz in jeder Stadt ist begehbar", () => {
+  for (const s of b.staedte) {
+    const k = karteVon(s.nr);
+    const sp = s.startSpalte >> 1;
+    const ze = s.startZeile >> 1;
+    assert.ok(sp < 64 && ze < 64, `${s.name}: Startfeld außerhalb`);
+    assert.ok(k.begehbar(sp, ze), `${s.name}: Startfeld gesperrt`);
+  }
+});
+
+test("Wände und Säulen sperren, Böden nicht", () => {
+  const k = karteVon(0);
+  let wand = 0, boden = 0;
+  for (let z = 0; z < 64; z++) {
+    for (let s = 0; s < 64; s++) {
+      const n = k.kachelname(s, z);
+      if ((n === "Wand" || n === "Säule") && !k.begehbar(s, z)) wand++;
+      if (n === "Steinfliesen" && k.begehbar(s, z)) boden++;
+    }
+  }
+  assert.ok(wand > 50, `nur ${wand} gesperrte Wandfelder`);
+  assert.ok(boden > 500, `nur ${boden} freie Bodenfelder`);
+});
+
+test("Aus der Stadt hinaus ist frei — so verlässt man sie", () => {
+  const k = karteVon(0);
+  assert.ok(k.draussenAn(-1, 10));
+  assert.ok(k.draussenAn(64, 10));
+  assert.ok(k.begehbar(-1, 10), "außerhalb darf nicht sperren");
+});
+
+test("565 Personen, alle mit Namen und gültiger Gestalt", () => {
+  const alle = b.staedte.flatMap((s) => s.personen);
+  assert.equal(alle.length, 565);
+  for (const p of alle) {
+    assert.ok(p.name.length > 0);
+    assert.ok(p.gestalt >= 0 && p.gestalt < 16, `${p.name}: Gestalt ${p.gestalt}`);
+    assert.ok(p.art >= 0 && p.art < 32);
+    assert.ok(p.spalte < 128 && p.zeile < 128, `${p.name}: Position`);
+  }
+});
+
+test("Niemand nimmt mehr als drei Tonfälle an", () => {
+  // Entspricht den drei Tabellen FIXPAANZ1-3, siehe Gespraeche.md
+  for (const p of b.staedte.flatMap((s) => s.personen)) {
+    const anzahl = TONFAELLE.filter((_, i) => p.toene >> i & 1).length;
+    assert.ok(anzahl <= 3, `${p.name} nimmt ${anzahl} Tonfälle an`);
+  }
+});
+
+test("Der richtige Ton bringt den Text", () => {
+  const p: Person = {
+    name: "WUSHI-SAN", spalte: 8, zeile: 10, haendler: true, laden: 3,
+    raetsel: 5, toene: 0b0010100, gestalt: 12, art: 12, text: "WOLLT IHR TRAINIEREN ?",
+  };
+  const h = held();
+  const a = ansprechen(p, h, 2);          // NORMAL
+  assert.equal(a.art, "text");
+  assert.equal(a.text, "WOLLT IHR TRAINIEREN ?");
+  assert.equal(p.verschlossen, undefined);
+});
+
+test("Der falsche Ton verschließt die Person für immer", () => {
+  const p: Person = {
+    name: "KASUMAJI", spalte: 1, zeile: 1, haendler: false, laden: 0, raetsel: 0,
+    toene: 0b0001110, gestalt: 14, art: 30, text: "ES IST BALD ZEIT ZU ESSEN.",
+  };
+  const h = held();
+  const erst = ansprechen(p, h, 6);       // BEDROHEND, nicht angenommen
+  assert.equal(erst.art, "abgewiesen");
+  assert.equal(p.verschlossen, true);
+
+  const danach = ansprechen(p, h, 2);     // jetzt hilft auch NORMAL nicht mehr
+  assert.equal(danach.art, "verschlossen");
+});
+
+test("Bestechen kostet zehn Gold, auch bei Erfolg", () => {
+  const p: Person = {
+    name: "HAENDLER", spalte: 0, zeile: 0, haendler: true, laden: 2, raetsel: 0,
+    toene: 0b0010100, gestalt: 15, art: 15, text: "FRISCHER REIS !",
+  };
+  const h = held();
+  const vorher = h.gold;
+  const a = ansprechen(p, h, 4);          // GOLD BIETEND
+  assert.equal(a.art, "text");
+  assert.equal(h.gold, vorher - BESTECHUNG);
+});
+
+test("Ohne Gold kommt kein Gespräch zustande", () => {
+  const p: Person = {
+    name: "HAENDLER", spalte: 0, zeile: 0, haendler: true, laden: 2, raetsel: 0,
+    toene: 0b0010000, gestalt: 15, art: 15, text: "...",
+  };
+  const h = held();
+  h.gold = 5;
+  const a = ansprechen(p, h, 4);
+  assert.equal(a.art, "kein-gold");
+  assert.equal(h.gold, 5, "Gold darf nicht abgezogen werden");
+  assert.equal(p.verschlossen, undefined, "Person darf nicht verschlossen werden");
+});
+
+test("Gesprochen wird nur mit Nachbarn", () => {
+  const p: Person = {
+    name: "X", spalte: 10, zeile: 10, haendler: false, laden: 0, raetsel: 0,
+    toene: 0b0000100, gestalt: 0, art: 0, text: "",
+  };
+  assert.ok(inReichweite(p, 10, 11));
+  assert.ok(inReichweite(p, 9, 9));
+  assert.ok(!inReichweite(p, 10, 12));
+});
+
+test("Angenommene Tonfälle lassen sich benennen", () => {
+  const p: Person = {
+    name: "X", spalte: 0, zeile: 0, haendler: false, laden: 0, raetsel: 0,
+    toene: 0b0011100, gestalt: 0, art: 0, text: "",
+  };
+  assert.deepEqual(angenommeneToene(p), ["NORMAL", "FREUNDLICH", "GOLD BIETEND"]);
+});
+
+test("Die 13 Teleporter stehen wie in citypos", () => {
+  assert.equal(b.tore.length, 13);
+  assert.deepEqual(b.tore[0], { x: 135, y: 392 });
+});

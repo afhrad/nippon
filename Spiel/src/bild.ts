@@ -2,15 +2,26 @@ import {
   BILD_BREITE, BILD_HOEHE, FENSTER_HOEHE, FENSTER_SPALTEN, FENSTER_ZEILEN,
   FIGUR_SPALTE, FIGUR_ZEILE, KACHEL, type Charakter, type Richtung,
 } from "./typen";
-import type { Welt } from "./welt";
+import type { Karte } from "./karte";
+import type { Person, Staedte } from "./stadt";
 
-const SYMBOL_BREITE = 24;
-const SYMBOL_HOEHE = 21;
+const SPRITE_BREITE = 24;
+const SPRITE_HOEHE = 21;
 
-/** Blickrichtung → Sprite in `man spr`. */
-const FIGUR_SPRITE: Record<Richtung, number> = {
+const FIGUR_LAGE: Record<Richtung, number> = {
   unten: 0, oben: 1, links: 2, rechts: 3,
 };
+
+export interface Szene {
+  karte: Karte;
+  kacheln: HTMLImageElement;
+  held: Charakter;
+  personen: readonly Person[];
+  gewaehlt: number;
+  meldung: string;
+  /** Mehrzeilige Einblendung über dem Bild, etwa ein Gespräch. */
+  einblendung?: { titel: string; zeilen: string[] };
+}
 
 export async function bildLaden(pfad: string): Promise<HTMLImageElement> {
   const bild = new Image();
@@ -22,12 +33,15 @@ export async function bildLaden(pfad: string): Promise<HTMLImageElement> {
 export class Anzeige {
   private readonly ctx: CanvasRenderingContext2D;
   private zoom = 1;
+  /** Zwischenbilder der eingefärbten Gestalten. */
+  private readonly eingefaerbt = new Map<string, HTMLCanvasElement>();
 
   constructor(
     private readonly leinwand: HTMLCanvasElement,
-    private readonly kacheln: HTMLImageElement,
     private readonly figur: HTMLImageElement,
     private readonly symbole: HTMLImageElement,
+    private readonly gestalten: HTMLImageElement,
+    private readonly staedte: Staedte,
   ) {
     const ctx = leinwand.getContext("2d", { alpha: false });
     if (!ctx) throw new Error("Canvas 2D nicht verfügbar");
@@ -40,48 +54,88 @@ export class Anzeige {
 
   /** Ganzzahlige Vergrößerung, keine Glättung (E-008). */
   private anpassen(): void {
-    const faktor = Math.max(1, Math.min(
+    this.zoom = Math.max(1, Math.min(
       Math.floor(innerWidth / BILD_BREITE),
       Math.floor((innerHeight - 40) / BILD_HOEHE),
     ));
-    this.zoom = faktor;
-    this.leinwand.style.width = `${BILD_BREITE * faktor}px`;
-    this.leinwand.style.height = `${BILD_HOEHE * faktor}px`;
+    this.leinwand.style.width = `${BILD_BREITE * this.zoom}px`;
+    this.leinwand.style.height = `${BILD_HOEHE * this.zoom}px`;
     this.ctx.imageSmoothingEnabled = false;
   }
 
-  zeichne(welt: Welt, held: Charakter, gewaehlt: number, meldung: string): void {
+  zeichne(s: Szene): void {
     const c = this.ctx;
     c.imageSmoothingEnabled = false;
     c.fillStyle = "#000";
     c.fillRect(0, 0, BILD_BREITE, BILD_HOEHE);
 
-    this.zeichneKarte(welt, held);
-    this.zeichneFigur(held);
-    this.zeichneStatus(held, meldung);
-    this.zeichneSymbolleiste(gewaehlt);
+    this.zeichneKarte(s);
+    this.zeichnePersonen(s);
+    this.zeichneFigur(s.held);
+    this.zeichneStatus(s.held, s.meldung);
+    this.zeichneSymbolleiste(s.gewaehlt);
+    if (s.einblendung) this.zeichneEinblendung(s.einblendung);
   }
 
-  private zeichneKarte(welt: Welt, held: Charakter): void {
-    const linkeSpalte = held.spalte - FIGUR_SPALTE;
-    const obereZeile = held.zeile - FIGUR_ZEILE;
+  private zeichneKarte(s: Szene): void {
+    const links = s.held.spalte - FIGUR_SPALTE;
+    const oben = s.held.zeile - FIGUR_ZEILE;
     for (let y = 0; y < FENSTER_ZEILEN; y++) {
       for (let x = 0; x < FENSTER_SPALTEN; x++) {
-        const nr = welt.kachelAn(linkeSpalte + x, obereZeile + y);
+        const nr = s.karte.kachelAn(links + x, oben + y);
         this.ctx.drawImage(
-          this.kacheln, nr * KACHEL, 0, KACHEL, KACHEL,
+          s.kacheln, nr * KACHEL, 0, KACHEL, KACHEL,
           x * KACHEL, y * KACHEL, KACHEL, KACHEL,
         );
       }
     }
   }
 
+  private zeichnePersonen(s: Szene): void {
+    const links = s.held.spalte - FIGUR_SPALTE;
+    const oben = s.held.zeile - FIGUR_ZEILE;
+    for (const p of s.personen) {
+      const x = p.spalte - links;
+      const y = p.zeile - oben;
+      if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
+      const lage = p.gestalt * this.staedte.lagenJeGestalt;
+      const bild = this.gestaltMitFarbe(lage, this.staedte.farbeFuer(p.art));
+      this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
+      if (p.verschlossen) {
+        this.ctx.fillStyle = "rgba(0,0,0,.45)";
+        this.ctx.fillRect(x * KACHEL - 4, y * KACHEL - 3, SPRITE_BREITE, SPRITE_HOEHE);
+      }
+    }
+  }
+
+  /** Sprites liegen weiß vor; Farbe kommt aus der Gegnertabelle (ECOL). */
+  private gestaltMitFarbe(lage: number, farbe: string): HTMLCanvasElement {
+    const schluessel = `${lage}|${farbe}`;
+    const fertig = this.eingefaerbt.get(schluessel);
+    if (fertig) return fertig;
+
+    const flaeche = document.createElement("canvas");
+    flaeche.width = SPRITE_BREITE;
+    flaeche.height = SPRITE_HOEHE;
+    const c = flaeche.getContext("2d");
+    if (c) {
+      c.imageSmoothingEnabled = false;
+      c.drawImage(this.gestalten, lage * SPRITE_BREITE, 0,
+        SPRITE_BREITE, SPRITE_HOEHE, 0, 0, SPRITE_BREITE, SPRITE_HOEHE);
+      c.globalCompositeOperation = "source-in";
+      c.fillStyle = farbe;
+      c.fillRect(0, 0, SPRITE_BREITE, SPRITE_HOEHE);
+    }
+    this.eingefaerbt.set(schluessel, flaeche);
+    return flaeche;
+  }
+
   private zeichneFigur(held: Charakter): void {
-    const nr = FIGUR_SPRITE[held.blick];
-    // Das Sprite ist 24 × 21 und wird mittig auf das 16 × 16-Feld gesetzt.
     this.ctx.drawImage(
-      this.figur, nr * SYMBOL_BREITE, 0, SYMBOL_BREITE, SYMBOL_HOEHE,
-      FIGUR_SPALTE * KACHEL - 4, FIGUR_ZEILE * KACHEL - 3, SYMBOL_BREITE, SYMBOL_HOEHE,
+      this.figur, FIGUR_LAGE[held.blick] * SPRITE_BREITE, 0,
+      SPRITE_BREITE, SPRITE_HOEHE,
+      FIGUR_SPALTE * KACHEL - 4, FIGUR_ZEILE * KACHEL - 3,
+      SPRITE_BREITE, SPRITE_HOEHE,
     );
   }
 
@@ -93,14 +147,12 @@ export class Anzeige {
     c.font = "8px monospace";
     c.textBaseline = "top";
     c.fillStyle = "#c8c8d8";
-    const werte = `STR ${pad(held.str)}  BEW ${pad(held.bew)}  `
-      + `GES ${pad(held.ges)}  TRE ${pad(held.tre)}`;
-    c.fillText(werte, 4, FENSTER_HOEHE + 4);
+    c.fillText(`STR ${z(held.str)}  BEW ${z(held.bew)}  GES ${z(held.ges)}  `
+      + `TRE ${z(held.tre)}`, 4, FENSTER_HOEHE + 4);
 
     c.fillStyle = "#9090a8";
-    const uhr = `${pad(held.stunde)}:${pad(held.minute)} UHR   `
-      + `${held.tag}.${held.monat}. JAHR ${held.jahr}   GOLD ${held.gold}`;
-    c.fillText(uhr, 4, FENSTER_HOEHE + 14);
+    c.fillText(`${z(held.stunde)}:${z(held.minute)} UHR   ${held.tag}.${held.monat}. `
+      + `JAHR ${held.jahr}   GOLD ${held.gold}`, 4, FENSTER_HOEHE + 14);
 
     c.fillStyle = "#1a2438";
     c.fillRect(4, FENSTER_HOEHE + 26, BILD_BREITE - 8, 20);
@@ -111,21 +163,41 @@ export class Anzeige {
   /** Alle 20 Symbole gleichzeitig (E-009). */
   private zeichneSymbolleiste(gewaehlt: number): void {
     const c = this.ctx;
-    const oben = BILD_HOEHE - SYMBOL_HOEHE - 1;
-    const breite = Math.floor(BILD_BREITE / 20);
+    const oben = BILD_HOEHE - SPRITE_HOEHE - 1;
+    const breite = BILD_BREITE / 20;
     for (let i = 0; i < 20; i++) {
-      const x = i * breite;
+      const x = Math.floor(i * breite);
       if (i === gewaehlt) {
         c.fillStyle = "#3a4a6a";
-        c.fillRect(x, oben - 1, breite, SYMBOL_HOEHE + 2);
+        c.fillRect(x, oben - 1, Math.ceil(breite), SPRITE_HOEHE + 2);
       }
-      c.globalAlpha = i === gewaehlt ? 1 : 0.65;
-      c.drawImage(
-        this.symbole, i * SYMBOL_BREITE, 0, SYMBOL_BREITE, SYMBOL_HOEHE,
-        x + Math.floor((breite - SYMBOL_BREITE) / 2), oben, SYMBOL_BREITE, SYMBOL_HOEHE,
-      );
+      c.globalAlpha = i === gewaehlt ? 1 : 0.6;
+      c.drawImage(this.symbole, i * SPRITE_BREITE, 0, SPRITE_BREITE, SPRITE_HOEHE,
+        x + Math.floor((breite - SPRITE_BREITE) / 2), oben, SPRITE_BREITE, SPRITE_HOEHE);
       c.globalAlpha = 1;
     }
+  }
+
+  private zeichneEinblendung(e: { titel: string; zeilen: string[] }): void {
+    const c = this.ctx;
+    const hoehe = Math.min(FENSTER_HOEHE - 8, 16 + e.zeilen.length * 10);
+    const oben = Math.floor((FENSTER_HOEHE - hoehe) / 2);
+    c.fillStyle = "rgba(8,10,20,.92)";
+    c.fillRect(8, oben, BILD_BREITE - 16, hoehe);
+    c.strokeStyle = "#5a6a9a";
+    c.lineWidth = 1;
+    c.strokeRect(8.5, oben + 0.5, BILD_BREITE - 17, hoehe - 1);
+
+    c.font = "8px monospace";
+    c.textBaseline = "top";
+    c.fillStyle = "#ffd98a";
+    c.fillText(e.titel.slice(0, 44), 14, oben + 4);
+    c.fillStyle = "#e4e4f4";
+    e.zeilen.forEach((zeile, i) => {
+      if (oben + 15 + i * 10 < oben + hoehe - 6) {
+        c.fillText(zeile.slice(0, 44), 14, oben + 15 + i * 10);
+      }
+    });
   }
 
   /** Bildpunkt im Fenster → Nummer des Symbols, oder -1. */
@@ -133,12 +205,29 @@ export class Anzeige {
     const r = this.leinwand.getBoundingClientRect();
     const x = (klientX - r.left) / this.zoom;
     const y = (klientY - r.top) / this.zoom;
-    if (y < BILD_HOEHE - SYMBOL_HOEHE - 2) return -1;
+    if (y < BILD_HOEHE - SPRITE_HOEHE - 2) return -1;
     const nr = Math.floor(x / (BILD_BREITE / 20));
     return nr >= 0 && nr < 20 ? nr : -1;
   }
 }
 
-function pad(n: number): string {
+function z(n: number): string {
   return String(n).padStart(2, "0");
+}
+
+/** Bricht einen Text auf eine Breite von `spalten` Zeichen um. */
+export function umbrechen(text: string, spalten = 44): string[] {
+  const zeilen: string[] = [];
+  let aktuell = "";
+  for (const wort of text.split(/\s+/)) {
+    if (!wort) continue;
+    if ((aktuell + " " + wort).trim().length > spalten) {
+      if (aktuell) zeilen.push(aktuell);
+      aktuell = wort;
+    } else {
+      aktuell = (aktuell + " " + wort).trim();
+    }
+  }
+  if (aktuell) zeilen.push(aktuell);
+  return zeilen;
 }

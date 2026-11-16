@@ -229,6 +229,45 @@ STELLEN", was sich Byte für Byte zuordnen ließ.
 Ein freier Platz erkennt man daran, dass im Namensfeld **kein Byte mit Bit 7**
 steht.
 
+**Positionen stehen in halben Feldern**, wie überall im Spiel: Feldkoordinate
+= Wert ÷ 2. Gegenprobe: Wushi-san in Akuji steht bei (16, 20) → Feld (8, 10),
+und `towns.xml` gibt für ihn das Rechteck 128,160–144,176 Bildpunkte an, also
+genau dasselbe Feld. ✅
+
+**Gestalt und Farbe einer Person** ✅
+
+```
+Gestalt = FIXPTYP & 15      →  eine von 16 Sprite-Gestalten
+Farbe   = ECOL[FIXPTYP & 31] →  aus der Gegnertabelle im Spiel-Binary
+Händler = FIXPTYP & 128
+```
+
+Die 16 Gestalten liegen als je 8 Sprite-Lagen (vier Richtungen à zwei Bildern) in
+`Editor1b/enemy 1` bis `enemy 4`, zusammen 128 Sprites. Der Sprite-Zeiger lautet
+`64 + Gestalt × 8 + Richtung × 2` (`MESETJOBG` in `NIPPON.asm`).
+
+Dass nur 16 Gestalten für 32 Arten zur Verfügung stehen, ist Absicht: Je zwei
+Arten teilen sich eine Gestalt und unterscheiden sich allein durch die Farbe —
+Fledermaus und Vampir, Spinne und Weiße Spinne, Bushi und Pilger. Auf einem
+Rechner mit 64 KB war das die naheliegende Ersparnis.
+
+### Stadtpositionen auf der Weltkarte ✅
+
+`Editor1b/citypos` ist Assembler-Quelltext und enthält drei Listen:
+
+| Liste | Anzahl | Inhalt |
+|---|---|---|
+| `CP` | 41 | Städte |
+| `GP` | 13 | Teleporter-Tore |
+| `DP` | 6 | weitere Orte |
+
+Je Eintrag vier Bytes: X und Y als 16-Bit-Werte in halben Feldern. Eine Stadt
+wird betreten, wenn die Spielerposition **genau** mit einem Eintrag
+übereinstimmt und der Knopf gedrückt wird (`SEARCHEXE` in `PROCS.asm`).
+
+Gegenprobe: Der erste Toreintrag lautet (135, 392) — in `teleporter.xml` steht
+„Kokai 135,392 → Atatakami". ✅
+
 Werkzeug: `Werkzeuge/stadttexte.py`. Ergebnis: `Dokumentation/Texte/stadtdialoge.txt`
 mit 565 Personen aus 40 Städten.
 
