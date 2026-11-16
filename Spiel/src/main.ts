@@ -11,6 +11,15 @@ import {
 } from "./kampf";
 import type { Richtung, Weltdaten } from "./typen";
 
+/**
+ * Kampf vorläufig abgeschaltet (Wunsch TS, Sitzung 15).
+ *
+ * Es erscheinen keine Gegner, und Angreifen bleibt wirkungslos. Die
+ * Kampfregeln in `kampf.ts` und `gegnerwelt.ts` bleiben unberührt und werden
+ * weiter von den Tests abgedeckt — zum Anschalten genügt `true`.
+ */
+const KAMPF_AKTIV = false;
+
 const SCHRITT_MS = 140;
 /** Takt der Gegner, etwas langsamer als der Spieler. */
 const ZUG_MS = 220;
@@ -176,6 +185,10 @@ async function start(): Promise<void> {
 
   /** Symbol 1: Angreifen. Nur auf dem Land, und nur wenn Gegner da sind. */
   function angreifen(): void {
+    if (!KAMPF_AKTIV) {
+      meldung = "DER KAMPF RUHT NOCH.";
+      return;
+    }
     if (ort.art !== "welt") {
       meldung = "HIER NICHT.";
       return;
@@ -206,7 +219,7 @@ async function start(): Promise<void> {
 
   /** Symbol 2: Gehen. Beendet den Kampf und schreibt Erfahrung und Beute gut. */
   function kampfVerlassen(): void {
-    if (!imKampf) return;
+    if (!KAMPF_AKTIV || !imKampf) return;
     imKampf = false;
     const lohn = kampfBeenden(held);
     meldung = lohn.erfahrung || lohn.gold
@@ -216,7 +229,7 @@ async function start(): Promise<void> {
 
   /** Ein Zug der Gegner, samt ihrer Angriffe. */
   function gegnerzug(): void {
-    if (ort.art !== "welt") return;
+    if (!KAMPF_AKTIV || ort.art !== "welt") return;
     const angreifer = gegnerwelt.ziehen(weltkarte, held, false);
     for (const g of angreifer) {
       const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall);

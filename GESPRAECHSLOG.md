@@ -1333,3 +1333,39 @@ Ich habe das Spiel nie laufen sehen. Die Umsetzung folgt dem Quelltext, aber ob
 sie **aussieht** wie das Original, kann ich nicht beurteilen — besonders bei
 Farben, Flimmern und der genauen Aufteilung des Statusbereichs. Hier bin ich auf
 Thorstens Urteil angewiesen.
+
+---
+
+## Sitzung 15 — 2026-11-16
+
+### Auftrag
+
+**TS:** „ja das passt alles soweit. schalte bitte aktuell den kampfmodus aus.
+den betrachten wir ein anderes mal"
+
+### Umgesetzt
+
+Der Kampf ist abgeschaltet, aber nicht entfernt. In `main.ts` steht dafür eine
+einzelne Konstante:
+
+```
+const KAMPF_AKTIV = false;
+```
+
+Solange sie falsch ist, erscheinen keine Gegner, es greift niemand an, und das
+Symbol „Angreifen" meldet nur, dass der Kampf ruht. Die Regeln in `kampf.ts` und
+`gegnerwelt.ts` bleiben unberührt und werden weiter von den Tests abgedeckt —
+alle 70 laufen durch.
+
+Ich habe den Code bewusst **nicht gelöscht**. Die Kampfregeln waren mühsam genug
+zu rekonstruieren, und sie sind vollständig geprüft; sie verschwinden zu lassen
+hieße, die Arbeit beim Wiederanschalten noch einmal zu machen. Eine Konstante
+ist billiger als ein Rückbau.
+
+Nebeneffekt: Die Welt ist jetzt friedlich, man kann in Ruhe erkunden. Für die
+nächsten Schritte — Händler, Karte, Spielstand — ist das eher hilfreich.
+
+### Nebenbei bestätigt
+
+Die vier Balken im Statusbereich sind jetzt gut zu erkennen (S, B, G, T) — der
+fünfte für Magie fehlt richtigerweise, weil `MAXWIT` bei null steht.
