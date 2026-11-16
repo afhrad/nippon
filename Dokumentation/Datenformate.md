@@ -320,6 +320,66 @@ Zwei Sonderfälle:
 (`MESJOBA`). Das trifft auf **199 der 565 Personen** zu; die übrigen stehen
 fest an ihrem Platz.
 
+### Die Farben der Karte ✅
+
+**Gefunden in Sitzung 18** (vorher Frage B20). `ZSLOAD` in `NIPPON.asm` lädt
+**zehn Sektoren ab Spur 35, Sektor 6** nach `TEXTRAM` (`$9000`). Der Block
+gliedert sich so (`ZSDATCPY`):
+
+| Versatz | Länge | Inhalt | Ziel |
+|---|---|---|---|
+| 0 | 256 | **eine Farbe je Zeichen** | `ZS1FARBDT` |
+| 256 | 256 | Animationsdaten | `ZSANIDAT` |
+| 512 | 2.048 | Zeichensatz | `ZSRAM1` |
+
+Jede Datendiskette trägt ihren eigenen Satz: `NIPPON1B` den der Landkarte,
+`NIPPON2A`/`2B` den der Städte.
+
+**Der Modus ist Hires, nicht mehrfarbig.** `INIT` setzt `ZSMCFLG = 0`, und der
+Rasterinterrupt schreibt `SCRBITS ORA ZSMCFLG` nach `$D016`. Ebenso stehen
+Rahmen und Hintergrund auf **Schwarz** (`V+32` und `V+33` auf 0). Jedes Zeichen
+hat also genau eine Farbe auf schwarzem Grund — nur das untere Nibble der
+Tabelle zählt.
+
+Da eine Kachel aus **vier Zeichen** besteht, kann sie bis zu vier Farben tragen.
+Davon macht das Spiel Gebrauch: Ein Baum ist oben hellgrün und unten braun
+(`[13, 13, 9, 9]`), ein Schiff hellgrau über orange.
+
+Einige Geländefarben:
+
+| Kachel | Farbe | | Kachel | Farbe |
+|---|---|---|---|---|
+| Wasser | **Hellblau** (wirkt violett) | | Wald | Grün |
+| Berge | Braun | | Feuer | Orange und Rot |
+| Land | Grün | | Schrein | Cyan |
+| Hügel | Grau | | Tempel | Hellgrün |
+| Winterland | Weiß | | Höhle | Gelb |
+| Sumpf | Cyan | | Zeittor | Violett und Gelb |
+
+⚠️ Bis Sitzung 17 hatte ich stattdessen die Farbtabelle aus `SHOWMAP.C`
+verwendet — eine grobe Näherung mit einer Farbe je Kachel und dunkelgrünem
+Hintergrund. Thorsten hat den Unterschied an einem Standbild aus einem Video
+bemerkt.
+
+### Die Ausrüstungsansicht 🟡
+
+Im Statusfeld steht rechts eine stehende Figur, die die getragene Rüstung zeigt
+(`SETASHP` in `PROCS.asm`). Sie besteht aus **fünf Sprites** aus
+`Editor1b/armors`; die Gruppe ergibt sich aus `Rüstung & 3`, ohne Rüstung ist es
+die fünfte. Die Farben stehen in `ARMCOLDTA`, fünf je Gruppe:
+
+```
+ARMCOLDTA  DAT 11,8,15,0,12  9,9,8,9,9  11,12,6,2,9
+           DAT 11,12,3,11,11  11,10,10,1,10
+```
+
+Für „keine Rüstung" ergibt das Dunkelgrau, Hellrot, Hellrot, **Weiß**, Hellrot —
+daher die weiße Hose der nackten Figur.
+
+🟡 Die genaue Anordnung der fünf Teile steht nicht im Quelltext: Die
+Grundstellung des Sprite-Blocks `V2` wird dort nirgends gesetzt. Die Teile sind
+daher geschätzt untereinander gelegt (Frage D8).
+
 ### Die Sprites sind mehrfarbig ✅
 
 Im Rasterinterrupt steht `LDA #255 / STA V+28` — das ist `$D01C`, und damit sind

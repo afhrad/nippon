@@ -6,7 +6,8 @@ import {
 import { schattenwurf } from "./schatten";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import {
-  TEXTFELD_BREITE, TEXTFELD_X, zeichneBalken, zeichnePapierrolle,
+  ANSICHT_BREITE, TEXTFELD_BREITE, TEXTFELD_X, zeichneBalken,
+  zeichneBeschriftung, zeichnePapierrolle,
 } from "./statusfeld";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
@@ -57,6 +58,7 @@ export class Anzeige {
     private readonly symbole: HTMLImageElement,
     private readonly gestalten: HTMLImageElement,
     private readonly gestaltenEigen: HTMLImageElement,
+    private readonly ausruestung: HTMLImageElement,
     private readonly staedte: Staedte,
     private readonly kampf: Kampfdaten,
   ) {
@@ -209,7 +211,15 @@ export class Anzeige {
     c.fillStyle = "#0c1018";
     c.fillRect(0, STATUS_OBEN, BILD_BREITE, STATUS_HOEHE);
 
-    zeichneBalken(c, s.held, s.magieGelernt ?? false, 4, STATUS_OBEN + STATUS_HOEHE - 9);
+    const anzahl = (s.magieGelernt ?? false) ? 5 : 4;
+    zeichneBalken(c, s.held, s.magieGelernt ?? false, 4, STATUS_OBEN + 22);
+    zeichneBeschriftung(c, anzahl, 4, STATUS_OBEN + 24);
+
+    // Ausrüstungsansicht rechts: (Rüstung & 3), ohne Rüstung die fünfte Gruppe
+    const gruppe = s.held.ruestung >= 8 ? 4 : (s.held.ruestung & 3);
+    c.drawImage(this.ausruestung, gruppe * 24, 0, 24, this.ausruestung.height,
+      BILD_BREITE - ANSICHT_BREITE, LEISTE_OBEN - this.ausruestung.height,
+      24, this.ausruestung.height);
 
     const zeilen = s.meldung ? umbrechen(s.meldung, 52) : [];
     zeichnePapierrolle(c, zeilen, TEXTFELD_X, STATUS_OBEN + 2,
@@ -224,7 +234,13 @@ export class Anzeige {
     c.fillText(
       `${z(s.held.stunde)}:${z(s.held.minute)}  ${s.held.tag}.${s.held.monat}.`
       + ` ${s.held.jahr}   ${s.held.gold} GOLD   ${waffe} / ${ruestung}`,
-      TEXTFELD_X, STATUS_OBEN + STATUS_HOEHE - 10);
+      TEXTFELD_X, STATUS_OBEN + STATUS_HOEHE - 9);
+
+    // Waffenkenntnis in Prozent, wie im Original unten rechts
+    const kenntnis = s.held.waffe >= 16 ? 3 : (s.held.kenntnisse[s.held.waffe] ?? 0);
+    c.fillStyle = "#c8d0e4";
+    c.fillText(`W:${(kenntnis + 1) * 25}%`, BILD_BREITE - ANSICHT_BREITE - 32,
+      STATUS_OBEN + STATUS_HOEHE - 9);
   }
 
   /** Alle 20 Symbole gleichzeitig (E-009). */

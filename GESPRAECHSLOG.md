@@ -1494,3 +1494,69 @@ Entwicklungsschalter `?stadt=0` angesehen und nie den Weg über den Knopf.
 
 Für die weitere Arbeit: Wenn ich eine Abkürzung zum Prüfen einbaue, prüft sie
 nicht den Weg, den der Spieler nimmt. Den muss ich zusätzlich gehen.
+
+---
+
+## Sitzung 18 — 2026-11-16
+
+### Hinweis von TS
+
+**TS:** „Die Farben auf dem Land und in der Stadt sehen anders aus." Dazu ein
+Standbild aus einem Video.
+
+### Das Bild hat geholfen, wo das Video nicht ging
+
+Ein Standbild kann ich auswerten, ein Video nicht. Daraus war sofort zu sehen,
+wo ich danebenlag: **Wasser ist violett, nicht blau**, und das Gelände steht auf
+**schwarzem Grund**, nicht auf dunklem Grün.
+
+### Die Farbtabelle gefunden
+
+Frage B20 war seit Sitzung 11 offen. Die Antwort steht in `ZSLOAD`: Zehn
+Sektoren ab **Spur 35, Sektor 6** werden nach `$9000` geladen, und `ZSDATCPY`
+verteilt sie:
+
+- 256 Bytes **eine Farbe je Zeichen** → `ZS1FARBDT`
+- 256 Bytes Animationsdaten
+- 2.048 Bytes Zeichensatz
+
+Jede Datendiskette trägt ihren eigenen Satz. Dass ich die Tabelle so lange nicht
+fand, lag daran, dass ich nach einer *Datei* gesucht hatte — sie liegt aber roh
+auf einer festen Spur, wie die Karten auch.
+
+Zwei weitere Punkte fielen dabei auf:
+
+**Der Modus ist Hires.** `INIT` setzt `ZSMCFLG = 0`, Rahmen und Hintergrund
+stehen auf Schwarz. Jedes Zeichen hat also genau eine Farbe auf schwarzem Grund.
+
+**Eine Kachel kann vier Farben tragen**, weil sie aus vier Zeichen besteht. Das
+Spiel nutzt das: Ein Baum ist oben hellgrün und unten braun, ein Schiff
+hellgrau über orange. Meine bisherige Näherung aus `SHOWMAP.C` hatte eine Farbe
+je Kachel — gröber, als das Original ist.
+
+### Der Statusbereich nach dem Bild
+
+Im Standbild war mehr zu erkennen, als ich aus dem Quelltext gelesen hatte:
+
+- Die Schriftrolle ist **braun mit Messingknäufen** an den vier Ecken und
+  ausgefransten Rändern.
+- Die Beschriftung der Balken steht **senkrecht** — S/T/R, B/E/W, G/E/S, T/R/E
+  untereinander.
+- Rechts steht eine **Figur**, die die getragene Rüstung zeigt.
+- Unten rechts steht **W: 100%**, die Waffenkenntnis.
+
+Die Figur habe ich im Quelltext nachgeschlagen: `SETASHP` setzt fünf Sprites aus
+`armors`, die Gruppe ergibt sich aus `Rüstung & 3`. Die Farben stehen in
+`ARMCOLDTA` — für „keine Rüstung" ist der vierte Wert **Weiß**, und genau das
+ist die weiße Hose der nackten Figur im Bild. Eine schöne Bestätigung.
+
+Nicht gefunden habe ich die **Anordnung** der fünf Teile: Die Grundstellung des
+Sprite-Blocks `V2` wird im Quelltext nirgends gesetzt. Ich habe die Teile
+geschätzt untereinander gelegt und das als Frage D8 notiert.
+
+### Was ich daraus mitnehme
+
+Zum dritten Mal hat ein Blick aufs Bild etwas gefunden, was im Quelltext stand
+und mir entgangen war. Diesmal aber mit einem Unterschied: Ein **Standbild**
+reicht mir völlig. Das ist ein brauchbarer Weg für die weitere Arbeit — wenn
+etwas falsch aussieht, hilft mir ein Bildschirmfoto mehr als jede Beschreibung.

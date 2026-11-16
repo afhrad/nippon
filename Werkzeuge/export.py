@@ -93,6 +93,44 @@ def weltkarte():
     return d, WELT_SPALTEN, WELT_ZEILEN
 
 
+# Zeichensatz und Farbtabelle liegen auf jeder Datendiskette ab
+# Spur 35, Sektor 6 (ZSLOAD in NIPPON.asm): 256 Bytes Farben je Zeichen,
+# 256 Bytes Animationsdaten, dann 2048 Bytes Zeichensatz.
+ZS_SPUR, ZS_SEKTOR, ZS_SEKTOREN = 35, 6, 10
+SPT = [21] * 17 + [19] * 7 + [18] * 6 + [17] * 5
+
+
+def zs_block(image):
+    """Farbtabelle und Zeichensatz von einer Datendiskette."""
+    d = open(os.path.join(REF, image), "rb").read()
+    roh = b""
+    for i in range(ZS_SEKTOREN):
+        pos = (sum(SPT[:ZS_SPUR - 1]) + ZS_SEKTOR + i) * 256
+        roh += d[pos:pos + 256]
+    # low nibble ist die Farbe; der Hintergrund ist schwarz ($D021 = 0),
+    # der Zeichenmodus hires (ZSMCFLG = 0 in INIT).
+    return [b & 15 for b in roh[:256]], roh[512:512 + 2048]
+
+
+def kachelbild_echt(image):
+    """64 Kacheln aus Zeichensatz und Farbtabelle der Originaldiskette."""
+    farben, zs = zs_block(image)
+    breite, hoehe = 64 * KACHEL_PUNKTE, KACHEL_PUNKTE
+    zeilen = [[(0, 0, 0, 255)] * breite for _ in range(hoehe)]
+    for nr in range(64):
+        for viertel in range(4):            # 0 lo, 1 ro, 2 lu, 3 ru
+            zeichen = nr * 4 + viertel
+            vorn = C64[farben[zeichen]] + (255,)
+            ox = nr * KACHEL_PUNKTE + (viertel & 1) * 8
+            oy = (viertel >> 1) * 8
+            for y in range(8):
+                byte = zs[zeichen * 8 + y]
+                for x in range(8):
+                    if byte >> (7 - x) & 1:
+                        zeilen[oy + y][ox + x] = vorn
+    return zeilen, breite, hoehe, farben
+
+
 def kachelbild():
     """Baut aus dem Zeichensatz die 64 Kacheln à 2 × 2 Zeichen."""
     zs = lies(os.path.join(REF, "Editor1b", "zs 1"))
@@ -315,6 +353,44 @@ def kampfdaten():
     }
 
 
+# Die Ausrüstungsansicht im Statusfeld besteht aus fünf Sprites aus
+# `armors`, je Rüstungsgruppe ein Satz (SETASHP in PROCS.asm). Die Farben
+# stehen in ARMCOLDTA, fünf je Gruppe.
+ARMCOLDTA = [11, 8, 15, 0, 12,
+             9, 9, 8, 9, 9,
+             11, 12, 6, 2, 9,
+             11, 12, 3, 11, 11,
+             11, 10, 10, 1, 10]
+PORTRAET_TEILE = 5
+PORTRAET_GRUPPEN = 5
+
+
+def portraetbild():
+    """Fünf Ausrüstungsansichten, jede aus fünf übereinander gelegten Sprites."""
+    d = lies(os.path.join(REF, "Editor1b", "armors"))
+    mca, mcb = BGI_ZU_RGB(SPRITE_MCA), BGI_ZU_RGB(SPRITE_MCB)
+    teil_hoehe = 9                       # Versatz der Teile untereinander
+    breite = PORTRAET_GRUPPEN * 24
+    hoehe = 21 + (PORTRAET_TEILE - 1) * teil_hoehe
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    for gruppe in range(PORTRAET_GRUPPEN):
+        for teil in range(PORTRAET_TEILE):
+            n = gruppe * PORTRAET_TEILE + teil
+            eigen = C64[ARMCOLDTA[n]] + (255,)
+            oy = teil * teil_hoehe
+            for y in range(21):
+                wort = (d[n * 64 + y * 3] << 16 | d[n * 64 + y * 3 + 1] << 8
+                        | d[n * 64 + y * 3 + 2])
+                for paar in range(12):
+                    wert = wort >> (22 - paar * 2) & 3
+                    if wert == 0:
+                        continue
+                    f = eigen if wert == 2 else (mca if wert == 1 else mcb)
+                    for h in range(2):
+                        zeilen[oy + y][gruppe * 24 + paar * 2 + h] = f
+    return zeilen, breite, hoehe
+
+
 def gegnerfarben():
     """ECOL aus dem Spiel-Binary: eine Farbe je Art (0–31). Siehe Kampfsystem.md."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -412,9 +488,9 @@ if __name__ == "__main__":
         f.write(karte)
     print(f"weltkarte.bin   {kb} × {kh} Felder")
 
-    zeilen, b, h = kachelbild()
+    zeilen, b, h, landfarben = kachelbild_echt("NIPPON1B.D64")
     png(os.path.join(ZIEL, "kacheln.png"), b, h, zeilen)
-    print(f"kacheln.png     {b} × {h}")
+    print(f"kacheln.png     {b} × {h}  (Originalfarben von der Kartendiskette)")
 
     fest, eigen, b, h, anzahl = spritebild("man spr")
     png(os.path.join(ZIEL, "figur.png"), b, h, fest)
@@ -431,9 +507,9 @@ if __name__ == "__main__":
     png(os.path.join(ZIEL, "gestalten-eigen.png"), b, h, eigen)
     print(f"gestalten.png   {b} × {h}  ({anzahl} Lagen, multicolor)")
 
-    zeilen, b, h = kachelbild_aus("zs 2", STADT_KACHELN)
+    zeilen, b, h, stadtfarben = kachelbild_echt("NIPPON2A.D64")
     png(os.path.join(ZIEL, "stadtkacheln.png"), b, h, zeilen)
-    print(f"stadtkacheln.png {b} × {h}")
+    print(f"stadtkacheln.png {b} × {h}  (Originalfarben von der Stadtdiskette)")
 
     orte, tore = ortspositionen()
     liste, karten = staedte()
@@ -451,11 +527,16 @@ if __name__ == "__main__":
             "kacheln": [{"nr": i, "name": n} for i, (n, _) in enumerate(STADT_KACHELN)],
             "staedte": liste,
             "tore": tore,
+            "zeichenfarben": stadtfarben,
             "lagenJeGestalt": LAGEN_JE_GESTALT,
             "bilderJeRichtung": 2,
             "artfarben": [list(C64[f]) for f in gegnerfarben()],
         }, f, ensure_ascii=False, indent=1)
     print(f"staedte.json    {sum(len(s['personen']) for s in liste)} Personen")
+
+    zeilen, b, h = portraetbild()
+    png(os.path.join(ZIEL, "ausruestung.png"), b, h, zeilen)
+    print(f"ausruestung.png {b} × {h}  (5 Ansichten)")
 
     with open(os.path.join(ZIEL, "kampf.json"), "w", encoding="utf-8") as f:
         json.dump(kampfdaten(), f, ensure_ascii=False, indent=1)
@@ -466,11 +547,16 @@ if __name__ == "__main__":
             "breite": kb, "hoehe": kh,
             "kachelPunkte": KACHEL_PUNKTE,
             "kacheln": [{"nr": i, "name": n} for i, (n, _) in enumerate(KACHELN)],
+            "zeichenfarben": landfarben,
+            "hintergrund": [0, 0, 0],
             "bitUnpassierbar": 64,
             "bitVerdeckend": 128,
             "symbole": SYMBOLNAMEN,
             # ARMCOLDTB aus PROCS.asm: Farbe der Spielfigur je Rüstung
             "figurfarben": [list(C64[f]) for f in (11, 9, 2, 12, 11, 9, 2, 12, 10)],
+            # Rüstung → Ansichtsgruppe: (Rüstung & 3), ohne Rüstung die fünfte
+            "ansichtBreite": 24,
+            "ansichtHoehe": 21 + 4 * 9,
             # Startwerte aus Editor1a/chardat.beginner, siehe Zustaende.md
             "start": {"spalte": 121, "zeile": 135,
                       "str": 8, "bew": 5, "ges": 9, "tre": 8, "wit": 0,

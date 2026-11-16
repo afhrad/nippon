@@ -82,7 +82,6 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | B9 | Format der Namenslisten — werden Namen zufällig erzeugt? | ED `namen`, `name search` |
 | B11 | Format der **Vollbilder** `pic 0`–`pic 5` (Zeichensätze und Sprites sind geklärt) | ED, QT `ICONS.asm` |
 | B12 | Format der Musik- und Klangdaten | QT `SourceB/SOUND.asm`, ED `music` |
-| B20 | Wo liegen die **Farbdaten der Zeichensätze** (`ZS1FARBDT`, 256 Bytes)? Das Spiel nutzt bisher die Farbtabelle aus `SHOWMAP.C`, nicht die echten C64-Farben. | QT `ZSLOAD`, DAT |
 | B13 | Was ist `SPIX QUE` auf `SOURCEB`? Format nicht erkannt. | DAT |
 | B14 | Aufbau der **Kartendiskette 1B** (die Stadtdisketten 2A/2B sind geklärt) | QT `GETTUS`, DAT |
 | B15 | Format des Spielstands | QT `SAVEGAME`, `CHARSAVE` |

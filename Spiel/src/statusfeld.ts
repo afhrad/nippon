@@ -20,7 +20,6 @@ export const SEGMENT_EINHEITEN = 8;
 
 export const BALKEN_NAMEN = ["STR", "BEW", "GES", "TRE", "MAG"] as const;
 /** Ein Buchstabe je Balken — mehr passt zwischen die Balken nicht. */
-export const BALKEN_KUERZEL = ["S", "B", "G", "T", "M"] as const;
 
 const ROT = "#8b3932";
 const GRUEN = "#55a049";
@@ -68,36 +67,69 @@ export function zeichneBalken(
       c.fillStyle = farbe;
       c.fillRect(x, y + (SEGMENT_HOEHE - 1 - hoehe), SEGMENT_BREITE, hoehe);
     }
-    c.fillStyle = "#6a7a9a";
-    c.font = "6px monospace";
-    c.fillText(BALKEN_KUERZEL[i]!, x + 1, unten + 1);
   });
 }
 
-/** Das Textfeld des Originals, eine aufgerollte Papierrolle. */
+/**
+ * Das Textfeld des Originals: eine braune Schriftrolle mit Messingknäufen
+ * an den Ecken und ausgefransten Rändern.
+ */
 export function zeichnePapierrolle(
   c: CanvasRenderingContext2D, zeilen: string[], x: number, y: number,
   breite: number, hoehe: number,
 ): void {
-  // Rollenränder oben und unten
-  c.fillStyle = "#6b5431";
-  c.fillRect(x, y, breite, 3);
-  c.fillRect(x, y + hoehe - 3, breite, 3);
-  // Pergament
-  c.fillStyle = "#d8c89a";
-  c.fillRect(x, y + 3, breite, hoehe - 6);
-  // angedeutete Wölbung
-  c.fillStyle = "#c4b184";
-  c.fillRect(x, y + 3, breite, 1);
-  c.fillRect(x, y + hoehe - 4, breite, 1);
+  const PERGAMENT = "#8b6a2f";
+  const RAND = "#5c4420";
+  const MESSING = "#b08a3a";
+
+  c.fillStyle = RAND;
+  c.fillRect(x, y, breite, hoehe);
+  c.fillStyle = PERGAMENT;
+  c.fillRect(x + 4, y + 2, breite - 8, hoehe - 4);
+
+  // ausgefranste Ränder links und rechts
+  c.fillStyle = RAND;
+  for (let i = 0; i < hoehe - 4; i += 3) {
+    const tief = 2 + ((i * 7) % 3);
+    c.fillRect(x + 4, y + 2 + i, tief, 2);
+    c.fillRect(x + breite - 4 - tief, y + 2 + i, tief, 2);
+  }
+
+  // Messingknäufe an den vier Ecken
+  c.fillStyle = MESSING;
+  for (const kx of [x, x + breite - 5]) {
+    for (const ky of [y - 1, y + hoehe - 4]) {
+      c.fillRect(kx, ky, 5, 5);
+      c.fillStyle = "#d8b45e";
+      c.fillRect(kx + 1, ky + 1, 2, 2);
+      c.fillStyle = MESSING;
+    }
+  }
 
   c.font = "8px monospace";
   c.textBaseline = "top";
-  c.fillStyle = "#2a2015";
-  zeilen.slice(0, Math.floor((hoehe - 8) / 9)).forEach((zeile, i) => {
-    c.fillText(zeile.slice(0, Math.floor((breite - 6) / 5)), x + 3, y + 5 + i * 9);
+  c.fillStyle = "#2a1d08";
+  zeilen.slice(0, Math.floor((hoehe - 6) / 9)).forEach((zeile, i) => {
+    c.fillText(zeile.slice(0, Math.floor((breite - 18) / 5)), x + 9, y + 4 + i * 9);
   });
 }
 
-export const TEXTFELD_X = 56;
-export const TEXTFELD_BREITE = BILD_BREITE - TEXTFELD_X - 4;
+/** Die Beschriftung steht senkrecht unter den Balken: S/T/R, B/E/W, … */
+export function zeichneBeschriftung(
+  c: CanvasRenderingContext2D, anzahl: number, x0: number, oben: number,
+): void {
+  c.font = "6px monospace";
+  c.textBaseline = "top";
+  c.fillStyle = "#9aa4bd";
+  for (let i = 0; i < anzahl; i++) {
+    const x = x0 + BALKEN_SPALTEN[i]! * BALKEN_ABSTAND + 1;
+    [...BALKEN_NAMEN[i]!].forEach((buchstabe, z) => {
+      c.fillText(buchstabe, x, oben + z * 6);
+    });
+  }
+}
+
+export const TEXTFELD_X = 46;
+/** Rechts bleibt Platz für die Ausrüstungsansicht. */
+export const ANSICHT_BREITE = 26;
+export const TEXTFELD_BREITE = BILD_BREITE - TEXTFELD_X - ANSICHT_BREITE - 4;

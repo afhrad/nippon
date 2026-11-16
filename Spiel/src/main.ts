@@ -45,7 +45,7 @@ async function start(): Promise<void> {
   if (!leinwand) throw new Error("Zeichenfläche fehlt");
 
   const [weltdaten, weltbytes, kampfdaten, staedte, kacheln, stadtkacheln,
-    figur, figurEigen, symbole, gestalten, gestaltenEigen] =
+    figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
@@ -58,6 +58,7 @@ async function start(): Promise<void> {
       bildLaden("daten/symbole.png"),
       bildLaden("daten/gestalten.png"),
       bildLaden("daten/gestalten-eigen.png"),
+      bildLaden("daten/ausruestung.png"),
     ]);
 
   const weltkarte = new Bytekarte(
@@ -65,7 +66,7 @@ async function start(): Promise<void> {
     weltdaten.kacheln.map((k) => k.name),
   );
   const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
-    gestalten, gestaltenEigen, staedte, kampfdaten);
+    gestalten, gestaltenEigen, ausruestung, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
   const gegnerwelt = new Gegnerwelt(kampfdaten, zufall);
 
