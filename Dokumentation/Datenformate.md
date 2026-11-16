@@ -15,7 +15,8 @@ Frage weniger in [Offene-Fragen.md](Offene-Fragen.md).
 | Größe | **320 × 512 Felder** = 163.840 Felder |
 | Speicherung | ein Byte je Feld, zeilenweise zu 320 Bytes |
 | Kachelnummer | **untere 6 Bit** (`Byte & 63`), also 64 Kacheln |
-| Obere 2 Bit | Zusatzinformation, Bedeutung noch offen (Frage B16) |
+| Bit 6 | **unpassierbares Gelände** (Wasser, Berge, Fuji) |
+| Bit 7 | **verdeckendes Gelände** (Berge, Wald) — Figuren dahinter sind unsichtbar |
 | Aufteilung | Datei 1 = Zeilen 0–127, Datei 2 = 128–255, usw. |
 
 **Ausrichtung:** Die Datei ist gegenüber der Bildschirmdarstellung gedreht. Das
@@ -150,7 +151,6 @@ Befehle sind Token-Bytes `$80`–`$C3`.
 | Format | Datei | Frage |
 |---|---|---|
 | Kopfdaten der Stadtdateien | `DatCity1/q_*` | B4 |
-| Obere 2 Bit der Kartenfelder | `Maps/*` | B16 |
 | Zeichensätze, Sprites, Bilder im C64-Format | `Editor1b/*` | B11 |
 | Musik und Klänge | `SourceB/SOUND.asm` | B12 |
 | Spielstand | `SAVEGAME` in `NIPPON.asm` | B15 |

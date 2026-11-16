@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 6, 2026-11-16
+Stand: Sitzung 7, 2026-11-16
 
 ---
 
@@ -37,10 +37,12 @@ Flüche) und A31 (Startcharakter) → [Zustaende.md](Zustaende.md).
 **In Sitzung 6 beantwortet:** A32 (Rätselsystem) und A23 (es sind zehn Sprüche —
 ein Rätsel im Spiel bestätigt das) → [Raetselsystem.md](Raetselsystem.md).
 
+**In Sitzung 7 beantwortet:** A7 und A8 (Gegnerverhalten, Begegnungsraten) sowie
+B16 (die oberen Bits der Kartenbytes: Bit 6 unpassierbar, Bit 7 verdeckend)
+→ [Gegnerverhalten.md](Gegnerverhalten.md).
+
 | # | Frage | Quelle |
 |---|---|---|
-| A7 | Wie bewegen sich Gegner, wann greifen sie an? | QT `COMPMOVE`, `ENEMY` |
-| A8 | Welche Werte haben die 32 Gegner (Angriff, Trefferpunkte, Verhalten)? | QT, ED `enemy 1`–`4`, `monsttxt eddi` |
 | A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
 | A10 | Wie endet das Spiel? Siegbedingung, Rolle der neun Artefakte? | QT `GAMEEND`; `loesung.xml` |
 | A11 | Wie funktionieren Schiff und Reittier? | QT `LEAVESHIP`, ED `ship/steed` |
@@ -58,6 +60,7 @@ ein Rätsel im Spiel bestätigt das) → [Raetselsystem.md](Raetselsystem.md).
 | A29 | Wirkt der **Gesprächstonfall auf Preise**, oder nur auf Gespräche? | QT |
 | A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
 | A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
+| A35 | Wie arbeiten `SETATTACK` und `COMPMOVE`? Letzteres erzwingt Bewegung — Strömung, Sog oder etwas anderes? | QT |
 | A34 | **Mutmaßlicher Fehler in `SHOP14`:** Der Code prüft `CPX #STR` (Wert 1 = Index von DEX), wo Index 0 (STR) gemeint scheint. Ein Stärke-Rätsel während „kräftigen" könnte dadurch verloren gehen. Absicht oder Fehler? | TS, QT |
 
 ## B — Datenformate
@@ -75,7 +78,6 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | B13 | Was ist `SPIX QUE` auf `SOURCEB`? Format nicht erkannt. | DAT |
 | B14 | Aufbau der Datendisketten 1B, 2A, 2B: Was liegt auf welcher Spur? | QT `GETTUS`, DAT |
 | B15 | Format des Spielstands | QT `SAVEGAME`, `CHARSAVE` |
-| B16 | Was bedeuten die **oberen 2 Bit** jedes Kartenfeldes? Sie sind bei rund 72 % der Felder gesetzt — vermutlich Begehbarkeit, Animation oder Schatten. | QT `ICONS.asm`, DAT |
 | B17 | Warum **39** Städte auf den Disketten, aber **40** Einträge in `towns.xml`? | DAT vs. AUF |
 | B19 | Die Webseite zeigt unter `/gallery` eine **Diskettensektor-Dokumentation**. Sie dürfte Frage B14 direkt beantworten. | WEB |
 

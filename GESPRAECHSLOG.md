@@ -687,3 +687,77 @@ es fehlt nur jeweils ein Eintrag.
 Das Regelwerk ist bis auf zwei Blöcke rekonstruiert: Es fehlen das
 Gegnerverhalten und die Gesprächsmechanik mit den sieben Tonfällen. Danach
 liegt das Spiel vollständig als Spezifikation vor.
+
+---
+
+## Sitzung 7 — 2026-11-16
+
+### Auftrag
+
+**TS:** „mache mit gegnerverhalten weiter".
+
+### Die Welt wird gefährlicher, je besser man wird
+
+Der auffälligste Befund steckt in einer unscheinbaren Tabelle von 16 Werten.
+Jede Gegnerart hat eine Erscheinungsschwelle, und von dieser Schwelle wird die
+**Charakterstufe abgezogen**. Mit jeder Stufe steigt also die Begegnungsrate,
+und zwar am stärksten bei den seltenen Gegnern: Tatsu erscheint auf Stufe 0 mit
+2 %, auf Stufe 9 mit 6 % — dreimal so oft.
+
+Das ist die mechanische Entsprechung zu dem Satz im Handbuch, ein höherer Stand
+mache das Spiel schwieriger. Aufstieg bringt in Nippon keine Erleichterung. Man
+wird stärker, aber die Welt zieht nach. Das finde ich bemerkenswert
+unsentimental für ein Spiel von 1986.
+
+Die Schwellen selbst sind hübsch sortiert: Fledermäuse, Spinnen, Mönche, Bauern
+und Händler erscheinen **immer**, der Drache mit 2 %. Die Welt ist also dicht
+bevölkert, aber überwiegend harmlos.
+
+### Man macht sich seine Feinde selbst
+
+Nur **ein Viertel** der Gegner erscheint von vornherein feindselig, in Städten
+sogar niemand. Feindselig wird jemand vor allem dadurch, dass der Spieler das
+Symbol „Angreifen" wählt — das setzt das Feindseligkeitsbit bei **allen**
+Umstehenden gleichzeitig.
+
+Dazu passt der Spruch *Mukeru*: Er kippt dieses Bit bei allen Gegnern. Wer ihn
+im falschen Moment wirkt, macht aus friedlichen Bauern und Mönchen eine
+feindselige Menge. Ob das Absicht war oder ein netter Nebeneffekt, weiß ich
+nicht — es ist jedenfalls konsequent.
+
+### Eine alte Frage ist gelöst
+
+In `SECHRCHK` fiel mir ein `AND #64` auf eine Kartenbyte auf. Das war der
+Schlüssel zu Frage B16, die seit Sitzung 1 offen war: Was bedeuten die oberen
+zwei Bits jedes Kartenfeldes?
+
+Ich habe alle 163.840 Felder ausgezählt und nach Geländeart aufgeschlüsselt. Das
+Ergebnis ist eindeutig:
+
+- **Bit 6 = unpassierbar.** Gesetzt bei Wasser (99 %), Bergen (99 %),
+  Winterbergen (99 %) und Fuji (100 %), bei Land, Hügeln, Sumpf, Wald und Pässen
+  dagegen nie.
+- **Bit 7 = verdeckendes Gelände.** Gesetzt bei Bergen und Wald zu 99 bis 100 %,
+  sonst nie. Es markiert genau die *hohen* Dinge.
+
+Der zweite Befund hat dann noch etwas anderes erklärt. `SPRSHADE` sorgt dafür,
+dass Figuren hinter solchen Feldern verschwinden — und prüft als Allererstes
+`INFRAFLG`. **Infravision schaltet das vollständig ab.** Für 4.000 Gold beim
+Sensei bekommt man also nicht Nachtsicht, sondern Durchsicht: Alle Gegner werden
+sichtbar, auch hinter Wald und Bergen. Damit ist auch Symbol 13 endgültig
+geklärt.
+
+Ein Detail, das mich gefreut hat: Burgen tragen Bit 6 nur in der oberen Hälfte.
+Die untere ist betretbar — das ist der Eingang.
+
+### Verstecken wirkt absolut
+
+Ist `HIDEFLG` gesetzt, überspringt der Code die Angriffsprüfung vollständig. Ein
+versteckter Spieler wird **nicht angegriffen**, unabhängig davon, wie feindselig
+die Umgebung ist. Keine Wahrscheinlichkeit, keine Abstufung. Zusammen mit der
+Infravision sind das zwei echte taktische Werkzeuge und keine Spielereien.
+
+### Stand
+
+Es fehlt nur noch ein Block: die Gesprächsmechanik mit den sieben Tonfällen.
+Danach liegt das Regelwerk des Spiels vollständig als Spezifikation vor.

@@ -1,0 +1,213 @@
+# Gegnerverhalten und Begegnungen
+
+Rekonstruiert aus `SourceA/NIPPON.asm` (`ENEMY`, `SETENEMY`, `GETETYP`, `SETEPOS`,
+`SECHRCHK`, `MESETJOB`).
+Ergänzt [Kampfsystem.md](Kampfsystem.md), das die Gegnerwerte enthält.
+
+Stand: Sitzung 7, 2026-11-16
+
+---
+
+## 1. Wie Gegner entstehen ✅
+
+Das Spiel führt **drei Gegnerplätze** (Sprites 1–3) plus einen Platz für Waffen
+und Geschosse. Reihum wird je Durchlauf ein Platz geprüft; ist er frei, kann dort
+ein Gegner erscheinen.
+
+```
+Kein Erscheinen, solange  ATTACKFLG  (ein Kampf läuft)
+Kein Erscheinen, solange  CHARMFLG   (Saimuji wirkt)
+```
+
+Zwischen zwei Versuchen liegt eine zufällige Pause (`SMSTPCTR`, `SMBITCTR`).
+
+### Die Begegnungswahrscheinlichkeit ✅
+
+Auf der Weltkarte wird zunächst eine Gegnerart ausgewürfelt (`Zufall & 31`).
+Ob sie wirklich erscheint, entscheidet eine Schwellentabelle, indiziert mit
+`Art & 15` — die Arten 0–15 und 16–31 teilen sich also ihre Häufigkeit:
+
+```
+Erscheinen, wenn   (Schwelle − LEVEL) < Zufallszahl
+Schwelle 0         →  erscheint immer
+```
+
+| Arten | Gegner | Schwelle | Chance (Stufe 0) |
+|---|---|---|---|
+| 0 / 16 | Fledermaus / Vampir | 0 | **immer** |
+| 1 / 17 | Spinne / Weiße Spinne | 0 | **immer** |
+| 14 / 30 | Priester / Mönch | 0 | **immer** |
+| 15 / 31 | Händler / Bauer | 0 | **immer** |
+| 4 / 20 | Kopf | 100 | 61 % |
+| 5 / 21 | Uba / Shikome | 100 | 61 % |
+| 13 / 29 | Ninja / Mörder | 100 | 61 % |
+| 12 / 28 | Bushi / Pilger | 128 | 50 % |
+| 3 / 19 | Viper / Schlange | 160 | 37 % |
+| 2 / 18 | Oger / Riese | 200 | 22 % |
+| 6 / 22 | Behemoth | 220 | 14 % |
+| 7 / 23 | Magman / Fliegende Augen | 230 | 10 % |
+| 8 / 24 | Tengu / Harpie | 240 | 6 % |
+| 9 / 25 | Wani / Seeschlange | 245 | 4 % |
+| 10 / 26 | *(unbenannt)* / Wolke | 245 | 4 % |
+| 11 / 27 | **Dargon / Tatsu** | 250 | **2 %** |
+
+Harmlose Wesen — Fledermäuse, Spinnen, Mönche, Bauern, Händler — erscheinen
+immer. Die gefährlichen sind selten, der Drache am seltensten.
+
+**Die Charakterstufe senkt die Schwelle.** Mit jeder Stufe steigt also die
+Begegnungsrate, und zwar am deutlichsten bei den seltenen Gegnern: Tatsu
+erscheint auf Stufe 0 mit 2 %, auf Stufe 9 mit 6 % — dreimal so oft.
+
+Das ist die mechanische Entsprechung zur Aussage des Handbuchs, ein höherer Stand
+mache das Spiel schwieriger. Aufstieg bringt hier keine Erleichterung, sondern
+eine gefährlichere Welt.
+
+### Nachtgegner ✅
+
+Ist in `ECOL` der Gegnerart **Bit 6** gesetzt, erscheint sie **nur bei
+Dunkelheit** (22:00 bis 04:00). Bei Tag wird der Versuch verworfen.
+
+### Gegner in Städten ✅
+
+In Städten entscheidet ein Stadtkennwert (`FIXENEMY`, Bits 5–6) über die
+Auswahl:
+
+| Kennwert | Erlaubte Arten |
+|---|---|
+| 0 | nur Arten mit gesetztem Bit 3 (8–15, 24–31) |
+| 32 | nur Arten mit gelöschtem Bit 3 (0–7, 16–23) |
+| 64 | alle Arten |
+| 96 | keine — die Stadt bleibt friedlich |
+
+Jede Stadt bestimmt damit selbst, womit man dort rechnen muss.
+
+---
+
+## 2. Wo Gegner stehen dürfen ✅
+
+Vor dem Platzieren prüft `SECHRCHK` das Zielfeld:
+
+| Prüfung | Wirkung |
+|---|---|
+| Kachel ≥ 62 (Void, Schatten) | nie |
+| `MOMMART` Bit 6 gesetzt | Gegner ist **an eine einzige Geländeart gebunden** (`MOMMART & 63`) |
+| Feuer (Kacheln 18–25) | nie |
+| **Bit 6 des Kartenbytes** | unpassierbares Gelände |
+| `MOMCOL` Bit 7 gesetzt | **fliegend** — Gelände ist gleichgültig |
+
+Deshalb bleiben Seeschlangen im Wasser und Harpien kommen überallhin.
+
+---
+
+## 3. Gelöst: die oberen Bits der Kartenbytes ✅
+
+Die seit Sitzung 1 offene Frage B16 lässt sich jetzt beantworten. `SECHRCHK`
+prüft `AND #64`, und die Auszählung aller 163.840 Kartenfelder bestätigt die
+Bedeutung eindeutig:
+
+| Kachel | Anzahl | Bit 6 | Bit 7 |
+|---|---|---|---|
+| Wasser | 90.237 | **99 %** | 0 % |
+| Berge | 14.505 | **99 %** | **99 %** |
+| Winterberge | 1.556 | **99 %** | **100 %** |
+| Fuji (4 Teile) | 24 | **100 %** | 0 % |
+| Wasserkanten | 4.355 | **100 %** | 0 % |
+| Wald (alle Teile) | 5.824 | 0–5 % | **100 %** |
+| Land, Hügel, Sumpf, Palme | 27.000 | 0 % | 0 % |
+| Feuer, Pässe, Brücken, Städte | 10.000 | 0 % | 0 % |
+
+```
+Bit 6 = unpassierbar        (Wasser, Berge, Fuji)
+Bit 7 = verdeckendes Gelände (Berge, Winterberge, Wald)
+```
+
+Bit 7 markiert genau die **hohen** Geländearten. Sie verbergen, was hinter ihnen
+liegt: `SPRSHADE` setzt für solche Felder die Sprite-Priorität so, dass Figuren
+dahinter verschwinden.
+
+**Und damit erklärt sich die Infravision** (Symbol 13): `SPRSHADE` prüft als
+Allererstes `INFRAFLG` und setzt bei gesetztem Flag die Priorität komplett auf
+null. Mit Infravision sind **alle Gegner sichtbar, auch hinter Wald und
+Bergen**. Für 4.000 Gold beim Sensei bekommt man also nicht Nachtsicht, sondern
+Durchsicht.
+
+Hübsches Detail am Rande: Burgen tragen Bit 6 nur in der oberen Hälfte. Die
+untere Hälfte ist betretbar — das ist der Eingang.
+
+---
+
+## 4. Wie Gegner sich verhalten ✅
+
+Jeder Gegner hat einen **Auftrag** (`SMJOBPTR`) und einen Schrittzähler.
+
+```
+Schrittzähler = (Zufall & 15) + 1
+```
+
+Läuft er ab, wird ein neuer Auftrag gewählt. Ein Gegner überlegt also alle 1 bis
+16 Schritte neu.
+
+### Friedlich oder feindselig ✅
+
+Entscheidend ist **Bit 6 der Gegnerart** (`SMTYP`):
+
+| Bit 6 | Verhalten |
+|---|---|
+| nicht gesetzt | wandert ziellos umher, Richtung per Zufall aus 5 Aufträgen |
+| gesetzt | sucht den Spieler und greift an |
+
+Wie ein Gegner feindselig wird:
+
+- **Beim Erscheinen auf der Weltkarte:** Arten mit `ECOL` Bit 5 sind *immer*
+  feindselig, alle übrigen mit **25 % Wahrscheinlichkeit**.
+- **In Städten** erscheint zunächst niemand feindselig.
+- **Durch den Spieler:** Das Symbol „Angreifen" setzt das Bit bei allen Gegnern
+  auf dem Bildschirm — man macht sich selbst Feinde.
+- **Durch Magie:** *Mukeru* kippt das Bit bei allen Gegnern. Feindselige werden
+  friedlich — und Friedliche feindselig.
+
+Ein Gegner, dessen `MOMMART` Bit 7 nicht gesetzt ist, bewegt sich überhaupt
+nicht. Das sind die ortsfesten Figuren.
+
+### Der Angriff ✅
+
+Ein feindseliger Gegner greift an, wenn er den Spieler nach höchstens vier
+Richtungsversuchen erreicht. Dann wechselt er auf den Angriffsauftrag.
+
+**Verstecken schützt davor vollständig:** Ist `HIDEFLG` gesetzt (Symbol 19),
+überspringt der Code die Angriffsprüfung. Ein versteckter Spieler wird nicht
+angegriffen, egal wie feindselig die Umgebung ist.
+
+### Darstellung
+
+Die Sprite-Form berechnet sich aus Art und Richtung:
+
+```
+Form = 64 + (Art & 15) × 8 + (Richtung & 3) × 2
+```
+
+16 Gestalten, je vier Richtungen, je zwei Animationsbilder.
+
+---
+
+## 5. Was das für die Neuimplementierung bedeutet
+
+Das Gegnerverhalten ist rekonstruiert, die Fragen A7, A8 und B16 sind
+beantwortet.
+
+Vier Punkte sind für das Spielgefühl entscheidend:
+
+1. **Die Welt wird mit der Stufe gefährlicher, nicht leichter.** Die
+   Begegnungsschwelle sinkt mit `LEVEL`. Wer das beim Nachbau weglässt, nimmt dem
+   Aufstieg seinen Preis.
+2. **Nur ein Viertel der Gegner ist von vornherein feindselig.** Die Welt ist
+   bevölkert, nicht bedrohlich. Wer angreift, erzeugt die Bedrohung selbst —
+   „Angreifen" macht *alle* Umstehenden feindselig.
+3. **Verstecken und Infravision sind echte taktische Werkzeuge**, keine
+   Spielereien: das eine verhindert Angriffe vollständig, das andere macht
+   verborgene Gegner sichtbar.
+4. **Die Geländebindung** (Seeschlangen im Wasser, fliegende Wesen überall) gibt
+   der Welt ihre Glaubwürdigkeit und sollte erhalten bleiben.
+
+Offen bleibt die genaue Arbeitsweise von `SETATTACK` und `COMPMOVE` (erzwungene
+Bewegung, vermutlich Strömung oder Sog) — Frage A35.
