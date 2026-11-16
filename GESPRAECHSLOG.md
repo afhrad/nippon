@@ -967,3 +967,75 @@ die technischen Entscheidungen sind getroffen.
 
 Als Nächstes beginnt die Umsetzung: Projektgerüst, Datenaufbereitung, und dann
 die erste Fassung, in der man durch Nippon laufen kann.
+
+---
+
+## Sitzung 10 — 2026-11-16
+
+### Auftrag
+
+**TS:** „ja" — mit der Umsetzung beginnen.
+
+### Das Gerüst
+
+Angelegt ist ein eigenständiges Projekt unter `Spiel/`: TypeScript, Vite, kein
+Framework. Dazu ein Exportwerkzeug, das die Originaldaten in browsertaugliche
+Formate überführt — Weltkarte als rohe Bytes, Kacheln und Sprites als PNG,
+Kennzahlen als JSON. Die erzeugten Dateien sind mit eingecheckt, damit der Bau
+nicht von den Disketten abhängt.
+
+Die erste Fassung zeigt die Weltkarte in einem Fenster von 20 × 8 Feldern, die
+Spielfigur in der Mitte, darunter Charakterwerte, Spielzeit und die Leiste mit
+allen zwanzig Befehlssymbolen. Bewegung mit Pfeiltasten oder WASD,
+Hindernisprüfung über das Sperrbit der Karte.
+
+### Ein Fehler, den ich erst im Bild gesehen habe
+
+Die erste Fassung zeigte die Figur mitten im Ozean auf einem ein Feld breiten
+Landstreifen. Der Grund war ein Fehler von mir, der bis in Sitzung 1
+zurückreicht.
+
+`SHOWMAP.C` zeichnet die Weltkarte um 90° gedreht, und ich hatte das für die
+Ausrichtung der Welt gehalten. Tatsächlich ist es eine Eigenart jenes Programms:
+Ein Bildschirm mit 640 × 480 Punkten kann keine 512 Zeilen darstellen, also hat
+Rüdiger das Bild gekippt, damit es passt.
+
+**Die Welt ist in Wirklichkeit hochformatig: 320 Felder breit, 512 hoch.** Das
+passt auch unmittelbar zur Spielerposition, die das Original in `PLRPOSX`
+(0–319) und `PLRPOSY` (0–511) führt — darauf hätte ich früher kommen können.
+
+Ich habe den Export korrigiert und die Stelle in `Datenformate.md`
+richtiggestellt, mitsamt einer Warnung, damit niemand später erneut darauf
+hereinfällt. Danach zeigte das Bild eine glaubwürdige Landschaft mit Wiesen,
+Sumpf, einem Fluss mit zwei Brücken, Bergen im Westen und Wald im Osten — und
+die Figur stand an Land.
+
+Bemerkenswert fand ich, dass der Fehler neun Sitzungen lang unentdeckt blieb.
+Er hatte keine Auswirkung, solange ich nur analysierte; erst das laufende Bild
+hat ihn sichtbar gemacht. Das spricht für die Entscheidung E-010, früh etwas
+Spielbares zu bauen.
+
+### Prüfen statt hoffen
+
+Einen Versuch, die Bewegung über einen ferngesteuerten Browser zu prüfen, habe
+ich abgebrochen — unter virtueller Zeit feuern Zeitgeber und Bildschleife nicht
+zuverlässig, und ich wollte kein Ergebnis, dem ich nicht trauen kann.
+
+Stattdessen habe ich die Bewegungslogik aus der Bildschleife herausgelöst und
+acht Tests dagegen geschrieben, die mit der **echten Weltkarte** laufen: Maße,
+Startplatz, Schritt, Sperrbit bei Wasser und Bergen, Verhalten am Kartenrand und
+der Kalender. Alle acht laufen durch.
+
+Das ist ohnehin der bessere Aufbau: Die Regeln liegen jetzt in einer Schicht, die
+unabhängig von der Darstellung prüfbar ist. Für Kampf, Magie und Handel werde ich
+das genauso halten.
+
+### Stand
+
+Das Spiel lässt sich starten, man kann durch Nippon laufen, und die
+Hindernisprüfung stimmt mit dem Original überein. Die Startwerte sind die echten
+aus `chardat.beginner`: 20 Jahre alt, 300 Gold, bloße Hände, 14 Uhr am 4. Tag des
+10. Monats im Jahr 682.
+
+Als Nächstes stünden die Städte an — Betreten über die Stadtkacheln, Stadtkarte,
+Personen und Gespräche. Dafür sind alle Daten bereits erschlossen.

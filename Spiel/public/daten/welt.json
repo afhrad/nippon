@@ -1,0 +1,302 @@
+{
+ "breite": 320,
+ "hoehe": 512,
+ "kachelPunkte": 16,
+ "kacheln": [
+  {
+   "nr": 0,
+   "name": "Wasser"
+  },
+  {
+   "nr": 1,
+   "name": "Berge"
+  },
+  {
+   "nr": 2,
+   "name": "Land"
+  },
+  {
+   "nr": 3,
+   "name": "Hügel"
+  },
+  {
+   "nr": 4,
+   "name": "Winterland"
+  },
+  {
+   "nr": 5,
+   "name": "Winterberge"
+  },
+  {
+   "nr": 6,
+   "name": "Sumpf"
+  },
+  {
+   "nr": 7,
+   "name": "Baum"
+  },
+  {
+   "nr": 8,
+   "name": "Palme"
+  },
+  {
+   "nr": 9,
+   "name": "Brücke w"
+  },
+  {
+   "nr": 10,
+   "name": "Brücke s"
+  },
+  {
+   "nr": 11,
+   "name": "Fuji lo"
+  },
+  {
+   "nr": 12,
+   "name": "Fuji ro"
+  },
+  {
+   "nr": 13,
+   "name": "Fuji lu"
+  },
+  {
+   "nr": 14,
+   "name": "Fuji ru"
+  },
+  {
+   "nr": 15,
+   "name": "Wasser u"
+  },
+  {
+   "nr": 16,
+   "name": "Wasser l"
+  },
+  {
+   "nr": 17,
+   "name": "Wasser r"
+  },
+  {
+   "nr": 18,
+   "name": "Feuer"
+  },
+  {
+   "nr": 19,
+   "name": "Feuer o"
+  },
+  {
+   "nr": 20,
+   "name": "Feuer u"
+  },
+  {
+   "nr": 21,
+   "name": "Feuer l"
+  },
+  {
+   "nr": 22,
+   "name": "Feuer r"
+  },
+  {
+   "nr": 23,
+   "name": "Feuer lo"
+  },
+  {
+   "nr": 24,
+   "name": "Feuer ro"
+  },
+  {
+   "nr": 25,
+   "name": "Feuer lu"
+  },
+  {
+   "nr": 26,
+   "name": "Feuer ru"
+  },
+  {
+   "nr": 27,
+   "name": "Wald u"
+  },
+  {
+   "nr": 28,
+   "name": "Wald lo"
+  },
+  {
+   "nr": 29,
+   "name": "Wald ro"
+  },
+  {
+   "nr": 30,
+   "name": "Wald lu"
+  },
+  {
+   "nr": 31,
+   "name": "Wald ru"
+  },
+  {
+   "nr": 32,
+   "name": "Wald o"
+  },
+  {
+   "nr": 33,
+   "name": "Wald li"
+  },
+  {
+   "nr": 34,
+   "name": "Wald re"
+  },
+  {
+   "nr": 35,
+   "name": "Wald"
+  },
+  {
+   "nr": 36,
+   "name": "Palme b"
+  },
+  {
+   "nr": 37,
+   "name": "Pass s"
+  },
+  {
+   "nr": 38,
+   "name": "Pass w"
+  },
+  {
+   "nr": 39,
+   "name": "Pass ro"
+  },
+  {
+   "nr": 40,
+   "name": "Pass lo"
+  },
+  {
+   "nr": 41,
+   "name": "Pass lu"
+  },
+  {
+   "nr": 42,
+   "name": "Pass ru"
+  },
+  {
+   "nr": 43,
+   "name": "Schiff"
+  },
+  {
+   "nr": 44,
+   "name": "Schädel"
+  },
+  {
+   "nr": 45,
+   "name": "Burg lo"
+  },
+  {
+   "nr": 46,
+   "name": "Burg ro"
+  },
+  {
+   "nr": 47,
+   "name": "Burg lu"
+  },
+  {
+   "nr": 48,
+   "name": "Burg ru"
+  },
+  {
+   "nr": 49,
+   "name": "Fuji"
+  },
+  {
+   "nr": 50,
+   "name": "Fuji"
+  },
+  {
+   "nr": 51,
+   "name": "Castle l"
+  },
+  {
+   "nr": 52,
+   "name": "Castle r"
+  },
+  {
+   "nr": 53,
+   "name": "Schrein"
+  },
+  {
+   "nr": 54,
+   "name": "Tempel"
+  },
+  {
+   "nr": 55,
+   "name": "Höhle"
+  },
+  {
+   "nr": 56,
+   "name": "Einsiedelei"
+  },
+  {
+   "nr": 57,
+   "name": "Stadt l"
+  },
+  {
+   "nr": 58,
+   "name": "Stadt r"
+  },
+  {
+   "nr": 59,
+   "name": "Dorf"
+  },
+  {
+   "nr": 60,
+   "name": "Zeittor l"
+  },
+  {
+   "nr": 61,
+   "name": "Zeittor r"
+  },
+  {
+   "nr": 62,
+   "name": "Void"
+  },
+  {
+   "nr": 63,
+   "name": "Schatten"
+  }
+ ],
+ "bitUnpassierbar": 64,
+ "bitVerdeckend": 128,
+ "symbole": [
+  "Angreifen",
+  "Gehen",
+  "Sprechen",
+  "Ausrüstung",
+  "Status",
+  "Meditieren",
+  "Programm",
+  "Spruch wählen",
+  "Zaubern",
+  "Schwimmen",
+  "Teleport",
+  "Essen",
+  "Infravision",
+  "Gold sammeln",
+  "Zeit",
+  "Benutzen",
+  "Suchen",
+  "Schlafen",
+  "Verstecken",
+  "Öffnen"
+ ],
+ "start": {
+  "spalte": 121,
+  "zeile": 135,
+  "str": 8,
+  "bew": 5,
+  "ges": 9,
+  "tre": 8,
+  "wit": 0,
+  "gold": 300,
+  "alter": 20,
+  "stunde": 14,
+  "tag": 4,
+  "monat": 10,
+  "jahr": 682
+ }
+}

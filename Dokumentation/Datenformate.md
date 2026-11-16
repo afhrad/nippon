@@ -12,18 +12,25 @@ Frage weniger in [Offene-Fragen.md](Offene-Fragen.md).
 
 | Eigenschaft | Wert |
 |---|---|
-| Größe | **320 × 512 Felder** = 163.840 Felder |
+| Größe | **320 Felder breit, 512 hoch** = 163.840 Felder |
 | Speicherung | ein Byte je Feld, zeilenweise zu 320 Bytes |
 | Kachelnummer | **untere 6 Bit** (`Byte & 63`), also 64 Kacheln |
 | Bit 6 | **unpassierbares Gelände** (Wasser, Berge, Fuji) |
 | Bit 7 | **verdeckendes Gelände** (Berge, Wald) — Figuren dahinter sind unsichtbar |
 | Aufteilung | Datei 1 = Zeilen 0–127, Datei 2 = 128–255, usw. |
 
-**Ausrichtung:** Die Datei ist gegenüber der Bildschirmdarstellung gedreht. Das
-Vorschauprogramm `SHOWMAP.C` zeichnet `Bild-X = 511 − Zeile`, `Bild-Y = Spalte`.
-Die Welt ist also im Querformat 512 breit und 320 hoch.
+**Ausrichtung:** Die Welt ist **hochformatig**: 320 Felder breit, 512 hoch. Der
+Index eines Feldes ist `Zeile × 320 + Spalte`. Das entspricht unmittelbar der
+Spielerposition, die das Original in `PLRPOSX` (Spalte, Wertebereich 0–319) und
+`PLRPOSY` (Zeile, 0–511) führt — jeweils in halben Feldern.
 
-Probe: ![Weltkarte](Bilder/weltkarte.png)
+⚠️ **Nicht verwechseln:** Das Vorschauprogramm `SHOWMAP.C` zeichnet um 90° gedreht
+(`Bild-X = 511 − Zeile`, `Bild-Y = Spalte`). Das ist eine Eigenart jenes
+Programms — ein Bildschirm mit 640 × 480 Punkten kann 512 Zeilen nicht
+darstellen —, **nicht** die Ausrichtung des Spiels. Beim ersten Nachzeichnen in
+Sitzung 1 bin ich darauf hereingefallen; korrigiert in Sitzung 10.
+
+Probe (hier in der gedrehten Ansicht von `SHOWMAP.C`): ![Weltkarte](Bilder/weltkarte.png)
 
 **Belegt durch:** `Referenzen/Maps/SHOWMAP/SHOWMAP.C` (`#define COLUMNS 320`,
 `#define LINES 512`) und durch Nachzeichnen — es ergibt sich ein zusammenhängender

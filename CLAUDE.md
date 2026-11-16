@@ -65,7 +65,27 @@ Referenzen/
 Werkzeuge/               Python-Werkzeuge zur Analyse der Originaldaten
 Dokumentation/           Projektdokumentation (siehe oben)
   Bilder/                Erzeugte Abbildungen zur Dokumentation
+  Texte/                 Herausgelöste Spieltexte und Stadtdialoge
+Spiel/                   Die Neuimplementierung (TypeScript, Vite)
+  src/                   Quelltext
+  test/                  Tests gegen die Originaldaten
+  public/daten/          Aus den Originaldaten erzeugte Spieldaten
 ```
+
+## Das Spiel bauen und starten
+
+```bash
+cd Spiel
+npm install
+npm run daten      # Originaldaten nach public/daten/ überführen
+npm start          # Entwicklungsserver
+npx tsx --test test/*.test.ts   # Tests
+npm run bauen      # Produktionsfassung nach dist/
+```
+
+Die Dateien unter `Spiel/public/daten/` werden aus `Referenzen/` erzeugt und sind
+mit eingecheckt, damit der Bau nicht von den Disketten abhängt. Nach Änderungen an
+`Werkzeuge/export.py` neu erzeugen.
 
 Alles unterhalb von `Referenzen/` ist **Lesematerial und wird nicht verändert**
 ([E-006](Dokumentation/Entscheidungen.md)). Ausnahme: neu extrahierte Dateien
