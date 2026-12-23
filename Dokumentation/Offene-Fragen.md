@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 18, 2026-11-16
+Stand: Sitzung 19, 2026-12-23
 
 ---
 
@@ -55,6 +55,12 @@ B16 (die oberen Bits der Kartenbytes: Bit 6 unpassierbar, Bit 7 verdeckend)
 **In Sitzung 18 beantwortet:** B20 (die Farbdaten der Zeichensätze liegen roh ab
 Spur 35, Sektor 6) → [Datenformate.md](Datenformate.md).
 
+**In Sitzung 19 beantwortet:** Das **Handbuch** liegt wortgetreu vor
+(`Referenzen/Handbuch/`); damit ist die Bedienung aus erster Quelle belegt
+→ [Bedienung.md](Bedienung.md). Dabei neu gefunden: das versteckte
+Entwicklermenü → [Originalanalyse.md](Originalanalyse.md) Abschnitt 5a, und der
+Kraftverbrauch durch Gelände → [Zustaende.md](Zustaende.md) Abschnitt 5a.
+
 | # | Frage | Quelle |
 |---|---|---|
 | A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
@@ -73,6 +79,8 @@ Spur 35, Sektor 6) → [Datenformate.md](Datenformate.md).
 | A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
 | A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
 | A35 | Wie arbeiten `SETATTACK` und `COMPMOVE`? Letzteres erzwingt Bewegung — Strömung, Sog oder etwas anderes? | QT |
+| A36 | **Wie wirkt das Gelände auf den Charakter?** `ZSKOLDAT` ordnet jeder Kachel eine Wirkungsklasse 0–7 zu, `PLPOSDAT` führt nach `PLKOL0`–`PLKOL6`. Nur `PLKOL0` ist entschlüsselt (−2 STR, −2 GES, −1 TRE zu Fuß). Welche Kachel trägt welche Klasse, und was tun `PLKOL1` bis `PLKOL6`? | QT `PLPOSCMP`, `ZSKOLDAT` |
+| A37 | **Wie ist der Kampfplatz umgesetzt?** Laut Handbuch löst sich die Figur aus der Bildmitte und läuft frei über eine Fläche von der Größe des Aktionsbereichs; das Bild scrollt nicht mehr. Im Quelltext noch nicht nachgeschlagen — für die Umsetzung des Kampfes nötig. | QT `ATTACKFLG`, `SCROLLFL` |
 | A34 | **Mutmaßlicher Fehler in `SHOP14`:** Der Code prüft `CPX #STR` (Wert 1 = Index von DEX), wo Index 0 (STR) gemeint scheint. Ein Stärke-Rätsel während „kräftigen" könnte dadurch verloren gehen. Absicht oder Fehler? | TS, QT |
 
 ## B — Datenformate
@@ -148,8 +156,8 @@ Vorschlag für die kommenden Sitzungen, in dieser Reihenfolge:
 
 **Von Thorsten erbeten:**
 
-- **Das Handbuch als Datei.** Es liegt nur auf der Webseite, nicht in
-  `Referenzen/`, und ist die beste Einzelquelle zum Spiel.
+- ~~**Das Handbuch als Datei.**~~ ✅ Erledigt in Sitzung 19: von der Webseite
+  geholt und wortgetreu abgelegt in `Referenzen/Handbuch/Handbuch-1988.md`.
 - **Die Diskettensektor-Dokumentation** aus der Galerie der Webseite. Sie dürfte
   Frage B14 beantworten.
 - Die mit `TS` gekennzeichneten Fragen — am besten nach und nach, wenn sie im

@@ -4,13 +4,14 @@ Grundlage für die Modernisierung der Steuerung
 ([Projektziele.md](Projektziele.md)). Hier steht, **wie das Spiel 1988 bedient
 wurde** — nicht, wie die Neufassung es tun soll.
 
-**Quelle:** Handbuch auf <http://nippon-museum.de/story/handbuch>, ergänzt um die
-Symboldateien in `Referenzen/sprites/`.
+**Quelle:** Das Handbuch liegt seit Sitzung 19 wortgetreu vor in
+[`Referenzen/Handbuch/Handbuch-1988.md`](../Referenzen/Handbuch/Handbuch-1988.md),
+ergänzt um die Symboldateien in `Referenzen/sprites/`. ✅
 
-⚠️ **Einschränkung:** Das Handbuch wurde bisher nur sinngemäß erfasst, nicht
-wortgetreu. Zahlenangaben sind zuverlässig, Formulierungen nicht. Vor der
-Umsetzung einzelner Regeln ist der Abgleich mit dem Assembler-Quelltext nötig
-([E-002](Entscheidungen.md)).
+Die frühere Einschränkung — das Handbuch sei nur sinngemäß erfasst — ist damit
+aufgehoben. Der Abgleich mit dem Assembler bleibt trotzdem die letzte Instanz
+([E-002](Entscheidungen.md)): Das Handbuch beschreibt die **Absicht**, der
+Quelltext das **Verhalten**. Wo sie auseinandergehen, gilt der Quelltext.
 
 ---
 
@@ -75,10 +76,22 @@ Vollständige Liste aus `Referenzen/sprites/`. Das Handbuch beschreibt 13 davon.
 | 20 | **Öffnen** | Schlüssel | nur in Städten, mit Schlüssel | ✅ |
 
 **Die sieben nicht beschriebenen Symbole** (8–11, 13, 15, 19) betreffen durchweg
-Magie und Fortbewegung: Spruch lernen, Zaubern, Schwimmen, Teleport, Infravision,
-Zeit, Verstecken. Zu klären aus dem Quelltext (Frage D6). Zu „Zeit" und „Teleport"
-gibt es Entsprechungen: der Spruch *Yukuri* beeinflusst die Zeit, und
-`teleporter.xml` listet 13 Teleporter.
+Magie und Fortbewegung: Spruch wählen, Zaubern, Schwimmen, Teleport, Infravision,
+Zeit, Verstecken. Aus dem Quelltext geklärt → [Magiesystem.md](Magiesystem.md)
+Abschnitt 4, **Frage D6 ist beantwortet**. ✅
+
+**Unabhängige Bestätigung der Nummerierung:** Die Bilddateien, die das Handbuch
+einbindet, tragen ihre Symbolnummer im Namen — `01Angreifen`, `02Gehen`,
+`03Sprechen`, `04Ausruestung`, `05Status`, `06Meditieren`, `07Programm`,
+`12Essen`, `14Gold`, `16Benutzen`, `17Suchen`, `18Schlafen`, `20Oeffnen`. Die
+Lücken dieser Reihe sind **genau** 8, 9, 10, 11, 13, 15 und 19. Die oben aus
+`Referenzen/sprites/` und dem Quelltext erschlossene Zuordnung ist damit aus
+zweiter Quelle belegt. ✅
+
+Das Handbuch sagt dazu selbst: „Insgesamt können Sie nach dem ersten Spielstart
+über 13 Icons verfügen." Die übrigen sieben erscheinen erst, wenn die Spielfigur
+die zugehörige Fähigkeit erlernt hat — ihre Bedeutung sollte der Spieler selbst
+herausfinden.
 
 ---
 
@@ -88,6 +101,31 @@ gibt es Entsprechungen: der Spruch *Yukuri* beeinflusst die Zeit, und
 
 Im Angriffsmodus führt der Feuerknopf einen Schlag mit der getragenen Waffe in
 Blickrichtung aus. **Gehen** bricht den Kampf ab.
+
+Das Handbuch beschreibt den Angriffsmodus genauer, als bisher erfasst war — und
+der Quelltext (`ICON1` in `ICONS.asm`) bestätigt jeden Punkt:
+
+- **Der Angriff gilt allen zugleich.** Er wirkt „wie ein Kriegsgeschrei": auch
+  bisher friedliche Gestalten nehmen den Kampf auf. Im Quelltext setzt `ICON1`
+  für jede vorhandene Gestalt `SMTYP ORA #64` — das Bit, das sie zum Angreifer
+  macht. ✅
+- **Höchstens drei Gegner gleichzeitig.** `ICON1` zählt die Sprite-Plätze 1 bis 3
+  durch (`CPX #4`). ✅
+- **Die Gegner werden im Textfeld aufgelistet** (`PRTYPIN` je Gestalt). Ist
+  niemand da, erscheint Text 19 und der Modus beginnt gar nicht erst. ✅
+- **Der Kampfplatz scrollt nicht.** Die Spielfigur löst sich aus der Bildmitte
+  und läuft frei über eine Fläche von der Größe des Aktionsbereichs. Hindernisse
+  gelten weiter, Feuer schadet weiter. 🟡 Im Quelltext noch nicht nachgeschlagen.
+- **Flucht in eine Stadt ist möglich**, wenn auf dem Kampfplatz eine liegt.
+- **Beim Abbruch über „Gehen"** werden Gold und Erfahrungspunkte abgerechnet
+  (`ICON2` ruft `GOLDZU` mit `PLRTRCTR`). ✅ **Verschonte Gegner verfolgen
+  weiter**, bis man sie abschüttelt oder einen neuen Kampf beginnt.
+- **Treffer zeigen sich durch Aufflackern** der getroffenen Figur — auf beiden
+  Seiten.
+
+Das erklärt zugleich, warum „Gehen" außerhalb eines Kampfes nichts tut: Laut
+Handbuch ist es dann „ohne Funktion" und dient nur dazu, den Symbolmodus wieder
+zu verlassen. Genau das war in Sitzung 17 der Grund für einen Fehler.
 
 ### Sprechen (nur Städte)
 

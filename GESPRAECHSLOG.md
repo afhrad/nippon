@@ -1602,3 +1602,96 @@ Ein Verweis auf eine Frage ist noch kein Eintrag der Frage. Wenn ich im Text
 Arbeitsgang dorthin — sonst verliert das Arbeitsverzeichnis genau das, wofür es
 da ist. Dasselbe gilt für die Gegenrichtung: Wer eine Frage streicht, hinterlässt
 die Zeile, die sagt wohin die Antwort gegangen ist.
+
+### Nachtrag: Das Handbuch
+
+**TS:** „Das handbuch findest Du unter https://nippon-museum.de/story/handbuch"
+
+Damit ist eine Bitte erfüllt, die seit Sitzung 1 offenstand.
+
+#### Ein Umweg beim Holen
+
+Ich hatte den Abruf zunächst an einen Unterauftrag gegeben. Der kam ohne den
+Wortlaut zurück: Die Vorsichtsregel gegen fremdes Urheberrecht erlaubte ihm nur
+Zitate bis 125 Zeichen. Hier greift sie ins Leere — die Rechte liegen bei den
+beiden Autoren, und TS hat mir die Quelle selbst genannt. Ich habe die Seite
+daraufhin direkt geholt und selbst nach Markdown überführt.
+
+Der Unterauftrag hatte außerdem gemeldet, der Text breche bei Abschnitt 5.3 ab,
+und den Rest nur zusammengefasst wiedergegeben. Das stimmte nicht: Die Seite
+enthält alle 13 Abschnitte vollständig. Die Lehre daraus ist allgemeiner — **was
+ein Unterauftrag berichtet, ist ein Bericht, kein Befund.** Zwei seiner drei
+Kernaussagen (kein Wortlaut möglich, Text unvollständig) hielten der eigenen
+Prüfung nicht stand.
+
+#### Abgelegt
+
+`Referenzen/Handbuch/Handbuch-1988.md` — der vollständige Wortlaut, daneben die
+HTML-Seite als Beleg. Der Text ist unverändert, samt seiner Scanfehler („GOLD
+SAMHELN"). Nur die Überschriftenstufen sind für Markdown angepasst und Abschnitt
+**1.4 Identifizierung** zur Überschrift erhoben — er steht auf der Seite nur als
+Fließtext, weil er im gedruckten Handbuch fehlte: Die Kopierschutzroutinen waren
+im ausgelieferten Spiel abgeschaltet.
+
+In `CLAUDE.md` steht jetzt eine dritte Quellenart. Das Handbuch ist von den
+Autoren, beschreibt aber die **Absicht** von 1988. Der Quelltext beschreibt das
+**Verhalten**. Wo beide auseinandergehen, gilt der Quelltext.
+
+#### Was das Handbuch bestätigt
+
+Erfreulich wenig Neues — die Rekonstruktion aus dem Assembler hielt stand. Zwei
+Bestätigungen sind trotzdem bemerkenswert:
+
+**Die Symbolnummern.** Die Bilddateien des Handbuchs tragen ihre Nummer im Namen:
+`01Angreifen` bis `20Oeffnen`, mit Lücken bei 8, 9, 10, 11, 13, 15 und 19. Das
+sind **genau** die sieben Symbole, die wir in Sitzung 3 aus dem Quelltext
+erschlossen hatten. Eine unabhängige zweite Quelle für eine Zuordnung, die bis
+eben nur auf einer stand.
+
+**Warum „Gehen" nichts tut.** Das Handbuch sagt es ausdrücklich: außerhalb eines
+Kampfes ist das Symbol „ohne Funktion" und dient nur dazu, den Symbolmodus zu
+verlassen. Genau daran war in Sitzung 17 das Betreten der Stadt gescheitert. Der
+Fehler war also nicht nur im Quelltext belegt, sondern stand seit 1988 gedruckt
+im Handbuch.
+
+#### Was es Neues brachte
+
+**Der Angriffsmodus** ist genauer beschrieben, als wir ihn hatten, und `ICON1`
+bestätigt jeden Punkt: Der Angriff gilt **allen Gestalten zugleich** („wie ein
+Kriegsgeschrei", im Code `SMTYP ORA #64`), es sind **höchstens drei** gleichzeitig
+(`CPX #4`), sie werden im Textfeld aufgelistet, und beim Abbruch über „Gehen"
+werden Gold und Erfahrung abgerechnet. Der **Kampfplatz scrollt nicht** — das ist
+für die Umsetzung des Kampfes wichtig und im Quelltext noch nicht nachgeschlagen
+(neue Frage A37).
+
+**Schaden durch das Gelände.** Das Handbuch nennt einen Mechanismus, den wir
+nirgends erfasst hatten: Manches Gelände kostet mit **jedem Schritt** Stärke.
+Im Quelltext gefunden: `PLPOSCMP` prüft alle zehn Durchläufe die Position,
+`ZSKOLDAT` gibt jeder Kachel eine Wirkungsklasse, `PLPOSDAT` führt in eine von
+sieben Routinen. `PLKOL0` ist der beschriebene Kraftverbrauch: **−2 Stärke,
+−2 Gesundheit, −1 Trefferpunkt**, nur zu Fuß. Der Abzug auf die Trefferpunkte
+setzt `HITIRQFLG` — also **flackert die Figur**, genau wie bei einem Treffer. Dass
+Geländeschaden und Gegnertreffer gleich aussehen, ist Absicht. Die übrigen
+sechs Klassen sind offen (neue Frage A36); `PLKOL1` sieht nach Ansteckung aus.
+
+**Ein verstecktes Entwicklermenü.** Der Fund der Sitzung. Im ausgelieferten Spiel
+steckt ein Cheat-Menü, erreichbar über die Symbolfolge **Essen → Gehen →
+Schlafen → Programm** (`CHTDAT DAT 11, 1, 17`). Das Menü von Symbol 7 zeigt dann
+neun statt drei Einträge:
+
+```
+SCHATTIERUNG AN/AUS · NEUE POSITION · MOMENTANE POSITION
+KOLLISION AN/AUS · FEINDE AN/AUS · POKE
+```
+
+Das ist das Werkzeug, mit dem 1986–88 geprüft wurde. Zwei davon haben wir
+unabhängig nachgebaut: den Schalter `?stadt=0` aus Sitzung 11 und
+`KAMPF_AKTIV = false` aus Sitzung 15. Die Autoren brauchten damals dasselbe.
+
+#### Was ich daraus mitnehme
+
+Das Handbuch hat die Analyse nicht umgeworfen, sondern an zwei Stellen bestätigt
+und an zwei Stellen ergänzt — und beide Ergänzungen fand ich erst, weil ich den
+Handbuchtext **gegen den Quelltext gelesen** habe statt nur abzuheften. Der
+Geländeschaden stand seit 38 Jahren in beiden Quellen; gefunden habe ich ihn
+erst, als eine Quelle mich in der anderen suchen ließ.

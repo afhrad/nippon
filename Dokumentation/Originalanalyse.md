@@ -237,7 +237,7 @@ erreichbar und enthält Material, das in `Referenzen/` **nicht** vorliegt:
 
 | Bereich | Inhalt | Lokal vorhanden? |
 |---|---|---|
-| `/story/handbuch` | **Das vollständige Handbuch** | ❌ **nein** |
+| `/story/handbuch` | **Das vollständige Handbuch** | ✅ seit Sitzung 19 in `Referenzen/Handbuch/` |
 | `/story/version1` … `/versionfinal` | Vier Fassungen der Geschichte | teilweise (`story.xml`) |
 | `/gallery` | Englische Bildschirmfotos, Demoversion, M&T-Anzeige, **Diskettensektor-Dokumentation**, Foto der Autoren von 1986/87 | ❌ nein |
 | `/mappings` | Weltkarte als Bild, 5120 × 8192 Pixel bei 16 × 16 Pixel je Feld | ❌ nein |
@@ -311,6 +311,52 @@ später entstanden. Wo sie dem C64-Quelltext widersprechen, gilt nach
 [E-002](Entscheidungen.md) der Quelltext. Zu prüfen ist insbesondere der
 Unterschied zwischen 39 Städten auf den C64-Disketten und 40 Einträgen in
 `towns.xml` und `town-summary.xml` (Frage B17).
+
+---
+
+## 5a. Das versteckte Entwicklermenü ✅
+
+Beim Abgleich des Handbuchs mit `ICONS.asm` (Sitzung 19) fiel ein **Cheat-Menü
+auf, das im ausgelieferten Spiel enthalten ist** und im Handbuch
+selbstverständlich fehlt.
+
+**Die Eingabe** ist eine Folge von Symbolwahlen. `CHEATTST` vergleicht jedes
+gewählte Symbol mit `CHTDAT`:
+
+```
+CHTDAT    DAT 11, 1, 17
+; ESSEN,LAUFEN,SCHLAFEN,PROGRAMM
+```
+
+Das sind die Symbolnummern **12 (Essen) → 2 (Gehen) → 18 (Schlafen)**, danach
+**7 (Programm)**. Jede andere Wahl setzt den Zähler `CHEATCTR` zurück. Symbol 7
+selbst ist von der Prüfung ausgenommen (`ICONJMP` überspringt `CHEATTST` bei
+Symbol 7), damit das Öffnen des Menüs die Folge nicht zerstört.
+
+**Die Wirkung:** `ICON7` zeigt sein Menü sonst mit drei Einträgen; steht
+`CHEATCTR` auf 3, sind es **neun**. Die sechs zusätzlichen stehen in `ICON7TXT`
+(`TEXTE.asm`) und führen über `CHEATDAT` nach `CHEAT0` bis `CHEAT5`:
+
+| Eintrag | Marke | Wirkung |
+|---|---|---|
+| SCHATTIERUNG AN/AUS | `CHEAT0` | Kippt `SHADEFL` und zeichnet neu — schaltet den Sichtbereich ab |
+| NEUE POSITION | `CHEAT1` | Versetzt die Figur: wahlweise an eine Stadt (Nummer 0–39 über `CPOSRAM`) oder an freie Koordinaten |
+| MOMENTANE POSITION | `CHEAT2` | Zeigt `PLRPOSX` und `PLRPOSY` als Zahl an |
+| KOLLISION AN/AUS | `CHEAT3` | Kippt `PLKOLLFL` — Gelände hält die Figur nicht mehr auf |
+| FEINDE AN/AUS | `CHEAT4` | Kippt `ENEMYFLG`, ruft zum Abschalten `ESTOP` |
+| POKE | `CHEAT5` | Fragt Adresse und Wert ab und schreibt direkt in den Speicher |
+
+**Warum das zählt:**
+
+1. Es ist das **Werkzeug, mit dem die Autoren 1986–88 selbst geprüft haben**, und
+   damit ein Hinweis darauf, was beim Prüfen gebraucht wurde: Position setzen,
+   Position ablesen, Kollision aus, Gegner aus, Sichtbereich aus.
+2. Zwei davon haben wir in der Neufassung unabhängig nachgebaut — den
+   Entwicklungsschalter `?stadt=0` (Sitzung 11) und das Abschalten des Kampfes
+   (Sitzung 15, `KAMPF_AKTIV`). Das Original kannte beide schon.
+3. 🟡 Es ist **nicht** die Antwort auf Frage A13. Die fragt nach dem Unterschied
+   zwischen den Startdateien `CHEATEDA` und `NIPPON1A`; dieses Menü steckt im
+   Programm, nicht in den Daten. Beides kann nebeneinander bestehen.
 
 ---
 

@@ -209,6 +209,55 @@ ausspricht.
 
 ---
 
+## 5a. Schaden durch das Gelände 🟡
+
+Das Handbuch nennt einen Mechanismus, der bisher nirgends erfasst war:
+
+> „... es gibt Situationen, in denen das weitere Vordringen viel Kraft kostet.
+> Mit jedem Schritt wird dann eine bestimmte ‚Menge' Stärke verbraucht. ... Oft
+> geht ein Verlust an Stärke einher mit einer gesundheitlichen Verschlechterung."
+
+Und weiter, zu Sumpf- und Lavafeldern: sie seien „zwar begehbar, aber
+körperlichen Schaden verursachend, der schnell zum Tode führen kann."
+
+**Im Quelltext gefunden** (Sitzung 19): Das Gelände wirkt nicht über die
+Stundenprüfung, sondern **positionsabhängig**. `MAIN` ruft alle zehn Durchläufe
+`PLPOSCMP` auf; dort ordnet `PLPOSC1` jeder Kachel über die untere Hälfte von
+`ZSKOLDAT` eine **Wirkungsklasse 0–7** zu und springt über `PLPOSDAT` in eine von
+sieben Routinen:
+
+```
+PLPOSDAT  DAT PLPOSC1X,PLKOL0,PLKOL1,PLKOL2,PLKOL3,PLKOL4,PLKOL5,PLKOL6
+```
+
+Klasse 0 tut nichts, die Klassen 1 bis 7 führen nach `PLKOL0` bis `PLKOL6`.
+
+**Entschlüsselt ist bisher nur `PLKOL0`** — und das ist genau der im Handbuch
+beschriebene Kraftverbrauch. Er greift **nur zu Fuß** (`SHAPE = 0`) und nur, wenn
+**beide Kachelhälften** Bit 6 tragen (das Bit „unpassierbar" aus
+[Gegnerverhalten.md](Gegnerverhalten.md)):
+
+| Wert | Änderung je Prüfung |
+|---|---|
+| Stärke (`CALCABI` Index 0) | **−2** |
+| Gesundheit (Index 2) | **−2** |
+| Trefferpunkte (Index 3) | **−1** |
+
+Damit ist auch die Beobachtung des Handbuchs belegt, Stärkeverlust gehe „oft mit
+einer gesundheitlichen Verschlechterung einher" — es sind dieselben drei Zeilen
+Code. Der Abzug auf die Trefferpunkte setzt über `CALCABI` zugleich
+`HITIRQFLG`, und das ist das **Aufflackern der Figur**, das das Handbuch als
+Treffermeldung beschreibt. Verletzung durch Gelände und Verletzung durch einen
+Gegner sehen für den Spieler also absichtlich gleich aus.
+
+🟡 **Offen:** Welche Kachel welche Klasse trägt (`ZSKOLDAT`) und was `PLKOL1` bis
+`PLKOL6` tun. Ein erster Blick auf `PLKOL1` zeigt eine Wahrscheinlichkeitsprüfung
+gegen `RESISTCTR`, abgeschaltet durch Artefakt-Bit 6 und durch eine bestehende
+Krankheit — das sieht nach **Ansteckung durch Gelände** aus. Siehe Frage A36 in
+[Offene-Fragen.md](Offene-Fragen.md).
+
+---
+
 ## 6. Der Startcharakter ✅
 
 Die Anfangswerte stehen in `Referenzen/C64/Editor1a/chardat.beginner` — einer
