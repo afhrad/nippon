@@ -65,7 +65,7 @@ test("Tatsu ist der stärkste Gegner", () => {
   const tatsu = daten.gegner[27]!;
   assert.deepEqual(
     [tatsu.trefferpunkte, tatsu.treffer, tatsu.erfahrung, tatsu.schwelle],
-    [60, 180, 70, 250],
+    [60, 255, 85, 250],
   );
   for (const g of daten.gegner) {
     assert.ok(g.trefferpunkte <= tatsu.trefferpunkte);
@@ -195,15 +195,15 @@ test("Einer von sechzehn Schlägen trifft immer, einer geht immer daneben", () =
 test("Erfahrung und Beute gibt es erst beim Beenden des Kampfes", () => {
   const h = held();
   h.str = 48; h.waffe = 5;
-  const g = gegner(15);              // Händler, 5 TP, 20 Erfahrung
+  const g = gegner(15);              // Händler, 5 TP, 10 Erfahrung
   spielerSchlaegt(h, g, daten, folge(255, 0, 0, 7));
   assert.ok(h.erfahrungZaehler > 0, "Zähler muss laufen");
   assert.equal(h.erfahrung, 0, "aber noch nichts gutgeschrieben");
   assert.equal(h.gold, 300);
 
   const lohn = kampfBeenden(h);
-  assert.equal(lohn.erfahrung, 20);
-  assert.equal(h.erfahrung, 20);
+  assert.equal(lohn.erfahrung, 10);
+  assert.equal(h.erfahrung, 10);
   assert.equal(h.gold, 300 + lohn.gold);
   assert.equal(h.erfahrungZaehler, 0);
 });
@@ -264,10 +264,13 @@ test("Mit der Stufe steigt die Begegnungsrate", () => {
 });
 
 test("Nachtgegner erscheinen tagsüber nicht", () => {
-  const tengu = daten.gegner[8]!;
-  assert.equal(tengu.nurNachts, true);
-  assert.equal(erscheint(tengu, 0, false, folge(255)), false);
-  assert.equal(erscheint(tengu, 0, true, folge(255)), true);
+  // Nur fünf Arten tragen das Nachtbit: Schatten, Ninja, Vampir,
+  // Fliegende Augen, Mörder (ECOL Bit 6 auf der Kartendiskette).
+  const schatten = daten.gegner[10]!;
+  assert.equal(schatten.name, "Schatten");
+  assert.equal(schatten.nurNachts, true);
+  assert.equal(erscheint(schatten, 0, false, folge(255)), false);
+  assert.equal(erscheint(schatten, 0, true, folge(255)), true);
 });
 
 test("Nacht ist von 22 bis 4 Uhr", () => {

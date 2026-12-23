@@ -175,8 +175,8 @@ Treffer.
 16-Bit-Trefferpunkte -= EDAM[Gegnerart] × 2
 ```
 
-Das entspricht `EDAM / 128` angezeigten Trefferpunkten. Ein Wert von 172
-(Fledermaus) sind also rund **1,34 Trefferpunkte**.
+Das entspricht `EDAM / 128` angezeigten Trefferpunkten. Eine Fledermaus (30)
+kostet also rund **0,23**, ein Tatsu (250) rund **1,95 Trefferpunkte**.
 
 ### Schritt 5 — Beim Tod eines Gegners
 
@@ -259,14 +259,19 @@ Werte aus `SHOTDAT` im Spiel-Binary, Namen aus `Editor1b/shotdat bas`.
 | 15 | +Shuriken | 12 | 51 | ✔ |
 | 16 | Feuerball | 9 | 35 | ✔ |
 | 17 | Kanone | 8 | 30 | ✔ |
-| 18 | Klaue | 6 | 15 | |
-| 19 | **Hände** | 1 | 0 | |
+| 18 | Biß | 6 | 15 | |
+| 19 | **Hände / Klaue** | 1 | 0 | |
 
 Fernwaffen nutzen **Beweglichkeit statt Stärke** als Grundwert. Nr. 16–19 sind
 Sonderwaffen: feste Kenntnis 3, keine Abnutzung, nicht beim Händler erhältlich.
 
 Bloße Hände haben Trefferwert 0 — der Angriffswert besteht dann nur aus der Stärke.
 Das deckt sich mit der Aussage des Handbuchs, jede Waffe sei besser als die Hände.
+
+**Nr. 18 und 19 heißen bei den Autoren `Biß` und `Claw`** — wir hatten 18
+„Klaue" und 19 „Hände" genannt. Nr. 19 ist beides: Der Quelltext setzt sie ein,
+wenn dem Spieler die eigene Waffe zerbricht (`WPNDAM`: `LDA #19 / STA
+MOMWEAPON`), und Tiere führen sie als Klaue. ✅
 
 ### Preise und Rüstungen aus der Autorentabelle ✅
 
@@ -329,97 +334,170 @@ gelten als Rüstung und Waffe, bieten aber nichts.
 
 ## 8. Die 32 Gegnerarten ✅
 
-Werte aus `EHPTS` (`$7540`) und `EDATRAM` (`$7C00`) im Spiel-Binary. Die Namen
-stammen aus den Dateinamen in `Referenzen/landsprites/` und `townsprites/` und sind
-damit **🟡 nicht quelltextbelegt**.
+**Werte aus `EDATRAM`, geladen von der Kartendiskette, Spur 34 / Sektor 13.**
+Namen aus `Technische Doku/Spritedaten Land.TIF`.
 
-| Nr. | Gegner | TP | Waffe | Treffer | Abwehr | Erf. | Schaden |
-|---|---|---|---|---|---|---|---|
-| 0 | Fledermaus | 6 | Klaue | 20 | 10 | 35 | 172 |
-| 1 | Spinne | 8 | Klaue | 40 | 15 | 25 | 11 |
-| 2 | Oger | 18 | Bo-Stab | 80 | 35 | 15 | 41 |
-| 3 | Viper | 10 | Klaue | 30 | 20 | 25 | 5 |
-| 4 | Kopf | 20 | Tanto | 60 | 45 | 20 | 40 |
-| 5 | Uba | 10 | Nunchaku | 50 | 25 | 20 | 14 |
-| 6 | Behemoth | 25 | Katana | 70 | 30 | 30 | 7 |
-| 7 | Magman | 35 | Feuerball | 120 | 15 | 40 | 34 |
-| 8 | Tengu | 35 | Shuriken | 100 | 40 | 35 | 143 |
-| 9 | Wani | 30 | Hände | 80 | 80 | 25 | 46 |
-| 10 | **Schatten** | 40 | Kama | 100 | 100 | 60 | 96 |
-| 11 | Drache | 50 | Feuerball | 150 | 50 | 50 | 130 |
-| 12 | Bushi | 15 | Katana | 80 | 30 | 30 | 11 |
-| 13 | Ninja | 15 | Shuriken | 40 | 25 | 25 | 38 |
-| 14 | Priester | 10 | Bo-Stab | 70 | 20 | 20 | 9 |
-| 15 | Händler | 5 | Tanto | 50 | 20 | 20 | 3 |
-| 16 | Vampir | 8 | Klaue | 20 | 10 | 35 | 207 |
-| 17 | Weiße Spinne | 10 | Klaue | 40 | 15 | 25 | 6 |
-| 18 | Riese | 20 | Ono | 50 | 35 | 15 | 8 |
-| 19 | Schlange | 12 | Klaue | 30 | 20 | 25 | 2 |
-| 20 | Kopf | 20 | Tanto | 60 | 45 | 20 | 8 |
-| 21 | Shikome | 12 | Shuriken | 50 | 25 | 20 | 5 |
-| 22 | Behemoth | 25 | Katana | 70 | 30 | 30 | 7 |
-| 23 | Fliegende Augen | 45 | Hände | 120 | 50 | 40 | 64 |
-| 24 | Harpie | 40 | Yari | 80 | 30 | 30 | 138 |
-| 25 | Seeschlange | 35 | Hände | 80 | 80 | 25 | 5 |
-| 26 | Wolke | 50 | Katana | 100 | 70 | 50 | 64 |
-| 27 | **Tatsu** | **60** | Feuerball | **180** | 70 | **70** | 130 |
-| 28 | Pilger | 15 | Sasumata | 60 | 25 | 25 | 1 |
-| 29 | Mörder | 10 | Tanto | 40 | 45 | 35 | 107 |
-| 30 | Mönch | 12 | Hände | 100 | 60 | 60 | 9 |
-| 31 | Bauer | 8 | Nunchaku | 40 | 20 | 20 | 7 |
+| Nr. | Gegner | TP | Waffe | Treffer | Abwehr | Erf. | Schaden | Merkmale |
+|---|---|---|---|---|---|---|---|---|
+| 0 | Fledermaus | 6 | Biß | 20 | 30 | 10 | 30 |  |
+| 1 | Spinne | 8 | Biß | 25 | 25 | 15 | 40 |  |
+| 2 | Oger | 18 | Bo-Stab | 80 | 130 | 25 | 80 |  |
+| 3 | Viper | 10 | Biß | 60 | 80 | 20 | 50 |  |
+| 4 | Kopf | 20 | Tanto | 40 | 60 | 25 | 70 | feindlich |
+| 5 | Uba | 10 | Nunchaku | 70 | 70 | 30 | 70 | Winterland |
+| 6 | Behemoth | 25 | Katana | 100 | 100 | 40 | 100 | feindlich |
+| 7 | Magman | 35 | Feuerball | 150 | 200 | 50 | 140 | feindlich, Feuer |
+| 8 | Tengu | 35 | Shuriken | 140 | 120 | 50 | 130 |  |
+| 9 | Wani | 30 | Hände | 180 | 120 | 55 | 120 | feindlich, Wasser |
+| 10 | Schatten | 40 | Kama | 220 | 200 | 70 | 200 | **Nacht**, feindlich |
+| 11 | Drache | 50 | Feuerball | 240 | 240 | 80 | 220 |  |
+| 12 | Bushi | 15 | Katana | 80 | 100 | 30 | 80 |  |
+| 13 | Ninja | 15 | Shuriken | 50 | 70 | 20 | 50 | **Nacht**, feindlich |
+| 14 | Priester | 10 | Bo-Stab | 40 | 60 | 20 | 50 |  |
+| 15 | Händler | 5 | Tanto | 30 | 20 | 10 | 30 |  |
+| 16 | Vampir | 8 | Biß | 30 | 40 | 15 | 40 | **Nacht**, feindlich |
+| 17 | Weiße Spinne | 10 | Biß | 35 | 40 | 20 | 20 | Wasser |
+| 18 | Riese | 20 | Ono | 100 | 150 | 35 | 100 |  |
+| 19 | Schlange | 12 | Biß | 60 | 80 | 25 | 50 |  |
+| 20 | Kopf | 20 | Tanto | 40 | 60 | 25 | 70 |  |
+| 21 | Shikome | 12 | Han-Kyu | 70 | 80 | 30 | 70 | Wald |
+| 22 | Behemoth | 25 | Katana | 100 | 100 | 40 | 100 | feindlich |
+| 23 | Fliegende Augen | 45 | Hände | 120 | 150 | 45 | 110 | **Nacht**, feindlich |
+| 24 | Harpie | 40 | Yari | 130 | 150 | 60 | 120 |  |
+| 25 | Seeschlange | 35 | Hände | 200 | 130 | 65 | 140 | Wasser |
+| 26 | Schwarze Wolke | 50 | Katana | 230 | 220 | 75 | 200 |  |
+| 27 | **Tatsu** | 60 | Feuerball | 255 | 255 | 85 | 250 |  |
+| 28 | Pilger | 15 | Sasumata | 50 | 75 | 20 | 50 |  |
+| 29 | Mörder | 10 | Tanto | 60 | 60 | 15 | 70 | **Nacht**, feindlich |
+| 30 | Mönch | 12 | Nunchaku | 40 | 70 | 15 | 30 |  |
+| 31 | Bauer | 8 | Nunchaku | 30 | 30 | 5 | 30 |  |
 
-**Tatsu (Nr. 27)** ist in jeder Hinsicht der stärkste Gegner — vermutlich der Drache.
+**Tatsu (Nr. 27)** ist in jeder Hinsicht der stärkste Gegner — der Drache des
+Spiels, mit Treffer- und Abwehrwert am Anschlag (255).
 
-Die Waffennummern enthalten in den oberen Bits Zusatzmerkmale; der Code wertet nur
-`& 31` aus.
+### Woher die Werte kommen — und woher nicht ✅
 
-Auffällig und 🟡 noch nicht verstanden: Die Schadenswerte folgen keiner erkennbaren
-Ordnung. Eine Fledermaus (172 ≈ 1,34 TP) richtet mehr Schaden an als ein Drache
-(130 ≈ 1,02 TP). Mögliche Erklärung: Gegner mit Fernwaffen verursachen ihren
-eigentlichen Schaden über das Geschoss, nicht über den Nahkampfwert. Zu prüfen
-(Frage A19).
+**Damit sind die Fragen A38 und A19 beantwortet.**
 
-### Die Autorentabelle — Namen geklärt, Werte strittig
+Bis Sitzung 19 stand hier eine Tabelle mit unstimmigen Zahlen: Eine Fledermaus
+richtete mehr Schaden an als ein Drache. Wir hatten sie aus dem **Spiel-Binary**
+bei `$7C00` gelesen. Das war die falsche Quelle.
 
-**Frage A20 ist beantwortet: Gegner Nr. 10 ist der `Schatten`.** ✅
-`Technische Doku/Spritedaten Land.TIF` führt alle 32 Gegner mit Namen. Dass er
-in `Referenzen/landsprites/` fehlt, passt zum Namen — ein Schatten lässt sich
-schwer als Einzelbild ablegen. Nebenbei berichtigt: Nr. 11 heißt **Drache**,
-nicht „Dargon" (ein Tippfehler in den Dateinamen).
+`LABEL.asm` legt `EDATRAM EQU $7C00` fest und teilt den Bereich in acht Felder
+zu je 32 Byte:
 
-Die Autorentabelle nennt ihre Spalten:
+| Feld | Adresse | Label | Inhalt |
+|---|---|---|---|
+| 0 | `$7C00` | `EWEAPON` | Waffennummer (Bits 0–4) |
+| 1 | `$7C20` | `EHIT` | fertiger Trefferwert |
+| 2 | `$7C40` | `EAC` | fertiger Abwehrwert |
+| 3 | `$7C60` | `EEXP` | Erfahrung beim Erlegen |
+| 4 | `$7C80` | `EDAM` | Schaden |
+| 5 | `$7CA0` | `ECOL` | Farbe (Bits 0–3) und Flaggen |
+| 6 | `$7CC0` | `ESPD` | Tempo (Bits 0–2) |
+| 7 | `$7CE0` | `EMART` | Geländebindung |
 
-```
-Nr. | Name | Wpn | HIT | AC | Sp/Rt | fnah-lath/CL | XP | DAM | as-zt/CR
-Waffe : 0-5 = Waffentyp          Sp/Rt : 0-2 = Speed, 3-7 = Schußrate
-HIT   : 0-7 = fertiger to-hit    AC    : 0-7 = fertiger AC-Wert
-```
+Unsere Spaltenbenennung war also von Anfang an richtig. Falsch war die
+**Herkunft**: `WSPRLOAD` lädt diesen Bereich zur Laufzeit von **Spur 34,
+Sektor 13** nach (zwei Blöcke, in der Diskettenaufteilung „Wechselsprites —
+1 Blk Daten, 1 Blk Namen"). Was im Programmabzug bei `$7C00` steht, ist nur,
+was beim Speichern der Datei zufällig im Speicher lag: ein **veralteter Abzug**
+aus der Entwicklung.
 
-⚠️ **Die Werte widersprechen unserer Tabelle oben.** Beispiel Fledermaus:
+Die Probe ist eindeutig. Von 160 Werten des Autorenzettels stimmen die von der
+Kartendiskette gelesenen in **153 Fällen** überein:
 
-| Quelle | HIT | AC | XP | DAM |
+| Spalte | Treffer |
+|---|---|
+| Waffe | 31/32 |
+| Treffer (`HIT`) | 30/32 |
+| Abwehr (`AC`) | 30/32 |
+| Erfahrung (`XP`) | **32/32** |
+| Schaden (`DAM`) | 30/32 |
+
+Die sieben Abweichungen:
+
+| Nr. | Gegner | Spalte | Diskette | Zettel |
 |---|---|---|---|---|
-| Autorentabelle | 20 | 30 | 10 | 30 |
-| unsere Rekonstruktion | Treffer 20 | Abwehr 10 | Erf. 35 | Schaden 172 |
+| 8 | Tengu | Treffer | 140 | 120 |
+| 8 | Tengu | Abwehr | 120 | 140 |
+| 17 | Weiße Spinne | Abwehr | 40 | 20 |
+| 17 | Weiße Spinne | Schaden | 20 | 40 |
+| 30 | Mönch | Waffe | Nunchaku | Claw |
+| 30 | Mönch | Treffer | 40 | 100 |
+| 30 | Mönch | Schaden | 30 | 60 |
 
-Nur `HIT` stimmt überein. Die übrigen Spalten stimmen bei manchen Gegnern mit
-**anderen** Spalten der Autorentabelle überein (bei der Spinne ist unser
-„Erf. 25" gleich deren `HIT`, unser „Abwehr 15" gleich deren `XP`), bei anderen
-mit gar keiner.
+Bei Tengu und der Weißen Spinne sind jeweils **zwei Werte vertauscht** — eher
+ein Schreibfehler beim Abtippen des Zettels als eine Änderung. Nur der Mönch
+wurde wirklich umgebaut und deutlich abgeschwächt.
 
-**Die wahrscheinliche Ursache:** Unsere Tabelle stammt aus `EHPTS` und
-`EDATRAM` im Binary, und die **Spaltenbedeutungen waren geraten**. Die
-Autorentabelle liefert sie nun — aber die Zuordnung Byte → Spalte muss neu
-gemacht werden, Gegner für Gegner.
+**Was das für A19 bedeutet:** Die seltsamen Schadenswerte waren ein
+Artefakt der falschen Quelle. Mit den richtigen Daten steigt der Schaden sauber
+mit der Gefährlichkeit — Fledermaus 30, Tatsu 250. Die Frage erledigt sich.
 
-Das ist keine Kleinigkeit: Daran hängen Trefferwahrscheinlichkeit, Schaden und
-Erfahrungsgewinn des gesamten Kampfes. Bis das geklärt ist, sind die Zahlen in
-der Tabelle oben **🟡 mit Vorbehalt zu lesen**; die **Namen** sind gesichert.
-Festgehalten als Frage **A38**.
+### Wie der Schaden ankommt ✅
 
-Der Verdacht aus Frage A19 — die Nahkampfwerte wirkten unstimmig — hat damit
-eine einfachere Erklärung als vermutet: Nicht die Werte sind seltsam, sondern
-ihre Zuordnung war falsch.
+`CALCDAM` verdoppelt den Schadenswert und zieht ihn **16-bittig** von dem Paar
+`MOMHTP:MOMHTPCTR` ab — `MOMHTPCTR` ist das niederwertige Byte. Ein Treffer
+kostet also `Schaden / 128` angezeigte Trefferpunkte:
+
+- Fledermaus (30) → 0,23 TP
+- Tatsu (250) → 1,95 TP
+
+Das passt zur feineren Auflösung der Trefferpunkte aus Abschnitt 1. Unterläuft
+`MOMHTP`, endet das Spiel mit Grund 2.
+
+### Die Flaggen ✅
+
+**`ECOL` (Farbe und Verhalten):**
+
+- Bits 0–3: Farbe des Sprites
+- Bit 5: **immer feindselig.** Sonst entscheidet der Zufall mit 1 : 4
+  (`SETENEMYD`: `LDA RANDOM / AND #3 / BNE`).
+- Bit 6: **nur nachts.** Bei Tag (`LIGHTFLG = 0`) erscheint die Art nicht.
+
+Nur fünf Arten tragen das Nachtbit, und sie passen zusammen: **Schatten,
+Ninja, Vampir, Fliegende Augen, Mörder**. Nacht ist von 22 bis 4 Uhr
+(`LIGHTCHK`).
+
+**`EMART` (Geländebindung):** Bit 7 ist immer gesetzt, Bit 6 bedeutet „an
+Gelände gebunden", die Bits 0–5 geben die **Kachelnummer**:
+
+| Gegner | Kachel | Gelände |
+|---|---|---|
+| Uba | 4 | Winterland |
+| Magman | 18 | Feuer |
+| Wani, Weiße Spinne, Seeschlange | 0 | Wasser |
+| Shikome | 35 | Wald |
+
+Das deckt sich mit den Angaben des Zettels (`Eisland`, `Lava`, `Wasser`,
+`Wald`) und bestätigt die Kachelnummern aus
+[Datenformate.md](Datenformate.md). ✅
+
+### Was auf dem Zettel in der Spalte „fnah lath / CL" steht ✅
+
+Die Spalte ist das **`ECOL`-Byte**, in zwei Hälften geschrieben: hohes Nibble
+die Flaggen, niederes Nibble die Farbe. „CL" ist `COL` — die Legende des
+Zettels sagt es selbst: `EArt/COL : 0-3 = Farbe`.
+
+Die **Farbe** stimmt mit der ausgelieferten Fassung überein (30 von 32). Die
+**Flaggen** nicht — sie stimmen stattdessen auf 32 von 32 mit dem veralteten
+Abzug im Binary überein. Zwischen Zettel und Auslieferung wurden also die
+Flaggen umgebaut, die Farben blieben.
+
+Der veraltete Abzug ist dabei gegenüber der Auslieferung **verschoben**:
+
+| Binary (alt) | Kartendiskette (gültig) | Übereinstimmung |
+|---|---|---|
+| `$7C00` | `EWEAPON` | 25/32 |
+| `$7C80` | `ECOL` (`$7CA0`) | 24/32 |
+| `$7CE0` | `EMART` | **32/32** |
+
+Zwischen `EEXP` und `ECOL` ist also später ein Feld **eingeschoben** worden —
+`EDAM`. In der alten Fassung gab es keinen eigenen Schadenswert. Das erklärt
+rückwirkend den Unsinn, den unsere Tabelle bis Sitzung 19 zeigte: Wir haben
+Farb- und Flaggenbytes als Schaden gelesen. Eine Fledermaus mit „Schaden 172"
+war in Wahrheit `ECOL = 172` — Flaggen `1010`, Farbe 12 (grau).
 
 ---
 
@@ -437,4 +515,5 @@ Drei Punkte verdienen bei der Umsetzung besondere Aufmerksamkeit:
 3. **Die Waffenkenntnis ist der stärkste Hebel** im System. Wer sie beim
    Ausbalancieren anfasst, verändert das Spiel grundlegend.
 
-Offen bleiben die Fragen A19 und A20 sowie der Schaden durch Geschosse.
+Seit Sitzung 19 sind A9, A19, A20 und A38 beantwortet. Offen bleibt der
+Schaden durch Geschosse.

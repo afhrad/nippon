@@ -61,6 +61,13 @@ Spur 35, Sektor 6) → [Datenformate.md](Datenformate.md).
 Entwicklermenü → [Originalanalyse.md](Originalanalyse.md) Abschnitt 5a, und der
 Kraftverbrauch durch Gelände → [Zustaende.md](Zustaende.md) Abschnitt 5a.
 
+Ebenfalls in Sitzung 19, durch den Abgleich der Autorentabelle mit dem
+Quelltext: **A38** und **A19**. Die Gegnerwerte standen nicht im Spiel-Binary,
+sondern werden von der Kartendiskette (Spur 34/13) nachgeladen; was im Binary
+bei `$7C00` liegt, ist ein veralteter Abzug. Mit den richtigen Werten löst sich
+auch die alte Unstimmigkeit der Schadenswerte auf →
+[Kampfsystem.md](Kampfsystem.md), Abschnitt 8.
+
 Ebenfalls in Sitzung 19, aus der **technischen Dokumentation der Autoren**
 (`Referenzen/Technische Doku/`, von TS beigesteuert): **A9** (Waffen- und
 Rüstungstabelle mit Preisen je Stand), **A20** (Gegner 10 ist der *Schatten*),
@@ -87,7 +94,6 @@ Widmung an Ultima 3) und **B19** (die Zettel liegen jetzt vor)
 | A11 | Wie funktionieren Schiff und Reittier? | QT `LEAVESHIP`, ED `ship/steed` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
 | A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
-| A19 | Wie berechnet sich der Schaden durch **Geschosse** (Pfeile, Shuriken, Feuerbälle)? Die Nahkampfwerte der Gegner wirken unstimmig. | QT |
 | A21 | War der **unsichtbare Spielervorteil** Absicht? Der Spieler würfelt seinen Angriff ab der Hälfte seines Wertes, Gegner ab null. | TS |
 | A22 | War die **Verzerrung in `GHRANDOM`** Absicht oder Nebenwirkung der Bitmasken-Lösung? Das entscheidet, ob wir sie als Spielregel oder als Eigenart übernehmen. | TS |
 | A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |
@@ -95,7 +101,6 @@ Widmung an Ultima 3) und **B19** (die Zettel liegen jetzt vor)
 | A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
 | A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
 | A35 | Wie arbeiten `SETATTACK` und `COMPMOVE`? Letzteres erzwingt Bewegung — Strömung, Sog oder etwas anderes? | QT |
-| A38 | **Welches Byte der Gegnerdaten ist welcher Wert?** Die Tabelle der Autoren (`Technische Doku/Spritedaten Land.TIF`) nennt die Spalten `Wpn HIT AC Sp/Rt CL XP DAM`, widerspricht aber unserer aus `EHPTS`/`EDATRAM` erschlossenen Zuordnung. Davon hängt der gesamte Kampf ab. **Hohe Priorität.** | QT, DAT vs. Autorentabelle |
 | A36 | **Wie wirkt das Gelände auf den Charakter?** `ZSKOLDAT` ordnet jeder Kachel eine Wirkungsklasse 0–7 zu, `PLPOSDAT` führt nach `PLKOL0`–`PLKOL6`. Nur `PLKOL0` ist entschlüsselt (−2 STR, −2 GES, −1 TRE zu Fuß). Welche Kachel trägt welche Klasse, und was tun `PLKOL1` bis `PLKOL6`? | QT `PLPOSCMP`, `ZSKOLDAT` |
 | A37 | **Wie ist der Kampfplatz umgesetzt?** Laut Handbuch löst sich die Figur aus der Bildmitte und läuft frei über eine Fläche von der Größe des Aktionsbereichs; das Bild scrollt nicht mehr. Im Quelltext noch nicht nachgeschlagen — für die Umsetzung des Kampfes nötig. | QT `ATTACKFLG`, `SCROLLFL` |
 | A34 | **Mutmaßlicher Fehler in `SHOP14`:** Der Code prüft `CPX #STR` (Wert 1 = Index von DEX), wo Index 0 (STR) gemeint scheint. Ein Stärke-Rätsel während „kräftigen" könnte dadurch verloren gehen. Absicht oder Fehler? | TS, QT |

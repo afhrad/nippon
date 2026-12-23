@@ -283,7 +283,9 @@ def gestaltbild():
 WAFFEN = ["Tanto", "Kama", "Shuriken", "Bo-Stab", "Nunchaku", "Katana", "Han-Kyu",
           "Sasumata", "Yari", "Dai-Kyu", "Ono", "Nagamaki", "No-Dachi",
           "Jin-Katana", "Jin-No-Dachi", "Jin-Shuriken",
-          "Feuerball", "Kanone", "Klaue", "Hände"]
+          "Feuerball", "Kanone", "Biß", "Hände"]   # 18/19 nach der Autorentabelle:
+# 18 = Biß, 19 = Claw. Nr. 19 ist zugleich die Waffe des Spielers, wenn seine
+# eigene zerbricht (WPNDAM: LDA #19) — also Hände beim Menschen, Klaue beim Tier.
 
 RUESTUNGEN = ["Bauernkluft", "Mönchsrobe", "Ashigaru", "Samurai", "Stahl-Rüstung",
               "Robe Buddhas", "Ashigaru-Maho", "Meister-Samurai", "keine"]
@@ -299,7 +301,7 @@ GEGNER = ["Fledermaus", "Spinne", "Oger", "Viper", "Kopf", "Uba", "Behemoth",
           "Magman", "Tengu", "Wani", "Schatten", "Drache", "Bushi", "Ninja",
           "Priester", "Händler", "Vampir", "Weiße Spinne", "Riese", "Schlange",
           "Kopf", "Shikome", "Behemoth", "Fliegende Augen", "Harpie",
-          "Seeschlange", "Wolke", "Tatsu", "Pilger", "Mörder", "Mönch", "Bauer"]
+          "Seeschlange", "Schwarze Wolke", "Tatsu", "Pilger", "Mörder", "Mönch", "Bauer"]
 
 # Erscheinungsschwellen je Art & 15 (SETMENDAT in NIPPON.asm)
 SETMENDAT = [0, 0, 200, 160, 100, 100, 220, 230, 240, 245, 245, 250, 128, 100, 0, 0]
@@ -317,17 +319,33 @@ def spielbinary():
     return inhalt[2:], inhalt[0] | inhalt[1] << 8
 
 
+def gegnerblock(diskette="NIPPON1B.D64"):
+    """Die 8 Gegnerfelder, wie WSPRLOAD sie von Spur 34, Sektor 13 nach EDATRAM holt.
+
+    Wichtig: Im Spiel-Binary steht bei $7C00 nur ein **veralteter** Abzug dieser
+    Tabelle — das, was beim Speichern der Datei zufällig im Speicher lag. Die
+    gültigen Werte kommen zur Laufzeit von der Diskette (Sitzung 19, Frage A38).
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from d64 import off
+
+    d = open(os.path.join(REF, diskette), "rb").read()
+    blk = d[off(34, 13):off(34, 13) + 512]
+    namen = ["waffe", "treffer", "abwehr", "erfahrung",
+             "schaden", "farbe", "tempo", "wesen"]
+    return {n: list(blk[i * 32:(i + 1) * 32]) for i, n in enumerate(namen)}
+
+
 def kampfdaten():
-    """Waffen-, Rüstungs- und Gegnerwerte aus dem Spiel-Binary."""
+    """Waffen- und Rüstungswerte aus dem Binary, Gegnerwerte von der Kartendiskette."""
     rumpf, basis = spielbinary()
     hole = lambda adr, n: list(rumpf[adr - basis:adr - basis + n])
 
     schaden = hole(0x7580 + 40, 20)       # SHOTDAM
     treffer = hole(0x7580 + 60, 20)       # SHOTHIT
     art = hole(0x7580 + 20, 20)           # SHOTCOL, Bit 7 = Fernwaffe
-    hpts = hole(0x7540, 32)               # EHPTS
-    felder = {name: hole(0x7C00 + i * 0x20, 32) for i, name in enumerate(
-        ["waffe", "treffer", "abwehr", "erfahrung", "schaden", "farbe", "tempo", "wesen"])}
+    hpts = hole(0x7540, 32)               # EHPTS, steht fest im Programm
+    felder = gegnerblock()                # EDATRAM, von der Kartendiskette
 
     return {
         "waffen": [{
@@ -350,6 +368,7 @@ def kampfdaten():
             "tempo": felder["tempo"][i],
             "nurNachts": bool(felder["farbe"][i] & 64),
             "immerFeindlich": bool(felder["farbe"][i] & 32),
+            "geländeKachel": felder["wesen"][i] & 63 if felder["wesen"][i] & 64 else None,
             "gestalt": i & 15,
             "schwelle": SETMENDAT[i & 15],
         } for i in range(32)],

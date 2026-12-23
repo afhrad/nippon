@@ -48,8 +48,8 @@ Schwelle 0         →  erscheint immer
 | 7 / 23 | Magman / Fliegende Augen | 230 | 10 % |
 | 8 / 24 | Tengu / Harpie | 240 | 6 % |
 | 9 / 25 | Wani / Seeschlange | 245 | 4 % |
-| 10 / 26 | *(unbenannt)* / Wolke | 245 | 4 % |
-| 11 / 27 | **Dargon / Tatsu** | 250 | **2 %** |
+| 10 / 26 | Schatten / Schwarze Wolke | 245 | 4 % |
+| 11 / 27 | **Drache / Tatsu** | 250 | **2 %** |
 
 Harmlose Wesen — Fledermäuse, Spinnen, Mönche, Bauern, Händler — erscheinen
 immer. Die gefährlichen sind selten, der Drache am seltensten.
@@ -67,6 +67,42 @@ eine gefährlichere Welt.
 Ist in `ECOL` der Gegnerart **Bit 6** gesetzt, erscheint sie **nur bei
 Dunkelheit** (22:00 bis 04:00). Bei Tag wird der Versuch verworfen.
 
+Seit Sitzung 19 sind die Daten aus der richtigen Quelle gelesen (Kartendiskette
+Spur 34/13 statt Spiel-Binary, siehe [Kampfsystem.md](Kampfsystem.md)). Genau
+**fünf** Arten tragen das Nachtbit:
+
+| Nr. | Gegner |
+|---|---|
+| 10 | Schatten |
+| 13 | Ninja |
+| 16 | Vampir |
+| 23 | Fliegende Augen |
+| 29 | Mörder |
+
+Alle fünf sind zugleich **immer feindselig** (`ECOL` Bit 5). Nachts gibt es
+also nicht nur mehr Gegner, sondern eine Gruppe, die ohne Ausnahme angreift.
+
+### Immer feindselige Arten ✅
+
+Ohne Bit 5 entscheidet der Zufall mit 1 : 4, ob ein erschienener Gegner
+angreift. Mit gesetztem Bit greift er **immer** an. Das betrifft zehn Arten:
+Kopf (4), Behemoth (6 und 22), Magman (7), Wani (9) und die fünf Nachtarten.
+
+### An Gelände gebundene Arten ✅
+
+`EMART` Bit 6 bindet eine Art an **eine einzige Kachel** (Bits 0–5):
+
+| Gegner | Kachel | Gelände |
+|---|---|---|
+| Uba (5) | 4 | Winterland |
+| Magman (7) | 18 | Feuer |
+| Wani (9), Weiße Spinne (17), Seeschlange (25) | 0 | Wasser |
+| Shikome (21) | 35 | Wald |
+
+Sechs Arten also, die man nur dort trifft, wo sie hingehören — und die
+umgekehrt ein Gelände gefährlich machen. Die Angaben decken sich mit dem
+Autorenzettel (`Eisland`, `Lava`, `Wasser`, `Wald`). ✅
+
 ### Gegner in Städten ✅
 
 In Städten entscheidet ein Stadtkennwert (`FIXENEMY`, Bits 5–6) über die
@@ -81,6 +117,13 @@ Auswahl:
 
 Jede Stadt bestimmt damit selbst, womit man dort rechnen muss.
 
+**Die Stadtdisketten tragen eine eigene Gegnertabelle.** Auch sie liegt auf
+Spur 34, Sektor 13 — aber mit anderen Werten als die der Kartendiskette. Die
+Plätze 8 bis 11 (Tengu, Wani, Schatten, Drache) sind dort **auf Null gesetzt**:
+Die gefährlichsten Wesen kommen in Städten nicht vor. Dafür gelten Tengu (8)
+und Harpie (24) in der Stadt als Nachtwesen, in der Landschaft nicht. 🟡 Noch
+nicht im Einzelnen ausgewertet.
+
 ---
 
 ## 2. Wo Gegner stehen dürfen ✅
@@ -89,7 +132,7 @@ Vor dem Platzieren prüft `SECHRCHK` das Zielfeld:
 
 | Prüfung | Wirkung |
 |---|---|
-| Kachel ≥ 62 (Void, Schatten) | nie |
+| Kachel ≥ 62 (VOID, BLANK) | nie |
 | `MOMMART` Bit 6 gesetzt | Gegner ist **an eine einzige Geländeart gebunden** (`MOMMART & 63`) |
 | Feuer (Kacheln 18–25) | nie |
 | **Bit 6 des Kartenbytes** | unpassierbares Gelände |

@@ -1888,3 +1888,71 @@ Lesefehler der Vorlage, noch nicht gegen das Binary geprüft. Fünf Blätter
 (Poke-Listen, Speicher-Mapping, PseudoVICS, Sprite-Bewegungsroutine, Liste aller
 Leute) sind noch ungelesen; sie betreffen C64-Interna, die beim Nachbau
 ohnehin entfallen.
+
+### Nachtrag: A38 — die Gegnerwerte standen an der falschen Stelle
+
+Die Frage, die ich am Ende des letzten Nachtrags als offen und dringend
+notiert hatte, ließ sich in einem Zug klären — und die Antwort war unangenehmer
+als erwartet.
+
+#### Der Weg
+
+Zuerst habe ich die Rohdaten gegen die Autorentabelle korreliert. Zwei Felder
+passten sofort (Waffe, Geländebindung), die übrigen gar nicht. Dann der
+naheliegende Schritt, den ich zuvor versäumt hatte: **im Quelltext nachsehen.**
+`LABEL.asm` benennt die acht Felder ausdrücklich — `EWEAPON`, `EHIT`, `EAC`,
+`EEXP`, `EDAM`, `ECOL`, `ESPD`, `EMART`. Unsere Spaltennamen waren also von
+Anfang an richtig.
+
+Nur die Zahlen stimmten nicht. Die Erklärung stand eine Zeile weiter:
+`WSPRLOAD` lädt `EDATRAM` zur Laufzeit **von Spur 34, Sektor 13** nach. Was im
+Spiel-Binary bei `$7C00` liegt, ist nur, was beim Speichern der Datei zufällig
+im Speicher stand — ein veralteter Abzug aus der Entwicklung.
+
+Die Probe: Die Werte von der Kartendiskette stimmen in **153 von 160** Fällen
+mit dem Autorenzettel überein, bei der Erfahrung sogar 32 von 32. Von den
+sieben Abweichungen sind vier paarweise vertauscht (Tengu Treffer/Abwehr, Weiße
+Spinne Abwehr/Schaden) — Schreibfehler beim Abtippen. Nur der Mönch wurde
+wirklich abgeschwächt.
+
+#### Was dadurch plötzlich Sinn ergibt
+
+Der alte Widerspruch aus A19 löst sich von selbst auf: Die Fledermaus richtet
+nicht mehr Schaden an als der Drache. Sie macht 30, Tatsu macht 250. Was wir
+als „Schaden 172" gelesen hatten, war das **Farbbyte** `ECOL` — Flaggen im
+hohen Nibble, Farbe 12 (grau) im niederen. Der alte Abzug ist gegenüber der
+Auslieferung um ein Feld verschoben, weil `EDAM` erst später eingeschoben
+wurde. In der frühen Fassung gab es gar keinen eigenen Schadenswert.
+
+Auch die Nachtgegner werden stimmig. Vorher war das Nachtbit scheinbar wild
+verteilt; jetzt tragen es genau fünf Arten: **Schatten, Ninja, Vampir,
+Fliegende Augen, Mörder** — und alle fünf sind zugleich immer feindselig.
+Nachts gibt es also nicht nur mehr Gegner, sondern eine Gruppe, die ohne
+Ausnahme angreift. Ebenso die Geländebindungen: Uba im Winterland, Magman im
+Feuer, Wani und Seeschlange im Wasser, Shikome im Wald.
+
+#### Ein eigener Fehler unterwegs
+
+Ich hatte gemeldet, `EDAM` lasse sich nibbleweise auf die Zettelspalte
+„fnah lath / CL" abbilden, und das als Nebenbefund in die Dokumentation
+geschrieben. Beim Nachprüfen vor dem Commit stellte sich heraus: Es ist nicht
+`EDAM`, sondern `ECOL`, und „CL" heißt schlicht **COL** — Farbe. Die Legende
+des Zettels sagt das wörtlich: `EArt/COL : 0-3 = Farbe`. Ich hatte eine
+Abkürzung gedeutet, statt zwei Zeilen tiefer zu lesen. Der Abschnitt ist
+ersetzt.
+
+#### Die eigentliche Lehre
+
+Nicht „die Autorentabelle gegen das Binary", sondern: **Was das Programm
+nachlädt, darf man nicht aus dem Programm lesen.** Das betrifft `TEXTRAM`,
+`ZSRAM1/2`, `MAPRAM`, `CDATRAM`, `WSPRRAM` und den Spielstand genauso. Als
+Warnung steht es jetzt in `Datenformate.md` direkt bei der Diskettenaufteilung.
+
+Dass die Autorentabelle den Fehler überhaupt sichtbar gemacht hat, ist der
+dritte Fall dieser Sitzung, in dem eine zweite Quelle nicht Neues brachte,
+sondern einen alten Irrtum aufdeckte. Ohne den Zettel hätten wir die falschen
+Zahlen weiter für bare Münze genommen — die Tests waren ja grün.
+
+Vier Tests hatten die falschen Werte fest verdrahtet und mussten nachgezogen
+werden. 85 Tests, alle grün. Nebenbei berichtigt: Waffe 18 heißt `Biß` (19 ist
+`Hände/Klaue`), Gegner 26 heißt `Schwarze Wolke`.

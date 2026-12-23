@@ -713,8 +713,18 @@ die Schätzung aus den Sektorzetteln.
 | ZS lower nrm. | 34 | 8 | 1 | |
 | ZS lower jap. | 34 | 9 | 1 | letztes Byte = **Kartenkennung**, `Map = chr$(1)` |
 | **Map (Ende)** | 34 | 10 | 3 | **Schlußmap für das Ziel** |
-| Wechselsprites | 34 | 13 | 10 | 1 Blk Daten, 1 Blk Namen, 8 Blk Shapes |
+| **Wechselsprites** | 34 | 13 | 10 | 1 Blk Daten, 1 Blk Namen, 8 Blk Shapes |
 | Zeichensatz | 35 | 6 | 10 | wie oben |
+
+⚠️ **Die zwei Blöcke bei 34/13 sind die Gegnertabelle `EDATRAM`.** Sie werden
+zur Laufzeit von `WSPRLOAD` nachgeladen. Im Spiel-Binary steht an derselben
+Adresse (`$7C00`) ein **veralteter Abzug** aus der Entwicklung — wer von dort
+liest, bekommt falsche Werte. Das hat uns bis Sitzung 19 eine unbrauchbare
+Gegnertabelle beschert ([Kampfsystem.md](Kampfsystem.md), Abschnitt 8).
+
+Dieselbe Falle droht überall dort, wo das Programm Daten nachlädt: `TEXTRAM`,
+`ZSRAM1/2`, `MAPRAM`, `CDATRAM`, `WSPRRAM`, `CHDT`. **Was nachgeladen wird,
+darf nicht aus dem Binary gelesen werden.**
 
 **Stadtdiskette (NIPPON2A/2B):**
 
