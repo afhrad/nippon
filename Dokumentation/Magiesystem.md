@@ -51,7 +51,40 @@ Routinen `SPELL0`–`SPELL9`.
 | 9 | **Deguchi** | 10 | Verlässt die Stadt sofort. Nicht in Stadt Nr. 38 — dort ist der Ausgang gesperrt. 🟡 |
 
 **Abweichung:** `Referenzen/Daten/spells.xml` führt **elf** Sprüche auf, der
-Quelltext kennt **zehn**. Zu klären (Frage A23).
+Quelltext kennt **zehn**. `Technische Doku/Berge, Spells, Artifacts.TIF` nennt
+ebenfalls **zehn**, und `Referenzen/Zaubersrpüche/` enthält **zehn** Symbole.
+Damit steht es 3 : 1 für zehn; `spells.xml` ist die Ausnahme. ✅
+
+### Die Beschreibungen der Autoren ✅
+
+Dieselbe Quelle gibt zu jedem Spruch eine knappe Wirkungsangabe — und zu
+sieben von ihnen eine **Weltposition**, also den Fundort der Schriftrolle:
+
+| Nr. | Spruch | Englisch | Xp | Yp | Wirkung laut Autoren |
+|---|---|---|---|---|---|
+| 0 | Saimuji | Charm | 88 | 478 | Angesprochene Person gibt alle Informationen preis |
+| 1 | Yukuri | Slow | 338 | 308 | verlangsamt Gegner |
+| 2 | Kajiboru | Fireball | 422 | 68 | Ungelenkter Schuß |
+| 3 | Kamban | Shield | 604 | 612 | Gegnerische Schußwaffen prallen ab |
+| 4 | Naosu | Heal | 506 | 470 | Schwacher Heal (Restore von Hitpoints) |
+| 5 | Tsuranuku | Pass | 440 | 844 | Character kann durch Hindernisse gehen |
+| 6 | Mukeru | Turn | 87 | 46 | Angriffsbit invertieren |
+| 7 | Mosha | Mag. Mirror | 142 | 238 | Feinde greifen Spiegelbild an |
+| 8 | Kyofu | Fear | 74 | 602 | **Alle Personen flüchten** |
+| 9 | Deguchi | Leave | — | — | Exit aus Stadt/Dungeon |
+
+Zwei Punkte sind damit geklärt:
+
+- **Frage A24 (Kyofu):** „Alle Personen flüchten" — `FEARFLG` lässt die Gegner
+  fliehen, nicht kämpfen. ✅
+- **Kajiboru heißt „Fireball"** und ist nach dieser Liste ein *Schuß*, nicht ein
+  Artefakt-Lader. Der Quelltext zeigt das Laden. 🟡 Entweder hat sich die
+  Bedeutung während der Entwicklung verschoben, oder der Spruch tut beides. Im
+  Zweifel gilt der Quelltext ([E-002](Entscheidungen.md)).
+
+🟡 Zwei Abweichungen zur Spalte „Kosten" oben: Die Autoren nennen Yukuri
+„verlangsamt Gegner", der Quelltext stellt die Zeit vor. Auch hier gilt der
+Quelltext — aber der Name *Slow* erklärt, woher die Zeitmechanik kommt.
 
 ### Wirkungsdauer ✅
 
@@ -92,6 +125,59 @@ Die Artefakte 4, 5 und 6 laden sich **nicht von selbst auf** — sie müssen mit
 Artefakte nutzen will, braucht Magie.
 
 Artefakt 7 treibt den **Teleport** an (Symbol 11).
+
+### Die zehn Artefakte mit Wirkung ✅
+
+`Technische Doku/Berge, Spells, Artifacts.TIF` listet **zehn** Artefakte, nicht
+acht — `ARTEFCTR` führt nur für die ersten acht eine Ladung, die letzten beiden
+sind Besitz ohne Verbrauch:
+
+| Nr. | Artefakt | Xp | Yp | Wirkung |
+|---|---|---|---|---|
+| 0 | Stein von Toshi | 0 | 0 | Schaltet die Schattierung aus (1× am Tag) |
+| 1 | Perle von Ki | — | — | **Tötet alle Feinde** (1× am Tag) |
+| 2 | Flöte | — | — | Zeigt die Richtung zur nächsten Stadt |
+| 3 | Spiegel der Erde | — | — | Zeigt die momentane X/Y-Position an |
+| 4 | Rad der Zeit | — | — | Beeinflußt die Zeit |
+| 5 | Amulet von Hi | 188 | 350 | **Durch Feuer gehen** |
+| 6 | Ring von Igaku | 270 | 178 | **Durch Sumpf gehen** |
+| 7 | Kristallkugel | 354 | 578 | **Teleporter** |
+| 8 | Spruchbuch | — | — | **Ermöglicht Zaubern** |
+| 9 | Inschrift | — | — | Hinweis auf die Zeremonie am Ziel |
+
+Das klärt mehrere Fäden auf einmal:
+
+- **Artefakt 8, das Spruchbuch, schaltet die Magie frei.** Das ist das
+  `ARTEFAKTS+1`-Bit, von dem das Finden von Schriftrollen abhängt — und
+  vermutlich die Antwort auf **Frage A33** (wo `MAXWIT` gesetzt wird). 🟡
+- **Artefakt 9, die Inschrift,** ist der Hinweis auf die Schlußzeremonie. Dazu
+  passt die **Schlußmap** auf der Kartendiskette
+  ([Datenformate.md](Datenformate.md)). Das sind zwei Bausteine zu
+  **Frage A10** (wie das Spiel endet). 🟡
+- **Artefakte 5 und 6** erklären die Geländeschäden aus
+  [Zustaende.md](Zustaende.md): Feuer und Sumpf sind genau die beiden
+  Geländearten, gegen die es ein Artefakt gibt.
+- `Artefakt 9` liegt auch auf der Kartendiskette als eigener Block
+  (Spelltexte, 33/8 ff.: „1 Block/Spell, 1 Block Artef. 9").
+
+### Die sechs Zeitberge ✅
+
+Aus derselben Quelle. Sie sind die `MOUNTAINS` aus dem Charakterblock:
+
+| Nr. | Name | Xp | Yp | Datum | Tierzeichen |
+|---|---|---|---|---|---|
+| 0 | Dungeon of Swamp | 271 | 306 | 24.12.560 | Keiler |
+| 1 | Dungeon of Rocks | 43 | 458 | 7.7.777 | Pferd |
+| 2 | Dungeon of Light | 131 | 572 | 8.4.635 | Hase |
+| 3 | Dungeon of Wood | 499 | 636 | 25.5.538 | Drache |
+| 4 | Dungeon of Ice | 161 | 878 | 1.1.512 | Ratte |
+| 5 | Dungeon of Fire | 207 | 1012 | 31.12.682 | Keiler |
+
+Jeder Zeitberg hat ein **festes Datum** und ein Tierzeichen. 🟡 Dass das Spiel
+Alterung und eine Jahreszählung führt, war bekannt; dass einzelne Orte an ein
+**bestimmtes Datum** gebunden sind, ist neu. Das könnte **Frage A28** erklären
+— warum man beim Heiler für „altern lassen" bezahlt: um ein Datum zu
+erreichen. Noch nicht belegt.
 
 ---
 

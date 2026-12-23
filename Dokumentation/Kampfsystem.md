@@ -268,6 +268,63 @@ Sonderwaffen: feste Kenntnis 3, keine Abnutzung, nicht beim Händler erhältlich
 Bloße Hände haben Trefferwert 0 — der Angriffswert besteht dann nur aus der Stärke.
 Das deckt sich mit der Aussage des Handbuchs, jede Waffe sei besser als die Hände.
 
+### Preise und Rüstungen aus der Autorentabelle ✅
+
+**Damit ist Frage A9 beantwortet.** `Technische Doku/Waffen, Ruestungen.TIF`
+nennt die Preise — und zwar **vier je Waffe**:
+
+| Waffe | SWert | Stand 0 | Stand 1 | Stand 2 | Stand 3 | Dmg |
+|---|---|---|---|---|---|---|
+| Hände | 0 | 0 | 0 | 0 | 0 | 1 |
+| Tanto | 25 | 300 | 325 | 350 | 375 | 2 |
+| Kama | 40 | 390 | 430 | 470 | 510 | 3 |
+| Shuriken | 40 | 390 | 430 | 470 | 510 | 3 |
+| Bo-Stab | 50 | 450 | 500 | 550 | 600 | 4 |
+| Nunchaku | 60 | 520 | 580 | 640 | 700 | 5 |
+| Katana | 75 | 600 | 675 | 750 | 825 | 6 |
+| Han-Kyu | 75 | 600 | 675 | 750 | 825 | 6 |
+| Sasumata | 90 | 700 | 790 | 880 | 970 | 7 |
+| Yari | 90 | 700 | 790 | 880 | 970 | 7 |
+| Dai-Kyu | 100 | 800 | 900 | 1000 | 1100 | 8 |
+| Ono | 100 | 800 | 900 | 1000 | 1100 | 8 |
+| Kanone | 100 | 800 | 900 | 1000 | 1100 | 8 |
+| Nagamaki | 120 | 950 | 1070 | 1190 | 1310 | 9 |
+| Fireball | 120 | 950 | 1070 | 1190 | 1310 | 9 |
+| No-Dachi | 150 | 1100 | 1250 | 1400 | 1650 | 10 |
+| Jin-Katana | 200 | 1300 | 1500 | 1700 | 1900 | 11 |
+| Jin-No-Dachi | 255 | 1538 | 1793 | 2048 | 2303 | 12 |
+| Jin-Shuriken | 255 | 1538 | 1793 | 2048 | 2303 | 12 |
+
+**Die vier Preisspalten sind die vier gesellschaftlichen Stände.** Das erklärt
+die Angabe des Handbuchs, mit höherem Stand werde das Spiel „etwas schwieriger":
+Wer aufsteigt, zahlt **mehr** für dieselbe Waffe — bis zu 25 % Aufschlag. Der
+Aufstieg ist also nicht nur Belohnung. 🟡 Teilantwort auf Frage A17; welche
+Erfahrungsgrenzen die Stände trennen, steht hier nicht.
+
+Die Spalten `Shp` (Sprite-Nummern, z. B. 208–211), `Frb` (Farbe) und die vier
+Bits `4567` betreffen die Darstellung der Waffe im Aktionsfeld.
+
+**Die neun Rüstungen** mit ihrem Rüstungswert:
+
+| Rüstung | AC |
+|---|---|
+| Loin (Schurz) | 0 |
+| Kluft | 192 |
+| Robe | 384 |
+| Ashigaru | 576 |
+| Samurai | 768 |
+| Stahl | 960 |
+| Buddhas Robe | 1152 |
+| Mag. Ashigaru | 1344 |
+| Master | 1536 |
+
+Eine **exakte arithmetische Reihe in Schritten von 192**. Der Scan zeigt bei
+Buddhas Robe „1052"; das ist ein Lesefehler der Vorlage, die Reihe verlangt
+1152. 🟡 Gegen das Binary noch nicht geprüft.
+
+Dass „Loin" den Wert 0 trägt, deckt sich mit dem Handbuch: Schurz und Hände
+gelten als Rüstung und Waffe, bieten aber nichts.
+
 ---
 
 ## 8. Die 32 Gegnerarten ✅
@@ -288,8 +345,8 @@ damit **🟡 nicht quelltextbelegt**.
 | 7 | Magman | 35 | Feuerball | 120 | 15 | 40 | 34 |
 | 8 | Tengu | 35 | Shuriken | 100 | 40 | 35 | 143 |
 | 9 | Wani | 30 | Hände | 80 | 80 | 25 | 46 |
-| 10 | (unbenannt) | 40 | Kama | 100 | 100 | 60 | 96 |
-| 11 | Dargon | 50 | Feuerball | 150 | 50 | 50 | 130 |
+| 10 | **Schatten** | 40 | Kama | 100 | 100 | 60 | 96 |
+| 11 | Drache | 50 | Feuerball | 150 | 50 | 50 | 130 |
 | 12 | Bushi | 15 | Katana | 80 | 30 | 30 | 11 |
 | 13 | Ninja | 15 | Shuriken | 40 | 25 | 25 | 38 |
 | 14 | Priester | 10 | Bo-Stab | 70 | 20 | 20 | 9 |
@@ -322,8 +379,47 @@ Ordnung. Eine Fledermaus (172 ≈ 1,34 TP) richtet mehr Schaden an als ein Drach
 eigentlichen Schaden über das Geschoss, nicht über den Nahkampfwert. Zu prüfen
 (Frage A19).
 
-In `Referenzen/landsprites/` fehlt die Nummer 10 — der zugehörige Gegner hat mit
-Abwehr 100 und 60 Erfahrungspunkten durchaus Gewicht (Frage A20).
+### Die Autorentabelle — Namen geklärt, Werte strittig
+
+**Frage A20 ist beantwortet: Gegner Nr. 10 ist der `Schatten`.** ✅
+`Technische Doku/Spritedaten Land.TIF` führt alle 32 Gegner mit Namen. Dass er
+in `Referenzen/landsprites/` fehlt, passt zum Namen — ein Schatten lässt sich
+schwer als Einzelbild ablegen. Nebenbei berichtigt: Nr. 11 heißt **Drache**,
+nicht „Dargon" (ein Tippfehler in den Dateinamen).
+
+Die Autorentabelle nennt ihre Spalten:
+
+```
+Nr. | Name | Wpn | HIT | AC | Sp/Rt | fnah-lath/CL | XP | DAM | as-zt/CR
+Waffe : 0-5 = Waffentyp          Sp/Rt : 0-2 = Speed, 3-7 = Schußrate
+HIT   : 0-7 = fertiger to-hit    AC    : 0-7 = fertiger AC-Wert
+```
+
+⚠️ **Die Werte widersprechen unserer Tabelle oben.** Beispiel Fledermaus:
+
+| Quelle | HIT | AC | XP | DAM |
+|---|---|---|---|---|
+| Autorentabelle | 20 | 30 | 10 | 30 |
+| unsere Rekonstruktion | Treffer 20 | Abwehr 10 | Erf. 35 | Schaden 172 |
+
+Nur `HIT` stimmt überein. Die übrigen Spalten stimmen bei manchen Gegnern mit
+**anderen** Spalten der Autorentabelle überein (bei der Spinne ist unser
+„Erf. 25" gleich deren `HIT`, unser „Abwehr 15" gleich deren `XP`), bei anderen
+mit gar keiner.
+
+**Die wahrscheinliche Ursache:** Unsere Tabelle stammt aus `EHPTS` und
+`EDATRAM` im Binary, und die **Spaltenbedeutungen waren geraten**. Die
+Autorentabelle liefert sie nun — aber die Zuordnung Byte → Spalte muss neu
+gemacht werden, Gegner für Gegner.
+
+Das ist keine Kleinigkeit: Daran hängen Trefferwahrscheinlichkeit, Schaden und
+Erfahrungsgewinn des gesamten Kampfes. Bis das geklärt ist, sind die Zahlen in
+der Tabelle oben **🟡 mit Vorbehalt zu lesen**; die **Namen** sind gesichert.
+Festgehalten als Frage **A38**.
+
+Der Verdacht aus Frage A19 — die Nahkampfwerte wirkten unstimmig — hat damit
+eine einfachere Erklärung als vermutet: Nicht die Werte sind seltsam, sondern
+ihre Zuordnung war falsch.
 
 ---
 

@@ -411,7 +411,7 @@
   },
   {
    "nr": 10,
-   "name": "Unbekannt",
+   "name": "Schatten",
    "trefferpunkte": 40,
    "waffe": 1,
    "treffer": 100,
@@ -431,7 +431,7 @@
   },
   {
    "nr": 11,
-   "name": "Dargon",
+   "name": "Drache",
    "trefferpunkte": 50,
    "waffe": 16,
    "treffer": 150,

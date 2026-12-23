@@ -1774,3 +1774,117 @@ Quelle genommen, ohne zu prüfen, was sie zählt. 39 Kartendateien sind nicht
 
 Offen geblieben und neu notiert: woher die Karte von Ulti-Tori stammt (B21) und
 was die Blockbeschriftungen `SPIR`, `JAP` und `PS` bedeuten (B22).
+
+### Nachtrag: Die technische Dokumentation der Autoren
+
+TS: „lese nochmal das Referenzen Verzeichnis. Ich habe da einige Zusatzinfos
+gefunden (in form von TIF Bildern)."
+
+Das war die ergiebigste Stunde des ganzen Projekts. In `Referenzen/` lagen vier
+neue Ordner: **Technische Doku** mit 18 eingescannten Arbeitsblättern der
+Autoren von 1986–88, dazu **Händler** (14 Bilder), **Sounds** (16 MP3) und
+**Zaubersrpüche** (10 Spruchsymbole).
+
+Diese Blätter sind etwas anderes als alles bisher Vorhandene. Das Handbuch
+beschreibt das Spiel für den Käufer, die Webseite deutet es im Rückblick — die
+Blätter sind die **Arbeitsunterlagen beim Bauen**. Da steht nicht, was das Spiel
+tut, sondern was es tun sollte, in Tabellenform, mit Spur- und Sektorangaben am
+Rand.
+
+#### Sieben Fragen auf einmal
+
+Beantwortet: **A9** (Waffen und Rüstungen mit Preisen), **A20** (Gegner 10 ist
+der *Schatten*), **A24** (*Kyofu* lässt alle flüchten), **A25** (Stadt 38 ist
+*Mokuteki* — japanisch für *Ziel* — im Gebiet „Void"), **B4** (der 512-Byte-Kopf
+einer Stadt, Feld für Feld), **B21** (Ulti-tori liegt auf Spur 29/8 der zweiten
+Stadtdiskette) und **B22** (die Zettelbeschriftungen).
+
+Bei B22 ist mir dasselbe passiert wie zweimal zuvor in dieser Sitzung: Ich hatte
+aus den groben Scans `SPIR`, `RS` und `PS` gelesen und daraus Fragen gemacht. Es
+heißt `SPRI` (Sprites) und `ZS` (Zeichensatz). Ich hatte nicht entziffert,
+sondern geraten — und das Geratene dann als Frage dokumentiert, was den Fehler
+wenigstens sichtbar gehalten hat.
+
+#### Drei Zahlen, die sich schließen
+
+Die Diskettenaufteilung nennt 640 Blöcke Karte. Das sind 163.840 Byte — genau
+die Größe unserer `weltkarte.bin`. 600 Blöcke Stadtdaten sind 20 Städte à 30
+Blöcke, mal zwei Diskettenseiten 40 Städte. 2 Blöcke je Stadt sind 512 Byte, der
+Kopf aus B4. Wenn drei unabhängig erschlossene Zahlen so aufgehen, hat man das
+Format verstanden.
+
+#### Unsere Kacheltabelle war an vier Stellen falsch
+
+Kachel 15 heißt „Wasser o", nicht „Wasser u" — belegt durch `OWASSER EQU 15`.
+54 ist die **Schule**, nicht ein Tempel. 63 ist **BLANK**, nicht „Schatten".
+
+Und 55 ist das **Pferd**. Wir hatten „Höhle" geraten. `LABEL.asm` sagt
+`STEEDCHR EQU 55`, und `SEARCHEXE` behandelt die Kachel wie das Schiff: darauf
+stellen, Knopf drücken, aufsteigen. Das war kein Geländemerkmal, sondern ein
+Fahrzeug — ein Fehler, der uns beim Nachbau der Fortbewegung teuer geworden wäre.
+
+Die Namen standen in `Werkzeuge/export.py` und wanderten von dort in
+`welt.json`, also habe ich sie an der Quelle berichtigt und die Daten neu
+erzeugt. Dasselbe bei den Gegnern: Nr. 10 heißt jetzt *Schatten*, Nr. 11
+*Drache* statt „Dargon" (ein Tippfehler in den Dateinamen von
+`Referenzen/landsprites/`, den wir übernommen hatten). Ein Test hing an „Void"
+und musste auf „VOID" nachgezogen werden. 85 Tests, alle grün.
+
+#### Ein Widerspruch, den ich stehen lasse
+
+Die Gegnertabelle der Autoren nennt ihre Spalten: `Wpn HIT AC Sp/Rt CL XP DAM`.
+Unsere Tabelle stammt aus `EHPTS` und `EDATRAM` im Binary — und stimmt nicht
+überein. Bei der Fledermaus passt nur `HIT`. Bei der Spinne passt unser
+„Erf. 25" auf deren `HIT`, unser „Abwehr 15" auf deren `XP`. Bei anderen passt
+gar nichts.
+
+Die Erklärung liegt nahe: Wir haben die Bytes richtig gelesen, aber ihre
+**Bedeutung geraten**. Die Autoren liefern sie nun — nur muss die Zuordnung
+Byte für Byte neu gemacht werden.
+
+Ich hätte das glattziehen können, indem ich eine der beiden Tabellen übernehme.
+Das wäre falsch gewesen: Ich weiß nicht, welche stimmt, und am Kampf hängt
+alles — Trefferwahrscheinlichkeit, Schaden, Erfahrung. Also steht der
+Widerspruch jetzt ausdrücklich in `Kampfsystem.md`, die Zahlen sind mit
+Vorbehalt gekennzeichnet, und es gibt eine neue Frage **A38** mit hoher
+Priorität. Dafür sind die **Namen** aller 32 Gegner jetzt gesichert.
+
+Nebenbei löst das den alten Verdacht aus A19 auf — die Nahkampfwerte wirkten
+unstimmig, eine Fledermaus richtete mehr Schaden an als ein Drache. Nicht die
+Werte sind seltsam. Unsere Zuordnung war es.
+
+#### Was sonst noch herauskam
+
+Die **Nachtfarben**: Jede Kachel hat vier Tag- und vier Nachtfarben. Das Spiel
+hat also keine Abdunklung, sondern eine **eigene Nachtpalette** — fast alles
+wird dunkelblau, nur was von sich aus leuchtet oder wichtig ist (Feuer, Schule,
+Pferd, Burg, Dorf, Zeittor) bleibt farbig. Bei Nacht sticht aus einem
+einfarbigen Bild genau das heraus, was man ansteuern kann. Eine gestalterische
+Entscheidung, keine technische.
+
+Die **zehn Artefakte** statt acht: Nr. 8 ist das **Spruchbuch** und schaltet das
+Zaubern überhaupt erst frei. Nr. 9 ist die **Inschrift**, der Hinweis auf die
+Schlußzeremonie. Dazu passt ein Fund aus der Diskettenaufteilung: Die
+Kartendiskette trägt auf Spur 34/10 eine **Schlußmap für das Ziel**. Mokuteki
+als Zielstadt, die Inschrift als Hinweis, eine eigene kleine Karte für das
+Finale — das sind drei Bausteine zu Frage A10, wie das Spiel endet.
+
+Die **sechs Zeitberge** haben je ein festes Datum und ein Tierzeichen —
+1.1.512 bis 7.7.777. Dass das Spiel ein Datum führt, war bekannt; dass einzelne
+Orte an ein bestimmtes gebunden sind, nicht. Vielleicht erklärt das, warum man
+beim Heiler fürs **Altern** bezahlt (A28).
+
+Und eine Kleinigkeit mit Gewicht: Die vier Preisspalten je Waffe sind die vier
+**Stände**. Wer aufsteigt, zahlt bis zu 25 % mehr für dieselbe Klinge. Das
+Handbuch sagt, mit höherem Stand werde es „etwas schwieriger" — hier steht,
+womit.
+
+#### Offen geblieben
+
+Die Statistik der Autoren nennt **564 Personen**, unsere Tests zählen **565**.
+Eine Differenz von eins, wahrscheinlich ein mitgezählter Leerplatz, aber ungeklärt.
+Ebenso „Buddhas Robe 1052" auf dem Scan, wo die Reihe 1152 verlangt — ein
+Lesefehler der Vorlage, noch nicht gegen das Binary geprüft. Fünf Blätter
+(Poke-Listen, Speicher-Mapping, PseudoVICS, Sprite-Bewegungsroutine, Liste aller
+Leute) sind noch ungelesen; sie betreffen C64-Interna, die beim Nachbau
+ohnehin entfallen.

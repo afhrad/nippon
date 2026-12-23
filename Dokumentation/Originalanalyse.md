@@ -345,11 +345,71 @@ zugleich, warum sie aus dem Rahmen fällt:
 > und einzubinden. Alle Personen, die dort standen, verkörperten eine Stadt in
 > Ultima. Deshalb auch die seltsamen Texte."
 
-Ulti-Tori liegt laut `town-summary.xml` bei **44,290** in der Region „Isles of
-Luck". Für die Neuimplementierung heißt das: Die Stadt gehört dazu, ihre Karte
-ist aber eine **konvertierte Ultima-III-Karte** und ihre Personentexte folgen
-nicht der Nippon-Logik. 🟡 Woher ihre Karte im ausgelieferten Spiel kommt, ist
-offen — auf `DATCITY2` fehlt sie.
+Ulti-Tori liegt bei **44,290** in der Region „Isles of Luck". Für die
+Neuimplementierung heißt das: Die Stadt gehört dazu, ihre Karte ist aber eine
+**konvertierte Ultima-III-Karte** und ihre Personentexte folgen nicht der
+Nippon-Logik.
+
+**Frage B21 ist ebenfalls beantwortet.** `Technische Doku/Staedteliste.TIF`
+führt alle 40 Städte mit **Spur und Sektor**. Ulti-tori ist Stadt **Nr. 39** und
+liegt auf **Spur 29, Sektor 8** der zweiten Stadtdiskette — genau dort, wo auch
+Funatabi (Nr. 19) auf der ersten liegt, nämlich als zwanzigste und letzte Stadt
+ihrer Seite. Die Karte **ist** also auf der Spieldiskette; sie fehlt nur in der
+Ausspielung `DATCITY2`, einer Entwicklungsdiskette. ✅
+
+### Die Städteliste der Autoren ✅
+
+Dieselbe Quelle gibt je Stadt: Nummer, Name, Spur/Sektor, Weltposition, Gebiet,
+eine Notiz, die Rätselnummer samt Art und zwei Zahlen unter „Boot".
+
+Daraus folgt die Aufteilung:
+
+| Stadtdiskette | Städte | Spuren |
+|---|---|---|
+| **2A** | Nr. 0–19, Akuji bis Funatabi | 1–29 |
+| **2B** | Nr. 20–39, Teijnashi bis Ulti-tori | 1–29 |
+
+**Die 16 Rätsel** sind über die Städte verteilt und tragen je eine Art:
+`STR`, `AGI`, `HLT` oder `POW` — das sind die vier Belohnungsarten aus
+[Raetselsystem.md](Raetselsystem.md). Acht Rätsel je Diskette, passend zum
+Block „8 Rätsel" in der Diskettenaufteilung. ✅
+
+**Die Notizspalte** nennt bei 13 Städten ein `Gate 0`–`Gate 12`. Das sind die
+**13 Teleporter** aus `teleporter.xml` — jeder liegt **in** einer Stadt. Die
+zugehörige Liste „Zeitfelder" auf demselben Blatt gibt für jedes Tor Namen
+(Kokai, Mori, Genkan, Seishin, Yama, Yokuda, Yashi, Hashi, Taiyo, Kazan,
+Kodoku, Kurai, Keiho), Weltposition **und** die Position innerhalb der Stadt. ✅
+
+Weitere Notizen: `Hide` (Kokuso-do), `Flöte` (Namazaki), `Gem` (Hayashi-tori),
+`Endur.` (Hayagake-do), `Swim` (Mizu-do). 🟡 Das sind offenbar die Fundorte von
+Fähigkeiten und Artefakten — noch nicht im Einzelnen geprüft.
+
+**Stadt Nr. 38 ist Mokuteki, Gebiet „Void".** Damit ist **Frage A25**
+beantwortet: *Deguchi* lässt sie nicht verlassen, weil sie das **Ziel** des
+Spiels ist. „Mokuteki" heißt auf Japanisch *Ziel, Zweck*. Zusammen mit der
+Schlußmap auf der Kartendiskette und der Inschrift (Artefakt 9) ergibt das den
+Umriss des Spielendes → Frage A10. ✅
+
+### Die Gesamtstatistik der Autoren ✅
+
+`Technische Doku/Gesamtstatistik.TIF`:
+
+| Gegenstand | Anzahl |
+|---|---|
+| Personen | **564** |
+| Händler | **171** |
+| Statuen | 11 |
+| Textbildschirme | 1.653 |
+| Text | 99 KB (101.773 Byte) |
+
+Die 171 Händler verteilen sich auf **14 Arten** — genau die 14 Bilder in
+`Referenzen/Händler/`: Waffen 25, Laden 27, Nahrung 19, Badehaus 19, Doktor 14,
+Rüstungen 11, Waffenschule 10, Taverne 9, Beschwörer 8, Sklaven 7, Pferde 6,
+Reparaturen 6, Schiffe 5, Sensei 5.
+
+🟡 **Eine Abweichung:** Unsere Tests zählen **565** Personen, die Autoren 564.
+Die Differenz ist eins und noch nicht erklärt — vielleicht ein mitgezählter
+Leerplatz. Nicht dringend, aber festgehalten.
 
 ---
 

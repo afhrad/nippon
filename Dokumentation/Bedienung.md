@@ -93,6 +93,30 @@ Das Handbuch sagt dazu selbst: „Insgesamt können Sie nach dem ersten Spielsta
 die zugehörige Fähigkeit erlernt hat — ihre Bedeutung sollte der Spieler selbst
 herausfinden.
 
+**Dritte Bestätigung, diesmal abschließend:**
+`Technische Doku/Icons, Menuflag.TIF` ist die **Symbolliste der Autoren
+selbst** und stimmt Zeile für Zeile mit der obigen Tabelle überein — 1
+Angreifen bis 20 Öffnen, einschließlich der sieben nicht beschriebenen. ✅
+Einziger Unterschied in der Benennung: Symbol 8 heißt dort **„Spruch lernen"**,
+nicht „Spruch wählen"; Symbol 9 „Spruch zaubern".
+
+Dasselbe Blatt gibt die Bits des **Menü-Flags** `NMENUFLG`:
+
+| Bit | Bedeutung |
+|---|---|
+| 0 | Listmodus Reihe |
+| 1 | Listmodus 16 Bit |
+| 2 | Listmodus Bytefolge |
+| 3 | Nur Liste ausgeben (kein Wahlbalken) |
+| 4 | mit Zahl aus 1-Byte-Feld |
+| 5 | mit Zahl aus 2-Byte-Feld |
+| 6 | Kopfzeile anwählbar (nur zusammen mit Bit 7) |
+| 7 | Kopfzeile anzeigen |
+
+Bit 3 ist der Unterschied zwischen **Menüwahl** und **Listenausgabe** aus
+Abschnitt 3 des Handbuchs, Bit 6 der wählbare Kopfeintrag
+„TEXT NOCHMAL SEHEN" im Gespräch. ✅
+
 ---
 
 ## Was die Befehle bewirken

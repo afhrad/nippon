@@ -93,7 +93,7 @@ test("Außerhalb der Karte ist Void und gesperrt", () => {
   assert.equal(welt.begehbar(-1, 0), false);
   assert.equal(welt.begehbar(0, -1), false);
   assert.equal(welt.begehbar(welt.breite, 0), false);
-  assert.equal(welt.kachelname(-1, -1), "Void");
+  assert.equal(welt.kachelname(-1, -1), "VOID");
 });
 
 test("Die Spielzeit läuft wie im Original", () => {

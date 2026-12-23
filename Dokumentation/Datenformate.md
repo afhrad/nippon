@@ -46,23 +46,140 @@ Archipel.
 | 3 | Hügel | 19 | Feuer o | 35 | Wald | 51 | Castle l |
 | 4 | Winterland | 20 | Feuer u | 36 | Palme b | 52 | Castle r |
 | 5 | Winterberge | 21 | Feuer l | 37 | Pass s | 53 | **Schrein** |
-| 6 | Sumpf | 22 | Feuer r | 38 | Pass w | 54 | **Tempel** |
-| 7 | Baum | 23 | Feuer lo | 39 | Pass ro | 55 | **Höhle** |
-| 8 | Palme | 24 | Feuer ro | 40 | Pass lo | 56 | **Einsiedelei** |
+| 6 | Sumpf | 22 | Feuer r | 38 | Pass w | 54 | **Schule** |
+| 7 | Bäume | 23 | Feuer lo | 39 | Pass ro | 55 | **Pferd** |
+| 8 | Palme A | 24 | Feuer ro | 40 | Pass lo | 56 | **Einsiedler** |
 | 9 | Brücke w | 25 | Feuer lu | 41 | Pass lu | 57 | **Stadt l** |
 | 10 | Brücke s | 26 | Feuer ru | 42 | Pass ru | 58 | **Stadt r** |
 | 11 | Fuji lo | 27 | Wald u | 43 | Schiff | 59 | **Dorf** |
 | 12 | Fuji ro | 28 | Wald lo | 44 | Schädel | 60 | **Zeittor l** |
 | 13 | Fuji lu | 29 | Wald ro | 45 | Burg lo | 61 | **Zeittor r** |
-| 14 | Fuji ru | 30 | Wald lu | 46 | Burg ro | 62 | Void |
-| 15 | Wasser u | 31 | Wald ru | 47 | Burg lu | 63 | Schatten |
+| 14 | Fuji ru | 30 | Wald lu | 46 | Burg ro | 62 | VOID |
+| 15 | Wasser o | 31 | Wald ru | 47 | Burg lu | 63 | BLANK |
 
 Fett: begehbare Orte, die den Ortswechsel auslösen.
 Die Kürzel `lo ro lu ru o u l r` bedeuten links/rechts oben/unten — mehrfeldige
 Objekte wie Fuji, Burgen und Wälder sind aus Teilkacheln zusammengesetzt.
 
+**Namen seit Sitzung 19 aus `Technische Doku/Land Zeichensatz.TIF`**, der
+Kacheltabelle der Autoren. Vier unserer früheren Namen waren geraten und falsch:
+
+| Nr. | früher (falsch) | richtig | Beleg |
+|---|---|---|---|
+| 15 | Wasser u | **Wasser o** | `OWASSER EQU 15` in `LABEL.asm` |
+| 54 | Tempel | **Schule** | Autorentabelle |
+| 55 | Höhle | **Pferd** (Reittier) | `STEEDCHR EQU 55`, `SEARCHEXE` gibt Code 7 |
+| 63 | Schatten | **BLANK** | Autorentabelle |
+
+Besonders Nr. 55 war folgenreich: Das ist das **Reittier auf der Karte**, kein
+Geländemerkmal. `SEARCHEXE` behandelt es wie das Schiff (Nr. 43) — darauf
+stellen und Knopf drücken, dann steigt man auf.
+
 Zugehörige Grafiken: `Referenzen/Zeichensatz/Land/` (64 PNG-Dateien, durchnummeriert
 und benannt).
+
+---
+
+## Farben und Status je Kachel ✅
+
+`Technische Doku/Land Zeichensatz.TIF` und `Stadt Zeichensatz.TIF` geben für
+**jede der 64 Kacheln** beider Sätze:
+
+- **vier Tagfarben** — eine je Zeichen, denn eine Kachel besteht aus 2 × 2
+  Zeichen. Das bestätigt den Befund aus Sitzung 18 aus zweiter Quelle. ✅
+- **vier Nachtfarben** — bisher nirgends erfasst. 🟡 Das Spiel hat also eine
+  **eigene Nachtpalette**, nicht nur eine Abdunklung.
+- ein **Statusbyte**: 0, 64, 128 oder 192.
+
+Das Statusbyte deckt sich genau mit den in Sitzung 7 erschlossenen Bits
+([Gegnerverhalten.md](Gegnerverhalten.md)):
+
+| Status | Bits | Bedeutung | Beispiele (Land) |
+|---|---|---|---|
+| 0 | — | frei begehbar, durchsichtig | Land, Hügel, Sumpf, Pass, Brücke |
+| 64 | 6 | **unpassierbar** | Wasser, Fuji, Feuer |
+| 128 | 7 | **verdeckend**, aber begehbar | alle neun Wald-Kacheln |
+| 192 | 6+7 | unpassierbar **und** verdeckend | Berge, Winterberge, VOID |
+
+Bemerkenswert: **Wald verdeckt, sperrt aber nicht.** Man kann hineingehen und
+sieht dann heraus — genau das Verhalten, das das Handbuch beschreibt
+(„Um … in einen Wald sehen zu können, müssen Sie Ihre Spielfigur in den Wald
+führen").
+
+Die Nachtfarben sind fast durchweg `06` (Dunkelblau). Ausgenommen sind die
+Kacheln, die **von sich aus leuchten** oder farbig bleiben müssen: Feuer (02),
+Schule, Pferd, Burg, Schloß, Dorf, Zeittor, Magisches Feld. Das ergibt bei Nacht
+ein nahezu einfarbiges Bild, aus dem nur die wichtigen Orte herausstechen.
+
+---
+
+## Kacheln der Stadtkarte (0–63) ✅
+
+Aus `Technische Doku/Stadt Zeichensatz.TIF`.
+
+| Nr. | Kachel | Nr. | Kachel | Nr. | Kachel | Nr. | Kachel |
+|---|---|---|---|---|---|---|---|
+| 0 | Wasser | 16 | Busch | 32 | Opferschale | 48 | L |
+| 1 | Land | 17 | Lampe | 33 | Feuer | 49 | M |
+| 2 | Steinfliesen | 18 | Teppich 3 | 34 | Space ( | 50 | N |
+| 3 | Boden (grün) | 19 | Vase | 35 | Space ) | 51 | O |
+| 4 | Teppich 1 | 20 | **Buddha (klein)** | 36 | Space = | 52 | P |
+| 5 | Teppich 2 | 21 | Buddha lo | 37 | A | 53 | R |
+| 6 | Holzboden | 22 | Buddha ro | 38 | B | 54 | S |
+| 7 | Kachelboden | 23 | Buddha lu | 39 | C | 55 | T |
+| 8 | Wand | 24 | Buddha ru | 40 | D | 56 | U |
+| 9 | Mauer | 25 | Scroll | 41 | E | 57 | V |
+| 10 | Säule | 26 | Waffe | 42 | F | 58 | W |
+| 11 | Shoijwand wg | 27 | Rüstung | 43 | G | 59 | Y |
+| 12 | Shoijwand se | 28 | Drugs | 44 | H | 60 | Z |
+| 13 | **Shoijtür wg** | 29 | **Magisches Feld** | 45 | I | 61 | Tisch (Wechselz.) |
+| 14 | **Shoijtür se** | 30 | **Schiff** | 46 | J | 62 | VOID |
+| 15 | Baum | 31 | **Gold** | 47 | K | 63 | BLANK |
+
+Fett: Kacheln mit eigener Bedeutung im Spiel. Belegt durch Konstanten in
+`LABEL.asm`: `WDOOR EQU 13`, `SDOOR EQU 14`, `KLBUDDHA EQU 20`,
+`MAP EQU 25`, `CSHIPCHR EQU 30`, `GOLDSACK EQU 31`. ✅
+
+**Die Buchstaben A–Z als Kacheln** (37–60) sind die Beschriftung der
+Händlerläden auf der Stadtkarte. Sie tragen Status 64, sind also unpassierbar —
+man läuft nicht über die Schrift.
+
+---
+
+## Der Statusbereich-Zeichensatz ✅
+
+Aus `Technische Doku/Zeichensatz.TIF` („ZS Lower"), dem Zeichensatz des unteren
+Bildschirmdrittels:
+
+| Zeichen | Inhalt |
+|---|---|
+| 0–63 | Schrift: `Ä A–Z Ö ß Ü ^ – Space ! … 0–9 : § < = > ?` |
+| 64–71 | Papierrolle links und rechts |
+| 72–79 | Rand der Rolle links und rechts |
+| 80–90 | **Iconkasten** (die drei Fenster) |
+| 91/92 | **Kopf** der Statusfigur |
+| 93/94 | **Hände** |
+| 95/96 | **Fuß links** |
+| 97/98 | **Fuß rechts** |
+| 99–107 | **Balken** (die vier Wertanzeigen) |
+| 108–117 | Zahlen 0–9, nicht invertiert |
+| 118–127 | `:%stragihw`, nicht invertiert |
+| 128–139 | Blätterdach (12 Zeichen, 4 × 3) |
+| 140–145 | Säule (6 Zeichen, 2 × 3) |
+| 146 | Sockel |
+| 147–187 | **Schwert** (41 Zeichen) |
+| 188 | Schwertunterteil |
+| 189–191 | frei |
+| 192–255 | **Händlerbild** (64 Zeichen = 8 × 8) |
+
+Das **ergänzt Frage D8**: Die Statusfigur ist nicht allein aus Sprites gebaut.
+Kopf, Hände und Füße sind **Zeichen** (91–98), die Rüstung kommt als Sprites
+aus `armors` (`SETASHP`), und die geführte Waffe wird aus dem Schwert-Vorrat
+147–188 zusammengesetzt. 🟡 Die genaue Anordnung bleibt offen.
+
+Die 64 Zeichen für das **Händlerbild** erklären die Angabe der
+Diskettenaufteilung, je Händler würden „2 Block Zeichensatzgraphik" abgelegt:
+64 Zeichen à 8 Byte sind 512 Byte, also genau zwei Blöcke. ✅
 
 ---
 
@@ -495,6 +612,68 @@ wird, mit fünf Zeilen (`UPOS`, `DPOS`, `ZANZ`).
 
 ---
 
+## Der 512-Byte-Kopf einer Stadt ✅
+
+**Damit ist Frage B4 beantwortet.**
+
+Aus `Technische Doku/Organisation der Daten und Zeiger innerhalb der 512 bytes
+Stadtd.TIF`. Die Daten liegen im Speicher ab **`$7E00`**, auf der Diskette als
+**2 Blöcke nach den 16 Blöcken Kartendaten**.
+
+### Kopf (Bytes 0–47)
+
+| Bytes | Inhalt |
+|---|---|
+| 000–011 | Name der Stadt (12 Byte) |
+| 012–025 | Name der Region (14 Byte) |
+| 026–027 | X/Y-Startposition des Spielers (0–127) |
+| 028–029 | X/Y-Position **kleiner Buddha** (0–127) |
+| 030–031 | X/Y-Zeichenposition kleiner Buddha (0–63) |
+| 032–033 | Richtung/Anzahl kl. Buddha (positiv = unten, negativ = rechts) |
+| 034 | Füllzeichen kleiner Buddha |
+| 035 | Füllzeichen **Stadtrand** (0–63) |
+| 036 | **Wechselzeichen** (0–63 oder 255) |
+| 037 | Feindtypart |
+| 038 | **Auftretgeschwindigkeit** (0–255) |
+| 039 | Blickrichtung des Spielers beim Eintreten (Shape-Nr.) |
+| 040–041 | X/Y-Position **Schiff** für den Schiffshändler |
+| 042–043 | X/Y-Position **Schlafplatz** für den Tavernen-Händler (0–127) |
+| 044–045 | X/Y-Position **Magic-Field** (0–127) |
+| 046 | **Gatenummer** zum Magic-Field |
+| 047 | Scan-Bitkombination für das Wechselzeichen |
+
+### Die 16 Personen (Bytes 48–511)
+
+Jede Stadt führt **16 Personenplätze**, jedes Feld als Reihung von 16 Werten:
+
+| Bytes | Inhalt |
+|---|---|
+| 048–063 | X-Positionen (Bit 7 = 1: Platz nicht belegt) |
+| 064–079 | Y-Positionen (Bit 7 = 1: Platz nicht belegt) |
+| 080–095 | **Personendatentyp** 0–32 (Bit 7 = 1: Händler) |
+| 096–111 | Personendaten: Bits 0–5 Zeichen, Bit 6 Laufart, Bit 7 Toggle |
+| 112–127 | Personendaten: **7 Ansprechbits** |
+| 128–351 | **Personennamen**, je 14 Byte |
+| 352–367 | Lobyte Textdaten |
+| 368–383 | Hibyte Textdaten |
+| 384–399 | Lobyte Zusatzfragen |
+| 400–415 | Hibyte Zusatzfragen |
+| 416–431 | Lobyte Antworten |
+| 432–447 | Hibyte Antworten |
+| 448–463 | Anzahl Antworten auf 1. Ansprache |
+| 464–479 | Anzahl Antworten auf 2. Ansprache (Bit 7 = 1: kein Bild) |
+| 480–495 | Anzahl Antworten auf 3. Ansprache (Bits 4–7: Listanfang) |
+| 496–511 | Händlerdaten: Bits 0–3 Händlernummer, Bits 4–7 Anzahl in der Liste |
+
+Das **bestätigt und ergänzt** die in Sitzung 8 rekonstruierte Gesprächsmechanik
+([Gespraeche.md](Gespraeche.md)): die drei Ansprachen, die sieben Ansprechbits
+und die Zusatzfragen stehen hier als Datenfelder. ✅
+
+🟡 Die Zeile „432–447 Lobyte Antworten" steht so auf dem Zettel, meint aber
+nach Lage und Muster das **Hibyte**. Ein Tippfehler der Autoren.
+
+---
+
 ## Belegung der Disketten ✅
 
 **Damit sind die Fragen B14 und B19 beantwortet.**
@@ -512,27 +691,74 @@ Das Handbuch sagt es selbst: „Einzig die ‚Hauptdiskette' ist eine normal les
 Diskette." `Werkzeuge/d64.py` bestätigt es — auf 1A liest es ein Verzeichnis,
 auf den drei anderen bricht es ab.
 
-### Die Zettel der Autoren 🟡
+### Die Aufteilung, wie die Autoren sie führten ✅
 
-Eben weil die Datendisketten kein Verzeichnis haben, führten die Autoren die
-Belegung **auf Papier**. Drei dieser Zettel liegen seit Sitzung 19 in
-[`Referenzen/Diskettensektoren/`](../Referenzen/Diskettensektoren/). Sie zeigen
-das 1541-Raster (Spuren 1–35 waagerecht, Sektoren 0–20 senkrecht) mit farbig
-angelegten Blöcken:
+`Technische Doku/Diskettenaufteilung.TIF` gibt sie **blockgenau**. Das ersetzt
+die Schätzung aus den Sektorzetteln.
 
-| Zettel | Beschriftungen |
-|---|---|
-| **Hauptdiskette** | Raster fast leer (das Verzeichnis verwaltet die Dateien), dazu ein Block `EINLEITUNG` um Spur 32 und ein roter Block bei Spur 35 |
-| **Kartendiskette** | Fast die ganze Fläche `MAP`; auf den Spuren 33–35 `SPELLS`, `MAP`, `MAIN`, `SPIR`, `RS` |
-| **Stadtdiskette** | **`20 STÄDTE`**; dazu `HÄNDLER` (Spur 32) sowie `RIDDLES`, `JAP`, `MAIN`, `SPIR`, `PS` auf den Spuren 33–35 |
+**Bootdiskette (NIPPON1A):**
 
-⚠️ Die Scans sind zu grob, um **Sektorgrenzen** daraus abzulesen — eine Zelle ist
-etwa 20 Pixel breit. Die Beschriftungen sind sicher, die Grenzen nicht. Was
-unten steht, stammt deshalb aus dem **Quelltext**.
+| Objekt | Spur | Sektor | Länge | Bemerkung |
+|---|---|---|---|---|
+| Files | 9 | 0 | … | normales CBM-Verzeichnis |
+| Einleitung | 31 | 14 | 39 | Einleitungszeremonie bei Spielstart |
+| Zeichensatz | 35 | 6 | 10 | 1 Blk Farbdaten, 1 Blk Animation/Kollision/„Pass", 8 Blk Grafik |
 
-🟡 `SPIR` steht auf Karten- und Stadtdiskette an derselben Stelle (Spur 35,
-hellgrün). Die Bedeutung ist nicht belegt; `WSPRLOAD` legt Sprites nahe.
-🟡 `JAP` und `PS` sind ungedeutet.
+**Kartendiskette (NIPPON1B):**
+
+| Objekt | Spur | Sektor | Länge | Bemerkung |
+|---|---|---|---|---|
+| **Map** | 1 | 0 | **640** | bis Spur 33, Sektor 7 |
+| Spelltexte | 33 | 8 | 11 | 1 Block je Spruch, 1 Block Artefakt 9, bis 34/2 |
+| ZS lower nrm. | 34 | 8 | 1 | |
+| ZS lower jap. | 34 | 9 | 1 | letztes Byte = **Kartenkennung**, `Map = chr$(1)` |
+| **Map (Ende)** | 34 | 10 | 3 | **Schlußmap für das Ziel** |
+| Wechselsprites | 34 | 13 | 10 | 1 Blk Daten, 1 Blk Namen, 8 Blk Shapes |
+| Zeichensatz | 35 | 6 | 10 | wie oben |
+
+**Stadtdiskette (NIPPON2A/2B):**
+
+| Objekt | Spur | Sektor | Länge | Bemerkung |
+|---|---|---|---|---|
+| **20 Städte** | 1 | 0 | **600** | je Stadt: 2 Blk Daten / 16 Blk Karte / 12 Blk Texte |
+| **16 Händler** | 31 | 2 | 48 | je Händler: 2 Blk Zeichensatzgrafik / 1 Blk Daten |
+| **8 Rätsel** | 34 | 0 | 8 | 1 Block je Rätsel |
+| ZS lower nrm. | 34 | 8 | 1 | |
+| ZS lower jap. | 34 | 9 | 1 | |
+| ZS Stadt jap. | 34 | 10 | 3 | große Buchstaben |
+| Wechselsprites | 34 | 13 | 10 | |
+| Zeichensatz | 35 | 6 | 10 | |
+
+**Drei Zahlen, die sich schließen:**
+
+- **640 Blöcke Karte** × 256 Byte = 163.840 Byte — genau die Größe von
+  `Spiel/public/daten/weltkarte.bin` (160 KB). ✅
+- **600 Blöcke** = 20 Städte × 30 Blöcke. Mit zwei Stadtdiskettenseiten sind das
+  **40 Städte**. ✅
+- **2 Blöcke Daten je Stadt** = 512 Byte — der Kopf aus dem Abschnitt oben. ✅
+
+**Die Schlußmap** (34/10, 3 Blöcke) ist neu und für
+[A10](Offene-Fragen.md) wichtig: Das Spielende hat **eine eigene kleine Karte**.
+
+### Was die Sektorzettel bedeuteten ✅
+
+**Damit ist Frage B22 beantwortet.** Die Beschriftungen, die ich in Sitzung 19
+aus den Scans nur raten konnte, lassen sich jetzt zuordnen — und meine Lesungen
+waren teils falsch:
+
+| Zettel | Gelesen als | Ist | Spur/Sektor |
+|---|---|---|---|
+| `SPELLS` | SPELLS ✅ | Spelltexte | 33/8 |
+| `MAP` | MAP ✅ | Map (Ende), die Schlußmap | 34/10 |
+| `SPIR` | 🟡 unbekannt | **SPRI** = Wechselsprites | 34/13 |
+| `RS` / `PS` | 🟡 unbekannt | **ZS** = Zeichensatz | 35/6 bzw. 34/8–10 |
+| `JAP` | 🟡 unbekannt | **ZS lower jap.** | 34/9 |
+| `RIDDLES` | RIDDLES ✅ | 8 Rätsel | 34/0 |
+| `HÄNDLER` | HÄNDLER ✅ | 16 Händler | 31/2 |
+| `20 STÄDTE` | 20 STÄDTE ✅ | 20 Städte | 1/0 |
+
+Die Scans sind dafür zu grob gewesen; `SPRI` hatte ich als `SPIR` gelesen und
+`ZS` als `RS` beziehungsweise `PS`.
 
 ### Feste Spur/Sektor-Angaben aus dem Quelltext ✅
 
@@ -602,8 +828,7 @@ Startcharakter in [Zustaende.md](Zustaende.md) rekonstruiert wurde.
 
 | Format | Datei | Frage |
 |---|---|---|
-| Kopfdaten der Stadtdateien | `DatCity1/q_*` | B4 |
 | Vollbilder (`pic 0`–`pic 5`) | `Editor1b/*` | B11 |
-| Musik und Klänge | `SourceB/SOUND.asm` | B12 |
+| Musik und Klänge (das **Ergebnis** liegt als 16 MP3 in `Referenzen/Sounds/` vor, nur das C64-Format fehlt) | `SourceB/SOUND.asm` | B12 |
 | Rätselformat | `Editor1a/riddle.seq_d` | B8 |
 | `SPIX QUE` | `SourceB` | B13 |

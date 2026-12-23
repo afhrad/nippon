@@ -65,7 +65,7 @@
   },
   {
    "nr": 15,
-   "name": "Wasser u"
+   "name": "Wasser o"
   },
   {
    "nr": 16,
@@ -201,19 +201,19 @@
   },
   {
    "nr": 49,
-   "name": "Fuji"
+   "name": "Fuji l"
   },
   {
    "nr": 50,
-   "name": "Fuji"
+   "name": "Fuji r"
   },
   {
    "nr": 51,
-   "name": "Castle l"
+   "name": "Schloß l"
   },
   {
    "nr": 52,
-   "name": "Castle r"
+   "name": "Schloß r"
   },
   {
    "nr": 53,
@@ -221,15 +221,15 @@
   },
   {
    "nr": 54,
-   "name": "Tempel"
+   "name": "Schule"
   },
   {
    "nr": 55,
-   "name": "Höhle"
+   "name": "Pferd"
   },
   {
    "nr": 56,
-   "name": "Einsiedelei"
+   "name": "Einsiedler"
   },
   {
    "nr": 57,
@@ -253,11 +253,11 @@
   },
   {
    "nr": 62,
-   "name": "Void"
+   "name": "VOID"
   },
   {
    "nr": 63,
-   "name": "Schatten"
+   "name": "BLANK"
   }
  ],
  "zeichenfarben": [

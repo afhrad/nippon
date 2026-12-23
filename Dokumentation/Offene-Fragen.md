@@ -61,6 +61,18 @@ Spur 35, Sektor 6) → [Datenformate.md](Datenformate.md).
 Entwicklermenü → [Originalanalyse.md](Originalanalyse.md) Abschnitt 5a, und der
 Kraftverbrauch durch Gelände → [Zustaende.md](Zustaende.md) Abschnitt 5a.
 
+Ebenfalls in Sitzung 19, aus der **technischen Dokumentation der Autoren**
+(`Referenzen/Technische Doku/`, von TS beigesteuert): **A9** (Waffen- und
+Rüstungstabelle mit Preisen je Stand), **A20** (Gegner 10 ist der *Schatten*),
+**A24** (*Kyofu* lässt alle flüchten), **A25** (Stadt 38 ist *Mokuteki* im
+„Void", das Ziel des Spiels), **B4** (der 512-Byte-Stadtkopf), **B21**
+(*Ulti-tori* liegt auf Spur 29/8 der zweiten Stadtdiskette) und **B22**
+(die Zettelbeschriftungen: `SPRI` = Sprites, `ZS` = Zeichensatz, `JAP` =
+japanischer Zeichensatz). Dazu Teilantworten zu **A10**, **A17**, **A28** und
+**A33** → [Datenformate.md](Datenformate.md),
+[Kampfsystem.md](Kampfsystem.md), [Magiesystem.md](Magiesystem.md),
+[Originalanalyse.md](Originalanalyse.md).
+
 Außerdem in Sitzung 19, aus der Diskettensektor-Dokumentation der Webseite
 (`Referenzen/Diskettensektoren/`) und dem Quelltext: **B14** (Belegung der
 Disketten), **B15** (Spielstand: ein Sektor auf Spur 18/18, Feldaufteilung von
@@ -71,22 +83,19 @@ Widmung an Ultima 3) und **B19** (die Zettel liegen jetzt vor)
 
 | # | Frage | Quelle |
 |---|---|---|
-| A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
 | A10 | Wie endet das Spiel? Siegbedingung, Rolle der neun Artefakte? | QT `GAMEEND`; `loesung.xml` |
 | A11 | Wie funktionieren Schiff und Reittier? | QT `LEAVESHIP`, ED `ship/steed` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
 | A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
 | A19 | Wie berechnet sich der Schaden durch **Geschosse** (Pfeile, Shuriken, Feuerbälle)? Die Nahkampfwerte der Gegner wirken unstimmig. | QT |
-| A20 | Welcher Gegner ist **Nr. 10**? In `landsprites/` fehlt er, seine Werte sind beachtlich (Abwehr 100, 60 Erfahrungspunkte). | TS, QT |
 | A21 | War der **unsichtbare Spielervorteil** Absicht? Der Spieler würfelt seinen Angriff ab der Hälfte seines Wertes, Gegner ab null. | TS |
 | A22 | War die **Verzerrung in `GHRANDOM`** Absicht oder Nebenwirkung der Bitmasken-Lösung? Das entscheidet, ob wir sie als Spielregel oder als Eigenart übernehmen. | TS |
-| A24 | Was bewirkt *Kyofu* (`FEARFLG`) genau im Verhalten der Gegner? | QT |
-| A25 | Warum lässt *Deguchi* die **Stadt Nr. 38** nicht verlassen? Welche Stadt ist das? | TS, QT |
 | A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |
 | A28 | Warum sollte man für **„altern lassen"** bezahlen? Verlangt eine Aufgabe ein bestimmtes Alter? | TS, QT |
 | A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
 | A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
 | A35 | Wie arbeiten `SETATTACK` und `COMPMOVE`? Letzteres erzwingt Bewegung — Strömung, Sog oder etwas anderes? | QT |
+| A38 | **Welches Byte der Gegnerdaten ist welcher Wert?** Die Tabelle der Autoren (`Technische Doku/Spritedaten Land.TIF`) nennt die Spalten `Wpn HIT AC Sp/Rt CL XP DAM`, widerspricht aber unserer aus `EHPTS`/`EDATRAM` erschlossenen Zuordnung. Davon hängt der gesamte Kampf ab. **Hohe Priorität.** | QT, DAT vs. Autorentabelle |
 | A36 | **Wie wirkt das Gelände auf den Charakter?** `ZSKOLDAT` ordnet jeder Kachel eine Wirkungsklasse 0–7 zu, `PLPOSDAT` führt nach `PLKOL0`–`PLKOL6`. Nur `PLKOL0` ist entschlüsselt (−2 STR, −2 GES, −1 TRE zu Fuß). Welche Kachel trägt welche Klasse, und was tun `PLKOL1` bis `PLKOL6`? | QT `PLPOSCMP`, `ZSKOLDAT` |
 | A37 | **Wie ist der Kampfplatz umgesetzt?** Laut Handbuch löst sich die Figur aus der Bildmitte und läuft frei über eine Fläche von der Größe des Aktionsbereichs; das Bild scrollt nicht mehr. Im Quelltext noch nicht nachgeschlagen — für die Umsetzung des Kampfes nötig. | QT `ATTACKFLG`, `SCROLLFL` |
 | A34 | **Mutmaßlicher Fehler in `SHOP14`:** Der Code prüft `CPX #STR` (Wert 1 = Index von DEX), wo Index 0 (STR) gemeint scheint. Ein Stärke-Rätsel während „kräftigen" könnte dadurch verloren gehen. Absicht oder Fehler? | TS, QT |
@@ -100,10 +109,8 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | B8 | Format der Rätsel im Original | ED `riddle eddi`, `riddle.seq_d` |
 | B9 | Format der Namenslisten — werden Namen zufällig erzeugt? | ED `namen`, `name search` |
 | B11 | Format der **Vollbilder** `pic 0`–`pic 5` (Zeichensätze und Sprites sind geklärt) | ED, QT `ICONS.asm` |
-| B12 | Format der Musik- und Klangdaten | QT `SourceB/SOUND.asm`, ED `music` |
+| B12 | Format der Musik- und Klangdaten. **Weniger dringend seit Sitzung 19:** Die 16 Klänge liegen als MP3 in `Referenzen/Sounds/` vor und sind damit unmittelbar verwendbar; nur das C64-Format selbst ist noch unerschlossen. | QT `SourceB/SOUND.asm`, ED `music` |
 | B13 | Was ist `SPIX QUE` auf `SOURCEB`? Format nicht erkannt. | DAT |
-| B21 | **Woher stammt die Stadtkarte von `ulti-tori`?** Sie ist die einzige der 40 Städte ohne Kartendatei auf `DATCITY2`, hat dort aber Personendaten. Liegt sie roh auf einer der Stadtdisketten? | DAT `NIPPON2A/2B` |
-| B22 | Was bedeuten die Blockbeschriftungen **`SPIR`**, **`JAP`** und **`PS`** auf den Sektorzetteln? `SPIR` steht auf Karten- und Stadtdiskette an derselben Stelle. | DAT, QT, TS |
 
 ## C — Inhalt und Geschichte
 

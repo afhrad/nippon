@@ -52,7 +52,11 @@ Begründung und verworfene Alternativen: [Dokumentation/Entscheidungen.md](Dokum
 ```
 Referenzen/
   Handbuch/              Original-Handbuch von 1988, wortgetreu von nippon-museum.de
+  Technische Doku/       Arbeitsunterlagen der Autoren als Scans: Diskettenaufteilung,
+                         Kacheltabellen, Waffen, Gegner, Sprüche, Städteliste
   Diskettensektoren/     Belegungszettel der Autoren (Scans von nippon-museum.de)
+  Händler/ Sounds/       14 Händlerbilder, 16 Spielklänge als MP3
+  Zaubersrpüche/         die zehn Spruchsymbole
   C64/                   Original-Disketten (*.D64) und daraus extrahierte Dateien
     SourceA/ SourceB/    Detokenisierter Assembler-Quelltext (*.asm)
     DatCity1/ DatCity2/  Stadtdaten: Figuren und Karten
@@ -94,9 +98,10 @@ Alles unterhalb von `Referenzen/` ist **Lesematerial und wird nicht verändert**
 dürfen ergänzt werden.
 
 **Drei Quellenarten, unterschiedliches Gewicht:** `Referenzen/C64/` ist das
-Original und entscheidet. `Referenzen/Handbuch/` ist ebenfalls von den Autoren,
-beschreibt aber die **Absicht** von 1988, nicht zwingend das Verhalten des
-ausgelieferten Programms. `Referenzen/Daten/` und die Grafikordner sind eine
+Original und entscheidet. `Referenzen/Handbuch/`, `Technische Doku/` und
+`Diskettensektoren/` sind ebenfalls von den Autoren, beschreiben aber die
+**Absicht** von 1986–88, nicht zwingend das Verhalten des ausgelieferten
+Programms. `Referenzen/Daten/` und die Grafikordner sind eine
 spätere Aufbereitung für die Webseite und damit eine Interpretation. Bei
 Widersprüchen gilt der Quelltext.
 

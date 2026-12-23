@@ -32,12 +32,16 @@ BGI = [(0, 0, 0), (0, 0, 168), (0, 168, 0), (0, 168, 168), (168, 0, 0),
 SCHWARZ, BLAU, GRUEN, CYAN, ROT, MAGENTA, BRAUN, HELLGRAU = 0, 1, 2, 3, 4, 5, 6, 7
 DUNKELGRAU, HELLBLAU, HELLGRUEN, HELLROT, GELB, WEISS = 8, 9, 10, 12, 14, 15
 
+# Namen nach der Kacheltabelle der Autoren
+# (Referenzen/Technische Doku/Land Zeichensatz.TIF, Sitzung 19).
+# Vier Namen waren vorher geraten und falsch: 15, 54, 55, 63.
+# Kachel 55 ist das Reittier (STEEDCHR EQU 55), kein Geländemerkmal.
 KACHELN = [
     ("Wasser", BLAU), ("Berge", BRAUN), ("Land", HELLGRUEN), ("Hügel", DUNKELGRAU),
     ("Winterland", WEISS), ("Winterberge", HELLGRAU), ("Sumpf", CYAN), ("Baum", GRUEN),
     ("Palme", GRUEN), ("Brücke w", CYAN), ("Brücke s", CYAN),
     ("Fuji lo", ROT), ("Fuji ro", ROT), ("Fuji lu", ROT), ("Fuji ru", ROT),
-    ("Wasser u", BLAU), ("Wasser l", BLAU), ("Wasser r", BLAU),
+    ("Wasser o", BLAU), ("Wasser l", BLAU), ("Wasser r", BLAU),
     ("Feuer", HELLROT), ("Feuer o", HELLROT), ("Feuer u", HELLROT),
     ("Feuer l", HELLROT), ("Feuer r", HELLROT), ("Feuer lo", HELLROT),
     ("Feuer ro", HELLROT), ("Feuer lu", HELLROT), ("Feuer ru", HELLROT),
@@ -47,11 +51,11 @@ KACHELN = [
     ("Pass s", BRAUN), ("Pass w", BRAUN), ("Pass ro", BRAUN), ("Pass lo", BRAUN),
     ("Pass lu", BRAUN), ("Pass ru", BRAUN), ("Schiff", ROT), ("Schädel", ROT),
     ("Burg lo", MAGENTA), ("Burg ro", MAGENTA), ("Burg lu", MAGENTA),
-    ("Burg ru", MAGENTA), ("Fuji", ROT), ("Fuji", ROT),
-    ("Castle l", MAGENTA), ("Castle r", MAGENTA), ("Schrein", MAGENTA),
-    ("Tempel", MAGENTA), ("Höhle", MAGENTA), ("Einsiedelei", MAGENTA),
+    ("Burg ru", MAGENTA), ("Fuji l", ROT), ("Fuji r", ROT),
+    ("Schloß l", MAGENTA), ("Schloß r", MAGENTA), ("Schrein", MAGENTA),
+    ("Schule", MAGENTA), ("Pferd", MAGENTA), ("Einsiedler", MAGENTA),
     ("Stadt l", MAGENTA), ("Stadt r", MAGENTA), ("Dorf", MAGENTA),
-    ("Zeittor l", GELB), ("Zeittor r", GELB), ("Void", SCHWARZ), ("Schatten", SCHWARZ),
+    ("Zeittor l", GELB), ("Zeittor r", GELB), ("VOID", SCHWARZ), ("BLANK", SCHWARZ),
 ]
 HINTERGRUND = {BLAU: (0, 0, 80), SCHWARZ: (0, 0, 0)}
 STANDARD_HINTERGRUND = (0, 48, 0)
@@ -287,8 +291,12 @@ RUESTUNGEN = ["Bauernkluft", "Mönchsrobe", "Ashigaru", "Samurai", "Stahl-Rüstu
 # PARMOR aus NIPPON.asm
 PARMOR = [30, 50, 70, 95, 120, 145, 170, 207, 0]
 
+# Namen nach der Gegnertabelle der Autoren
+# (Referenzen/Technische Doku/Spritedaten Land.TIF, Sitzung 19).
+# Nr. 10 war unbenannt, weil das Bild in landsprites/ fehlt — es ist der
+# Schatten. Nr. 11 hieß nach dem Dateinamen "Dargon", richtig ist Drache.
 GEGNER = ["Fledermaus", "Spinne", "Oger", "Viper", "Kopf", "Uba", "Behemoth",
-          "Magman", "Tengu", "Wani", "Unbekannt", "Dargon", "Bushi", "Ninja",
+          "Magman", "Tengu", "Wani", "Schatten", "Drache", "Bushi", "Ninja",
           "Priester", "Händler", "Vampir", "Weiße Spinne", "Riese", "Schlange",
           "Kopf", "Shikome", "Behemoth", "Fliegende Augen", "Harpie",
           "Seeschlange", "Wolke", "Tatsu", "Pilger", "Mörder", "Mönch", "Bauer"]
