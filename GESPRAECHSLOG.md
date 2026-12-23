@@ -1695,3 +1695,82 @@ und an zwei Stellen ergänzt — und beide Ergänzungen fand ich erst, weil ich 
 Handbuchtext **gegen den Quelltext gelesen** habe statt nur abzuheften. Der
 Geländeschaden stand seit 38 Jahren in beiden Quellen; gefunden habe ich ihn
 erst, als eine Quelle mich in der anderen suchen ließ.
+
+### Nachtrag: Die Diskettensektor-Zettel
+
+**TS:** „ja" — auf die Frage, ob ich auch die Sektordokumentation aus der
+Galerie holen soll.
+
+Damit ist auch die zweite seit Sitzung 1 offene Bitte erledigt.
+
+#### Was die Zettel sind
+
+Drei eingescannte 1541-Belegungspläne, von Hand ausgemalt: Hauptdiskette,
+Kartendiskette, Stadtdiskette. Thorsten schreibt dazu auf der Webseite, es habe
+ein Druckprogramm für Leerblätter gegeben und „es wurde buchstäblich jeder
+Diskettenblock belegt".
+
+Sie beantworten eine Frage, die ich falsch gestellt hatte. Ich hatte B14 als
+Formatfrage geführt — „Aufbau der Kartendiskette". Die Zettel zeigen, dass es
+**keine Formatfrage** ist: Die drei Datendisketten haben kein Verzeichnis
+(Befund 1 aus Sitzung 1), die Belegung lag auf Papier. Die Zettel **sind** das
+Verzeichnis.
+
+#### Wo ich mich zurückgehalten habe
+
+Ich wollte die Sektorgrenzen pixelweise aus den Scans auslesen und habe dafür
+einen PNG-Leser ohne Fremdbibliotheken geschrieben. Das Ergebnis war unbrauchbar:
+Bei rund 700 Pixel Scanbreite ist eine Zelle etwa 20 Pixel groß, die
+handgezogenen Blöcke sitzen nicht auf dem Raster, und meine Abtastung lieferte
+für dieselbe Spur abwechselnd Rot und Grün.
+
+Das war der richtige Moment zum Aufhören. Hätte ich die Zahlen trotzdem
+notiert, stünde jetzt Scheingenauigkeit in der Dokumentation. Stattdessen habe
+ich festgehalten, was die Scans **sicher** hergeben — die Beschriftungen — und
+die genauen Werte aus dem Quelltext geholt, wo sie als Konstanten stehen.
+
+#### Drei Fragen beantwortet
+
+**B14 — Belegung der Disketten.** Die vier Diskettenseiten des Handbuchs sind
+genau die vier D64-Dateien. `Werkzeuge/d64.py` liest nur auf `NIPPON1A` ein
+Verzeichnis und bricht auf den anderen dreien ab — genau wie das Handbuch sagt.
+Dazu eine Tabelle aller festen Spur/Sektor-Angaben aus dem Quelltext.
+
+**B15 — Spielstand.** Der Fund, an dem Zettel und Quelltext sich treffen:
+`CHARSAVE` schreibt **einen** Sektor nach Spur 18, Sektor 18 — die 256 Bytes des
+Charakterblocks `CHDT`. Auf Sektor 17 liegt der Startcharakter, den
+`NCHARLOAD` holt. Und auf dem Zettel der Hauptdiskette ist **genau diese Stelle
+von Hand umrandet**, ein Kasten über zwei Zellen. Ich hatte den Kasten beim
+ersten Ansehen für eine Notiz gehalten und erst beim Nachrechnen der
+Rasterkoordinaten verstanden, dass er auf Spur 18, Sektoren 17–18 sitzt.
+
+Nebenbei erklärt das eine Angabe des Handbuchs: Beim allerersten Start bewirkt
+„ALTES SPIEL" dasselbe wie „NEUES SPIEL" — weil Sektor 18 dann noch den
+unveränderten Startcharakter trägt.
+
+**B17 — 39 oder 40 Städte.** Es sind 40, dreifach belegt: Der Stadtzettel trägt
+die Aufschrift „20 STÄDTE" und es gibt zwei Stadtdiskettenseiten; das
+Entwicklermenü begrenzt die Stadtnummer auf 39, also 0–39; und
+`town-summary.xml` schreibt „40 Städte".
+
+Die 39 war ein Zählfehler meinerseits — ich hatte Karten gezählt, nicht Städte.
+`DATCITY1` trägt Personendaten für 40, `DATCITY2` Karten für 39. Der Unterschied
+ist genau eine Stadt: **ulti-tori**.
+
+Und die hat eine Geschichte. Aus `town-summary.xml`: Ulti-Tori ist eine
+**Widmung an Ultima 3**. Die Autoren stellten fest, dass die Ultima-III-Karte
+genau die Maße einer Nippon-Stadt hatte, konvertierten sie und besetzten sie mit
+Personen, die je eine Ultima-Stadt verkörpern — „deshalb auch die seltsamen
+Texte". Für die Umsetzung heißt das: Die Stadt gehört dazu, folgt aber bewusst
+nicht der Nippon-Logik.
+
+#### Was ich daraus mitnehme
+
+Zweimal in dieser Sitzung hat eine zweite Quelle nicht Neues gebracht, sondern
+**einen Fehler von mir sichtbar gemacht** — erst die Reihenfolge im Handbuch,
+jetzt der Zählfehler bei den Städten. Beide Male hatte ich eine Zahl aus einer
+Quelle genommen, ohne zu prüfen, was sie zählt. 39 Kartendateien sind nicht
+39 Städte.
+
+Offen geblieben und neu notiert: woher die Karte von Ulti-Tori stammt (B21) und
+was die Blockbeschriftungen `SPIR`, `JAP` und `PS` bedeuten (B22).

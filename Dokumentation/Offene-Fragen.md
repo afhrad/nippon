@@ -61,6 +61,14 @@ Spur 35, Sektor 6) → [Datenformate.md](Datenformate.md).
 Entwicklermenü → [Originalanalyse.md](Originalanalyse.md) Abschnitt 5a, und der
 Kraftverbrauch durch Gelände → [Zustaende.md](Zustaende.md) Abschnitt 5a.
 
+Außerdem in Sitzung 19, aus der Diskettensektor-Dokumentation der Webseite
+(`Referenzen/Diskettensektoren/`) und dem Quelltext: **B14** (Belegung der
+Disketten), **B15** (Spielstand: ein Sektor auf Spur 18/18, Feldaufteilung von
+`CHDT`), **B17** (es sind **40** Städte; die vierzigste ist *Ulti-Tori*, eine
+Widmung an Ultima 3) und **B19** (die Zettel liegen jetzt vor)
+→ [Datenformate.md](Datenformate.md) und
+[Originalanalyse.md](Originalanalyse.md).
+
 | # | Frage | Quelle |
 |---|---|---|
 | A9 | Welche Waffen und Rüstungen gibt es mit welcher Wirkung? | ED `weapons`, `armors`, `arm`, `kat` |
@@ -94,10 +102,8 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | B11 | Format der **Vollbilder** `pic 0`–`pic 5` (Zeichensätze und Sprites sind geklärt) | ED, QT `ICONS.asm` |
 | B12 | Format der Musik- und Klangdaten | QT `SourceB/SOUND.asm`, ED `music` |
 | B13 | Was ist `SPIX QUE` auf `SOURCEB`? Format nicht erkannt. | DAT |
-| B14 | Aufbau der **Kartendiskette 1B** (die Stadtdisketten 2A/2B sind geklärt) | QT `GETTUS`, DAT |
-| B15 | Format des Spielstands | QT `SAVEGAME`, `CHARSAVE` |
-| B17 | Warum **39** Städte auf den Disketten, aber **40** Einträge in `towns.xml`? | DAT vs. AUF |
-| B19 | Die Webseite zeigt unter `/gallery` eine **Diskettensektor-Dokumentation**. Sie dürfte Frage B14 direkt beantworten. | WEB |
+| B21 | **Woher stammt die Stadtkarte von `ulti-tori`?** Sie ist die einzige der 40 Städte ohne Kartendatei auf `DATCITY2`, hat dort aber Personendaten. Liegt sie roh auf einer der Stadtdisketten? | DAT `NIPPON2A/2B` |
+| B22 | Was bedeuten die Blockbeschriftungen **`SPIR`**, **`JAP`** und **`PS`** auf den Sektorzetteln? `SPIR` steht auf Karten- und Stadtdiskette an derselben Stelle. | DAT, QT, TS |
 
 ## C — Inhalt und Geschichte
 
@@ -158,7 +164,9 @@ Vorschlag für die kommenden Sitzungen, in dieser Reihenfolge:
 
 - ~~**Das Handbuch als Datei.**~~ ✅ Erledigt in Sitzung 19: von der Webseite
   geholt und wortgetreu abgelegt in `Referenzen/Handbuch/Handbuch-1988.md`.
-- **Die Diskettensektor-Dokumentation** aus der Galerie der Webseite. Sie dürfte
-  Frage B14 beantworten.
+- ~~**Die Diskettensektor-Dokumentation** aus der Galerie der Webseite.~~
+  ✅ Erledigt in Sitzung 19, abgelegt in `Referenzen/Diskettensektoren/`.
+- 🟡 **Woher stammt die Karte von Ulti-Tori?** Auf der Entwicklungsdiskette
+  `DATCITY2` fehlt sie als einzige (Frage B21).
 - Die mit `TS` gekennzeichneten Fragen — am besten nach und nach, wenn sie im
   Zusammenhang auftauchen.

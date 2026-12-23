@@ -52,6 +52,7 @@ Begründung und verworfene Alternativen: [Dokumentation/Entscheidungen.md](Dokum
 ```
 Referenzen/
   Handbuch/              Original-Handbuch von 1988, wortgetreu von nippon-museum.de
+  Diskettensektoren/     Belegungszettel der Autoren (Scans von nippon-museum.de)
   C64/                   Original-Disketten (*.D64) und daraus extrahierte Dateien
     SourceA/ SourceB/    Detokenisierter Assembler-Quelltext (*.asm)
     DatCity1/ DatCity2/  Stadtdaten: Figuren und Karten
@@ -102,9 +103,10 @@ Widersprüchen gilt der Quelltext.
 ## Weitere Quellen außerhalb des Projekts
 
 - **<http://nippon-museum.de>** — Thorsten Sommermanns eigene Webseite zum Spiel.
-  Das **Handbuch** (`/story/handbuch`) liegt seit Sitzung 19 lokal vor in
-  `Referenzen/Handbuch/`. Noch nicht geholt sind die Bildergalerie mit der
-  **Diskettensektor-Dokumentation** und die Weltkarte als Bild.
+  Seit Sitzung 19 liegen lokal vor: das **Handbuch** (`/story/handbuch`) in
+  `Referenzen/Handbuch/` und die drei **Diskettensektor-Zettel** aus `/gallery`
+  in `Referenzen/Diskettensektoren/`. Noch nicht geholt sind der Rest der
+  Galerie und die Weltkarte als Bild (`/mappings`).
 - **Rüdiger Hoppe** — Mitautor des Spiels und Mitinhaber der Rechte.
 
 ## Rechtelage

@@ -239,7 +239,7 @@ erreichbar und enthält Material, das in `Referenzen/` **nicht** vorliegt:
 |---|---|---|
 | `/story/handbuch` | **Das vollständige Handbuch** | ✅ seit Sitzung 19 in `Referenzen/Handbuch/` |
 | `/story/version1` … `/versionfinal` | Vier Fassungen der Geschichte | teilweise (`story.xml`) |
-| `/gallery` | Englische Bildschirmfotos, Demoversion, M&T-Anzeige, **Diskettensektor-Dokumentation**, Foto der Autoren von 1986/87 | ❌ nein |
+| `/gallery` | Englische Bildschirmfotos, Demoversion, M&T-Anzeige, **Diskettensektor-Dokumentation**, Foto der Autoren von 1986/87 | teilweise: die drei Sektorzettel seit Sitzung 19 in `Referenzen/Diskettensektoren/` |
 | `/mappings` | Weltkarte als Bild, 5120 × 8192 Pixel bei 16 × 16 Pixel je Feld | ❌ nein |
 | `/source` | Quelltexte zum Herunterladen, Hinweise zur Rekonstruktion | als Disketten |
 | `/towns`, `/personen`, `/spells`, `/merchants`, `/riddles`, `/teleporters`, `/sounds` | Spieldaten | ✅ als XML |
@@ -308,9 +308,48 @@ sind vor allem die **Regeln und Formeln** — nicht mehr die Inhalte.
 ⚠️ Einschränkung: Diese Dateien sind eine **Aufbereitung** der Originaldaten für die
 Webseite, keine Originaldaten. Sie stammen zwar vom Autor selbst, sind aber Jahre
 später entstanden. Wo sie dem C64-Quelltext widersprechen, gilt nach
-[E-002](Entscheidungen.md) der Quelltext. Zu prüfen ist insbesondere der
-Unterschied zwischen 39 Städten auf den C64-Disketten und 40 Einträgen in
-`towns.xml` und `town-summary.xml` (Frage B17).
+[E-002](Entscheidungen.md) der Quelltext.
+
+### 39 oder 40 Städte? ✅
+
+**Damit ist Frage B17 beantwortet. Es sind 40.**
+
+Drei unabhängige Belege:
+
+1. Der **Zettel der Stadtdiskette** trägt die Aufschrift „20 STÄDTE" — und es
+   gibt zwei Stadtdiskettenseiten.
+2. Das **Entwicklermenü** (Abschnitt 5a) fragt bei „NEUE POSITION" eine
+   Stadtnummer ab und begrenzt sie auf **39** (`NINPUT` mit Höchstwert 39). Die
+   Nummern 0 bis 39 sind 40 Städte.
+3. `town-summary.xml` schreibt es aus: „40 Städte".
+
+Die 39 stammen aus einem Vergleich der Entwicklungsdisketten. Dort steht:
+
+| Diskette | Inhalt | Städte |
+|---|---|---|
+| `DATCITY1` | Personen und Gespräche (`q/...`, SEQ) | **40** |
+| `DATCITY2` | Stadtkarten (PRG) | **39** |
+
+Der Unterschied ist **genau eine Stadt: `ulti-tori`.** Sie hat Personendaten,
+aber auf dieser Entwicklungsdiskette keine Karte.
+
+**Was es mit ihr auf sich hat,** steht in `town-summary.xml` und erklärt
+zugleich, warum sie aus dem Rahmen fällt:
+
+> „Die Stadt Ulti-Tori warf bei einigen Leuten, die uns schrieben, viele Fragen
+> auf. Was ist der tiefere Sinn dieser Stadt, sie hat scheinbar nichts mit
+> Nippon zu tun. Das ist durchaus korrekt. Ulti-Tori war von uns eine Widmung an
+> **Ultima 3** ... Wir schauten uns die Kartenstruktur auf den Ultima 3 Disketten
+> an und fanden, dass die Karte von der Grösse her genau den Dimensionen einer
+> unserer Städte entsprach. Danach war es sehr einfach, die Karte zu konvertieren
+> und einzubinden. Alle Personen, die dort standen, verkörperten eine Stadt in
+> Ultima. Deshalb auch die seltsamen Texte."
+
+Ulti-Tori liegt laut `town-summary.xml` bei **44,290** in der Region „Isles of
+Luck". Für die Neuimplementierung heißt das: Die Stadt gehört dazu, ihre Karte
+ist aber eine **konvertierte Ultima-III-Karte** und ihre Personentexte folgen
+nicht der Nippon-Logik. 🟡 Woher ihre Karte im ausgelieferten Spiel kommt, ist
+offen — auf `DATCITY2` fehlt sie.
 
 ---
 

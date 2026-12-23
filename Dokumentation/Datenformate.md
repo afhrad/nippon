@@ -495,6 +495,109 @@ wird, mit fünf Zeilen (`UPOS`, `DPOS`, `ZANZ`).
 
 ---
 
+## Belegung der Disketten ✅
+
+**Damit sind die Fragen B14 und B19 beantwortet.**
+
+Die vier Diskettenseiten des Handbuchs sind genau die vier D64-Dateien:
+
+| Handbuch | Datei | Dateisystem? |
+|---|---|---|
+| HAUPTDISKETTE | `NIPPON1A (V2).D64` | ✅ ja, normales CBM-Format |
+| KARTENDISKETTE | `NIPPON1B.D64` | ❌ nein |
+| STADTDISKETTE 1 | `NIPPON2A.D64` | ❌ nein |
+| STADTDISKETTE 2 | `NIPPON2B.D64` | ❌ nein |
+
+Das Handbuch sagt es selbst: „Einzig die ‚Hauptdiskette' ist eine normal lesbare
+Diskette." `Werkzeuge/d64.py` bestätigt es — auf 1A liest es ein Verzeichnis,
+auf den drei anderen bricht es ab.
+
+### Die Zettel der Autoren 🟡
+
+Eben weil die Datendisketten kein Verzeichnis haben, führten die Autoren die
+Belegung **auf Papier**. Drei dieser Zettel liegen seit Sitzung 19 in
+[`Referenzen/Diskettensektoren/`](../Referenzen/Diskettensektoren/). Sie zeigen
+das 1541-Raster (Spuren 1–35 waagerecht, Sektoren 0–20 senkrecht) mit farbig
+angelegten Blöcken:
+
+| Zettel | Beschriftungen |
+|---|---|
+| **Hauptdiskette** | Raster fast leer (das Verzeichnis verwaltet die Dateien), dazu ein Block `EINLEITUNG` um Spur 32 und ein roter Block bei Spur 35 |
+| **Kartendiskette** | Fast die ganze Fläche `MAP`; auf den Spuren 33–35 `SPELLS`, `MAP`, `MAIN`, `SPIR`, `RS` |
+| **Stadtdiskette** | **`20 STÄDTE`**; dazu `HÄNDLER` (Spur 32) sowie `RIDDLES`, `JAP`, `MAIN`, `SPIR`, `PS` auf den Spuren 33–35 |
+
+⚠️ Die Scans sind zu grob, um **Sektorgrenzen** daraus abzulesen — eine Zelle ist
+etwa 20 Pixel breit. Die Beschriftungen sind sicher, die Grenzen nicht. Was
+unten steht, stammt deshalb aus dem **Quelltext**.
+
+🟡 `SPIR` steht auf Karten- und Stadtdiskette an derselben Stelle (Spur 35,
+hellgrün). Die Bedeutung ist nicht belegt; `WSPRLOAD` legt Sprites nahe.
+🟡 `JAP` und `PS` sind ungedeutet.
+
+### Feste Spur/Sektor-Angaben aus dem Quelltext ✅
+
+Jede Routine nennt Spur und Sektor als Konstante. Die Angaben gelten **je
+eingelegter Diskette** — dieselbe Spur trägt auf verschiedenen Seiten
+Verschiedenes.
+
+| Routine | Spur | Sektor | Sektoren | Ziel | Inhalt |
+|---|---|---|---|---|---|
+| `NCHARLOAD` | 18 | 17 | 1 | `CHDT` | **Startcharakter** („NEUES SPIEL") |
+| `CHARLOAD` | 18 | 18 | 1 | `CHDT` | **Spielstand** („ALTES SPIEL") |
+| `CHARSAVE` | 18 | 18 | 1 | `CHDT` | Spielstand schreiben |
+| `EINLEIT` | 31 | 14 | 8 | `ZSRAM1` | Einleitungssequenz |
+| `GAMEENDIN` | 34 | 8 | 1 | `ZSRAM2` | Spielende bei Fluch Bit 2 |
+| `MAPLOADB` | 34 | 9 | 1 | `ZSRAM2` | Kartenwechsel bei Fluch Bit 2 |
+| `WSPRLOAD` | 34 | 13 | 2 | `EDATRAM` | Sprites |
+| `ZSLOAD` | 35 | 6 | 10 | `TEXTRAM` (`$9000`) | Zeichensatz, Farben, Animation |
+| `DISKCHK` | 35 | 16 | — | — | Prüft, welche Diskette liegt |
+
+`EBLCKCHK` verschiebt außerdem drei Blöcke: wer auf Spur 31/32/33 den Sektor
+1/4/7 anfordert, bekommt statt dessen Spur 34, Sektor 10/11/12
+(`ETRACK`/`ESECTOR`/`CHGSECTOR`).
+
+### Der Spielstand ✅
+
+**Damit ist Frage B15 beantwortet.**
+
+Der Spielstand ist **ein einziger Sektor**: die 256 Bytes des Charakterblocks
+`CHDT` (`$0500`), geschrieben nach **Spur 18, Sektor 18** der Hauptdiskette.
+Daneben, auf **Sektor 17**, liegt der unveränderte Startcharakter — darum
+bewirkt „ALTES SPIEL" beim allerersten Start dasselbe wie „NEUES SPIEL", wie es
+das Handbuch beschreibt.
+
+Auf dem Zettel der Hauptdiskette ist genau diese Stelle mit einem
+**handgezeichneten Kasten über zwei Zellen** markiert: Spur 18, Sektoren 17 und
+18. Zettel und Quelltext stimmen überein. ✅
+
+Spur 18 ist die Verzeichnisspur der 1541. Die beiden Sektoren liegen hinter dem
+Verzeichnis und sind im BAM als belegt geführt — deshalb stört sie kein
+normaler Dateizugriff.
+
+Die Feldaufteilung von `CHDT` steht vollständig in `SourceA/LABEL.asm`:
+
+| Offset | Feld | Offset | Feld |
+|---|---|---|---|
+| `$00` | `MAPFLG` | `$2F` | `OWNSHIP` |
+| `$01` | `CITYNR` | `$30` | `MOMABIL` (5 Werte, dann `MAXABIL`) |
+| `$02` | `PLRPOSX` (2 Bytes) | `$40` | `GOLD` (2 Bytes) |
+| `$04` | `PLRPOSY` (2 Bytes) | `$42` | `ARTEFAKTS` (2 Bytes) |
+| `$06`–`$0A` | Minute, Stunde, Tag, Monat, Jahr | `$44` | `CURSES` |
+| `$0C` | `SHAPE` | `$45` | `SPELLS` (2 Bytes) |
+| `$0D`–`$10` | Waffe, Rüstung, Fertigkeit, Spruch | `$47` | `RIDDLES` (2 Bytes) |
+| `$11`–`$14` | Treffer- und Erfahrungszähler | `$49` | `MOUNTAINS` |
+| `$15`–`$1B` | Schlaf, Hunger, Verstecken, Krankheit, Widerstand | `$50` | `ARTEFCTR` (5 Bytes) |
+| `$1C` | `AGE` | `$58` | `STATUEFLG` |
+| `$1D` | `CURSETYP` | `$5A` | `PTIME` (5 Bytes) |
+| `$1E` | `ENDFLG` | `$60` | `DOORSTAT` (10 Bytes) |
+| `$1F` | `CHARMFLG` | `$70` | `WSKILLS` |
+| `$20`/`$24` | `SHIPPOS`, `PLNEPOS` (je 4) | `$80` | `WAREN` |
+
+Das deckt sich mit `Referenzen/C64/Editor1a/chardat.beginner`, aus dem der
+Startcharakter in [Zustaende.md](Zustaende.md) rekonstruiert wurde.
+
+---
+
 ## Noch unentschlüsselt
 
 | Format | Datei | Frage |
@@ -502,6 +605,5 @@ wird, mit fünf Zeilen (`UPOS`, `DPOS`, `ZANZ`).
 | Kopfdaten der Stadtdateien | `DatCity1/q_*` | B4 |
 | Vollbilder (`pic 0`–`pic 5`) | `Editor1b/*` | B11 |
 | Musik und Klänge | `SourceB/SOUND.asm` | B12 |
-| Spielstand | `SAVEGAME` in `NIPPON.asm` | B15 |
 | Rätselformat | `Editor1a/riddle.seq_d` | B8 |
 | `SPIX QUE` | `SourceB` | B13 |
