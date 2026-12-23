@@ -293,15 +293,6 @@ RUESTUNGEN = ["Bauernkluft", "Mönchsrobe", "Ashigaru", "Samurai", "Stahl-Rüstu
 # PARMOR aus NIPPON.asm
 PARMOR = [30, 50, 70, 95, 120, 145, 170, 207, 0]
 
-# Namen nach der Gegnertabelle der Autoren
-# (Referenzen/Technische Doku/Spritedaten Land.TIF, Sitzung 19).
-# Nr. 10 war unbenannt, weil das Bild in landsprites/ fehlt — es ist der
-# Schatten. Nr. 11 hieß nach dem Dateinamen "Dargon", richtig ist Drache.
-GEGNER = ["Fledermaus", "Spinne", "Oger", "Viper", "Kopf", "Uba", "Behemoth",
-          "Magman", "Tengu", "Wani", "Schatten", "Drache", "Bushi", "Ninja",
-          "Priester", "Händler", "Vampir", "Weiße Spinne", "Riese", "Schlange",
-          "Kopf", "Shikome", "Behemoth", "Fliegende Augen", "Harpie",
-          "Seeschlange", "Schwarze Wolke", "Tatsu", "Pilger", "Mörder", "Mönch", "Bauer"]
 
 # Erscheinungsschwellen je Art & 15 (SETMENDAT in NIPPON.asm)
 SETMENDAT = [0, 0, 200, 160, 100, 100, 220, 230, 240, 245, 245, 250, 128, 100, 0, 0]
@@ -319,6 +310,24 @@ def spielbinary():
     return inhalt[2:], inhalt[0] | inhalt[1] << 8
 
 
+# Der Zeichensatz des Spiels: 0 = Ä, 1–26 = A–Z, 27 = Ö, 28 = ß, 29 = Ü.
+# PRSTRING gibt jedes Byte als `EOR #38 / EOR #105` aus, also XOR 79; Bit 7
+# markiert das letzte Zeichen eines Namens.
+NIPPONZEICHEN = {64: "Ä", 91: "Ö", 92: "ß", 93: "Ü", 94: "^", 95: "-"}
+
+
+def entpacke_namen(roh):
+    """Die Namensliste aus ENAMERAM, wie GETSTRING und PRSTRING sie lesen."""
+    namen, wort = [], ""
+    for b in roh:
+        z = (b & 127) ^ 79
+        wort += NIPPONZEICHEN.get(z, chr(z))
+        if b & 128:
+            namen.append(wort)
+            wort = ""
+    return namen
+
+
 def gegnerblock(diskette="NIPPON1B.D64"):
     """Die 8 Gegnerfelder, wie WSPRLOAD sie von Spur 34, Sektor 13 nach EDATRAM holt.
 
@@ -331,9 +340,12 @@ def gegnerblock(diskette="NIPPON1B.D64"):
 
     d = open(os.path.join(REF, diskette), "rb").read()
     blk = d[off(34, 13):off(34, 13) + 512]
-    namen = ["waffe", "treffer", "abwehr", "erfahrung",
-             "schaden", "farbe", "tempo", "wesen"]
-    return {n: list(blk[i * 32:(i + 1) * 32]) for i, n in enumerate(namen)}
+    felder = ["waffe", "treffer", "abwehr", "erfahrung",
+              "schaden", "farbe", "tempo", "wesen"]
+    daten = {n: list(blk[i * 32:(i + 1) * 32]) for i, n in enumerate(felder)}
+    # ENAMERAM ($7D00) bis ENAMEDAT ($7DE0): die Namen, XOR 79 verschlüsselt.
+    daten["namen"] = entpacke_namen(blk[0x100:0x1E0])
+    return daten
 
 
 def kampfdaten():
@@ -346,6 +358,26 @@ def kampfdaten():
     art = hole(0x7580 + 20, 20)           # SHOTCOL, Bit 7 = Fernwaffe
     hpts = hole(0x7540, 32)               # EHPTS, steht fest im Programm
     felder = gegnerblock()                # EDATRAM, von der Kartendiskette
+    stadt = gegnerblock("NIPPON2A.D64")   # dieselbe Tabelle der Stadtdiskette
+
+    def gegner(f, i):
+        return {
+            "nr": i, "name": f["namen"][i].title(),
+            "trefferpunkte": hpts[i],
+            "waffe": f["waffe"][i] & 31,
+            "treffer": f["treffer"][i],
+            "abwehr": f["abwehr"][i],
+            "erfahrung": f["erfahrung"][i],
+            "schaden": f["schaden"][i],
+            "farbe": list(C64[f["farbe"][i] & 15]),
+            "tempo": f["tempo"][i] & 7,
+            "nurNachts": bool(f["farbe"][i] & 64),
+            "immerFeindlich": bool(f["farbe"][i] & 32),
+            "geländeKachel": f["wesen"][i] & 63 if f["wesen"][i] & 64 else None,
+            "kaempft": any(f[k][i] for k in ("treffer", "abwehr", "schaden")),
+            "gestalt": i & 15,
+            "schwelle": SETMENDAT[i & 15],
+        }
 
     return {
         "waffen": [{
@@ -356,22 +388,8 @@ def kampfdaten():
         } for i in range(20)],
         "ruestungen": [{"nr": i, "name": RUESTUNGEN[i], "abwehr": PARMOR[i]}
                        for i in range(9)],
-        "gegner": [{
-            "nr": i, "name": GEGNER[i],
-            "trefferpunkte": hpts[i],
-            "waffe": felder["waffe"][i] & 31,
-            "treffer": felder["treffer"][i],
-            "abwehr": felder["abwehr"][i],
-            "erfahrung": felder["erfahrung"][i],
-            "schaden": felder["schaden"][i],
-            "farbe": list(C64[felder["farbe"][i] & 15]),
-            "tempo": felder["tempo"][i],
-            "nurNachts": bool(felder["farbe"][i] & 64),
-            "immerFeindlich": bool(felder["farbe"][i] & 32),
-            "geländeKachel": felder["wesen"][i] & 63 if felder["wesen"][i] & 64 else None,
-            "gestalt": i & 15,
-            "schwelle": SETMENDAT[i & 15],
-        } for i in range(32)],
+        "gegner": [gegner(felder, i) for i in range(32)],
+        "stadtgegner": [gegner(stadt, i) for i in range(32)],
         "handWaffe": 19,
         "ohneRuestung": 8,
         "sofortTodAb": 245,

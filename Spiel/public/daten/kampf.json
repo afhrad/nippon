@@ -223,10 +223,11 @@
     120,
     120
    ],
-   "tempo": 100,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 0,
    "schwelle": 0
   },
@@ -244,10 +245,11 @@
     80,
     80
    ],
-   "tempo": 100,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 1,
    "schwelle": 0
   },
@@ -265,10 +267,11 @@
     66,
     0
    ],
-   "tempo": 166,
+   "tempo": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 2,
    "schwelle": 200
   },
@@ -286,10 +289,11 @@
     160,
     73
    ],
-   "tempo": 117,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 3,
    "schwelle": 160
   },
@@ -307,10 +311,11 @@
     84,
     41
    ],
-   "tempo": 117,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 4,
    "schwelle": 100
   },
@@ -328,10 +333,11 @@
     105,
     196
    ],
-   "tempo": 116,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 4,
+   "kaempft": true,
    "gestalt": 5,
    "schwelle": 100
   },
@@ -349,10 +355,11 @@
     80,
     80
    ],
-   "tempo": 148,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 6,
    "schwelle": 220
   },
@@ -370,10 +377,11 @@
     57,
     50
    ],
-   "tempo": 164,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": 18,
+   "kaempft": true,
    "gestalt": 7,
    "schwelle": 230
   },
@@ -391,10 +399,11 @@
     159,
     159
    ],
-   "tempo": 181,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 8,
    "schwelle": 240
   },
@@ -412,10 +421,11 @@
     105,
     196
    ],
-   "tempo": 116,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": 0,
+   "kaempft": true,
    "gestalt": 9,
    "schwelle": 245
   },
@@ -433,16 +443,17 @@
     0,
     0
    ],
-   "tempo": 132,
+   "tempo": 4,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 10,
    "schwelle": 245
   },
   {
    "nr": 11,
-   "name": "Drache",
+   "name": "Drachen",
    "trefferpunkte": 50,
    "waffe": 16,
    "treffer": 240,
@@ -454,10 +465,11 @@
     57,
     50
    ],
-   "tempo": 229,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 11,
    "schwelle": 250
   },
@@ -475,10 +487,11 @@
     80,
     80
    ],
-   "tempo": 117,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 12,
    "schwelle": 128
   },
@@ -496,10 +509,11 @@
     49,
     141
    ],
-   "tempo": 52,
+   "tempo": 4,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 13,
    "schwelle": 100
   },
@@ -517,10 +531,11 @@
     66,
     0
    ],
-   "tempo": 100,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 14,
    "schwelle": 0
   },
@@ -538,10 +553,11 @@
     182,
     189
    ],
-   "tempo": 196,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 15,
    "schwelle": 0
   },
@@ -559,16 +575,17 @@
     159,
     159
    ],
-   "tempo": 116,
+   "tempo": 4,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 0,
    "schwelle": 0
   },
   {
    "nr": 17,
-   "name": "Weiße Spinne",
+   "name": "See Spinne",
    "trefferpunkte": 10,
    "waffe": 18,
    "treffer": 35,
@@ -580,16 +597,17 @@
     49,
     141
    ],
-   "tempo": 99,
+   "tempo": 3,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 0,
+   "kaempft": true,
    "gestalt": 1,
    "schwelle": 0
   },
   {
    "nr": 18,
-   "name": "Riese",
+   "name": "Riesen",
    "trefferpunkte": 20,
    "waffe": 10,
    "treffer": 100,
@@ -601,10 +619,11 @@
     84,
     41
    ],
-   "tempo": 198,
+   "tempo": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 2,
    "schwelle": 200
   },
@@ -622,16 +641,17 @@
     57,
     50
    ],
-   "tempo": 101,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 3,
    "schwelle": 160
   },
   {
    "nr": 20,
-   "name": "Kopf",
+   "name": "Rokuro Kubi",
    "trefferpunkte": 20,
    "waffe": 0,
    "treffer": 40,
@@ -643,10 +663,11 @@
     84,
     41
    ],
-   "tempo": 101,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 4,
    "schwelle": 100
   },
@@ -664,10 +685,11 @@
     160,
     73
    ],
-   "tempo": 132,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 35,
+   "kaempft": true,
    "gestalt": 5,
    "schwelle": 100
   },
@@ -685,16 +707,17 @@
     80,
     80
    ],
-   "tempo": 117,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 6,
    "schwelle": 220
   },
   {
    "nr": 23,
-   "name": "Fliegende Augen",
+   "name": "Paar Augen",
    "trefferpunkte": 45,
    "waffe": 19,
    "treffer": 120,
@@ -706,10 +729,11 @@
     0,
     0
    ],
-   "tempo": 84,
+   "tempo": 4,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 7,
    "schwelle": 230
   },
@@ -727,16 +751,17 @@
     105,
     98
    ],
-   "tempo": 164,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 8,
    "schwelle": 240
   },
   {
    "nr": 25,
-   "name": "Seeschlange",
+   "name": "See-Wurm",
    "trefferpunkte": 35,
    "waffe": 19,
    "treffer": 200,
@@ -748,16 +773,17 @@
     160,
     73
    ],
-   "tempo": 116,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 0,
+   "kaempft": true,
    "gestalt": 9,
    "schwelle": 245
   },
   {
    "nr": 26,
-   "name": "Schwarze Wolke",
+   "name": "Wolke",
    "trefferpunkte": 50,
    "waffe": 5,
    "treffer": 230,
@@ -769,10 +795,11 @@
     0,
     0
    ],
-   "tempo": 132,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 10,
    "schwelle": 245
   },
@@ -790,10 +817,11 @@
     57,
     50
    ],
-   "tempo": 165,
+   "tempo": 5,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 11,
    "schwelle": 250
   },
@@ -811,10 +839,11 @@
     255,
     255
    ],
-   "tempo": 116,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 12,
    "schwelle": 128
   },
@@ -832,10 +861,11 @@
     80,
     80
    ],
-   "tempo": 100,
+   "tempo": 4,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 13,
    "schwelle": 100
   },
@@ -853,16 +883,17 @@
     66,
     0
    ],
-   "tempo": 18,
+   "tempo": 2,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 14,
    "schwelle": 0
   },
   {
    "nr": 31,
-   "name": "Bauer",
+   "name": "Bauern",
    "trefferpunkte": 8,
    "waffe": 4,
    "treffer": 30,
@@ -874,10 +905,717 @@
     206,
     114
    ],
-   "tempo": 164,
+   "tempo": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 15,
+   "schwelle": 0
+  }
+ ],
+ "stadtgegner": [
+  {
+   "nr": 0,
+   "name": "Fledermaus",
+   "trefferpunkte": 6,
+   "waffe": 18,
+   "treffer": 20,
+   "abwehr": 30,
+   "erfahrung": 10,
+   "schaden": 30,
+   "farbe": [
+    120,
+    120,
+    120
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 0,
+   "schwelle": 0
+  },
+  {
+   "nr": 1,
+   "name": "Spinne",
+   "trefferpunkte": 8,
+   "waffe": 18,
+   "treffer": 25,
+   "abwehr": 25,
+   "erfahrung": 15,
+   "schaden": 40,
+   "farbe": [
+    80,
+    80,
+    80
+   ],
+   "tempo": 3,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 1,
+   "schwelle": 0
+  },
+  {
+   "nr": 2,
+   "name": "Oger",
+   "trefferpunkte": 18,
+   "waffe": 3,
+   "treffer": 80,
+   "abwehr": 130,
+   "erfahrung": 25,
+   "schaden": 80,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "tempo": 6,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 2,
+   "schwelle": 200
+  },
+  {
+   "nr": 3,
+   "name": "Viper",
+   "trefferpunkte": 10,
+   "waffe": 18,
+   "treffer": 60,
+   "abwehr": 80,
+   "erfahrung": 20,
+   "schaden": 50,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 5,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 3,
+   "schwelle": 160
+  },
+  {
+   "nr": 4,
+   "name": "Kopf",
+   "trefferpunkte": 20,
+   "waffe": 0,
+   "treffer": 40,
+   "abwehr": 60,
+   "erfahrung": 25,
+   "schaden": 70,
+   "farbe": [
+    139,
+    84,
+    41
+   ],
+   "tempo": 5,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 4,
+   "schwelle": 100
+  },
+  {
+   "nr": 5,
+   "name": "Uba",
+   "trefferpunkte": 10,
+   "waffe": 4,
+   "treffer": 70,
+   "abwehr": 70,
+   "erfahrung": 30,
+   "schaden": 70,
+   "farbe": [
+    120,
+    105,
+    196
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": 4,
+   "kaempft": true,
+   "gestalt": 5,
+   "schwelle": 100
+  },
+  {
+   "nr": 6,
+   "name": "Behemoth",
+   "trefferpunkte": 25,
+   "waffe": 5,
+   "treffer": 100,
+   "abwehr": 100,
+   "erfahrung": 40,
+   "schaden": 100,
+   "farbe": [
+    80,
+    80,
+    80
+   ],
+   "tempo": 3,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 6,
+   "schwelle": 220
+  },
+  {
+   "nr": 7,
+   "name": "Magman",
+   "trefferpunkte": 35,
+   "waffe": 16,
+   "treffer": 150,
+   "abwehr": 200,
+   "erfahrung": 50,
+   "schaden": 140,
+   "farbe": [
+    136,
+    57,
+    50
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "geländeKachel": 18,
+   "kaempft": true,
+   "gestalt": 7,
+   "schwelle": 230
+  },
+  {
+   "nr": 8,
+   "name": "Etwas",
+   "trefferpunkte": 35,
+   "waffe": 0,
+   "treffer": 0,
+   "abwehr": 0,
+   "erfahrung": 0,
+   "schaden": 0,
+   "farbe": [
+    0,
+    0,
+    0
+   ],
+   "tempo": 1,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "geländeKachel": 62,
+   "kaempft": false,
+   "gestalt": 8,
+   "schwelle": 240
+  },
+  {
+   "nr": 9,
+   "name": "Philosophen",
+   "trefferpunkte": 30,
+   "waffe": 0,
+   "treffer": 0,
+   "abwehr": 0,
+   "erfahrung": 0,
+   "schaden": 0,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": false,
+   "gestalt": 9,
+   "schwelle": 245
+  },
+  {
+   "nr": 10,
+   "name": "Wache",
+   "trefferpunkte": 40,
+   "waffe": 0,
+   "treffer": 0,
+   "abwehr": 0,
+   "erfahrung": 0,
+   "schaden": 0,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": false,
+   "gestalt": 10,
+   "schwelle": 245
+  },
+  {
+   "nr": 11,
+   "name": "Geisha",
+   "trefferpunkte": 50,
+   "waffe": 0,
+   "treffer": 0,
+   "abwehr": 0,
+   "erfahrung": 0,
+   "schaden": 0,
+   "farbe": [
+    139,
+    63,
+    150
+   ],
+   "tempo": 5,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": false,
+   "gestalt": 11,
+   "schwelle": 250
+  },
+  {
+   "nr": 12,
+   "name": "Bushi",
+   "trefferpunkte": 15,
+   "waffe": 5,
+   "treffer": 80,
+   "abwehr": 100,
+   "erfahrung": 30,
+   "schaden": 80,
+   "farbe": [
+    80,
+    80,
+    80
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 12,
+   "schwelle": 128
+  },
+  {
+   "nr": 13,
+   "name": "Ninja",
+   "trefferpunkte": 15,
+   "waffe": 2,
+   "treffer": 50,
+   "abwehr": 70,
+   "erfahrung": 20,
+   "schaden": 50,
+   "farbe": [
+    64,
+    49,
+    141
+   ],
+   "tempo": 4,
+   "nurNachts": true,
+   "immerFeindlich": true,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 13,
+   "schwelle": 100
+  },
+  {
+   "nr": 14,
+   "name": "Priester",
+   "trefferpunkte": 10,
+   "waffe": 3,
+   "treffer": 40,
+   "abwehr": 60,
+   "erfahrung": 20,
+   "schaden": 50,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 14,
+   "schwelle": 0
+  },
+  {
+   "nr": 15,
+   "name": "Händler",
+   "trefferpunkte": 5,
+   "waffe": 0,
+   "treffer": 30,
+   "abwehr": 20,
+   "erfahrung": 10,
+   "schaden": 30,
+   "farbe": [
+    103,
+    182,
+    189
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 15,
+   "schwelle": 0
+  },
+  {
+   "nr": 16,
+   "name": "Vampir",
+   "trefferpunkte": 8,
+   "waffe": 18,
+   "treffer": 30,
+   "abwehr": 40,
+   "erfahrung": 15,
+   "schaden": 40,
+   "farbe": [
+    159,
+    159,
+    159
+   ],
+   "tempo": 4,
+   "nurNachts": true,
+   "immerFeindlich": true,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 0,
+   "schwelle": 0
+  },
+  {
+   "nr": 17,
+   "name": "See Spinne",
+   "trefferpunkte": 10,
+   "waffe": 18,
+   "treffer": 35,
+   "abwehr": 40,
+   "erfahrung": 20,
+   "schaden": 20,
+   "farbe": [
+    64,
+    49,
+    141
+   ],
+   "tempo": 3,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": 0,
+   "kaempft": true,
+   "gestalt": 1,
+   "schwelle": 0
+  },
+  {
+   "nr": 18,
+   "name": "Riesen",
+   "trefferpunkte": 20,
+   "waffe": 10,
+   "treffer": 100,
+   "abwehr": 150,
+   "erfahrung": 35,
+   "schaden": 100,
+   "farbe": [
+    139,
+    84,
+    41
+   ],
+   "tempo": 6,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 2,
+   "schwelle": 200
+  },
+  {
+   "nr": 19,
+   "name": "Schlange",
+   "trefferpunkte": 12,
+   "waffe": 18,
+   "treffer": 60,
+   "abwehr": 80,
+   "erfahrung": 25,
+   "schaden": 50,
+   "farbe": [
+    136,
+    57,
+    50
+   ],
+   "tempo": 5,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 3,
+   "schwelle": 160
+  },
+  {
+   "nr": 20,
+   "name": "Rokuro Kubi",
+   "trefferpunkte": 20,
+   "waffe": 0,
+   "treffer": 40,
+   "abwehr": 60,
+   "erfahrung": 25,
+   "schaden": 70,
+   "farbe": [
+    139,
+    84,
+    41
+   ],
+   "tempo": 5,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 4,
+   "schwelle": 100
+  },
+  {
+   "nr": 21,
+   "name": "Shikome",
+   "trefferpunkte": 12,
+   "waffe": 6,
+   "treffer": 70,
+   "abwehr": 80,
+   "erfahrung": 30,
+   "schaden": 70,
+   "farbe": [
+    85,
+    160,
+    73
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": 35,
+   "kaempft": true,
+   "gestalt": 5,
+   "schwelle": 100
+  },
+  {
+   "nr": 22,
+   "name": "Behemoth",
+   "trefferpunkte": 25,
+   "waffe": 5,
+   "treffer": 100,
+   "abwehr": 100,
+   "erfahrung": 40,
+   "schaden": 100,
+   "farbe": [
+    80,
+    80,
+    80
+   ],
+   "tempo": 5,
+   "nurNachts": false,
+   "immerFeindlich": true,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 6,
+   "schwelle": 220
+  },
+  {
+   "nr": 23,
+   "name": "Paar Augen",
+   "trefferpunkte": 45,
+   "waffe": 19,
+   "treffer": 120,
+   "abwehr": 150,
+   "erfahrung": 45,
+   "schaden": 110,
+   "farbe": [
+    0,
+    0,
+    0
+   ],
+   "tempo": 4,
+   "nurNachts": true,
+   "immerFeindlich": true,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 7,
+   "schwelle": 230
+  },
+  {
+   "nr": 24,
+   "name": "Buddha",
+   "trefferpunkte": 40,
+   "waffe": 0,
+   "treffer": 0,
+   "abwehr": 0,
+   "erfahrung": 0,
+   "schaden": 0,
+   "farbe": [
+    0,
+    0,
+    0
+   ],
+   "tempo": 1,
+   "nurNachts": true,
+   "immerFeindlich": false,
+   "geländeKachel": 62,
+   "kaempft": false,
+   "gestalt": 8,
+   "schwelle": 240
+  },
+  {
+   "nr": 25,
+   "name": "Shugenja",
+   "trefferpunkte": 35,
+   "waffe": 0,
+   "treffer": 0,
+   "abwehr": 0,
+   "erfahrung": 0,
+   "schaden": 0,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": false,
+   "gestalt": 9,
+   "schwelle": 245
+  },
+  {
+   "nr": 26,
+   "name": "Wache",
+   "trefferpunkte": 50,
+   "waffe": 0,
+   "treffer": 0,
+   "abwehr": 0,
+   "erfahrung": 0,
+   "schaden": 0,
+   "farbe": [
+    80,
+    80,
+    80
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": false,
+   "gestalt": 10,
+   "schwelle": 245
+  },
+  {
+   "nr": 27,
+   "name": "Frau",
+   "trefferpunkte": 60,
+   "waffe": 0,
+   "treffer": 0,
+   "abwehr": 0,
+   "erfahrung": 0,
+   "schaden": 0,
+   "farbe": [
+    103,
+    182,
+    189
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": false,
+   "gestalt": 11,
+   "schwelle": 250
+  },
+  {
+   "nr": 28,
+   "name": "Pilger",
+   "trefferpunkte": 15,
+   "waffe": 7,
+   "treffer": 50,
+   "abwehr": 75,
+   "erfahrung": 20,
+   "schaden": 50,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 12,
+   "schwelle": 128
+  },
+  {
+   "nr": 29,
+   "name": "Mörder",
+   "trefferpunkte": 10,
+   "waffe": 0,
+   "treffer": 60,
+   "abwehr": 60,
+   "erfahrung": 15,
+   "schaden": 70,
+   "farbe": [
+    80,
+    80,
+    80
+   ],
+   "tempo": 4,
+   "nurNachts": true,
+   "immerFeindlich": true,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 13,
+   "schwelle": 100
+  },
+  {
+   "nr": 30,
+   "name": "Mönch",
+   "trefferpunkte": 12,
+   "waffe": 19,
+   "treffer": 40,
+   "abwehr": 70,
+   "erfahrung": 15,
+   "schaden": 30,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "tempo": 2,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
+   "gestalt": 14,
+   "schwelle": 0
+  },
+  {
+   "nr": 31,
+   "name": "Bauern",
+   "trefferpunkte": 8,
+   "waffe": 4,
+   "treffer": 30,
+   "abwehr": 30,
+   "erfahrung": 5,
+   "schaden": 30,
+   "farbe": [
+    191,
+    206,
+    114
+   ],
+   "tempo": 4,
+   "nurNachts": false,
+   "immerFeindlich": false,
+   "geländeKachel": null,
+   "kaempft": true,
    "gestalt": 15,
    "schwelle": 0
   }

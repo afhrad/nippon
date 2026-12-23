@@ -334,8 +334,9 @@ gelten als Rüstung und Waffe, bieten aber nichts.
 
 ## 8. Die 32 Gegnerarten ✅
 
-**Werte aus `EDATRAM`, geladen von der Kartendiskette, Spur 34 / Sektor 13.**
-Namen aus `Technische Doku/Spritedaten Land.TIF`.
+**Werte und Namen aus `EDATRAM`, geladen von der Kartendiskette,
+Spur 34 / Sektor 13.** Die Namen stehen in den Spieldaten selbst (siehe unten)
+und sind damit besser belegt als jede andere Quelle.
 
 | Nr. | Gegner | TP | Waffe | Treffer | Abwehr | Erf. | Schaden | Merkmale |
 |---|---|---|---|---|---|---|---|---|
@@ -350,27 +351,27 @@ Namen aus `Technische Doku/Spritedaten Land.TIF`.
 | 8 | Tengu | 35 | Shuriken | 140 | 120 | 50 | 130 |  |
 | 9 | Wani | 30 | Hände | 180 | 120 | 55 | 120 | feindlich, Wasser |
 | 10 | Schatten | 40 | Kama | 220 | 200 | 70 | 200 | **Nacht**, feindlich |
-| 11 | Drache | 50 | Feuerball | 240 | 240 | 80 | 220 |  |
+| 11 | Drachen | 50 | Feuerball | 240 | 240 | 80 | 220 |  |
 | 12 | Bushi | 15 | Katana | 80 | 100 | 30 | 80 |  |
 | 13 | Ninja | 15 | Shuriken | 50 | 70 | 20 | 50 | **Nacht**, feindlich |
 | 14 | Priester | 10 | Bo-Stab | 40 | 60 | 20 | 50 |  |
 | 15 | Händler | 5 | Tanto | 30 | 20 | 10 | 30 |  |
 | 16 | Vampir | 8 | Biß | 30 | 40 | 15 | 40 | **Nacht**, feindlich |
-| 17 | Weiße Spinne | 10 | Biß | 35 | 40 | 20 | 20 | Wasser |
-| 18 | Riese | 20 | Ono | 100 | 150 | 35 | 100 |  |
+| 17 | See Spinne | 10 | Biß | 35 | 40 | 20 | 20 | Wasser |
+| 18 | Riesen | 20 | Ono | 100 | 150 | 35 | 100 |  |
 | 19 | Schlange | 12 | Biß | 60 | 80 | 25 | 50 |  |
-| 20 | Kopf | 20 | Tanto | 40 | 60 | 25 | 70 |  |
+| 20 | Rokuro Kubi | 20 | Tanto | 40 | 60 | 25 | 70 |  |
 | 21 | Shikome | 12 | Han-Kyu | 70 | 80 | 30 | 70 | Wald |
 | 22 | Behemoth | 25 | Katana | 100 | 100 | 40 | 100 | feindlich |
-| 23 | Fliegende Augen | 45 | Hände | 120 | 150 | 45 | 110 | **Nacht**, feindlich |
+| 23 | Paar Augen | 45 | Hände | 120 | 150 | 45 | 110 | **Nacht**, feindlich |
 | 24 | Harpie | 40 | Yari | 130 | 150 | 60 | 120 |  |
-| 25 | Seeschlange | 35 | Hände | 200 | 130 | 65 | 140 | Wasser |
-| 26 | Schwarze Wolke | 50 | Katana | 230 | 220 | 75 | 200 |  |
+| 25 | See-Wurm | 35 | Hände | 200 | 130 | 65 | 140 | Wasser |
+| 26 | Wolke | 50 | Katana | 230 | 220 | 75 | 200 |  |
 | 27 | **Tatsu** | 60 | Feuerball | 255 | 255 | 85 | 250 |  |
 | 28 | Pilger | 15 | Sasumata | 50 | 75 | 20 | 50 |  |
 | 29 | Mörder | 10 | Tanto | 60 | 60 | 15 | 70 | **Nacht**, feindlich |
 | 30 | Mönch | 12 | Nunchaku | 40 | 70 | 15 | 30 |  |
-| 31 | Bauer | 8 | Nunchaku | 30 | 30 | 5 | 30 |  |
+| 31 | Bauern | 8 | Nunchaku | 30 | 30 | 5 | 30 |  |
 
 **Tatsu (Nr. 27)** ist in jeder Hinsicht der stärkste Gegner — der Drache des
 Spiels, mit Treffer- und Abwehrwert am Anschlag (255).
@@ -498,6 +499,142 @@ Zwischen `EEXP` und `ECOL` ist also später ein Feld **eingeschoben** worden —
 rückwirkend den Unsinn, den unsere Tabelle bis Sitzung 19 zeigte: Wir haben
 Farb- und Flaggenbytes als Schaden gelesen. Eine Fledermaus mit „Schaden 172"
 war in Wahrheit `ECOL = 172` — Flaggen `1010`, Farbe 12 (grau).
+
+---
+
+## 8a. Die Gegner in Städten ✅
+
+Die Stadtdisketten tragen an derselben Stelle (Spur 34 / Sektor 13) eine
+**eigene Tabelle**. `NIPPON2A` und `NIPPON2B` sind dabei Byte für Byte
+identisch — beide Stadtseiten teilen sich einen Figurensatz.
+
+| Nr. | Figur | TP | Waffe | Treffer | Erf. | Schaden | Merkmale |
+|---|---|---|---|---|---|---|---|
+| 0 | Fledermaus | 6 | Biß | 20 | 10 | 30 |  |
+| 1 | Spinne | 8 | Biß | 25 | 15 | 40 |  |
+| 2 | Oger | 18 | Bo-Stab | 80 | 25 | 80 |  |
+| 3 | Viper | 10 | Biß | 60 | 20 | 50 |  |
+| 4 | Kopf | 20 | Tanto | 40 | 25 | 70 | feindlich |
+| 5 | Uba | 10 | Nunchaku | 70 | 30 | 70 | Winterland |
+| 6 | Behemoth | 25 | Katana | 100 | 40 | 100 | feindlich |
+| 7 | Magman | 35 | Feuerball | 150 | 50 | 140 | feindlich, Feuer |
+| 8 | **Etwas** | — | — | — | — | — | **Nacht**, VOID |
+| 9 | **Philosophen** | — | — | — | — | — |  |
+| 10 | **Wache** | — | — | — | — | — |  |
+| 11 | **Geisha** | — | — | — | — | — |  |
+| 12 | Bushi | 15 | Katana | 80 | 30 | 80 |  |
+| 13 | Ninja | 15 | Shuriken | 50 | 20 | 50 | **Nacht**, feindlich |
+| 14 | Priester | 10 | Bo-Stab | 40 | 20 | 50 |  |
+| 15 | Händler | 5 | Tanto | 30 | 10 | 30 |  |
+| 16 | Vampir | 8 | Biß | 30 | 15 | 40 | **Nacht**, feindlich |
+| 17 | See Spinne | 10 | Biß | 35 | 20 | 20 | Wasser |
+| 18 | Riesen | 20 | Ono | 100 | 35 | 100 |  |
+| 19 | Schlange | 12 | Biß | 60 | 25 | 50 |  |
+| 20 | Rokuro Kubi | 20 | Tanto | 40 | 25 | 70 |  |
+| 21 | Shikome | 12 | Han-Kyu | 70 | 30 | 70 | Wald |
+| 22 | Behemoth | 25 | Katana | 100 | 40 | 100 | feindlich |
+| 23 | Paar Augen | 45 | Hände | 120 | 45 | 110 | **Nacht**, feindlich |
+| 24 | **Buddha** | — | — | — | — | — | **Nacht**, VOID |
+| 25 | **Shugenja** | — | — | — | — | — |  |
+| 26 | **Wache** | — | — | — | — | — |  |
+| 27 | **Frau** | — | — | — | — | — |  |
+| 28 | Pilger | 15 | Sasumata | 50 | 20 | 50 |  |
+| 29 | Mörder | 10 | Tanto | 60 | 15 | 70 | **Nacht**, feindlich |
+| 30 | Mönch | 12 | Hände | 40 | 15 | 30 |  |
+| 31 | Bauern | 8 | Nunchaku | 30 | 5 | 30 |  |
+
+### Städte sind **nicht** sicher ✅
+
+Die Stadttabelle ist die Landtabelle mit genau drei Änderungen:
+
+1. **Acht Plätze sind auf Null gesetzt und umbenannt** — Nr. 8, 9, 10, 11 und
+   24, 25, 26, 27. Das sind die friedlichen Stadtbewohner: *Etwas,
+   Philosophen, Wache, Geisha, Buddha, Shugenja, Wache, Frau.* Sie haben
+   keinen Treffer-, Abwehr- und Schadenswert und können nicht kämpfen.
+2. **Der Mönch führt eine andere Waffe:** draußen Nunchaku, in der Stadt die
+   Klaue (Nr. 19). Hier stimmt die Stadttabelle mit dem Autorenzettel überein
+   und die Landtabelle weicht ab.
+3. **Das Tempo (`ESPD`) ist in 15 Fällen anders.** Stadtfiguren bewegen sich
+   anders als dieselben Wesen im Gelände.
+
+**Alles andere ist gleich.** Treffer, Abwehr, Erfahrung, Schaden, Farbe und
+Geländebindung der 24 kämpfenden Plätze stimmen Byte für Byte mit der
+Landtabelle überein. Eine Fledermaus in der Stadt ist genauso gefährlich wie
+eine im Gebirge, und ein Magman mit 150 Treffer und 140 Schaden kann einem
+auch zwischen den Häusern begegnen.
+
+Der Autorenzettel `Spritedaten Stadt.TIF` lässt die Spalten `HIT`, `AC`, `EXP`
+und `DAM` **leer**. Das heißt nicht „keine Kampfwerte", sondern „gegenüber der
+Landtabelle unverändert" — die Autoren haben nur die Unterschiede
+aufgeschrieben. 🟡 Die ausgefüllten Spalten (Tempo, Flaggen, Farbe) bestätigen
+das: sie sind genau die, die sich ändern.
+
+### Die Trennung in Menschen und Ungeheuer ✅
+
+Damit wird auch der Stadtkennwert `FIXENEMY` verständlich
+([Gegnerverhalten.md](Gegnerverhalten.md)). Er wählt über **Bit 3** der
+Typnummer aus — und dieses Bit trennt die beiden Hälften sauber:
+
+| Bit 3 | Plätze | Inhalt |
+|---|---|---|
+| gelöscht | 0–7, 16–23 | **Ungeheuer und Tiere** — Fledermaus, Spinne, Oger, Viper, Kopf, Uba, Behemoth, Magman, Vampir, See-Spinne, Riesen, Schlange, Rokuro Kubi, Shikome, Behemoth, Paar Augen |
+| gesetzt | 8–15, 24–31 | **Menschengestalten** — Etwas, Philosophen, Wache, Geisha, Bushi, Ninja, Priester, Händler, Buddha, Shugenja, Wache, Frau, Pilger, Mörder, Mönch, Bauern |
+
+`SETCENEMY` erzwingt das Bit (`ORA #8`) oder löscht es (`AND #$F7`):
+
+| `FIXENEMY` | Was in der Stadt erscheint |
+|---|---|
+| 0 | nur **Menschengestalten** |
+| 32 | nur **Ungeheuer** |
+| 64 | beides |
+| 96 | nichts — die Stadt bleibt friedlich |
+
+Jede Stadt wählt damit ihren Charakter: ein stilles Dorf voller Bauern und
+Mönche, eine von Ungeziefer heimgesuchte Ruine, oder beides zugleich. Und
+selbst in einer reinen „Menschenstadt" laufen Ninja, Mörder und Bushi mit
+vollen Kampfwerten herum — nur acht der sechzehn Menschengestalten sind
+harmlos.
+
+---
+
+## 8b. Die Namen stammen aus den Spieldaten ✅
+
+Bis Sitzung 19 kamen unsere Gegnernamen aus den Dateinamen in
+`Referenzen/landsprites/` und waren als **🟡 nicht quelltextbelegt**
+gekennzeichnet. Das ist erledigt: Die Namen stehen in demselben Block wie die
+Werte, ab `ENAMERAM` (`$7D00`).
+
+Sie sind verschlüsselt. `PRSTRING` in `PROCS.asm` gibt jedes Byte mit
+`EOR #38 / EOR #105` aus — zusammen **XOR 79**. Bit 7 des gespeicherten Bytes
+markiert das **letzte Zeichen** eines Namens; `GETSTRING` zählt daran die
+Namen ab. Das Ergebnis liegt im Zeichensatz des Spiels, in dem `@` für Ä, `[`
+für Ö und `\` für ß steht.
+
+Acht unserer Namen waren falsch:
+
+| Nr. | bisher (geraten) | laut Spieldaten |
+|---|---|---|
+| 11 | Dargon / Drache | **Drachen** |
+| 17 | Weiße Spinne | **See-Spinne** |
+| 18 | Riese | **Riesen** |
+| 20 | Kopf | **Rokuro Kubi** |
+| 23 | Fliegende Augen | **Paar Augen** |
+| 25 | Seeschlange | **See-Wurm** |
+| 26 | Schwarze Wolke | **Wolke** |
+| 31 | Bauer | **Bauern** |
+
+**Rokuro Kubi** ist ein japanischer Yōkai, dessen Kopf sich vom Rumpf löst und
+umherschwebt — das erklärt die Kachel, die wir „Kopf" genannt hatten, und
+bestätigt sie zugleich für Nr. 4, die wirklich `KOPF` heißt.
+
+Die Mehrzahlformen (*Drachen, Riesen, Bauern, Philosophen*) sind Absicht: Zu
+jedem Namen gehört in `ENAMEDAT` (`$7DE0`) ein Byte, dessen Bits 2–7 den
+**Artikel** davor auswählen und dessen Bits 0–1 den Text bestimmen, der
+erscheint, wenn man das Wesen anzusprechen versucht. Der Name allein ist also
+nur ein Teil der Ausgabe.
+
+`Werkzeuge/export.py` entschlüsselt die Namen jetzt bei jedem Lauf, statt sie
+aus einer Liste zu nehmen.
 
 ---
 

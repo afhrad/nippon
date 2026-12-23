@@ -73,6 +73,32 @@ test("Tatsu ist der stärkste Gegner", () => {
   }
 });
 
+test("Die Gegnernamen stammen aus den Spieldaten", () => {
+  // ENAMERAM auf Spur 34/13, XOR 79, Bit 7 schließt den Namen ab.
+  const n = daten.gegner.map((g) => g.name);
+  assert.equal(n[0], "Fledermaus");
+  assert.equal(n[15], "Händler", "Ä kommt aus dem Zeichensatz des Spiels");
+  assert.equal(n[20], "Rokuro Kubi", "nicht einfach 'Kopf'");
+  assert.equal(n[29], "Mörder", "Ö kommt aus dem Zeichensatz des Spiels");
+  assert.equal(new Set(n).size, 31, "nur Behemoth (6 und 22) kommt doppelt vor");
+});
+
+test("In Städten kämpfen acht der 32 Plätze nicht", () => {
+  const friedlich = daten.stadtgegner.filter((g) => !g.kaempft).map((g) => g.name);
+  assert.deepEqual(friedlich, [
+    "Etwas", "Philosophen", "Wache", "Geisha",
+    "Buddha", "Shugenja", "Wache", "Frau",
+  ]);
+  // Die übrigen 24 tragen dieselben Kampfwerte wie draußen.
+  for (const g of daten.stadtgegner) {
+    if (g.kaempft) {
+      const land = daten.gegner[g.nr]!;
+      assert.equal(g.treffer, land.treffer, `Treffer von ${g.name}`);
+      assert.equal(g.schaden, land.schaden, `Schaden von ${g.name}`);
+    }
+  }
+});
+
 // --- GHRANDOM ---------------------------------------------------------
 
 test("GHRANDOM maskiert zuerst, dann wird gekappt", () => {

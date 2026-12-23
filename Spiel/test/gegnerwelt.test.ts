@@ -140,7 +140,7 @@ test("Nachts erscheinen andere Wesen als am Tag", () => {
   assert.equal(istNacht(12), false);
   const nachtarten = daten.gegner.filter((g) => g.nurNachts).map((g) => g.name);
   assert.deepEqual(nachtarten.sort(), [
-    "Fliegende Augen", "Mörder", "Ninja", "Schatten", "Vampir",
+    "Mörder", "Ninja", "Paar Augen", "Schatten", "Vampir",
   ], "genau diese fünf tragen ECOL Bit 6");
   assert.ok(!nachtarten.includes("Händler"));
 });

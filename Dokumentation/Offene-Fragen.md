@@ -61,6 +61,11 @@ Spur 35, Sektor 6) → [Datenformate.md](Datenformate.md).
 Entwicklermenü → [Originalanalyse.md](Originalanalyse.md) Abschnitt 5a, und der
 Kraftverbrauch durch Gelände → [Zustaende.md](Zustaende.md) Abschnitt 5a.
 
+Ebenfalls in Sitzung 19: Die **Gegnernamen** sind jetzt quelltextbelegt. Sie
+stehen ab `ENAMERAM` (`$7D00`) im selben Diskettenblock wie die Werte, mit
+XOR 79 verschlüsselt. Acht unserer aus Dateinamen geratenen Namen waren falsch
+→ [Kampfsystem.md](Kampfsystem.md), Abschnitt 8b.
+
 Ebenfalls in Sitzung 19, durch den Abgleich der Autorentabelle mit dem
 Quelltext: **A38** und **A19**. Die Gegnerwerte standen nicht im Spiel-Binary,
 sondern werden von der Kartendiskette (Spur 34/13) nachgeladen; was im Binary

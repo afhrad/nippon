@@ -1956,3 +1956,78 @@ Zahlen weiter für bare Münze genommen — die Tests waren ja grün.
 Vier Tests hatten die falschen Werte fest verdrahtet und mussten nachgezogen
 werden. 85 Tests, alle grün. Nebenbei berichtigt: Waffe 18 heißt `Biß` (19 ist
 `Hände/Klaue`), Gegner 26 heißt `Schwarze Wolke`.
+
+### Nachtrag: Die Stadtgegner — und ein unerwarteter Fund
+
+Die Stadtdisketten tragen an derselben Stelle (Spur 34/13) eine eigene
+Gegnertabelle. `NIPPON2A` und `NIPPON2B` sind dabei **Byte für Byte
+identisch** — beide Stadtseiten teilen sich einen Figurensatz.
+
+#### Die Antwort ist unangenehm
+
+Ich hatte im letzten Nachtrag notiert, in Städten kämen „die gefährlichsten
+Wesen nicht vor". Das war aus den ersten sechzehn Zeilen geschlossen und zu
+schnell. Der vollständige Vergleich zeigt etwas anderes: Die Stadttabelle **ist**
+die Landtabelle, mit genau drei Änderungen.
+
+Acht Plätze sind auf Null gesetzt und umbenannt — Etwas, Philosophen, Wache,
+Geisha, Buddha, Shugenja, Wache, Frau. Der Mönch führt in der Stadt die Klaue
+statt des Nunchaku. Und das Tempo ist in 15 Fällen anders. **Alles übrige ist
+gleich**: Treffer, Abwehr, Erfahrung, Schaden, Farbe, Geländebindung der 24
+kämpfenden Plätze stimmen Byte für Byte überein. Eine Fledermaus in der Stadt
+ist genauso gefährlich wie eine im Gebirge.
+
+Dass der Autorenzettel die Spalten HIT, AC, EXP und DAM leer lässt, heißt also
+nicht „keine Kampfwerte", sondern „unverändert gegenüber der Landtabelle". Die
+Autoren haben nur die Unterschiede aufgeschrieben. Die ausgefüllten Spalten
+sind genau die, die sich ändern — im Nachhinein offensichtlich.
+
+#### Was dadurch zusammenfällt
+
+Der Stadtkennwert `FIXENEMY` wählt über **Bit 3** der Typnummer aus. Mit den
+echten Namen vor Augen sieht man, was dieses Bit trennt: Plätze 0–7 und 16–23
+sind durchweg **Ungeheuer und Tiere**, Plätze 8–15 und 24–31 durchweg
+**Menschengestalten**. `ORA #8` holt Menschen, `AND #$F7` holt Ungeheuer, 64
+holt beides, 96 nichts. Jede Stadt bestimmt damit ihren Charakter — ein
+stilles Dorf voller Bauern, eine verseuchte Ruine, oder beides. Harmlos ist
+auch die Menschenhälfte nicht: nur acht ihrer sechzehn Plätze sind ohne
+Kampfwerte, die anderen heißen Ninja, Mörder und Bushi.
+
+#### Der eigentliche Fund
+
+Beim Suchen nach den Stadtnamen bin ich über den zweiten Block gestolpert, den
+die Diskettenaufteilung als „1 Blk Namen" führt. Als Text gelesen: Unsinn.
+`ENAMERAM` liegt bei `$7D00`, und `PRSTRING` in `PROCS.asm` gibt jedes Byte mit
+`EOR #38 / EOR #105` aus — zusammen **XOR 79**. Bit 7 markiert das letzte
+Zeichen eines Namens.
+
+Das erste Wort war `FLEDERMAUS`. Damit stehen **alle 32 Namen in den Spieldaten
+selbst** — die beste Quelle, die es gibt, besser als der Autorenzettel und
+besser als die Dateinamen in `landsprites/`, aus denen wir sie bisher geraten
+hatten.
+
+Acht waren falsch. Aus „Weiße Spinne" wird **See-Spinne**, aus „Seeschlange"
+**See-Wurm**, aus „Fliegende Augen" **Paar Augen**, aus „Schwarze Wolke"
+schlicht **Wolke**. Und der Gegner, den wir Nr. 20 „Kopf" genannt hatten, heißt
+**Rokuro Kubi** — ein japanischer Yōkai, dessen Kopf sich vom Rumpf löst und
+umherschwebt. Unsere Vermutung war nicht falsch, nur farblos.
+
+Die Mehrzahlformen (Drachen, Riesen, Bauern, Philosophen) sind Absicht: In
+`ENAMEDAT` steht je Wesen ein Byte, dessen obere Bits den **Artikel** davor
+wählen und dessen untere zwei Bits den Text bestimmen, der erscheint, wenn man
+das Wesen anzusprechen versucht.
+
+`export.py` entschlüsselt die Namen jetzt bei jedem Lauf. Eine geratene Liste
+weniger im Projekt.
+
+#### Zur Arbeitsweise
+
+Dreimal in Folge lag derselbe Fehler vor: aus einem Teil auf das Ganze
+geschlossen. Erst 39 Kartendateien als 39 Städte, dann „SPIR" aus einem groben
+Scan, dann „in Städten kommen die gefährlichsten Wesen nicht vor" aus sechzehn
+von zweiunddreißig Zeilen. Jedes Mal hat erst der vollständige Abgleich es
+aufgedeckt. Die Lehre ist nicht neu, aber sie wird konkreter: **Bei
+Tabellenvergleichen nie die ersten Zeilen lesen und den Rest annehmen.**
+
+87 Tests, alle grün — zwei neue für die entschlüsselten Namen und die acht
+friedlichen Stadtplätze.

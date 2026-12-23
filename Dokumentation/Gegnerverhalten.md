@@ -110,19 +110,27 @@ Auswahl:
 
 | Kennwert | Erlaubte Arten |
 |---|---|
-| 0 | nur Arten mit gesetztem Bit 3 (8–15, 24–31) |
-| 32 | nur Arten mit gelöschtem Bit 3 (0–7, 16–23) |
+| 0 | nur Arten mit gesetztem Bit 3 (8–15, 24–31) — die **Menschengestalten** |
+| 32 | nur Arten mit gelöschtem Bit 3 (0–7, 16–23) — die **Ungeheuer** |
 | 64 | alle Arten |
 | 96 | keine — die Stadt bleibt friedlich |
 
+**Bit 3 trennt Menschen von Ungeheuern.** Das ist seit Sitzung 19 belegt: Die
+Plätze 0–7 und 16–23 tragen durchweg Tier- und Ungeheuernamen, die Plätze
+8–15 und 24–31 durchweg Menschengestalten. Jede Stadt wählt damit, ob man dort
+auf Leute, auf Ungeziefer oder auf beides trifft.
+
+Harmlos ist das nicht: Von den sechzehn Menschengestalten sind nur acht ohne
+Kampfwerte. Ninja, Mörder, Bushi und Bauern führen Waffen
+([Kampfsystem.md](Kampfsystem.md), Abschnitt 8a).
+
 Jede Stadt bestimmt damit selbst, womit man dort rechnen muss.
 
-**Die Stadtdisketten tragen eine eigene Gegnertabelle.** Auch sie liegt auf
-Spur 34, Sektor 13 — aber mit anderen Werten als die der Kartendiskette. Die
-Plätze 8 bis 11 (Tengu, Wani, Schatten, Drache) sind dort **auf Null gesetzt**:
-Die gefährlichsten Wesen kommen in Städten nicht vor. Dafür gelten Tengu (8)
-und Harpie (24) in der Stadt als Nachtwesen, in der Landschaft nicht. 🟡 Noch
-nicht im Einzelnen ausgewertet.
+**Die Stadtdisketten tragen eine eigene Gegnertabelle.** Sie liegt auf Spur 34,
+Sektor 13 und ist auf beiden Stadtseiten gleich. Acht Plätze sind dort auf Null
+gesetzt und mit friedlichen Stadtbewohnern besetzt; die übrigen 24 behalten die
+vollen Kampfwerte der Landschaft. Einzelheiten in
+[Kampfsystem.md](Kampfsystem.md), Abschnitt 8a. ✅
 
 ---
 
