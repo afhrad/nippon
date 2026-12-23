@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 9, 2026-11-16
+Stand: Sitzung 18, 2026-11-16
 
 ---
 
@@ -51,6 +51,9 @@ B16 (die oberen Bits der Kartenbytes: Bit 6 unpassierbar, Bit 7 verdeckend)
 97,7 % wortgleich mit dem Original), B4 und B10 (Kodierungen), B11 teilweise
 (Zeichensätze und Sprites) → [Datenformate.md](Datenformate.md) und
 `Dokumentation/Texte/`.
+
+**In Sitzung 18 beantwortet:** B20 (die Farbdaten der Zeichensätze liegen roh ab
+Spur 35, Sektor 6) → [Datenformate.md](Datenformate.md).
 
 | # | Frage | Quelle |
 |---|---|---|
@@ -108,6 +111,7 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 | # | Frage | Entscheidung durch |
 |---|---|---|
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
+| D8 | Wie sind die **fünf Rüstungs-Sprites** der Statusfigur angeordnet? Die Grundstellung des Sprite-Blocks `V2` wird im Quelltext nirgends gesetzt; die Teile liegen derzeit geschätzt untereinander. Ein Bildschirmfoto des Originals würde es klären. | TS, QT `SETASHP` |
 
 ## E — Projektumfeld
 

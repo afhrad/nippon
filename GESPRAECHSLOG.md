@@ -1560,3 +1560,45 @@ Zum dritten Mal hat ein Blick aufs Bild etwas gefunden, was im Quelltext stand
 und mir entgangen war. Diesmal aber mit einem Unterschied: Ein **Standbild**
 reicht mir völlig. Das ist ein brauchbarer Weg für die weitere Arbeit — wenn
 etwas falsch aussieht, hilft mir ein Bildschirmfoto mehr als jede Beschreibung.
+
+---
+
+## Sitzung 19 — 2026-12-23
+
+### Auftrag
+
+**TS:** „bringe dich auf den aktuellen stand" — danach: D8 eintragen und den
+Stand aktualisieren.
+
+### Stand nach dem Nachlesen
+
+Die Analysephase ist abgeschlossen, das Regelwerk vollständig. Umgesetzt sind
+Weltkarte, Bewegung, Laufanimation, Städte mit Karten, Personen und Gesprächen,
+Schattenwurf, Befehlsleiste, Statusbereich und seit Sitzung 18 die echte
+Farbpalette. 85 Tests, alle grün. Der Kampf ist seit Sitzung 15 auf Wunsch
+abgeschaltet, die Regeln dazu bleiben aber erhalten und getestet.
+
+Noch nicht umgesetzt: Schiff und Reittier, Handel, Rätsel, Zustände, Spielstand
+und Ton.
+
+### Zwei Lücken in der Dokumentation
+
+Beim Nachlesen fiel auf, dass Sitzung 18 ihre eigene Buchführung nicht ganz
+geschlossen hatte:
+
+1. **Frage D8 war nirgends eingetragen.** `Datenformate.md` verweist auf sie,
+   aber in `Offene-Fragen.md` stand unter D nur D2. Die Frage war damit faktisch
+   unauffindbar — genau der Fall, den das Dokument verhindern soll.
+2. **`Offene-Fragen.md` trug noch „Stand: Sitzung 9".** Neun Sitzungen alt.
+
+Beides behoben. Zusätzlich fehlte der Vermerk, dass **B20** in Sitzung 18
+beantwortet wurde; die Frage war korrekt gestrichen, aber ohne die Zeile, die
+sagt wohin die Antwort gewandert ist. Nachgetragen.
+
+### Was ich daraus mitnehme
+
+Ein Verweis auf eine Frage ist noch kein Eintrag der Frage. Wenn ich im Text
+„(Frage D8)" schreibe, gehört die Zeile in `Offene-Fragen.md` im selben
+Arbeitsgang dorthin — sonst verliert das Arbeitsverzeichnis genau das, wofür es
+da ist. Dasselbe gilt für die Gegenrichtung: Wer eine Frage streicht, hinterlässt
+die Zeile, die sagt wohin die Antwort gegangen ist.
