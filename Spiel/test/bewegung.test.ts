@@ -113,6 +113,33 @@ test("Die Spielzeit läuft wie im Original", () => {
   assert.equal(h.alter, alter + 1, "einmal je Spieljahr altern");
 });
 
+test("Das Spiel beginnt am 5. Tag im Monat des Hundes, Jahr 682", () => {
+  const h = held();
+  // Im Original stehen TAG=4 und MONAT=10 auf Spur 18/17, weil beide ab null
+  // zaehlen; Symbol 15 rechnet das beim Anzeigen heraus (LDX TAG / INX).
+  assert.deepEqual(
+    { t: h.tag, mo: h.monat, j: h.jahr, s: h.stunde, alter: h.alter },
+    { t: 5, mo: 11, j: 682, s: 14, alter: 20 },
+  );
+  assert.equal(beschreibung.monatsnamen[h.monat - 1], "Hund");
+});
+
+test("Die zwoelf Monate sind die Tierkreiszeichen", () => {
+  assert.equal(beschreibung.monatsnamen.length, 12);
+  assert.equal(beschreibung.monatsnamen[0], "Ratte");
+  assert.equal(beschreibung.monatsnamen[11], "Keiler");
+  // Die sechs Zeitberge nennen Monat 12, 7, 4, 5, 1 und 12 (ICON6BDAT);
+  // die Autorentabelle nennt dazu Keiler, Pferd, Hase, Drache, Ratte, Keiler.
+  const berge: [number, string][] = [
+    [12, "Keiler"], [7, "Pferd"], [4, "Hase"],
+    [5, "Drache"], [1, "Ratte"], [12, "Keiler"],
+  ];
+  for (const [monat, tier] of berge) {
+    assert.equal(beschreibung.monatsnamen[monat - 1], tier,
+      `Monat ${monat} ist der Monat des Tieres ${tier}`);
+  }
+});
+
 test("60 Schritte ergeben eine Spielstunde", () => {
   const h = held();
   const stunde = h.stunde;

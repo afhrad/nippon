@@ -187,8 +187,31 @@ Ausnahme: Mit dem Beschwörer (Händlertyp 8) darf man auch als Stummer sprechen
 Ohne diese Ausnahme wäre der Fluch nicht heilbar — eine Sackgasse, die bewusst
 vermieden wurde.
 
-**Die unlesbare Schrift wirkt bis zum Spielende.** Der entstellte Zeichensatz
-wird auch beim Laden der Stadt, der Karte und sogar beim Abspann geladen.
+**Die unlesbare Schrift ist japanisch.** Der Zettel der Autoren nennt den
+Zeichensatz auf Spur 34, Sektor 9 „ZS lower jap." und den auf Sektor 8
+„ZS lower nrm." — der Fluch ersetzt also die lateinische Schrift durch eine
+japanische, er entstellt sie nicht. `CURSELOAD` schaltet zwischen beiden um:
+Händler 14 belegt mit dem Fluch und lädt 34/9, Händler 8 löst ihn und lädt 34/8
+zurück.
+
+**Berichtigung (Sitzung 20):** Hier stand, der Fluch wirke „bis zum Spielende"
+und werde „sogar beim Abspann geladen". Das stimmt nicht. `GAMEENDIN` lädt
+**34/8**, also den *normalen* Zeichensatz:
+
+```asm
+GAMEENDIN       LDA CURSES
+                AND #4
+                BEQ GAMEENDB
+                LDA #34
+                LDY #8        ; ZS lower nrm.
+```
+
+Das Spielende **hebt den Fluch auf**. Und weil das erst nach der Textausgabe
+geschieht, aber vor `WAITSTICK`, steht die Schlußnachricht bereits im
+Bildschirmspeicher, wenn der Zeichensatz getauscht wird: Der verfluchte Spieler
+sieht zuerst unverständliche Zeichen und kann sie im nächsten Augenblick lesen.
+Beim Laden von Stadt und Karte wirkt der Fluch dagegen wirklich — dort lädt
+`CITYLOAD` und `MAPLOADB` den japanischen Satz.
 
 ---
 
@@ -267,7 +290,7 @@ entspricht (ab Offset 1).
 | Wert | Start |
 |---|---|
 | Ort | Stadt 0, Position 243 / 271 |
-| Zeit | **14:00 Uhr, 4. Tag, 10. Monat, Jahr 682** |
+| Zeit | **14:00 Uhr, 5. Tag im Monat des Hundes, Jahr 682** |
 | Alter | **20 Jahre** |
 | Waffe | Nr. 19 — bloße Hände |
 | Rüstung | Nr. 8 — keine |

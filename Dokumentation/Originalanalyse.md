@@ -386,9 +386,13 @@ Fähigkeiten und Artefakten — noch nicht im Einzelnen geprüft.
 
 **Stadt Nr. 38 ist Mokuteki, Gebiet „Void".** Damit ist **Frage A25**
 beantwortet: *Deguchi* lässt sie nicht verlassen, weil sie das **Ziel** des
-Spiels ist. „Mokuteki" heißt auf Japanisch *Ziel, Zweck*. Zusammen mit der
-Schlußmap auf der Kartendiskette und der Inschrift (Artefakt 9) ergibt das den
-Umriss des Spielendes → Frage A10. ✅
+Spiels ist. „Mokuteki" heißt auf Japanisch *Ziel, Zweck*.
+
+🟡 **Offen bleibt, wie Mokuteki zum Ende gehört.** Die Siegkette läuft
+nicht über diese Stadt, sondern über eine Einsiedelei, die erst auf der Karte
+erscheint (Abschnitt 5b). Mokuteki trägt das letzte Rätsel, und alle 16 Rätsel
+sind Siegbedingung — so viel ist belegt. Ob die Stadt darüber hinaus eine
+Rolle spielt, sagt der Quelltext nicht.
 
 ### Mokuteki — was in der Zielstadt gesagt wird ✅
 
@@ -421,9 +425,11 @@ Daraus für **Frage A10** (wie das Spiel endet):
   Lösung die **Gewandtheit auf das Maximum**.
 - „GEBT DER STATUE, WAS SIE VERLANGT" — die elf Statuen aus der
   Gesamtstatistik haben eine Rolle im Finale.
-- „SUCHT AUCH NACH DER KARTE, DIE NICHT WEIT VON HIER LIEGT" — das ist die
-  **Schlußmap** auf Spur 34/10 der Kartendiskette
-  ([Datenformate.md](Datenformate.md)) und die Kachel `MAP` (25).
+- „SUCHT AUCH NACH DER KARTE, DIE NICHT WEIT VON HIER LIEGT" — gemeint ist
+  wohl ein **Fundstück**: `ICON17TXT` kennt den Fund „EINE LANDKARTE VON …",
+  und die Kachel `MAP` (25) ist der zugehörige Ort. 🟡 In Sitzung 19 hatte
+  ich das auf die Schlußblöcke auf 34/10 bezogen; die werden aber nicht
+  gesucht, sondern eingewechselt (Abschnitt 5b).
 - Der Hinweis auf das **Schattenwasser in Shin-En** verweist auf eine andere
   Stadt; das Rätsel endet also nicht in Mokuteki allein.
 - Die Schatten sind dieselben, die nachts als Gegner Nr. 10 auftreten
@@ -502,6 +508,135 @@ Symbol 7), damit das Öffnen des Menüs die Folge nicht zerstört.
 3. 🟡 Es ist **nicht** die Antwort auf Frage A13. Die fragt nach dem Unterschied
    zwischen den Startdateien `CHEATEDA` und `NIPPON1A`; dieses Menü steckt im
    Programm, nicht in den Daten. Beides kann nebeneinander bestehen.
+
+---
+
+## 5b. Wie das Spiel endet ✅
+
+**Damit ist Frage A10 beantwortet.** Das Ende ist nicht ein Ereignis, sondern
+eine Kette aus vier Stufen. Alles hier steht im Quelltext; die Kartenblöcke sind
+zusätzlich an den Disketten nachgeprüft (Sitzung 20).
+
+### Stufe 1: Die Brücke erwecken
+
+Der Spieler muss an einer **einzigen Stelle der Weltkarte** mit Symbol 6
+(Meditieren) beten. `ICON6C` prüft drei Dinge:
+
+| Bedingung | Prüfung |
+|---|---|
+| Das **zehnte Artefakt** („EINE INSCHRIFT") | `ARTEFAKTS+1 AND %00000010` |
+| **Alle sechs Zeitberge** geweiht | `MOUNTAINS AND 63 = 63` |
+| Die **genaue Position** 584/1014 | `I6CEXEDAT DAT 584,1014` |
+
+Stimmt alles, antwortet das Spiel:
+
+> VOR EUREM GEISTIGEN AUGE ERSCHEINT EINE BRÜCKE, DIE SICH WIE EIN WEITER BOGEN
+> IN DAS NICHTS ERSTRECKT.
+
+Dann wird `ENDFLG` gesetzt und die Karte neu geladen. Wer danach noch einmal
+dort betet, hört nur „DIESE STÄTTE IST SCHON GEWEIHT."
+
+### Stufe 2: Die Karte selbst ändert sich
+
+Mit gesetztem `ENDFLG` schaltet sich `EBLCKCHK` in **jeden** Kartenladevorgang
+ein und tauscht drei Blöcke aus:
+
+```asm
+ETRACK          DAT 31,32,33
+ESECTOR         DAT 1,4,7
+CHGSECTOR       DAT 10,11,12
+```
+
+Wer Spur 31/32/33 Sektor 1/4/7 anfordert, bekommt statt dessen Spur 34,
+Sektor 10/11/12.
+
+**An der Kartendiskette nachgeprüft.** Der Bytevergleich der alten gegen die
+neuen Blöcke zeigt genau das, was die Schlußtexte beschreiben:
+
+| Umleitung | geänderte Bytes | was neu erscheint |
+|---|---|---|
+| 31/1 → 34/10 | 28 von 256 | nur Wasser und Void |
+| 32/4 → 34/11 | 108 von 256 | 26 × Berge, 8 × Land, **1 × Schädel** |
+| 33/7 → 34/12 | 93 von 256 | 24 × Berge, **7 × Brücke**, 6 × Feuer, **1 × Einsiedelei** |
+
+Vorher ist dieser Bereich leeres Wasser mit Void. Die Berge bilden einen Gang,
+und am Ende steht die Einsiedelei. Damit ist auch die ältere Lesung berichtigt:
+Die Schlußkarte ist **keine eigene kleine Karte**, sondern ein Austausch von
+drei Blöcken der Weltkarte.
+
+### Stufe 3: Die Schlußstätte betreten
+
+Die neue Einsiedelei ist **Stadt 40**. Die Positionstabelle hat dafür einen
+Eintrag mehr als es Städte gibt — `MECHKDTB DAT 41,13,6,10,10` zählt 41
+Einträge in `CPOSRAM` bei 40 Städten. `CITYLOAD` fängt jede Nummer ab 40 ab und
+springt nach `ENDLOAD`. Dort stehen die letzten zwei Bedingungen:
+
+```asm
+ENDLOAD         LDA LIGHTFLG      ; es muss NACHT sein
+                BNE ENDLOADA
+                JMP ICONMAIN      ; sonst kommentarlos zurueck
+ENDLOADA        JSR RESTLOAD
+                LDA RIDDLES       ; alle 16 Raetsel geloest?
+                AND RIDDLES+1
+                CMP #255
+                BNE ENDLOADX
+```
+
+- **Es muss Nacht sein** (`LIGHTFLG`, also zwischen 22:00 und 04:00). Bei Tag
+  geschieht schlicht nichts — kein Text, keine Erklärung.
+- **Alle 16 Rätsel** müssen gelöst sein. Das `AND` der beiden `RIDDLES`-Bytes
+  muss 255 ergeben, also beide Bytes voll. Sonst:
+  „IHR HABT DEN WILLEN, ABER NOCH NICHT DIE FÄHIGKEITEN."
+
+Sind beide erfüllt:
+
+> IHR DURCHQUERT DIE HÖHLE IM INNERN DES SCHÄDELS UND ERREICHT DAS ANDERE UFER.
+
+### Stufe 4: Der Kreis schließt sich
+
+`ENDLOAD` ruft `EINLEIT` mit dem Wert 200 (`ENDEPOS`). Das ist **dieselbe
+Routine und dieselbe Karte wie die Einleitung** — es werden dieselben 39 Blöcke
+ab Spur 31, Sektor 14 geladen. Der Parameter ist die Startspalte:
+
+| | Einleitung | Schluß |
+|---|---|---|
+| Spalte | 50 (`ANFPOS`) | **200** (`ENDEPOS`) |
+| Spielerposition | 0 | 10 |
+| Sprites | nur der Spieler | Spieler **und ein Schiff** |
+
+Die Einleitung läuft von Spalte 50 bis 200 (`SCREENEND`). Der Schluß setzt
+genau dort an, wo die Einleitung aufhörte — und diesmal liegt ein Schiff bereit.
+Darum der Schlußtext:
+
+> DER KREIS SCHLIESST SICH. DIE STATUEN ZIEHEN EUCH IN EINE WELT, DIE IHR SCHON
+> KENNT.
+
+Danach geht es über `GAMEENDIN` zum Warmstart. Ein Abspann oder eine Highscore
+folgt nicht; `EINLEIT` löscht `ENDFLG` wieder.
+
+### Die Rolle der Artefakte ✅
+
+Die Frage nannte „die neun Artefakte". Tatsächlich führt `ARTEFLIST` **zehn**
+Einträge, und nur **eines** ist Siegbedingung: das zehnte, „EINE INSCHRIFT".
+Die übrigen schalten Symbole frei oder wirken für sich — das vierte, die „drei
+Räder aus Stein", ist der Zeitsprung
+(→ [Magiesystem.md](Magiesystem.md), Abschnitt 3).
+
+### Die fünf Arten zu sterben ✅
+
+`GAMEEND` bekommt im Akku einen Code und setzt daraus einen Satz zusammen:
+`STATTXT` („IHR SEID"), dann den Grund, dann „VERSTORBEN. VERSUCHT ES ERNEUT..."
+
+| Code | Text | Auslöser |
+|---|---|---|
+| 1 | AN ALTERSSCHWÄCHE | `PLRAGE` und `TELFAGE`: Alter erreicht 80 |
+| 2 | IM KAMPF | `CALCDAM`: die Trefferpunkte laufen unter null |
+| 3 | VOR ENTKRÄFTUNG | `CALCABI`: der vierte Grundwert fällt auf null |
+| 4 | IM NICHTS | `PLKOL6`: Betreten einer Void-Kachel |
+| 5 | IM LAUFE DER ZEIT | `TIMESET`: ein Zeitsprung vor die eigene Geburt |
+
+Ist Bit 7 des Codes gesetzt, unterbleibt jede Ausgabe und das Spiel startet
+stumm neu.
 
 ---
 

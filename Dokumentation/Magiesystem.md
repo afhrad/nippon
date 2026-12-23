@@ -130,7 +130,19 @@ Artefakt 7 treibt den **Teleport** an (Symbol 11).
 
 `Technische Doku/Berge, Spells, Artifacts.TIF` listet **zehn** Artefakte, nicht
 acht — `ARTEFCTR` führt nur für die ersten acht eine Ladung, die letzten beiden
-sind Besitz ohne Verbrauch:
+sind Besitz ohne Verbrauch.
+
+**Die Namen sind seit Sitzung 20 quelltextbelegt.** `ARTEFLIST` in `TEXTE.asm`
+führt sie in der Form, in der das Spiel sie ausgibt — im vierten Fall, weil der
+Satz „IHR FINDET …" lautet:
+
+> DEN STEIN VON TOSHI · DIE PERLE VON KI · DIE FLÖTE · DEN SPIEGEL DER ERDE ·
+> DREI RÄDER AUS STEIN · DAS AMULET VON HI · DEN RING VON IGAKU ·
+> DIE KRISTALLKUGEL · DAS SPRUCHBUCH · EINE INSCHRIFT
+
+**Damit ist Frage C4 beantwortet:** Das Artefakt heißt **„DAS AMULET VON HI"**.
+Abweichend von der Autorentabelle nennt der Quelltext das vierte Artefakt
+**„drei Räder aus Stein"**, nicht „Rad der Zeit".
 
 | Nr. | Artefakt | Xp | Yp | Wirkung |
 |---|---|---|---|---|
@@ -150,10 +162,10 @@ Das klärt mehrere Fäden auf einmal:
 - **Artefakt 8, das Spruchbuch, schaltet die Magie frei.** Das ist das
   `ARTEFAKTS+1`-Bit, von dem das Finden von Schriftrollen abhängt — und
   vermutlich die Antwort auf **Frage A33** (wo `MAXWIT` gesetzt wird). 🟡
-- **Artefakt 9, die Inschrift,** ist der Hinweis auf die Schlußzeremonie. Dazu
-  passt die **Schlußmap** auf der Kartendiskette
-  ([Datenformate.md](Datenformate.md)). Das sind zwei Bausteine zu
-  **Frage A10** (wie das Spiel endet). 🟡
+- **Artefakt 9, die Inschrift, ist die Siegbedingung.** `ICON6C` prüft genau
+  dessen Bit (`ARTEFAKTS+1 AND %00000010`), bevor am Zielort die Brücke
+  erscheint. Es ist das einzige der zehn Artefakte, das zum Gewinnen nötig ist
+  → [Originalanalyse.md](Originalanalyse.md), Abschnitt 5b. ✅
 - **Artefakte 5 und 6** erklären die Geländeschäden aus
   [Zustaende.md](Zustaende.md): Feuer und Sumpf sind genau die beiden
   Geländearten, gegen die es ein Artefakt gibt.
@@ -173,11 +185,78 @@ Aus derselben Quelle. Sie sind die `MOUNTAINS` aus dem Charakterblock:
 | 4 | Dungeon of Ice | 161 | 878 | 1.1.512 | Ratte |
 | 5 | Dungeon of Fire | 207 | 1012 | 31.12.682 | Keiler |
 
-Jeder Zeitberg hat ein **festes Datum** und ein Tierzeichen. 🟡 Dass das Spiel
-Alterung und eine Jahreszählung führt, war bekannt; dass einzelne Orte an ein
-**bestimmtes Datum** gebunden sind, ist neu. Das könnte **Frage A28** erklären
-— warum man beim Heiler für „altern lassen" bezahlt: um ein Datum zu
-erreichen. Noch nicht belegt.
+Jeder Zeitberg hat ein **festes Datum** und ein Tierzeichen.
+
+**Der Quelltext bestätigt die Tabelle der Autoren Byte für Byte** (Sitzung 20).
+In `ICONS.asm` steht sie als `ICON6BDAT`, vier Bytes je Berg — Tag, Monat und
+das Jahr als 16-Bit-Wert:
+
+```asm
+;MONAT UND TAG MINUS 1
+ICON6BDAT       DAT 23,11,560
+                DAT 6,6,777
+                DAT 7,3,635
+                DAT 24,4,538
+                DAT 0,0,512
+                DAT 30,11,682
+```
+
+Der Kommentar der Autoren erklärt den Versatz: `TAG` und `MONAT` zählen intern
+ab null. 23/11 ist also der **24. Tag im zwölften Monat** — dem Monat des
+Keilers. Alle sechs Daten und alle sechs Tierzeichen stimmen mit der
+Autorentabelle überein.
+
+### Wie ein Zeitberg geweiht wird ✅
+
+Das geschieht mit **Symbol 6 (Meditieren)**, dem sitzenden Buddha. `ICON6B`
+prüft der Reihe nach:
+
+1. `SEARCHEXE` muss am Standort eine Bergkachel melden (Code 2).
+2. Das `MOUNTAINS`-Bit des Berges darf noch nicht gesetzt sein — sonst
+   „DIESE STÄTTE IST SCHON GEWEIHT."
+3. Alle vier Datumsbytes müssen mit `TAG`, `MONAT` und `JAHR` übereinstimmen.
+
+Stimmt das Datum nicht, kommt: **„IHR SEID AM RICHTIGEN ORT ZUR FALSCHEN
+ZEIT."** Stimmt es, wird das Bit gesetzt und das Spiel antwortet:
+
+> IHR WEIHT DEN BERG — IM TIEFSTEN SÜDEN BEGINNT EIN SPROSS DES LEBENSBAUMES
+> WIEDER ZU KEIMEN..
+
+### Der Zeitsprung: „drei Räder aus Stein" ✅
+
+**Damit ist Frage A28 beantwortet.** Das vierte Artefakt, die **drei Räder aus
+Stein**, ist kein Gegenstand, sondern eine ortsfeste Einrichtung: Wer dort
+sucht, landet in `TIMESET` und darf **Jahr, Monat und Tag frei eingeben** (das
+Jahr bis 9999). Eine Rückfrage lässt sich verneinen, dann wird das alte Datum
+zurückgeschrieben.
+
+Entscheidend ist, was `TIMESET` mit dem Alter macht. Es merkt sich vor dem
+Sprung das **Geburtsjahr**:
+
+```asm
+                LDA JAHR
+                SEC
+                SBC AGE
+                STA TALKSPR     ; Geburtsjahr
+```
+
+und berechnet danach das Alter neu — `AGE = neues JAHR − Geburtsjahr`. Drei
+Fälle enden tödlich (`GAMEEND` mit Code 5, „IM LAUFE DER ZEIT"):
+
+- das Ergebnis läuft unter (man landet **vor der eigenen Geburt**),
+- das hohe Byte ist belegt (über 255 Jahre),
+- das Alter erreicht **80**.
+
+Damit ist die Reichweite eines Sprungs **das eigene Geburtsjahr plus 79 Jahre**
+— und genau hier greifen die Dienste des Heilers. „Altern lassen" schiebt das
+Geburtsjahr nach hinten und öffnet die Vergangenheit, „verjüngen" schiebt es
+nach vorn und öffnet die Zukunft.
+
+🟡 Daraus folgt eine Spielweise, die der Quelltext nahelegt, aber nicht
+ausspricht: Die sechs Bergdaten spannen 512 bis 777, also 265 Jahre — mehr als
+eine Lebensspanne. Man muss sich **in Etappen** durch die Jahrhunderte
+hangeln, an jeder Station erst das Alter verschieben und dann weiterspringen.
+Wer vom Startjahr 682 aus direkt das Jahr 512 anspringt, stirbt.
 
 ---
 
@@ -249,11 +328,32 @@ halben Feldern. Sie passen jetzt widerspruchsfrei zur Karte.
 
 ## 5. Zeit, Alterung und Regeneration ✅
 
-### Der Kalender
+### Der Kalender ✅
 
 ```
 60 Minuten  →  24 Stunden  →  31 Tage  →  12 Monate  →  1 Jahr
 ```
+
+Die Überlaufgrenzen stehen als `CLOCKDAT DAT 60,24,31,12` in `PROCS.asm`. Jeder
+Monat hat **31 Tage**, das Jahr also 372 — Schaltregeln oder verschieden lange
+Monate kennt das Spiel nicht.
+
+**Die zwölf Monate sind die Tierkreiszeichen** (`ICN15BTXT`):
+
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ratte | Ochse | Tiger | Hase | Drache | Schlange | Pferd | Ziege | Affe | Hahn | Hund | Keiler |
+
+`TAG` und `MONAT` werden intern **ab null** gezählt. Symbol 15 (Zeit) rechnet
+das beim Anzeigen heraus — `LDX TAG / INX` für den Tag, und der Monat dient als
+Index in die Namensliste. Die Anzeige lautet:
+
+> DIE STUNDE *n*. DER MONAT DER *Tier* HAT *n* TAGE GESEHEN. IM JAHRE *n*
+
+**Das Spiel beginnt im Jahr 682**, am fünften Tag im Monat des Hundes, um 14:00
+Uhr. Das steht so im Startcharakter auf Spur 18, Sektor 17 der Hauptdiskette
+(`TAG` = 4, `MONAT` = 10, `JAHR` = 682, `STUNDE` = 14) und gilt damit aus
+erster Quelle.
 
 Bei jedem Überlauf läuft eine eigene Routine:
 

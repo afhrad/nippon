@@ -609,8 +609,22 @@
   "waffe": 19,
   "ruestung": 8,
   "stunde": 14,
-  "tag": 4,
-  "monat": 10,
+  "tag": 5,
+  "monat": 11,
   "jahr": 682
- }
+ },
+ "monatsnamen": [
+  "Ratte",
+  "Ochse",
+  "Tiger",
+  "Hase",
+  "Drache",
+  "Schlange",
+  "Pferd",
+  "Ziege",
+  "Affe",
+  "Hahn",
+  "Hund",
+  "Keiler"
+ ]
 }

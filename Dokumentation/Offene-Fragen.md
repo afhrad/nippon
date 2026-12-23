@@ -12,7 +12,7 @@ die Analyse vollständig.
 Daten in `Referenzen/Daten` · `ED` Editoren von 1986–88 · `WEB` nippon-museum.de ·
 `TS` Nur Thorsten weiß es · `RH` Rüdiger Hoppe · `EXT` sonstige Quellen
 
-Stand: Sitzung 19, 2026-12-23
+Stand: Sitzung 20, 2026-12-24
 
 ---
 
@@ -101,16 +101,43 @@ Widmung an Ultima 3) und **B19** (die Zettel liegen jetzt vor)
 → [Datenformate.md](Datenformate.md) und
 [Originalanalyse.md](Originalanalyse.md).
 
+**In Sitzung 20 beantwortet:** **A10** — wie das Spiel endet. Es ist eine
+Kette aus vier Stufen: an einer festen Stelle der Weltkarte beten (mit dem
+zehnten Artefakt und allen sechs geweihten Zeitbergen), worauf `EBLCKCHK` drei
+Blöcke der Weltkarte austauscht und Brücke, Schädel und eine Einsiedelei
+erscheinen; diese Einsiedelei als Stadt 40 **bei Nacht** und mit **allen 16
+Rätseln** betreten; dann läuft die Einleitungsanimation ab Spalte 200 mit
+einem Schiff. Nur **eines** der zehn Artefakte ist Siegbedingung
+→ [Originalanalyse.md](Originalanalyse.md), Abschnitt 5b.
+
+Ebenfalls in Sitzung 20: **A28** — warum man für das Altern bezahlt. Nicht
+wegen eines Alters, sondern wegen eines **Datums**. Die drei Räder aus Stein
+erlauben einen Zeitsprung, und `TIMESET` rechnet das Alter aus dem Geburtsjahr
+neu; wer vor die eigene Geburt springt, stirbt. Die Reichweite eines Sprungs ist
+damit Geburtsjahr + 79 Jahre, und der Heiler verschiebt genau dieses
+Geburtsjahr → [Magiesystem.md](Magiesystem.md), Abschnitt 3.
+
+Ebenfalls in Sitzung 20: **C4** — das Artefakt heißt **„DAS AMULET VON HI"**.
+Die zehn Artefaktnamen stehen als `ARTEFLIST` in `TEXTE.asm` und sind damit
+nicht mehr nur aus der Autorentabelle belegt
+→ [Magiesystem.md](Magiesystem.md), Abschnitt 3.
+
+Neu eingetragen: **B23** — wie die Weltkarte auf der Spieldiskette adressiert
+ist. Ohne diese Zuordnung läßt sich die Schlußkarte nicht zeichnen.
+
+Dabei berichtigt: Die Schlussmap ist **keine eigene Karte**; der Fluch der
+unlesbaren Schrift wirkt **nicht** bis zum Spielende, sondern wird dort
+aufgehoben; und das Startdatum ist der **5. Tag im Monat des Hundes**, weil
+`TAG` und `MONAT` intern ab null zählen.
+
 | # | Frage | Quelle |
 |---|---|---|
-| A10 | Wie endet das Spiel? Siegbedingung, Rolle der neun Artefakte? | QT `GAMEEND`; `loesung.xml` |
 | A11 | Wie funktionieren Schiff und Reittier? | QT `LEAVESHIP`, ED `ship/steed` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
 | A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
 | A21 | War der **unsichtbare Spielervorteil** Absicht? Der Spieler würfelt seinen Angriff ab der Hälfte seines Wertes, Gegner ab null. | TS |
 | A22 | War die **Verzerrung in `GHRANDOM`** Absicht oder Nebenwirkung der Bitmasken-Lösung? Das entscheidet, ob wir sie als Spielregel oder als Eigenart übernehmen. | TS |
 | A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |
-| A28 | Warum sollte man für **„altern lassen"** bezahlen? Verlangt eine Aufgabe ein bestimmtes Alter? | TS, QT |
 | A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
 | A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
 | A35 | Wie arbeiten `SETATTACK` und `COMPMOVE`? Letzteres erzwingt Bewegung — Strömung, Sog oder etwas anderes? | QT |
@@ -129,6 +156,7 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | B11 | Format der **Vollbilder** `pic 0`–`pic 5` (Zeichensätze und Sprites sind geklärt) | ED, QT `ICONS.asm` |
 | B12 | Format der Musik- und Klangdaten. **Weniger dringend seit Sitzung 19:** Die 16 Klänge liegen als MP3 in `Referenzen/Sounds/` vor und sind damit unmittelbar verwendbar; nur das C64-Format selbst ist noch unerschlossen. | QT `SourceB/SOUND.asm`, ED `music` |
 | B13 | Was ist `SPIX QUE` auf `SOURCEB`? Format nicht erkannt. | DAT |
+| B23 | **Wie ist die Weltkarte auf der Spieldiskette adressiert?** Die 640 Kartenblöcke lassen sich keiner Stelle der 320×512-Karte aus `Referenzen/C64/Maps/` zuordnen — auch nicht nach `AND 63`. `SETLDPAR` lädt streifenweise mit `LDBLOKCTR` 3 und `LDCALLCTR` 112. Ohne diese Zuordnung läßt sich nicht sagen, **wo** die drei Schlußblöcke (34/10–12) auf der Karte liegen und wie die Brücke aussieht. | QT `SETLDPAR`, `LDMAPEXE` |
 
 ## C — Inhalt und Geschichte
 
@@ -138,7 +166,6 @@ Abgleich mit dem Original.
 | # | Frage | Quelle |
 |---|---|---|
 | C3 | Wie verhält sich `story.xml` zum Vorspann im Spiel? Ist das der Originaltext oder eine spätere Ausarbeitung? | TS, QT `EINLEITUNG.asm` |
-| C4 | Vollständige Schreibweise des Artefakts „DAS AMULET VON H…" | QT |
 | C5 | Gibt es noch das Originalhandbuch? Karte, Beilagen? | TS, EXT |
 | C6 | Das Spiel kennt **16 Rätsel**, `raetsel.xml` führt nur **15** auf. Es fehlt eines der Kategorie Gesundheit. | AUF, DAT |
 

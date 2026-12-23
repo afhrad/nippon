@@ -783,7 +783,7 @@ die Schätzung aus den Sektorzetteln.
 | Spelltexte | 33 | 8 | 11 | 1 Block je Spruch, 1 Block Artefakt 9, bis 34/2 |
 | ZS lower nrm. | 34 | 8 | 1 | |
 | ZS lower jap. | 34 | 9 | 1 | letztes Byte = **Kartenkennung**, `Map = chr$(1)` |
-| **Map (Ende)** | 34 | 10 | 3 | **Schlußmap für das Ziel** |
+| **Map (Ende)** | 34 | 10 | 3 | die drei Blöcke, die `EBLCKCHK` einwechselt |
 | **Wechselsprites** | 34 | 13 | 10 | 1 Blk Daten, 1 Blk Namen, 8 Blk Shapes |
 | Zeichensatz | 35 | 6 | 10 | wie oben |
 
@@ -818,8 +818,23 @@ darf nicht aus dem Binary gelesen werden.**
   **40 Städte**. ✅
 - **2 Blöcke Daten je Stadt** = 512 Byte — der Kopf aus dem Abschnitt oben. ✅
 
-**Die Schlußmap** (34/10, 3 Blöcke) ist neu und für
-[A10](Offene-Fragen.md) wichtig: Das Spielende hat **eine eigene kleine Karte**.
+**Berichtigung (Sitzung 20):** Die Zeile „ZS Stadt jap." gehört zum Zettel der
+**Stadtdiskette** und meint dort wirklich einen Zeichensatz. Auf der
+**Kartendiskette** tragen dieselben Sektoren 34/10–12 etwas ganz anderes: die
+drei Blöcke, die `EBLCKCHK` am Spielende in die Weltkarte einwechselt. Die
+Schlußkarte ist also **keine eigene Karte**, sondern ein Austausch von drei
+Blöcken der Weltkarte → [Originalanalyse.md](Originalanalyse.md), Abschnitt 5b.
+
+Nachgeprüft an den Disketten: Zählt man je Block, wie viele verschiedene Werte
+nach `AND 63` vorkommen, trennen sich Karten- und Zeichensatzdaten sauber —
+Karten nutzen wenige Kacheln, Zeichensätze sind Bitmuster.
+
+| Diskette | 34/8 | 34/9 | 34/10 | 34/11 | 34/12 | 31/1 | 35/6 |
+|---|---|---|---|---|---|---|---|
+| `NIPPON1B` (Karte) | 25 | 39 | **4** | **6** | **8** | 4 | 19 |
+| `NIPPON2A` (Stadt) | 25 | 39 | **34** | **29** | **27** | 1 | 20 |
+
+Die Zeichensätze auf 34/8 und 34/9 sind auf beiden Disketten byte-identisch.
 
 ### Was die Sektorzettel bedeuteten ✅
 
@@ -855,6 +870,8 @@ Verschiedenes.
 | `EINLEIT` | 31 | 14 | 8 | `ZSRAM1` | Einleitungssequenz |
 | `GAMEENDIN` | 34 | 8 | 1 | `ZSRAM2` | Spielende bei Fluch Bit 2 |
 | `MAPLOADB` | 34 | 9 | 1 | `ZSRAM2` | Kartenwechsel bei Fluch Bit 2 |
+| `CURSELOAD` | 34 | 9 + 10 | 1 + 3 | `ZSRAM2`, `NEXTVRAM` | Schriftfluch **an** |
+| `CURSELOAD` | 34 | 8, dann 35/12 | 1 + 4 | `ZSRAM2`, `NEXTVRAM` | Schriftfluch **aus** |
 | `WSPRLOAD` | 34 | 13 | 2 | `EDATRAM` | Sprites |
 | `ZSLOAD` | 35 | 6 | 10 | `TEXTRAM` (`$9000`) | Zeichensatz, Farben, Animation |
 | `DISKCHK` | 35 | 16 | — | — | Prüft, welche Diskette liegt |

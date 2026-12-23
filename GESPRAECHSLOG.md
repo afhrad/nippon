@@ -2120,3 +2120,154 @@ Luck"; auch hier ist der Zettel englisch und das Spiel deutsch.
 `export.py` hatte eine zweite, abweichende Zeichentabelle mit demselben
 ß-Fehler wie der Zettel. Beide Stellen benutzen jetzt `entschluessle` aus
 `texte.py`. Eine Wahrheit, ein Ort. 88 Tests, alle grün.
+
+
+---
+
+## Sitzung 20 — A10: Wie das Spiel endet
+
+**Auftrag:** „ja" auf die Frage, ob als nächstes A10 angegangen werden soll —
+die Schlußkarte entschlüsseln und `GAMEEND` im Quelltext verfolgen.
+
+### Das Ergebnis
+
+A10 ist beantwortet, und zwar vollständig. Das Ende ist keine einzelne
+Bedingung, sondern eine Kette aus vier Stufen: an einer festen Stelle der
+Weltkarte beten; dadurch ändert sich die Karte selbst; die neu erschienene
+Stätte bei Nacht und mit allen 16 Rätseln betreten; dann läuft die
+Einleitungsanimation von hinten. Die Einzelheiten stehen in
+`Originalanalyse.md`, Abschnitt 5b.
+
+Dabei fielen zwei weitere Fragen: **A28** (warum man für das Altern bezahlt)
+und **C4** (der Name des Artefakts).
+
+### Was mich überrascht hat
+
+#### Die Karte ändert sich, nicht der Ort
+
+Ich hatte eine „Schlußmap" erwartet — eine eigene kleine Karte für das Ende.
+Das steht so auch in `Datenformate.md`, aus Sitzung 19. Es stimmt nicht.
+`EBLCKCHK` hängt sich in **jeden** Kartenladevorgang und tauscht drei Blöcke
+der Weltkarte aus: 31/1 gegen 34/10, 32/4 gegen 34/11, 33/7 gegen 34/12. Die
+Welt bleibt dieselbe, nur drei ihrer Kachelfelder sind andere.
+
+Das ist eleganter als eine zweite Karte, und es ist auch sparsamer — drei
+Sektoren statt einer ganzen Karte.
+
+#### Der Beweis kam aus den Bytes
+
+Hier hätte ich beinahe einen Fehlschluß gezogen. Mein erster Test war, wie
+viele Bytes eines Blocks unter 64 liegen — in der Annahme, Kachelnummern gingen
+nur bis 63. Ergebnis: Die Kartenblöcke sahen aus wie Zeichensatzdaten. Der
+Grund ist, daß die oberen zwei Bits den Kachelstatus tragen und meist belegt
+sind; der Test maß nur das.
+
+Der richtige Test war, **wie viele verschiedene Werte** nach `AND 63`
+vorkommen. Kartendaten nutzen eine Handvoll Kacheln, Zeichensätze sind
+Bitmuster:
+
+| Diskette | 34/10 | 34/11 | 34/12 |
+|---|---|---|---|
+| Karte (`NIPPON1B`) | 4 | 6 | 8 |
+| Stadt (`NIPPON2A`) | 34 | 29 | 27 |
+
+Und der Inhalt bestätigte die Schlußtexte Wort für Wort: Im Vergleich zu den
+alten Blöcken erscheinen neu **26 und 24 Bergkacheln**, **7 Brücken**,
+**6 Feuer**, **ein Schädel** und **eine Einsiedelei**. Vorher ist dort leeres
+Wasser. Die Texte sprechen von einer „BRÜCKE, DIE SICH WIE EIN WEITER BOGEN IN
+DAS NICHTS ERSTRECKT" und von der „HÖHLE IM INNERN DES SCHÄDELS" — genau das
+liegt in den Bytes.
+
+#### Der Kreis schließt sich wörtlich
+
+Der Schlußtext lautet „DER KREIS SCHLIESST SICH … EINE WELT, DIE IHR SCHON
+KENNT". Das ist kein Bild. `ENDLOAD` ruft `EINLEIT` mit dem Wert 200 auf, und
+`EINLEIT` lädt **dieselben 39 Blöcke wie die Einleitung**. Der Parameter ist
+die Startspalte: Die Einleitung läuft von Spalte 50 bis 200, der Schluß setzt
+bei 200 an. Der Spieler kommt dort an, wo die Einleitung aufhörte — und
+diesmal steht ein Schiff bereit, als zusätzliches Sprite.
+
+Eine ganze Schlußsequenz aus einem einzigen geänderten Parameter. Das ist
+1988er Sparsamkeit, aber es ist zugleich der inhaltliche Einfall des Spiels.
+
+#### Der Fluch löst sich im Tod
+
+In `Zustaende.md` stand, der Fluch der unlesbaren Schrift wirke „bis zum
+Spielende" und werde „sogar beim Abspann geladen". Das war falsch, und der
+Irrtum war meiner. `GAMEENDIN` lädt Spur 34, **Sektor 8** — und der Zettel der
+Autoren nennt genau den „ZS lower nrm.", den normalen Zeichensatz. Der
+japanische liegt auf Sektor 9.
+
+Das Spielende hebt den Fluch also auf. Und weil das erst nach der Textausgabe
+geschieht, steht die Schlußnachricht schon im Bildschirmspeicher, wenn der
+Zeichensatz getauscht wird: Der verfluchte Spieler sieht erst unverständliche
+Zeichen und kann sie im nächsten Augenblick lesen. Ob das Absicht war, weiß
+ich nicht — wirksam ist es.
+
+#### A28: Es geht nicht um das Alter, es geht um das Datum
+
+Die Frage stand seit längerem: Warum sollte man beim Heiler für „altern
+lassen" bezahlen? In Sitzung 19 hatte ich als Vermutung notiert, es könne mit
+den Datumsangaben der Zeitberge zu tun haben. Jetzt ist es belegt, und die
+Mechanik ist schärfer als vermutet.
+
+Das vierte Artefakt, die **drei Räder aus Stein**, läßt ein beliebiges Datum
+eingeben. `TIMESET` merkt sich vorher das Geburtsjahr und rechnet danach
+`AGE = neues JAHR − Geburtsjahr`. Drei Fälle enden tödlich: Unterlauf (man
+landet **vor der eigenen Geburt**), über 255 Jahre, oder Alter 80.
+
+Die Reichweite eines Sprungs ist damit **Geburtsjahr plus 79 Jahre** — und
+genau dieses Geburtsjahr verschiebt der Heiler. Altern lassen öffnet die
+Vergangenheit, verjüngen die Zukunft. Die sechs Bergdaten spannen 512 bis 777,
+also 265 Jahre; man muß sich in Etappen durch die Jahrhunderte hangeln. Wer
+vom Startjahr 682 direkt 512 anspringt, stirbt.
+
+Das ist der Punkt, an dem drei Systeme ineinandergreifen, die bisher
+nebeneinander standen: Artefakte, Kalender und Händlerdienste.
+
+#### Der Kalender ist ein Tierkreis
+
+Nebenbefund aus Symbol 15: Die zwölf Monate heißen Ratte, Ochse, Tiger, Hase,
+Drache, Schlange, Pferd, Ziege, Affe, Hahn, Hund, Keiler. Jeder Monat hat 31
+Tage, das Jahr 372. Und `TAG` und `MONAT` zählen **intern ab null** — die
+Anzeige rechnet es mit `LDX TAG / INX` heraus.
+
+Das berichtigt unser Startdatum: nicht der 4. Tag im 10. Monat, sondern der
+**5. Tag im Monat des Hundes**, Jahr 682. In `export.py` standen die rohen
+Werte, während `bewegung.ts` den Kalender ab eins führt — das Spiel hätte ein
+um einen Tag und einen Monat verschobenes Datum gezeigt. Berichtigt, und die
+Monatsnamen sind jetzt in `welt.json`, für die Zeitanzeige, die es noch nicht
+gibt.
+
+### Was ich nicht herausgefunden habe
+
+**Wo die Brücke auf der Karte liegt.** Die drei Schlußblöcke sind
+identifiziert und ihr Inhalt ist belegt, aber ich kann sie nicht auf der
+Weltkarte verorten. Keiner der 640 Kartenblöcke von der Diskette läßt sich in
+den Kartendateien aus `Referenzen/C64/Maps/` wiederfinden, auch nicht nach
+`AND 63`. `SETLDPAR` lädt streifenweise mit `LDBLOKCTR` 3 und `LDCALLCTR` 112;
+die Adressierung habe ich nicht aufgelöst. Als **B23** eingetragen. Solange
+die offen ist, läßt sich die Schlußkarte nicht zeichnen.
+
+Die Gebetsstelle ist immerhin als Zahl bekannt: `I6CEXEDAT DAT 584,1014`.
+
+### Zur Arbeitsweise
+
+Zweimal hat mich derselbe Reflex fast in die Irre geführt: eine naheliegende
+Meßgröße nehmen, statt zu prüfen, ob sie das Gesuchte überhaupt mißt. Beim
+Bytetest unter 64 war es der Kachelstatus in den oberen Bits, der alles
+überlagerte. Beim ersten Deutungsversuch der Sektoren 34/10–12 war es die
+Annahme, ein Zettel beschreibe alle Disketten — tatsächlich beschreibt jeder
+Zettel **eine** Diskette, und dieselbe Spur trägt auf der Karten- und der
+Stadtdiskette völlig Verschiedenes. Beide Male war die Rettung, nicht fester zu
+messen, sondern **eine andere Größe** zu messen.
+
+### Nebenbei aufgeräumt
+
+`npx tsc --noEmit` meldete vier Fehler, die aus Sitzung 19 stammten: Ich hatte
+`kampf.json` um `stadtgegner`, `geländeKachel` und `kaempft` erweitert und die
+Tests darauf gestützt, aber die Typen nicht nachgezogen. Die Tests liefen
+trotzdem grün, weil `tsx` nicht typprüft — ich hatte mich auf das falsche
+Signal verlassen. Jetzt nachgetragen; `tsc` ist sauber.
+
+90 Tests, alle grün, Typprüfung sauber.

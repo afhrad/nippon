@@ -13,10 +13,19 @@ export interface Gegnerart {
   treffer: number; abwehr: number; erfahrung: number; schaden: number;
   farbe: [number, number, number]; tempo: number;
   nurNachts: boolean; immerFeindlich: boolean;
+  /** An welches Gelände die Art gebunden ist, oder `null` für überall. */
+  geländeKachel: number | null;
+  /** Ob der Platz überhaupt kämpft — in Städten sind acht genullt. */
+  kaempft: boolean;
   gestalt: number; schwelle: number;
 }
 export interface Kampfdaten {
   waffen: Waffe[]; ruestungen: Ruestung[]; gegner: Gegnerart[];
+  /**
+   * Dieselben 32 Plätze, aber mit den Werten, die in Städten gelten: Acht
+   * davon sind genullt und kämpfen nicht (siehe Kampfsystem.md, Abschnitt 8a).
+   */
+  stadtgegner: Gegnerart[];
   handWaffe: number; ohneRuestung: number;
   sofortTodAb: number; abnutzungAb: number; abnutzungBis: number;
 }

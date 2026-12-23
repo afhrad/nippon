@@ -35,6 +35,8 @@ export interface Weltdaten {
   kacheln: { nr: number; name: string }[];
   symbole: string[];
   figurfarben: [number, number, number][];
+  /** Die zwölf Monatsnamen — die Tierkreiszeichen, Index 0 = erster Monat. */
+  monatsnamen: string[];
   start: {
     spalte: number; zeile: number;
     str: number; bew: number; ges: number; tre: number; wit: number;
