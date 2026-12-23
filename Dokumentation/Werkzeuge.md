@@ -76,6 +76,13 @@ Löst die Zeichenketten aus einer detokenisierten Assembler-Datei heraus und
 wandelt die PETSCII-Umlaute um. Ergebnis: `Dokumentation/Texte/spieltexte.txt`
 mit 232 Zeichenketten.
 
+Das Modul trägt außerdem den **Entschlüssler für Diskettentexte**, den
+`stadttexte.py` und `spruchtexte.py` benutzen:
+
+- `entschluessle(bytes)` — XOR 79, Steuerzeichen, Zeichensatz
+- `zerlege_ketten(bytes)` — zerlegt einen Block in die mit Bit 7 beendeten
+  Einzeltexte
+
 ---
 
 ## `stadttexte.py` — Stadtdaten von der Diskette
@@ -87,10 +94,26 @@ python3 Werkzeuge/stadttexte.py Referenzen/C64/NIPPON2B.D64 3
 
 Liest Städte direkt von den Stadtdisketten, die kein Dateisystem besitzen:
 Stadtname, Region, alle Personen mit Namen, Rolle, angenommenen Tonfällen und
-Haupttext. Die eigene Zeichenkodierung ist in
-[Datenformate.md](Datenformate.md) beschrieben.
+Haupttext. Entschlüsselt wird mit `entschluessle` aus `texte.py`; die
+Kodierung (XOR 79) ist in [Datenformate.md](Datenformate.md) beschrieben.
+
+Die Texte tragen die **Zeilenumbrüche des Originals** und sind 21 Zeichen
+breit — so, wie der Spieler sie sieht.
 
 Ergebnis: `Dokumentation/Texte/stadtdialoge.txt` mit 565 Personen aus 40 Städten.
+
+---
+
+## `spruchtexte.py` — die Schriftrollen der Zaubersprüche
+
+```bash
+python3 Werkzeuge/spruchtexte.py Referenzen/C64/NIPPON1B.D64
+```
+
+Liest die zehn Spruchtexte von der Kartendiskette ab Spur 33, Sektor 8 und
+gibt sie im 21-Zeichen-Raster des Originals aus.
+
+Ergebnis: `Dokumentation/Texte/spruchtexte.txt`.
 
 ---
 

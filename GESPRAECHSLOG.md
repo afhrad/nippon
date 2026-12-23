@@ -2031,3 +2031,92 @@ Tabellenvergleichen nie die ersten Zeilen lesen und den Rest annehmen.**
 
 87 Tests, alle grün — zwei neue für die entschlüsselten Namen und die acht
 friedlichen Stadtplätze.
+
+### Nachtrag: XOR 79 öffnet die Stadttexte und die Schriftrollen
+
+Der Namensfund aus dem letzten Nachtrag ließ sich weiterziehen. Dieselbe
+Verschlüsselung gilt für **alle** Texte auf den Disketten.
+
+#### Die Regel steht im Quelltext
+
+`PRSTRING` in `PROCS.asm` gibt jedes Byte mit `EOR #38 / EOR #105` aus —
+zusammen XOR 79. Bit 7 beendet eine Zeichenkette. `NPRINT` behandelt Werte
+unter 4 als Steuerzeichen (0 löschen, **1 Zeilenumbruch**, 2 unten, 3 oben)
+und maskiert alles übrige mit `AND #63`. Bei Spalte 21 bricht es selbsttätig
+um — die Textbreite ist 21 Zeichen, nicht 20.
+
+#### Was das an unserer Arbeit berichtigt
+
+`stadttexte.py` hatte eine von Hand erschlossene Zeichentabelle. 46 ihrer 50
+Einträge waren richtig — eine beachtliche Leistung des Ratens. Vier waren
+falsch, und zwei davon waren **vertauscht**: `$4E` ist der Zeilenumbruch, nicht
+das Leerzeichen, und `$75` ist ein Doppelpunkt, nicht der Umbruch.
+
+Die Folge war unsichtbar, aber durchgreifend: In `stadtdialoge.txt` standen
+**alle Zeilenumbrüche an der falschen Stelle**. Die Texte lasen sich als
+Fließtext — inhaltlich vollständig, in der Gestalt aber nichts, was der
+Spieler je gesehen hat. Jetzt steht dort das 21-Zeichen-Raster des Originals.
+
+Dabei noch ein Fehler von mir: Ich hatte erst mit 20 Zeichen Breite
+ausgegeben, weil die Diskettenaufteilung und mein Augenmaß das nahelegten. Der
+Quelltext sagt 21 (`CPX #21`). Und beim Test wollte ich festschreiben, dass
+keine Zeile länger als 21 Zeichen ist — falsch: Viele gespeicherte Zeilen sind
+länger und verlassen sich auf den Selbstumbruch. Der Umbruch ist Teil der
+Gestaltung, nicht nur eine Notbremse.
+
+#### Der Zettel irrt beim ß
+
+Der Zeichensatz-Zettel führt ß auf Index 28 und `^` auf 30. Die Daten sagen
+das Gegenteil: Index 30 kommt in den Stadttexten 243-mal vor, Index 28 kein
+einziges Mal. Deutscher Text von 1988 ohne ein einziges ß gibt es nicht. Es
+gilt der Befund. Hübsch dabei: `texte.py` bildete `^` schon immer auf ß ab —
+aus dem Quelltext erschlossen, lange bevor der Zettel auftauchte.
+
+#### Die zehn Schriftrollen
+
+Neu erschlossen sind die **Spruchtexte** auf Spur 33/8 der Kartendiskette, elf
+Blöcke, davon zehn beschrieben. Sie sind mehr als Beiwerk:
+
+*Yukuri* warnt, dass man beim Zeitvorstellen wirklich älter, hungriger und
+müder wird. *Mukeru* kehrt auch Freunde zu Feinden um. *Mosha* zerbricht,
+sobald man eine Waffe zieht. *Naosu* erneuert abgetrennte Gliedmaßen — „außer
+dem Kopf". Und *Kajiboru* beschreibt ausdrücklich das Übertragen von
+Zauberkraft auf Artefakte: Damit ist der Widerspruch zum Zettel („Fireball")
+entschieden, und zwar zugunsten des Quelltextes.
+
+Im Kajiboru-Text steht „SCWÄCHER". Ich habe die Rohbytes geprüft — das ist ein
+echter Tippfehler der Autoren, kein Entschlüsselungsfehler.
+
+#### YAKIJOK
+
+Der Kamban-Text fordert auf, im Kampf das Wort `YAKIJOK` zu rufen. Eine Suche
+über alle zwölf Disketten findet die Zeichenkette nur zweimal: in diesem
+Spruchtext und im Klartext auf der Editor-Arbeitskopie. **Kein Code prüft
+darauf**, und das Spiel hat im Kampf keine Tastatureingabe. Ein Köder.
+
+Ich war kurz versucht, das als „verstecktes Geheimnis" zu dokumentieren. Die
+ehrliche Fassung ist: Es steht nur im Text, es wirkt nichts, und falls sich
+doch etwas findet, trägt der Vermerk es nach.
+
+#### Mokuteki
+
+Weil die Stadttexte jetzt lesbar sind, lässt sich die Zielstadt lesen. Buddha
+spricht den Spieler mit Namen an — **TOSHIRO** — und stellt das letzte Rätsel,
+Nummer 15, mit der Gewandtheit auf dem Maximum als Lohn. Die Nachbarn geben
+Hinweise: „GEBT DER STATUE, WAS SIE VERLANGT", „SUCHT AUCH NACH DER KARTE, DIE
+NICHT WEIT VON HIER LIEGT", „ERINNERT EUCH AN DAS SCHATTENWASSER IN SHIN-EN".
+
+Damit fallen mehrere Fäden zu A10 zusammen: die Zielstadt, das letzte Rätsel,
+die elf Statuen aus der Statistik, die Schlußmap auf Spur 34/10 und die
+Inschrift als Artefakt 9. Die Zeremonie selbst ist noch nicht belegt, aber es
+ist kein Rätselraten mehr, sondern eine Lücke mit bekannten Rändern.
+
+Nebenbei: Die Spielfigur heißt nicht irgendwie, sie heißt Toshiro — fünfmal so
+angesprochen. Und Ulti-Tori heißt im Spiel „AMBRO-INSELN", nicht „Isles of
+Luck"; auch hier ist der Zettel englisch und das Spiel deutsch.
+
+#### Aufgeräumt
+
+`export.py` hatte eine zweite, abweichende Zeichentabelle mit demselben
+ß-Fehler wie der Zettel. Beide Stellen benutzen jetzt `entschluessle` aus
+`texte.py`. Eine Wahrheit, ein Ort. 88 Tests, alle grün.

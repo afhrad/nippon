@@ -277,7 +277,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "WOLLT IHR BEI MIR FÜREURE WAFFEN TRAINIEREN ?"
+     "text": "WOLLT IHR BEI MIR FÜREURE WAFFEN\nTRAINIEREN ?"
     },
     {
      "name": "KASUMAJI",
@@ -290,7 +290,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "ES IST BALD AN DER ZEIT FÜR MICH ETWAS ZU ESSEN..."
+     "text": "ES IST BALD AN DER\nZEIT FÜR MICH ETWAS\nZU ESSEN..."
     },
     {
      "name": "CHANG-WEN-POH",
@@ -303,7 +303,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "ICH VERKAUFE FRISCHENREIS. SEID IHR HUNGRIG, FREMDER ?"
+     "text": "ICH VERKAUFE FRISCHENREIS. SEID IHR\nHUNGRIG, FREMDER ?"
     },
     {
      "name": "CHA-IN-MA-IL",
@@ -316,7 +316,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "SCHÜTZT EUREN KÖRPER MIT MEINEN RÜSTUNGEN.WOLLT IHR EINE KAUFEN ?"
+     "text": "SCHÜTZT EUREN KÖRPER\nMIT MEINEN RÜSTUNGEN.WOLLT IHR EINE\nKAUFEN ?"
     },
     {
      "name": "LU-KU-LUS",
@@ -329,7 +329,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "ICH BIN DER KÜCHEN- CHEF ! MÖCHTET IHR ETWAS ZU ESSEN KAUFEN ?"
+     "text": "ICH BIN DER KÜCHEN-\nCHEF !\nMÖCHTET IHR ETWAS ZU\nESSEN KAUFEN ?"
     },
     {
      "name": "SLAI-ER-SAN",
@@ -342,7 +342,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "SOLLTET IHR EINE WAFFE BRAUCHEN, MIT DER IHR EUCH VERTEI- DIGEN KÖNNT ?"
+     "text": "SOLLTET IHR EINE\nWAFFE BRAUCHEN, MIT\nDER IHR EUCH VERTEI-\nDIGEN KÖNNT ?"
     },
     {
      "name": "KIKERIKI-CHAN",
@@ -355,7 +355,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "WOLLT IHR EUCH NICHT BEI DER MASSAGE ENT- SPANNEN ODER EIN BAD NEHMEN ?"
+     "text": "WOLLT IHR EUCH NICHT\nBEI DER MASSAGE ENT-\nSPANNEN ODER EIN BAD\nNEHMEN ?"
     },
     {
      "name": "SKUSI-SAN",
@@ -368,7 +368,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "DIES IST EINE SACK- GASSE, WIßT IHR ?"
+     "text": "DIES IST EINE SACK-\nGASSE, WIßT IHR ?"
     },
     {
      "name": "SOBOKURO",
@@ -381,7 +381,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "SEID GESEGNET MEIN SOHN. MEDITIERT IN DEN STÄDTEN."
+     "text": "SEID GESEGNET MEIN\nSOHN.\nMEDITIERT IN DEN\nSTÄDTEN."
     },
     {
      "name": "NAWATNU-SAN",
@@ -394,7 +394,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH TESTE AN EINIGEN BÄUMEN MEIN KATANA."
+     "text": "ICH TESTE AN EINIGEN\nBÄUMEN MEIN KATANA."
     },
     {
      "name": "OMI-TOMA-SAMA",
@@ -407,7 +407,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "IHR SPRECHT MIT EUREMDAIMYO ! KNIET NIEDER !"
+     "text": "IHR SPRECHT MIT EUREMDAIMYO !\nKNIET NIEDER !"
     },
     {
      "name": "KIRIKURI-CHAN",
@@ -420,7 +420,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "OH ! SEID IHR ES OMI ? ES IST SO DUNKEL..."
+     "text": "OH !\nSEID IHR ES OMI ?\nES IST SO DUNKEL..."
     },
     {
      "name": "SUMOTORI",
@@ -433,7 +433,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ICH WERDE EUCH EINEN TIP GEBEN !"
+     "text": "ICH WERDE EUCH EINEN\nTIP GEBEN !"
     },
     {
      "name": "SANHUJI",
@@ -446,7 +446,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ICH TRAINIERE GERADE DIE HANDHABUNG DES \"KATANA\". ES IST SEHR SCHWER !"
+     "text": "ICH TRAINIERE GERADE\nDIE HANDHABUNG DES\n'KATANA'.\nES IST SEHR SCHWER !"
     },
     {
      "name": "TARO DER WEISE",
@@ -459,7 +459,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "NIPPON IST WIRKLICH EIN SCHÖNES LAND\n BREITE FLÜSSE, HOHE GEBIRGE, UND TIEFE MEERE FINDET MAN !"
+     "text": "NIPPON IST WIRKLICH\nEIN SCHÖNES LAND:\nBREITE FLÜSSE, HOHE\nGEBIRGE, UND TIEFE\nMEERE FINDET MAN !"
     },
     {
      "name": "SO-JA",
@@ -472,7 +472,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "BRAUCHT IHR MEINE HILFE, FREMDER ?"
+     "text": "BRAUCHT IHR MEINE\nHILFE, FREMDER ?"
     }
    ],
    "weltSpalte": 124,
@@ -496,7 +496,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "WILLKOMMEN IN TAKEDO,DER BURG BENTENS, WELCHE DIE MÄCHTIGE HERRSCHERIN ÜBER NIPPON IST."
+     "text": "WILLKOMMEN IN TAKEDO,DER BURG BENTENS,\nWELCHE DIE MÄCHTIGE\nHERRSCHERIN ÜBER\nNIPPON IST."
     },
     {
      "name": "TOSHOKAN-IN",
@@ -509,7 +509,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "IHR STEHT IN DER GRÖßTEN BIBLIOTHEK NIPPONS !"
+     "text": "IHR STEHT IN DER\nGRÖßTEN BIBLIOTHEK\nNIPPONS !"
     },
     {
      "name": "MAJO-SAN",
@@ -522,7 +522,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 5,
-     "text": "AHEM ... VIELLEICHT KÖNNT IHR MIR HELFEN!ICH BIN ETWAS VER- WIRRT."
+     "text": "AHEM ... VIELLEICHT\nKÖNNT IHR MIR HELFEN!ICH BIN ETWAS VER-\nWIRRT."
     },
     {
      "name": "HIKKI-HAKKI",
@@ -535,7 +535,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "MEINE WAFFEN WURDEN VON DER GÖTTIN GESEG-NET ! GUTES GESCHÄFT, NICHTWAHR ?"
+     "text": "MEINE WAFFEN WURDEN\nVON DER GÖTTIN GESEG-NET !\nGUTES GESCHÄFT, NICHTWAHR ?"
     },
     {
      "name": "KEISATSUKAN",
@@ -548,7 +548,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH PREISE MEINE RÜSTUNGEN HIER AN. SEID IHR INTERESSIERTAN EINER ECHTEN \"TAKEDISCHEN\" ?"
+     "text": "ICH PREISE MEINE\nRÜSTUNGEN HIER AN.\nSEID IHR INTERESSIERTAN EINER ECHTEN\n'TAKEDISCHEN' ?"
     },
     {
      "name": "MUKAERU",
@@ -561,7 +561,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "WILLKOMMEN AM HOFE DER GÖTTIN        \"BENTEN\""
+     "text": "WILLKOMMEN AM HOFE\nDER GÖTTIN\n\n      'BENTEN'"
     },
     {
      "name": "CHESU-NO-KOMA",
@@ -574,7 +574,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "SEID GEGRÜßT,FREMDER!IHR SEID AUF DEM FALSCHEN WEG, FALLS IHR ZUR GÖTTIN BENTENWOLLT !"
+     "text": "SEID GEGRÜßT,FREMDER!IHR SEID AUF DEM\nFALSCHEN WEG, FALLS\nIHR ZUR GÖTTIN BENTENWOLLT !"
     },
     {
      "name": "AKOJAWA",
@@ -587,7 +587,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "BENTEN SCHUF DAS FEUER,DAS WASSER,DIE ERDE,DIE BÄUME UND ALLE LEBEWESEN. DES- HALB VEREHRE ICH SIE."
+     "text": "BENTEN SCHUF DAS\nFEUER,DAS WASSER,DIE\nERDE,DIE BÄUME UND\nALLE LEBEWESEN. DES-\nHALB VEREHRE ICH SIE."
     },
     {
      "name": "NINOSUJI",
@@ -600,7 +600,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "LANGE BIN ICH GE- WANDERT UM DIESES SCHLOß ZU SEHEN."
+     "text": "LANGE BIN ICH GE-\nWANDERT UM DIESES\nSCHLOß ZU SEHEN."
     },
     {
      "name": "MIRYOKU",
@@ -613,7 +613,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "ICH BIN EIN ALTER ZAUBERER. MEINE MAGIE LERNTE ICH VON EINER INSEL IM OZEAN."
+     "text": "ICH BIN EIN ALTER\nZAUBERER. MEINE\nMAGIE LERNTE ICH VON\nEINER INSEL IM OZEAN."
     },
     {
      "name": "NOK-ON-JU",
@@ -626,7 +626,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "ICH VERKAUFE FEINEN WEIHRAUCH, ZUR EHRE DER GÖTTER ! BRAUCHT IHR ETWAS ?"
+     "text": "ICH VERKAUFE FEINEN\nWEIHRAUCH, ZUR EHRE\nDER GÖTTER !\nBRAUCHT IHR ETWAS ?"
     },
     {
      "name": "NAJA-GUTZO",
@@ -639,7 +639,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "SCHAUT NUR DIE HERR- LICHEN SCHNITZEREIEN AN DEN SÄULEN. SIE SIND LEIDER UNVERKÄUFLICH."
+     "text": "SCHAUT NUR DIE HERR-\nLICHEN SCHNITZEREIEN\nAN DEN SÄULEN.\nSIE SIND LEIDER\nUNVERKÄUFLICH."
     },
     {
      "name": "BENTEN",
@@ -676,7 +676,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "WILLKOMMEN IM GASTHOFVON UKOSA ! WOLLT IHR ETWAS ESSEN ?"
+     "text": "WILLKOMMEN IM GASTHOFVON UKOSA !\nWOLLT IHR ETWAS\nESSEN ?"
     },
     {
      "name": "ISHA",
@@ -689,7 +689,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "ICH BIN DER DOKTOR DIESES DORFES. BRAUCHT IHR MEINE HILFE ?"
+     "text": "ICH BIN DER DOKTOR\nDIESES DORFES.\nBRAUCHT IHR MEINE\nHILFE ?"
     },
     {
      "name": "AKEDO",
@@ -702,7 +702,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ICH HABE GERADE GES- TERN FRISCHE SCHLÜSSEL UND WEIH- RAUCH BEKOMMEN. WOLLT IHR ETWAS ?"
+     "text": "ICH HABE GERADE GES-\nTERN FRISCHE\nSCHLÜSSEL UND WEIH-\nRAUCH BEKOMMEN.\nWOLLT IHR ETWAS ?"
     },
     {
      "name": "RAMPU-SAN",
@@ -715,7 +715,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "WENN ES DUNKEL WIRD BRAUCHT MAN WACHHUNDEDIE EUCH BESCHÜTZEN. HABT IHR INTERESSE ?"
+     "text": "WENN ES DUNKEL WIRD\nBRAUCHT MAN WACHHUNDEDIE EUCH BESCHÜTZEN.\nHABT IHR INTERESSE ?"
     },
     {
      "name": "TOKOYA-SAN",
@@ -728,7 +728,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "MAN MUß SEHR GESUND SEIN, UM IN DIESER WELT ZU ÜBERLEBEN !"
+     "text": "MAN MUß SEHR GESUND\nSEIN, UM IN DIESER\nWELT ZU ÜBERLEBEN !"
     },
     {
      "name": "KOBOYASHI",
@@ -741,7 +741,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "ICH BIN KOBOYASHI,EINLEHRLING VON DER IN- SEL DER MAGIE. DORT LEBT DER MEISTER EN-NO-GYOJA."
+     "text": "ICH BIN KOBOYASHI,EINLEHRLING VON DER IN-\nSEL DER MAGIE. DORT\nLEBT DER MEISTER\nEN-NO-GYOJA."
     },
     {
      "name": "MAYOWASU",
@@ -754,7 +754,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ENDLICH HABT IHR MICHGEFUNDEN,FREMDER. ICHSAH EUCH BEREITS VOR-BEIGEHEN. HELFT MIR AUS DIESEM LABYRINTH."
+     "text": "ENDLICH HABT IHR MICHGEFUNDEN,FREMDER. ICHSAH EUCH BEREITS VOR-BEIGEHEN. HELFT MIR\nAUS DIESEM LABYRINTH."
     },
     {
      "name": "KYOJUSHA",
@@ -767,7 +767,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "ICH REPARIERE ALLES, WAS IHR WOLLT. WOLLT IHR, DAß ICH EUCH HELFE ?"
+     "text": "ICH REPARIERE ALLES,\nWAS IHR WOLLT.\nWOLLT IHR, DAß ICH\nEUCH HELFE ?"
     },
     {
      "name": "SEISHIMBYO",
@@ -780,7 +780,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "EHEB AHAB AHAB BOBO NOC NOC NOC NOC SUSISASA KOBI KOBI QWERTY     LALALALALALA !!!!"
+     "text": "EHEB AHAB AHAB BOBO\nNOC NOC NOC NOC\nSUSISASA KOBI KOBI\nQWERTY\n    LALALALALALA !!!!"
     },
     {
      "name": "SOJUS",
@@ -793,7 +793,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "VERLAßT IHR UKOSA RICHTUNG SÜDEN, SO KOMMT IHR IN DIE WÜSTE !"
+     "text": "VERLAßT IHR UKOSA\nRICHTUNG SÜDEN, SO\nKOMMT IHR IN DIE\nWÜSTE !"
     },
     {
      "name": "WAKASAJI",
@@ -819,7 +819,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "ICH BIN DER BUDDHA UKOSAS.LÖST IHR DAS RÄTSEL, SO WERDET IHRBELOHNT.WOLLT IHR ES VERSUCHEN ?"
+     "text": "ICH BIN DER BUDDHA\nUKOSAS.LÖST IHR DAS\nRÄTSEL, SO WERDET IHRBELOHNT.WOLLT IHR ES\nVERSUCHEN ?"
     },
     {
      "name": "SO-SEI-ES",
@@ -832,7 +832,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 11,
-     "text": "EINIGE LEUTE WURDEN VON DEN UBAS VER- HEXT !"
+     "text": "EINIGE LEUTE WURDEN\nVON DEN UBAS VER-\nHEXT !"
     },
     {
      "name": "MIKOJU",
@@ -845,7 +845,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "ICH RATE EUCH NUR\n STÖRT MEINEN DAIMYO NICHT BEI SEINER ME- DITATION !"
+     "text": "ICH RATE EUCH NUR:\nSTÖRT MEINEN DAIMYO\nNICHT BEI SEINER ME-\nDITATION !"
     },
     {
      "name": "HA-SSU-WAS",
@@ -858,7 +858,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "GEBT MIR GOLD UND ICHSAGE EUCH,WER DER ERSTE BESITZER DES SAIMUJI-SPRUCHES WAR."
+     "text": "GEBT MIR GOLD UND ICHSAGE EUCH,WER DER\nERSTE BESITZER DES\nSAIMUJI-SPRUCHES WAR."
     },
     {
      "name": "BAT",
@@ -871,7 +871,7 @@
      "gestalt": 0,
      "beweglich": true,
      "art": 0,
-     "text": "ICH BIN MAUS MIT FLEDERN... ÄÄÄH,.. DEUTSCH IST NICHT MIR GUT ?"
+     "text": "ICH BIN MAUS MIT\nFLEDERN...\nÄÄÄH,.. DEUTSCH IST\nNICHT MIR GUT ?"
     }
    ],
    "weltSpalte": 142,
@@ -895,7 +895,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "ICH BIN BEKANNT FÜR MEINE HEILENDEN KRÄUTER. BRAUCHT IHR VIELLEICHT EINEN TRANK ?"
+     "text": "ICH BIN BEKANNT FÜR\nMEINE HEILENDEN\nKRÄUTER. BRAUCHT IHR\nVIELLEICHT EINEN\nTRANK ?"
     },
     {
      "name": "RYOKAN",
@@ -908,7 +908,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WILLKOMMEN IM GASTHOFVON TOKORO-CHIAN. SEID IHR MÜDE, WANDERER ?"
+     "text": "WILLKOMMEN IM GASTHOFVON TOKORO-CHIAN.\nSEID IHR MÜDE,\nWANDERER ?"
     },
     {
      "name": "BUKI-SAN",
@@ -921,7 +921,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ICH HABE MÄCHTIGE WAFFEN ZU VERKAUFEN. HABT IHR INTERESSE ?"
+     "text": "ICH HABE MÄCHTIGE\nWAFFEN ZU VERKAUFEN.\nHABT IHR INTERESSE ?"
     },
     {
      "name": "CHINGIS-KAN",
@@ -934,7 +934,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ICH VERKAUFE FISCH AUS DEM SEE. OASENFISCH SCHMECKT GUT !   SEID IHR HUNGRIG ?"
+     "text": "ICH VERKAUFE FISCH\nAUS DEM SEE.\nOASENFISCH SCHMECKT\nGUT !   SEID IHR\nHUNGRIG ?"
     },
     {
      "name": "WANOSTOJI",
@@ -947,7 +947,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "SUCHT DIE GROßEN BERGE AUF. SIE BERGENEIN GEHEIMNIS."
+     "text": "SUCHT DIE GROßEN\nBERGE AUF. SIE BERGENEIN GEHEIMNIS."
     },
     {
      "name": "TA-TAGRE-IS",
@@ -960,7 +960,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ICH BIN DER WEISE WEISE AUS TOKORO- CHIAN. VIELE ABENTEURER BE- SUCHEN MICH."
+     "text": "ICH BIN DER WEISE\nWEISE AUS TOKORO-\nCHIAN.\nVIELE ABENTEURER BE-\nSUCHEN MICH."
     },
     {
      "name": "SHOKA-NO",
@@ -973,7 +973,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 28,
-     "text": "IHR MÜßT DAS PFERD DER GÖTTER AUS DEN FÄNGEN DES KRIEGS- GOTTES HACHIMAN BEFREIEN."
+     "text": "IHR MÜßT DAS PFERD\nDER GÖTTER AUS DEN\nFÄNGEN DES KRIEGS-\nGOTTES HACHIMAN\nBEFREIEN."
     },
     {
      "name": "SHOCO-LA-DE",
@@ -986,7 +986,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 29,
-     "text": "WAS MACHT IHR IN MEINEM ZIMMER ? ICH DACHTE ICH KÖNNTEEINMAL ALLEINE SEIN !"
+     "text": "WAS MACHT IHR IN\nMEINEM ZIMMER ?\nICH DACHTE ICH KÖNNTEEINMAL ALLEINE SEIN !"
     },
     {
      "name": "YOSUTEBITO",
@@ -999,7 +999,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "TUT MIR NICHTS ! TÖTET JEDEN, NUR MICHNICHT !!! ICH WERDE EUCH EINE GESCHICHTE ERZÄHLEN"
+     "text": "TUT MIR NICHTS !\nTÖTET JEDEN, NUR MICHNICHT !!!\nICH WERDE EUCH EINE\nGESCHICHTE ERZÄHLEN:"
     },
     {
      "name": "MEDATANEI",
@@ -1012,7 +1012,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "EIN EREMIT LEBT IM SÜDWESTEN.  SUCHE IHN, DENN ER KENNT EINE GESCHICHTE !"
+     "text": "EIN EREMIT LEBT IM\nSÜDWESTEN.  SUCHE\nIHN, DENN ER KENNT\nEINE GESCHICHTE !"
     },
     {
      "name": "NINJIN-SAN",
@@ -1025,7 +1025,7 @@
      "gestalt": 7,
      "beweglich": false,
      "art": 7,
-     "text": "ICH KOMME AUS DEM TIEFEN SÜDEN NIPPONS.DORT, WO DAS EWIGE FEUER BRENNT."
+     "text": "ICH KOMME AUS DEM\nTIEFEN SÜDEN NIPPONS.DORT, WO DAS EWIGE\nFEUER BRENNT."
     },
     {
      "name": "KODOMO",
@@ -1038,7 +1038,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "WENN IHR \"TOKORO CHIAN\" VERLASST, MÜßTIHR EUCH SÜDWÄRTS WENDEN."
+     "text": "WENN IHR 'TOKORO\nCHIAN' VERLASST, MÜßTIHR EUCH SÜDWÄRTS\nWENDEN."
     }
    ],
    "weltSpalte": 127,
@@ -1062,7 +1062,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "BEI MIR BEKOMMT IHR DIE FEINSTEN WAFFEN AUS WATASHIBUNE . HABT IHR INTERESSE ?"
+     "text": "BEI MIR BEKOMMT IHR\nDIE FEINSTEN WAFFEN\nAUS WATASHIBUNE .\nHABT IHR INTERESSE ?"
     },
     {
      "name": "KAMISORI",
@@ -1075,7 +1075,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "IHR SEHT ÜBEL MITGE- NOMMEN AUS. SOLLTET IHR MEINE HILFE BRAUCHEN ?"
+     "text": "IHR SEHT ÜBEL MITGE-\nNOMMEN AUS. SOLLTET\nIHR MEINE HILFE\nBRAUCHEN ?"
     },
     {
      "name": "IRAKUSA",
@@ -1088,7 +1088,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "WILLKOMMEN IM TRÖDEL-LADEN VON WATASHI- BUNE. HABT IHR EINEN BESON-DEREN WUNSCH ?"
+     "text": "WILLKOMMEN IM TRÖDEL-LADEN VON WATASHI-\nBUNE.\nHABT IHR EINEN BESON-DEREN WUNSCH ?"
     },
     {
      "name": "CHUMOKU",
@@ -1101,7 +1101,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "SEID WILLKOMMEN,FREM-DER. WOLLT IHR EUCH NICHT SETZEN ? ICH BRINGE DIE KARTE."
+     "text": "SEID WILLKOMMEN,FREM-DER.\nWOLLT IHR EUCH NICHT\nSETZEN ?\nICH BRINGE DIE KARTE."
     },
     {
      "name": "DUMPFI",
@@ -1114,7 +1114,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "ICH BIETE BLUMEN, BÜSCHE UND BÄUME AN, DIE ICH IM NORDEN AUSGERISSEN HABE !"
+     "text": "ICH BIETE BLUMEN,\nBÜSCHE UND BÄUME AN,\nDIE ICH IM NORDEN\nAUSGERISSEN HABE !"
     },
     {
      "name": "HEIA-GEN",
@@ -1127,7 +1127,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ICH VERKAUFE EUCH BOOTE. BRAUCHT IHR WELCHE ?"
+     "text": "ICH VERKAUFE EUCH\nBOOTE.\nBRAUCHT IHR WELCHE ?"
     },
     {
      "name": "AUHAUER-HA",
@@ -1140,7 +1140,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": " NUN STEHE ICH HIER    SEHE DIE SONNE    WIE EIN STEIN  UND DOCH SOWEIT WEG   VON MEINEM HERZEN"
+     "text": " NUN STEHE ICH HIER\n   SEHE DIE SONNE\n   WIE EIN STEIN\n UND DOCH SOWEIT WEG\n  VON MEINEM HERZEN"
     },
     {
      "name": "AKUSHU",
@@ -1153,7 +1153,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "ICH SAH EUCH UNSERE STADT BETRETEN, FREM-DER. SEID NICHT VER- WIRRT DURCH DIE VIEL-FALT DER HÄUSER."
+     "text": "ICH SAH EUCH UNSERE\nSTADT BETRETEN, FREM-DER. SEID NICHT VER-\nWIRRT DURCH DIE VIEL-FALT DER HÄUSER."
     },
     {
      "name": "TSOKKER",
@@ -1166,7 +1166,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 13,
-     "text": "ZU MEINEM RUF KAM ICHMIT DER PFLEGE VON BOOTEN. KANN ICH EUCH BEHILF-LICH SEIN ?"
+     "text": "ZU MEINEM RUF KAM ICHMIT DER PFLEGE VON\nBOOTEN.\nKANN ICH EUCH BEHILF-LICH SEIN ?"
     },
     {
      "name": "QWERTY",
@@ -1179,7 +1179,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "KONNICHI-WA ! ICH VERKAUFE TOR- SYMBOLE . BENÖTIGT IHR WELCHE ?"
+     "text": "KONNICHI-WA !\nICH VERKAUFE TOR-\nSYMBOLE .\nBENÖTIGT IHR WELCHE ?"
     },
     {
      "name": "DON-YOKU",
@@ -1192,7 +1192,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ICH KENNE SELTSAME ZAUBERFORMELN, DIE EUCH HELFEN, ZU VER- GESSEN. SOLL ICH HELFEN ?"
+     "text": "ICH KENNE SELTSAME\nZAUBERFORMELN, DIE\nEUCH HELFEN, ZU VER-\nGESSEN.\nSOLL ICH HELFEN ?"
     },
     {
      "name": "AYATOLLA",
@@ -1205,7 +1205,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "WILLKOMMEN IN MEINEM HAUS. ICH BIN GEEHRT, EUCH ZU BEGEGNEN."
+     "text": "WILLKOMMEN IN MEINEM\nHAUS.\nICH BIN GEEHRT, EUCH\nZU BEGEGNEN."
     },
     {
      "name": "SHUJIN",
@@ -1218,7 +1218,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "ICH BIN EIN STOLZER NIPPONER DER STADT WATASHIBUNE."
+     "text": "ICH BIN EIN STOLZER\nNIPPONER DER STADT\nWATASHIBUNE."
     },
     {
      "name": "RAZAMATAZ",
@@ -1231,7 +1231,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "ICH KENNE EIN LIED"
+     "text": "ICH KENNE EIN LIED:"
     },
     {
      "name": "WATASHI-SAN",
@@ -1244,7 +1244,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ICH BIN EINER DER WE-NIGEN, DER DIE MEERE NIPPONS BEFAHREN HAT.WOLLT IHR AUCH MIT DEM SCHIFF FAHREN ?"
+     "text": "ICH BIN EINER DER WE-NIGEN, DER DIE MEERE\nNIPPONS BEFAHREN HAT.WOLLT IHR AUCH MIT\nDEM SCHIFF FAHREN ?"
     },
     {
      "name": "TORIKOWASHI",
@@ -1257,7 +1257,7 @@
      "gestalt": 0,
      "beweglich": true,
      "art": 0,
-     "text": "ICH BEWOHNE DIESE RUINE. EINST WAR SIE EIN EHRENWERTES BADE-HAUS."
+     "text": "ICH BEWOHNE DIESE\nRUINE. EINST WAR SIE\nEIN EHRENWERTES BADE-HAUS."
     }
    ],
    "weltSpalte": 135,
@@ -1281,7 +1281,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "SEID GESEGNET MEIN SOHN. LEIDET IHR ?"
+     "text": "SEID GESEGNET MEIN\nSOHN. LEIDET IHR ?"
     },
     {
      "name": "SENSEI",
@@ -1294,7 +1294,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "HIER KÖNNT IHR LERNENEURE AUSDAUER ZU TRAINIEREN. WOLLT IHR MICH ALS SENSEI AKZEPTIEREN ?"
+     "text": "HIER KÖNNT IHR LERNENEURE AUSDAUER ZU\nTRAINIEREN.\nWOLLT IHR MICH ALS\nSENSEI AKZEPTIEREN ?"
     },
     {
      "name": "KIYOI-SAN",
@@ -1307,7 +1307,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "ICH BIN DER PRIESTER DIESES KLOSTERS. HIERKÖNNT IHR LERNEN OHNEMÜHE EINE LANGE ZEIT WACH ZU BLEIBEN."
+     "text": "ICH BIN DER PRIESTER\nDIESES KLOSTERS. HIERKÖNNT IHR LERNEN OHNEMÜHE EINE LANGE ZEIT\nWACH ZU BLEIBEN."
     },
     {
      "name": "MISA-SAN",
@@ -1320,7 +1320,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "ICH BEREITE MICH AUF DIE GROßE ZEREMONIE ZUR EHRE DES LEBENS- BAUMES VOR."
+     "text": "ICH BEREITE MICH AUF\nDIE GROßE ZEREMONIE\nZUR EHRE DES LEBENS-\nBAUMES VOR."
     },
     {
      "name": "GISHIKI",
@@ -1333,7 +1333,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "ZIEHT EURE SCHUHE AUSBEVOR IHR DEN HEI- LIGEN TEMPEL BETRE- TET.SONST LASSE ICH EUCH NICHT HINEIN."
+     "text": "ZIEHT EURE SCHUHE AUSBEVOR IHR DEN HEI-\nLIGEN TEMPEL BETRE-\nTET.SONST LASSE ICH\nEUCH NICHT HINEIN."
     },
     {
      "name": "BANNIN",
@@ -1346,7 +1346,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "WILLKOMMEN IM HEI- LIGEN KLOSTER VON \"HAYAGAKE-DO\"."
+     "text": "WILLKOMMEN IM HEI-\nLIGEN KLOSTER VON\n'HAYAGAKE-DO'."
     },
     {
      "name": "KUTSUJU-SHITA",
@@ -1359,7 +1359,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "STÖRT MICH NICHT IM GEBET !"
+     "text": "STÖRT MICH NICHT IM\nGEBET !"
     },
     {
      "name": "NOMIN",
@@ -1372,7 +1372,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ICH BIN NUR EIN BAUERVON AUßERHALB. SCHAUT NUR ALL DIESE MÖNCHE, DIE IHREM TAGEWERK NACHGEHEN."
+     "text": "ICH BIN NUR EIN BAUERVON AUßERHALB.\nSCHAUT NUR ALL DIESE\nMÖNCHE, DIE IHREM\nTAGEWERK NACHGEHEN."
     },
     {
      "name": "BUDDHA",
@@ -1385,7 +1385,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "ICH WERDE EUCH ETWAS FRAGEN. WOLLT IHR ZUHÖREN ?"
+     "text": "ICH WERDE EUCH ETWAS\nFRAGEN.\nWOLLT IHR ZUHÖREN ?"
     },
     {
      "name": "FUJI-SAN",
@@ -1398,7 +1398,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "ICH HABE VOR LANGER ZEIT EIN GEGENZAUBER GEGEN DIE HEXEN IM NORDEN ERFUNDEN."
+     "text": "ICH HABE VOR LANGER\nZEIT EIN GEGENZAUBER\nGEGEN DIE HEXEN IM\nNORDEN ERFUNDEN."
     }
    ],
    "weltSpalte": 91,
@@ -1422,7 +1422,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "WILLKOMMEN IN DER BURG FUJOKAWA. DER HERR ERWARTET EUCH IN SEINEN GE- MÄCHERN."
+     "text": "WILLKOMMEN IN DER\nBURG FUJOKAWA.\nDER HERR ERWARTET\nEUCH IN SEINEN GE-\nMÄCHERN."
     },
     {
      "name": "HAKUBUTSUKAN",
@@ -1435,7 +1435,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "DIES IST DAS MUSEUM DER ERDE. BETRATCHTETNUR DIE SCHÖNEN FELSFORMATIONEN !"
+     "text": "DIES IST DAS MUSEUM\nDER ERDE. BETRATCHTETNUR DIE SCHÖNEN\nFELSFORMATIONEN !"
     },
     {
      "name": "URITE",
@@ -1448,7 +1448,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WILLKOMMEN IN MEINEM LADEN. ICH VERKAUFE SCHLÜSSEL UND WEIH- RAUCH. BRAUCHT IHR ETWAS ?"
+     "text": "WILLKOMMEN IN MEINEM\nLADEN. ICH VERKAUFE\nSCHLÜSSEL UND WEIH-\nRAUCH.\nBRAUCHT IHR ETWAS ?"
     },
     {
      "name": "DOKUSHA",
@@ -1474,7 +1474,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "ICH BIN AUF DER SUCHENACH DEM WEGE, DER ZUM BUDDHA DER BURG FÜHRT."
+     "text": "ICH BIN AUF DER SUCHENACH DEM WEGE, DER\nZUM BUDDHA DER BURG\nFÜHRT."
     },
     {
      "name": "KANN-SE-IN",
@@ -1487,7 +1487,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "ES IST ZIEMLICH VER- WIRREND. ALL DIE VIELEN GÄNGE UND RÄUME."
+     "text": "ES IST ZIEMLICH VER-\nWIRREND. ALL DIE\nVIELEN GÄNGE UND\nRÄUME."
     },
     {
      "name": "KARA-BEN-NEMSI",
@@ -1500,7 +1500,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "WIESO SEID IHR ZU MIRGESCHWOMMEN ? ICH BIN NUR EIN ALTERGEDIENTER SAMURAI."
+     "text": "WIESO SEID IHR ZU MIRGESCHWOMMEN ?\nICH BIN NUR EIN ALTERGEDIENTER SAMURAI."
     },
     {
      "name": "SHITEKI",
@@ -1513,7 +1513,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "WILLKOMMEN WANDERER. IHR HABT ES ALSO END-LICH GESCHAFFT.NAHMT IHR DEN LEICHTEN ODERDEN SCHWEREN WEG ?"
+     "text": "WILLKOMMEN WANDERER.\nIHR HABT ES ALSO END-LICH GESCHAFFT.NAHMT\nIHR DEN LEICHTEN ODERDEN SCHWEREN WEG ?"
     },
     {
      "name": "MANEKU",
@@ -1526,7 +1526,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "ICH SUCHE DIE RÄUME DES BUDDHA, DER MICH STÄRKEN SOLL."
+     "text": "ICH SUCHE DIE RÄUME\nDES BUDDHA, DER MICH\nSTÄRKEN SOLL."
     },
     {
      "name": "IGAKU",
@@ -1539,7 +1539,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "MEIN NAME IST \"IGAKU DER GROßE\", DENN ICH SCHUF DEN RING,DER ALLE KRANKHEITEN HEILT."
+     "text": "MEIN NAME IST 'IGAKU\nDER GROßE', DENN ICH\nSCHUF DEN RING,DER\nALLE KRANKHEITEN\nHEILT."
     },
     {
      "name": "TASHIKAIN",
@@ -1552,7 +1552,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "ICH BIN DER LEHRLING VON IGAKU. KANN ICH EUCH BEHILF-LICH SEIN ?"
+     "text": "ICH BIN DER LEHRLING\nVON IGAKU.\nKANN ICH EUCH BEHILF-LICH SEIN ?"
     },
     {
      "name": "HASHIRU",
@@ -1565,7 +1565,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 26,
-     "text": "ICH PATROULLIERE IN DIESEM GANG.IHR WOLLTIN DIE RÄUME DES HERREN ..? JAJA, WER WILL DAS NICHT !"
+     "text": "ICH PATROULLIERE IN\nDIESEM GANG.IHR WOLLTIN DIE RÄUME DES\nHERREN ..? JAJA, WER\nWILL DAS NICHT !"
     },
     {
      "name": "BUDDHA",
@@ -1578,7 +1578,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "ENDLICH HABT IHR MICHGEFUNDEN. NUN HÖRT MEIN RÄTSEL.WOLLT IHR ES LÖSEN ?"
+     "text": "ENDLICH HABT IHR MICHGEFUNDEN.\nNUN HÖRT MEIN RÄTSEL.WOLLT IHR ES LÖSEN ?"
     }
    ],
    "weltSpalte": 73,
@@ -1602,7 +1602,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH BIN EIN GUTER LEHRER IM FÜHREN VON WAFFEN. BENÖTIGT IHR MEINE DIENSTE ?"
+     "text": "ICH BIN EIN GUTER\nLEHRER IM FÜHREN VON\nWAFFEN.\nBENÖTIGT IHR MEINE\nDIENSTE ?"
     },
     {
      "name": "DON-KIKONG",
@@ -1615,7 +1615,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "DIE REGALE WURDEN ERST GESTERN FRISCH GEFÜLLT. BRAUCHT IHR ETWAS DARAUS ?"
+     "text": "DIE REGALE WURDEN\nERST GESTERN FRISCH\nGEFÜLLT.\nBRAUCHT IHR ETWAS\nDARAUS ?"
     },
     {
      "name": "HABAKUK-SAN",
@@ -1641,7 +1641,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ICH VERKAUFE BAMBUS UND SOJABOHNEN. SIE SIND SEHR NAHR- HAFT. IHR SOLLTET SIEPROBIEREN !"
+     "text": "ICH VERKAUFE BAMBUS\nUND SOJABOHNEN.\nSIE SIND SEHR NAHR-\nHAFT. IHR SOLLTET SIEPROBIEREN !"
     },
     {
      "name": "SHITAI-SHITSU",
@@ -1654,7 +1654,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "WOLLT IHR BEI MIR WAFFEN KAUFEN ?"
+     "text": "WOLLT IHR BEI MIR\nWAFFEN KAUFEN ?"
     },
     {
      "name": "OSHI-SAN",
@@ -1667,7 +1667,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "WAS DENN ??? ICH BIN LEIDER TAUB. ABER DESWEGEN BRAUCHTIHR MICH NICHT GLEICHUMZUBRINGEN !"
+     "text": "WAS DENN ???\nICH BIN LEIDER TAUB.\nABER DESWEGEN BRAUCHTIHR MICH NICHT GLEICHUMZUBRINGEN !"
     },
     {
      "name": "KYU-KYU",
@@ -1680,7 +1680,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 27,
-     "text": "DIE SÜDWEST-ECKE VON OCHI-NA WURDE ERST VOR ZWEI JAHREN NEU BEBAUT."
+     "text": "DIE SÜDWEST-ECKE VON\nOCHI-NA WURDE ERST\nVOR ZWEI JAHREN NEU\nBEBAUT."
     },
     {
      "name": "EL-SHINDO",
@@ -1693,7 +1693,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 13,
-     "text": "ICH BIN DER SCHINDER MEINES BETRIEBES. DESHALB NENNEN SIE MICH EL-SHINDO !"
+     "text": "ICH BIN DER SCHINDER\nMEINES BETRIEBES.\nDESHALB NENNEN SIE\nMICH EL-SHINDO !"
     },
     {
      "name": "IMBAIFU",
@@ -1706,7 +1706,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "EY,MANN ! DU SIEHST GUT AUS ! ICH MACH\"S BILLIGER."
+     "text": "EY,MANN !\nDU SIEHST GUT AUS !\nICH MACH'S BILLIGER."
     },
     {
      "name": "JUNSATSU",
@@ -1719,7 +1719,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 26,
-     "text": "KONNICHI WA, ICH BIN EIN WÄCHTER DER STADTOCHI-NA. WEIT GEREIST BIN ICH."
+     "text": "KONNICHI WA, ICH BIN\nEIN WÄCHTER DER STADTOCHI-NA.\nWEIT GEREIST BIN ICH."
     },
     {
      "name": "NARABI JUMIN",
@@ -1732,7 +1732,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH LEBE JETZT SCHON SEIT 2 JAHREN IN DIESER WOHNUNG. FURCHTBAR !"
+     "text": "ICH LEBE JETZT SCHON\nSEIT 2 JAHREN IN\nDIESER WOHNUNG.\nFURCHTBAR !"
     },
     {
      "name": "BUDDHA",
@@ -1745,7 +1745,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "EIN RÄTSEL FÜR EUCH. SEID IHR BEREIT ES ZU LÖSEN ?"
+     "text": "EIN RÄTSEL FÜR EUCH.\nSEID IHR BEREIT ES\nZU LÖSEN ?"
     },
     {
      "name": "SHIMBUN",
@@ -1758,7 +1758,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "DIE NACHRICHTEN\n \"JUNSATSU, DIE WACHE  ERSCHLUG GESTERN  ABEND EIN WANI,DAS  VERSUCHTE EINEN   -<71>"
+     "text": "DIE NACHRICHTEN:\n'JUNSATSU, DIE WACHE\n ERSCHLUG GESTERN\n ABEND EIN WANI,DAS\n VERSUCHTE EINEN   ->"
     },
     {
      "name": "NO",
@@ -1771,7 +1771,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 28,
-     "text": "IHR STEHT IM BE- RÜHMTEN TEMPEL VON OCHI-NA !"
+     "text": "IHR STEHT IM BE-\nRÜHMTEN TEMPEL VON\nOCHI-NA !"
     },
     {
      "name": "KESHINROKU",
@@ -1784,7 +1784,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ALT BIN ICH GEWORDEN IN DEN LETZTEN 40 JAHREN."
+     "text": "ALT BIN ICH GEWORDEN\nIN DEN LETZTEN 40\nJAHREN."
     },
     {
      "name": "HANAMI",
@@ -1797,7 +1797,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "DARF ICH EUCH FÜR EINKLEINES ENTGELD BEI DER PFLEGE EURES PFERDES HELFEN ?"
+     "text": "DARF ICH EUCH FÜR EINKLEINES ENTGELD BEI\nDER PFLEGE EURES\nPFERDES HELFEN ?"
     }
    ],
    "weltSpalte": 54,
@@ -1821,7 +1821,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "WOLLT IHR EUCH NICHT BEI DER MASSAGE ENT- SPANNEN ?"
+     "text": "WOLLT IHR EUCH NICHT\nBEI DER MASSAGE ENT-\nSPANNEN ?"
     },
     {
      "name": "DANCHI",
@@ -1834,7 +1834,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "WILLKOMMEN IM GASTHOFVON KOKUSO-DO. EURE REISE WAR LANG. WOLLT IHR NICHT EIN PAAR TAGE BLEIBEN ?"
+     "text": "WILLKOMMEN IM GASTHOFVON KOKUSO-DO. EURE\nREISE WAR LANG.\nWOLLT IHR NICHT EIN\nPAAR TAGE BLEIBEN ?"
     },
     {
      "name": "SURUGETA",
@@ -1847,7 +1847,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "IN DIESEM WALD KANN MAN SICH GUT VER- STECKEN. WOLLT IHR ESAUCH LERNEN ?"
+     "text": "IN DIESEM WALD KANN\nMAN SICH GUT VER-\nSTECKEN. WOLLT IHR ESAUCH LERNEN ?"
     },
     {
      "name": "HAKKENSHA",
@@ -1860,7 +1860,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "FINDET DEN SENSEI VONKOKUSO-DO. ER IST GUT VERBORGEN."
+     "text": "FINDET DEN SENSEI VONKOKUSO-DO.\nER IST GUT VERBORGEN."
     },
     {
      "name": "DESHI",
@@ -1873,7 +1873,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "DANKE, DAß IHR DIE TÜR GEÖFFNET HABT. ICH WÄRE VERHUNGERT !"
+     "text": "DANKE, DAß IHR DIE\nTÜR GEÖFFNET HABT.\nICH WÄRE VERHUNGERT !"
     },
     {
      "name": "KAKUSO",
@@ -1886,7 +1886,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 21,
-     "text": "WIE HABT IHR MICH GEFUNDEN ? WAR ICH NICHT GUT GE-NUG VERSTECKT ?"
+     "text": "WIE HABT IHR MICH\nGEFUNDEN ?\nWAR ICH NICHT GUT GE-NUG VERSTECKT ?"
     },
     {
      "name": "MORI-RANNA",
@@ -1899,7 +1899,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "5..4..3..2..1..0 ICH KOMME !!! WIR SPIELEN \"VER- STECKEN\" ! SPIELT IHR MIT ?"
+     "text": "5..4..3..2..1..0\nICH KOMME !!!\nWIR SPIELEN 'VER-\nSTECKEN' !\nSPIELT IHR MIT ?"
     },
     {
      "name": "NINGEN",
@@ -1912,7 +1912,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "DER SEE IN KOKUSO-DO STAMMT VON DEN GLETSCHERN DER BERGE."
+     "text": "DER SEE IN KOKUSO-DO\nSTAMMT VON DEN\nGLETSCHERN DER BERGE."
     },
     {
      "name": "BUGEI-SAMA",
@@ -1925,7 +1925,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "WIE ICH SEHE, TRAGT IHR WAFFEN. ICH KÖNNTE EUCH DIE HANDHABUNG BEIBRINGENWENN IHR WOLLT."
+     "text": "WIE ICH SEHE, TRAGT\nIHR WAFFEN.\nICH KÖNNTE EUCH DIE\nHANDHABUNG BEIBRINGENWENN IHR WOLLT."
     },
     {
      "name": "UCHIKI-NA",
@@ -1938,7 +1938,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "NIPPON BGB\n §1 \nSCHIFFE §2 \nBUDDHAS §3 \nSCHRIFTROLLEN §4 \nMAGISCHES FELD"
+     "text": "NIPPON BGB:\n§1 :SCHIFFE\n§2 :BUDDHAS\n§3 :SCHRIFTROLLEN\n§4 :MAGISCHES FELD"
     },
     {
      "name": "THOKOCH-SAN",
@@ -1951,7 +1951,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH TRAINIERE WASSER-SPINNEN. SIE SOLLTEN EIGENTLICH DURCH DIESEN REIFEN SPRINGEN !"
+     "text": "ICH TRAINIERE WASSER-SPINNEN. SIE SOLLTEN\nEIGENTLICH DURCH\nDIESEN REIFEN\nSPRINGEN !"
     },
     {
      "name": "KARSTEN-JES",
@@ -1964,7 +1964,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ES IST SCHWER SICH INEINER LANDSCHAFT WIE DIESER ZU VERSTECKEN."
+     "text": "ES IST SCHWER SICH INEINER LANDSCHAFT WIE\nDIESER ZU VERSTECKEN."
     },
     {
      "name": "MAO-TSE-TUNG",
@@ -1977,7 +1977,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "SOLCH EIN BAD ER- FRISCHT WIEDER. MAN IST SOFORT EIN SAUBERER MENSCH."
+     "text": "SOLCH EIN BAD ER-\nFRISCHT WIEDER.\nMAN IST SOFORT EIN\nSAUBERER MENSCH."
     },
     {
      "name": "SPIDER",
@@ -2040,7 +2040,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "WOLLT IHR NICHT EIN- MAL EINE ANDERE RÜS- TUNG KAUFEN ? EURE SIEHT SCHON ZIEMLICH ALT AUS !"
+     "text": "WOLLT IHR NICHT EIN-\nMAL EINE ANDERE RÜS-\nTUNG KAUFEN ?\nEURE SIEHT SCHON\nZIEMLICH ALT AUS !"
     },
     {
      "name": "TSUYOI",
@@ -2053,7 +2053,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH SCHMIEDE DIE STÄRKSTEN WAFFEN IN NIPPON. HABT IHR IN- TERESSE ?"
+     "text": "ICH SCHMIEDE DIE\nSTÄRKSTEN WAFFEN IN\nNIPPON. HABT IHR IN-\nTERESSE ?"
     },
     {
      "name": "MUSUKO",
@@ -2066,7 +2066,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "MEIN VATER IST EIN GROßER WAFFENSCHMIED.SEINE NO-DACHIS SIND AUS DEM FEINSTEN STAHL DEN ES GIBT !"
+     "text": "MEIN VATER IST EIN\nGROßER WAFFENSCHMIED.SEINE NO-DACHIS SIND\nAUS DEM FEINSTEN\nSTAHL DEN ES GIBT !"
     },
     {
      "name": "GESOCKS",
@@ -2079,7 +2079,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "BETRACHTET EINMAL DIESE SCHÖNE KARTE VON NAMAZAKI."
+     "text": "BETRACHTET EINMAL\nDIESE SCHÖNE KARTE\nVON NAMAZAKI."
     },
     {
      "name": "JOSAMPU",
@@ -2092,7 +2092,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH BIN DIE SCHWESTERVON BAKAMONO. ES IST SCHON SCHRECK-LICH, WAS DIE UBAS MIT IHR ANSTELLTEN."
+     "text": "ICH BIN DIE SCHWESTERVON BAKAMONO.\nES IST SCHON SCHRECK-LICH, WAS DIE UBAS\nMIT IHR ANSTELLTEN."
     },
     {
      "name": "KIRAMEKU",
@@ -2105,7 +2105,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ICH VERKAUFE SÄCKE AUS FEINEM MATERIAL. \"JUTE STATT PLASTIK\" IST MEINE DEVISE. HEGT IHR INTERESSE ?"
+     "text": "ICH VERKAUFE SÄCKE\nAUS FEINEM MATERIAL.\n'JUTE STATT PLASTIK'\nIST MEINE DEVISE.\nHEGT IHR INTERESSE ?"
     },
     {
      "name": "SENKO",
@@ -2118,7 +2118,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "RIECHT IHR DEN SÜßEN DUFT MEINES WEIH- RAUCHES ? IHR KÖNNT WELCHEN KAUFEN !"
+     "text": "RIECHT IHR DEN SÜßEN\nDUFT MEINES WEIH-\nRAUCHES ?\nIHR KÖNNT WELCHEN\nKAUFEN !"
     },
     {
      "name": "SEMPUKUJO",
@@ -2131,7 +2131,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 13,
-     "text": "WAS MACHT IHR IN MEI-NEM HAUS ? BRAUCHT IHR ETWA EINEN NINJA ?"
+     "text": "WAS MACHT IHR IN MEI-NEM HAUS ?\nBRAUCHT IHR ETWA\nEINEN NINJA ?"
     },
     {
      "name": "ANNAI-SAN",
@@ -2144,7 +2144,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH HABE INFORMA- TIONEN FÜR EUCH. SIE BETREFFEN NIPPON."
+     "text": "ICH HABE INFORMA-\nTIONEN FÜR EUCH.\nSIE BETREFFEN NIPPON."
     },
     {
      "name": "BAKAMONO",
@@ -2157,7 +2157,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "WILLKOMMEN IN NAMAZAKI, FREMDER. IHR SEID WEIT GEREIST !"
+     "text": "WILLKOMMEN IN\nNAMAZAKI, FREMDER.\nIHR SEID WEIT\nGEREIST !"
     },
     {
      "name": "MARK",
@@ -2170,7 +2170,7 @@
      "gestalt": 7,
      "beweglich": true,
      "art": 7,
-     "text": "BOOOOOAAAAA ! IS DAS KALT HIER ! ZU HAUSE IS DAS VIEL WÄRMER."
+     "text": "BOOOOOAAAAA !\nIS DAS KALT HIER !\nZU HAUSE IS DAS VIEL\nWÄRMER."
     },
     {
      "name": "DENWA",
@@ -2183,7 +2183,7 @@
      "gestalt": 1,
      "beweglich": true,
      "art": 1,
-     "text": "WILLKOMMEN IN MEINEM HEIM. ICH BIETE EUCH EINE SCHLAFMÖGLICH- KEIT.SEID IHR INTERESSIERT ?"
+     "text": "WILLKOMMEN IN MEINEM\nHEIM. ICH BIETE EUCH\nEINE SCHLAFMÖGLICH-\nKEIT.SEID IHR\nINTERESSIERT ?"
     },
     {
      "name": "JABBA",
@@ -2196,7 +2196,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ICH BESITZE EINE KLEINE FLÖTE. SIE IST SILBERN UND HILFT EUCH. WOLLT IHR SIE HABEN ?"
+     "text": "ICH BESITZE EINE\nKLEINE FLÖTE.\nSIE IST SILBERN UND\nHILFT EUCH.\nWOLLT IHR SIE HABEN ?"
     },
     {
      "name": "HAN SHI FEI SO",
@@ -2209,7 +2209,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "WILLKOMMEN IN MEINEM STALL. BRAUCHT IHR HILFE ?"
+     "text": "WILLKOMMEN IN MEINEM\nSTALL.\nBRAUCHT IHR HILFE ?"
     }
    ],
    "weltSpalte": 123,
@@ -2233,7 +2233,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "HEHEHE... SEID IHR VERFLUCHT ?"
+     "text": "HEHEHE...\nSEID IHR VERFLUCHT ?"
     },
     {
      "name": "SEIKATSU",
@@ -2246,7 +2246,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "HIER BEWAHRE ICH DEN GESCHMOLZENEN SCHNEE AUF."
+     "text": "HIER BEWAHRE ICH DEN\nGESCHMOLZENEN SCHNEE\nAUF."
     },
     {
      "name": "BUDDHA",
@@ -2259,7 +2259,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "ES HAT LANGE GEDAUERTBIS IHR MICH GEFUNDENHABT. NUN LÖST MEIN RÄTSEL."
+     "text": "ES HAT LANGE GEDAUERTBIS IHR MICH GEFUNDENHABT.\nNUN LÖST MEIN RÄTSEL."
     },
     {
      "name": "IZAKALIMBA",
@@ -2272,7 +2272,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "WIR HABEN NOCH EIN ZIMMER FREI ! MÖCHTET IHR EINE NACHT BLEIBEN ?"
+     "text": "WIR HABEN NOCH EIN\nZIMMER FREI !\nMÖCHTET IHR EINE\nNACHT BLEIBEN ?"
     },
     {
      "name": "SHINJAU",
@@ -2285,7 +2285,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 5,
-     "text": "IHR SEHT AUS, WIE JE-MAND, DER HILFE BRAUCHT,  RICHTIG ?"
+     "text": "IHR SEHT AUS, WIE JE-MAND, DER HILFE\nBRAUCHT,  RICHTIG ?"
     },
     {
      "name": "TANA-SAN",
@@ -2298,7 +2298,7 @@
      "gestalt": 6,
      "beweglich": true,
      "art": 6,
-     "text": "WOMIT KANN ICH EUCH DIENEN ?"
+     "text": "WOMIT KANN ICH EUCH\nDIENEN ?"
     },
     {
      "name": "KOJI-SAN-WASA",
@@ -2311,7 +2311,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "IN DIESER STADT WAR ETWAS VERSTECKT."
+     "text": "IN DIESER STADT WAR\nETWAS VERSTECKT."
     },
     {
      "name": "SARADANA",
@@ -2324,7 +2324,7 @@
      "gestalt": 4,
      "beweglich": false,
      "art": 4,
-     "text": "EINST WAR ICH DER KOPF EINES HEXENCLANSDER DIE INSELN RE- GIERTE."
+     "text": "EINST WAR ICH DER\nKOPF EINES HEXENCLANSDER DIE INSELN RE-\nGIERTE."
     },
     {
      "name": "TYRO-SUFA",
@@ -2337,7 +2337,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "ICH BIN SHUJIN, HERR IM REICH DER HEXEN. WILLKOMMEN IN DER STADT DER UBAS."
+     "text": "ICH BIN SHUJIN, HERR\nIM REICH DER HEXEN.\nWILLKOMMEN IN DER\nSTADT DER UBAS."
     },
     {
      "name": "ON-SHUJIN",
@@ -2350,7 +2350,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "ICH BIN DIE FRAU VON SHUJIN. ICH WEIß ZWAR NUR WE-NIG, ABER ICH HEIßE EUCH AUCH WILLKOMMEN."
+     "text": "ICH BIN DIE FRAU VON\nSHUJIN.\nICH WEIß ZWAR NUR WE-NIG, ABER ICH HEIßE\nEUCH AUCH WILLKOMMEN."
     },
     {
      "name": "SEIJIN",
@@ -2363,7 +2363,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "NACH 2 JAHREN DES STUDIUMS SEID IHR DERERSTE \"MENSCH\", DEM ICH BEGEGNE."
+     "text": "NACH 2 JAHREN DES\nSTUDIUMS SEID IHR DERERSTE 'MENSCH', DEM\nICH BEGEGNE."
     },
     {
      "name": "HOKONIN",
@@ -2376,7 +2376,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 5,
-     "text": "ICH BIN DER DIENER MEINES HERREN. ICH PFLEGE SEINE TROPHÄENDIE ER AUS VIELEN LÄNDERN BRACHTE."
+     "text": "ICH BIN DER DIENER\nMEINES HERREN. ICH\nPFLEGE SEINE TROPHÄENDIE ER AUS VIELEN\nLÄNDERN BRACHTE."
     },
     {
      "name": "YUMEI-NA",
@@ -2389,7 +2389,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 18,
-     "text": "ICH BIETE EUCH GE- FANGENE SKLAVEN AN. WOLLT IHR TRÄGER KAUFEN ?"
+     "text": "ICH BIETE EUCH GE-\nFANGENE SKLAVEN AN.\nWOLLT IHR TRÄGER\nKAUFEN ?"
     },
     {
      "name": "TEISHA",
@@ -2402,7 +2402,7 @@
      "gestalt": 6,
      "beweglich": false,
      "art": 22,
-     "text": "ICH SAMMLE SCHWARZEN SCHNEE FÜR DIE ZERE- MONIE AM ABEND"
+     "text": "ICH SAMMLE SCHWARZEN\nSCHNEE FÜR DIE ZERE-\nMONIE AM ABEND"
     },
     {
      "name": "ONNA",
@@ -2415,7 +2415,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 5,
-     "text": "GEHT, UND BESUCHT DIE INSELN AM ENDE DER WELT."
+     "text": "GEHT, UND BESUCHT\nDIE INSELN AM ENDE\nDER WELT."
     },
     {
      "name": "FLEDDER",
@@ -2452,7 +2452,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "EINIGE LEUTE BAUEN HÄUSER AUS BAMBUS. ANDERE ESSEN IHN. WOLLT IHR ES AUCH VERSUCHEN ?"
+     "text": "EINIGE LEUTE BAUEN\nHÄUSER AUS BAMBUS.\nANDERE ESSEN IHN.\nWOLLT IHR ES AUCH\nVERSUCHEN ?"
     },
     {
      "name": "ATSUI-SAN",
@@ -2465,7 +2465,7 @@
      "gestalt": 7,
      "beweglich": false,
      "art": 7,
-     "text": "ICH DENKE, ES WAR EINGROßER FEHLER IN DEN NORDEN ZU ZIEHEN. ES IST ZIEMLICH KÜHL HIER."
+     "text": "ICH DENKE, ES WAR EINGROßER FEHLER IN DEN\nNORDEN ZU ZIEHEN.\nES IST ZIEMLICH KÜHL\nHIER."
     },
     {
      "name": "YUFUKU-NA",
@@ -2478,7 +2478,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 5,
-     "text": "ICH HEIßE EUCH IN MEINEM HAUS WILL- KOMMEN. ICH BIN GEEHRT."
+     "text": "ICH HEIßE EUCH IN\nMEINEM HAUS WILL-\nKOMMEN.\nICH BIN GEEHRT."
     },
     {
      "name": "SEIHON-KOYO",
@@ -2491,7 +2491,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "IHR BEFINDET EUCH IN EINER KARTENMACHEREI.EINES MEINER WERKE IST EINE KARTE VON SAMUSA-TOSHI."
+     "text": "IHR BEFINDET EUCH IN\nEINER KARTENMACHEREI.EINES MEINER WERKE\nIST EINE KARTE VON\nSAMUSA-TOSHI."
     },
     {
      "name": "KUTSU-ROGU",
@@ -2504,7 +2504,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "IHR SEID WEIT GEREISTFREMDER. SOLL ICH EURE SCHMER-ZENDEN FÜßE MASSIEREN ?"
+     "text": "IHR SEID WEIT GEREISTFREMDER.\nSOLL ICH EURE SCHMER-ZENDEN FÜßE\nMASSIEREN ?"
     },
     {
      "name": "INN-NO-ESA",
@@ -2517,7 +2517,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "ICH BESTIZE DIE BESTEN WACHHUNDE VON NIPPON. MÖCHTET IHR WELCHE KAUFEN ?"
+     "text": "ICH BESTIZE DIE\nBESTEN WACHHUNDE VON\nNIPPON. MÖCHTET IHR\nWELCHE KAUFEN ?"
     },
     {
      "name": "GAKUSHA",
@@ -2530,7 +2530,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "ICH LESE DIE KARTEN DES KARTENMACHERS SEIHON KOYO. SIE SIND AUS PERGA- MENT."
+     "text": "ICH LESE DIE KARTEN\nDES KARTENMACHERS\nSEIHON KOYO.\nSIE SIND AUS PERGA-\nMENT."
     },
     {
      "name": "KANSHISHA",
@@ -2556,7 +2556,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "ICH REPARIERE ALLES, WAS IHR KAPUTT GE- MACHT HABT. SOLL ICH EUCH HELFEN?"
+     "text": "ICH REPARIERE ALLES,\nWAS IHR KAPUTT GE-\nMACHT HABT.\nSOLL ICH EUCH HELFEN?"
     },
     {
      "name": "YOTSUSHO",
@@ -2582,7 +2582,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "ES IST MIR EINE EHRE,EUCH IM WAFFENLADEN VON SAMUSA-TOSHI BEGRÜßEN ZU DÜRFEN. BEGEHRT IHR ETWAS ?"
+     "text": "ES IST MIR EINE EHRE,EUCH IM WAFFENLADEN\nVON SAMUSA-TOSHI\nBEGRÜßEN ZU DÜRFEN.\nBEGEHRT IHR ETWAS ?"
     },
     {
      "name": "SUMU-SAN",
@@ -2595,7 +2595,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "FRÜHER WAR ICH DER SCHIFFSFÜHRER EINER UBISCHEN KRIEGS- GALEERE."
+     "text": "FRÜHER WAR ICH DER\nSCHIFFSFÜHRER EINER\nUBISCHEN KRIEGS-\nGALEERE."
     },
     {
      "name": "NIWO",
@@ -2621,7 +2621,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 5,
-     "text": "ICH KOMME AUS TSUSHO-JO. WART IHR JEMALS DORT?"
+     "text": "ICH KOMME AUS TSUSHO-JO.\nWART IHR JEMALS DORT?"
     }
    ],
    "weltSpalte": 67,
@@ -2658,7 +2658,7 @@
      "gestalt": 4,
      "beweglich": false,
      "art": 4,
-     "text": "EUCH KÖNNTE EINE MEI-NER MASSAGEN SICHER GUT TUN !"
+     "text": "EUCH KÖNNTE EINE MEI-NER MASSAGEN SICHER\nGUT TUN !"
     },
     {
      "name": "KUNREN-SURU",
@@ -2671,7 +2671,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "ICH KANN EINEN GROßENKRIEGER AUS EUCH MACHEN ! WOLLT IHR BEI MIR LERNEN ?"
+     "text": "ICH KANN EINEN GROßENKRIEGER AUS EUCH\nMACHEN !\nWOLLT IHR BEI MIR\nLERNEN ?"
     },
     {
      "name": "SHINAMONO",
@@ -2697,7 +2697,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "KOMISCH, DAß IM NOR- DEN EIN VULKAN EXIS- TIEREN KANN !"
+     "text": "KOMISCH, DAß IM NOR-\nDEN EIN VULKAN EXIS-\nTIEREN KANN !"
     },
     {
      "name": "BESSERISDAS",
@@ -2710,7 +2710,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "FUKO-MURA IST EIN KLEINES DORF UND WIRDVON YUGURE REGIERT."
+     "text": "FUKO-MURA IST EIN\nKLEINES DORF UND WIRDVON YUGURE REGIERT."
     },
     {
      "name": "UL-RIKE",
@@ -2723,7 +2723,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "SEID GEGRÜßT,FREMDER.IHR SEID IN FUKO- MURA, DEM DORF IM SUMPF."
+     "text": "SEID GEGRÜßT,FREMDER.IHR SEID IN FUKO-\nMURA, DEM DORF IM\nSUMPF."
     },
     {
      "name": "GENSHO",
@@ -2736,7 +2736,7 @@
      "gestalt": 1,
      "beweglich": true,
      "art": 1,
-     "text": "VOR ETWA 200 JAHREN WURDE DIE STADT YUSO-DAKI VÖLLIG ZERSTÖRT."
+     "text": "VOR ETWA 200 JAHREN\nWURDE DIE STADT YUSO-DAKI VÖLLIG ZERSTÖRT."
     },
     {
      "name": "HATSHIJ",
@@ -2749,7 +2749,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "ICH KENNE JEMANDEN, DER DEM UNGLÜCK VON YUSODAKI KNAPP ENT- RANN."
+     "text": "ICH KENNE JEMANDEN,\nDER DEM UNGLÜCK VON\nYUSODAKI KNAPP ENT-\nRANN."
     },
     {
      "name": "NOROMA",
@@ -2762,7 +2762,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "VIELE NINJAS DIENEN DEN DÄMONEN. SIE LIEFERN IHNEN IN-FORMATIONEN AUS DÖRFERN UND STÄDTEN."
+     "text": "VIELE NINJAS DIENEN\nDEN DÄMONEN.\nSIE LIEFERN IHNEN IN-FORMATIONEN AUS\nDÖRFERN UND STÄDTEN."
     },
     {
      "name": "SOJIFU",
@@ -2775,7 +2775,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH BIN ZIEMLICH ÄNGSTLICH. BESONDERS DES NACHTS."
+     "text": "ICH BIN ZIEMLICH\nÄNGSTLICH.\nBESONDERS DES NACHTS."
     },
     {
      "name": "SHIMPAI",
@@ -2788,7 +2788,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "DER ZAUBERER ANJASIO LEBTE VOR 200 JAHREN IN YUSODAKI. ER WAR VERANTWORTLICH FÜR DEN TOD EINER STADT."
+     "text": "DER ZAUBERER ANJASIO\nLEBTE VOR 200 JAHREN\nIN YUSODAKI. ER WAR\nVERANTWORTLICH FÜR\nDEN TOD EINER STADT."
     },
     {
      "name": "SAMBA-PA-TI",
@@ -2801,7 +2801,7 @@
      "gestalt": 4,
      "beweglich": true,
      "art": 4,
-     "text": "SELTSAM, DAß JEMAND, WIE IHR, SICH IN DIESE STADT TRAUT."
+     "text": "SELTSAM, DAß JEMAND,\nWIE IHR, SICH IN\nDIESE STADT TRAUT."
     },
     {
      "name": "JOCHU",
@@ -2814,7 +2814,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "WÜRDET IHR BITTE DIESES HAUS VER- LASSEN ?"
+     "text": "WÜRDET IHR BITTE\nDIESES HAUS VER-\nLASSEN ?"
     },
     {
      "name": "RENSHU-SURU",
@@ -2827,7 +2827,7 @@
      "gestalt": 2,
      "beweglich": true,
      "art": 18,
-     "text": "ICH TRAINIERE MIT MEINEM KATANA ! PROBIERT ES AUCH ! DADURCH SIND VIELE KÄMPFE LEICHTER."
+     "text": "ICH TRAINIERE MIT\nMEINEM KATANA !\nPROBIERT ES AUCH !\nDADURCH SIND VIELE\nKÄMPFE LEICHTER."
     },
     {
      "name": "TAIZAI",
@@ -2840,7 +2840,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "NEHMT EIN SCHÖNES BAD, ODER LAßT EUCH MASSIEREN ."
+     "text": "NEHMT EIN SCHÖNES\nBAD, ODER LAßT EUCH\nMASSIEREN ."
     }
    ],
    "weltSpalte": 248,
@@ -2864,7 +2864,7 @@
      "gestalt": 4,
      "beweglich": true,
      "art": 4,
-     "text": "SCHAUT NUR, DIESE RASSIGEN HUNDE ! MÖCHTET IHR EINEN KAUFEN ?"
+     "text": "SCHAUT NUR, DIESE\nRASSIGEN HUNDE !\nMÖCHTET IHR EINEN\nKAUFEN ?"
     },
     {
      "name": "HAPPA-SAN",
@@ -2877,7 +2877,7 @@
      "gestalt": 3,
      "beweglich": true,
      "art": 19,
-     "text": "MEIN REIS KOMMT VON DEN FELDERN NÖRDLICH DER SÜMPFE. HABT IHR HUNGER ?"
+     "text": "MEIN REIS KOMMT VON\nDEN FELDERN NÖRDLICH\nDER SÜMPFE.\nHABT IHR HUNGER ?"
     },
     {
      "name": "TEONO-SAN",
@@ -2890,7 +2890,7 @@
      "gestalt": 2,
      "beweglich": true,
      "art": 2,
-     "text": "ICH BIN DER SCHMIED DES NORDENS. VOM KLEINSTEN TANTO BIS ZUR ONO KÖNNT IHRALLES KAUFEN."
+     "text": "ICH BIN DER SCHMIED\nDES NORDENS.\nVOM KLEINSTEN TANTO\nBIS ZUR ONO KÖNNT IHRALLES KAUFEN."
     },
     {
      "name": "HAILER",
@@ -2903,7 +2903,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "WILLKOMMEN IM HOSPI- TAL VON YUGURE. BRAUCHT IHR HILFE ?"
+     "text": "WILLKOMMEN IM HOSPI-\nTAL VON YUGURE.\nBRAUCHT IHR HILFE ?"
     },
     {
      "name": "CARAMBA",
@@ -2916,7 +2916,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "DIE HOCHSCHULE DER WAFFEN VON YUGURE BEGRÜßT EUCH. BLEIBT EIN PAAR JAHREBEI UNS !"
+     "text": "DIE HOCHSCHULE DER\nWAFFEN VON YUGURE\nBEGRÜßT EUCH.\nBLEIBT EIN PAAR JAHREBEI UNS !"
     },
     {
      "name": "ELCE-CHAN",
@@ -2929,7 +2929,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "GUTEN TAG. MÖCHTET IHR MEINE SCHOKOLADE PROBIEREN?"
+     "text": "GUTEN TAG.\nMÖCHTET IHR MEINE\nSCHOKOLADE PROBIEREN?"
     },
     {
      "name": "KANRI-SAN",
@@ -2942,7 +2942,7 @@
      "gestalt": 4,
      "beweglich": true,
      "art": 4,
-     "text": "ICH BIN DER VERWALTERALLER GÜTER IN DER BURG."
+     "text": "ICH BIN DER VERWALTERALLER GÜTER IN DER\nBURG."
     },
     {
      "name": "NUSUBITO",
@@ -2955,7 +2955,7 @@
      "gestalt": 1,
      "beweglich": true,
      "art": 1,
-     "text": "ICH HABE DEN RING VONIGAKU GESTOHLEN. DOCH DANN KAM \"SIE\" !"
+     "text": "ICH HABE DEN RING VONIGAKU GESTOHLEN.\nDOCH DANN KAM 'SIE' !"
     },
     {
      "name": "WANATONGA",
@@ -2968,7 +2968,7 @@
      "gestalt": 4,
      "beweglich": false,
      "art": 4,
-     "text": "BITTE SEHR ! BEDIENT EUCH !"
+     "text": "BITTE SEHR !\nBEDIENT EUCH !"
     },
     {
      "name": "TAIKUTSU-NA",
@@ -2994,7 +2994,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "SCHAUT NUR, ALL DIE VIELEN BÜCHER, DIE ICH IN MEINEM LEBEN ANGESAMMELT HABE !"
+     "text": "SCHAUT NUR, ALL DIE\nVIELEN BÜCHER, DIE\nICH IN MEINEM LEBEN\nANGESAMMELT HABE !"
     },
     {
      "name": "HABAHABAZUKZUK",
@@ -3007,7 +3007,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 18,
-     "text": "VORSICHT ! DIESES MAGISCHE FELD BRINGT EUCH ZU DEN SIEBEN SEEN DER REUE."
+     "text": "VORSICHT !\nDIESES MAGISCHE FELD\nBRINGT EUCH ZU DEN\nSIEBEN SEEN DER REUE."
     },
     {
      "name": "SAIENCHOSA",
@@ -3020,7 +3020,7 @@
      "gestalt": 7,
      "beweglich": false,
      "art": 23,
-     "text": "DAS ZEICHEN DER RUHE !"
+     "text": "DAS ZEICHEN DER\nRUHE !"
     },
     {
      "name": "TSUKONIN",
@@ -3033,7 +3033,7 @@
      "gestalt": 2,
      "beweglich": true,
      "art": 2,
-     "text": "DIE STADT LEIDET NOCHHEUTE UNTER DEM ERD- BEBEN VON VOR 214 JAHREN !"
+     "text": "DIE STADT LEIDET NOCHHEUTE UNTER DEM ERD-\nBEBEN VON VOR 214\nJAHREN !"
     },
     {
      "name": "NIMMUN",
@@ -3046,7 +3046,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "MEINE MISSION FÜHRTE MICH BIS IN DIESE STADT. HIER HOFFTE ICH DAS ZU BEKOMMEN, WAS ICH SUCHE."
+     "text": "MEINE MISSION FÜHRTE\nMICH BIS IN DIESE\nSTADT. HIER HOFFTE\nICH DAS ZU BEKOMMEN,\nWAS ICH SUCHE."
     }
    ],
    "weltSpalte": 255,
@@ -3070,7 +3070,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "MEIN BERUF IST ES, WAFFEN UND RÜSTUNGEN ZU REPARIEREN. HABT IHR BESCHÄDIGTE?"
+     "text": "MEIN BERUF IST ES,\nWAFFEN UND RÜSTUNGEN\nZU REPARIEREN.\nHABT IHR BESCHÄDIGTE?"
     },
     {
      "name": "BUKKEN-SAN",
@@ -3083,7 +3083,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "IHR SEID IM LADEN VONTSUSHO-JO. MÖCHTET IHR DIE LISTEDER ARTIKEL SEHEN ?"
+     "text": "IHR SEID IM LADEN VONTSUSHO-JO.\nMÖCHTET IHR DIE LISTEDER ARTIKEL SEHEN ?"
     },
     {
      "name": "YUKKI",
@@ -3096,7 +3096,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "VOM BESTEN HAN-KYU BIS ZUM DAI-KYU KÖNNTIHR ALLE WAFFEN BEI MIR KAUFEN . BRAUCHT IHR WAFFEN ?"
+     "text": "VOM BESTEN HAN-KYU\nBIS ZUM DAI-KYU KÖNNTIHR ALLE WAFFEN BEI\nMIR KAUFEN .\nBRAUCHT IHR WAFFEN ?"
     },
     {
      "name": "ABIRU-CHAN",
@@ -3109,7 +3109,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 11,
-     "text": "IST DAS WASSER NICHT SCHÖN WARM ? IHR KÖNNTET EUCH ENT-SPANNEN !"
+     "text": "IST DAS WASSER NICHT\nSCHÖN WARM ?\nIHR KÖNNTET EUCH ENT-SPANNEN !"
     },
     {
      "name": "KI-MONO",
@@ -3122,7 +3122,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 27,
-     "text": "ICH WAR DIE ZOFE DER PRINZESSIN KIKORO. SIE WAR SEHR TRAURIG,BEVOR SIE VERSCHWAND."
+     "text": "ICH WAR DIE ZOFE DER\nPRINZESSIN KIKORO.\nSIE WAR SEHR TRAURIG,BEVOR SIE VERSCHWAND."
     },
     {
      "name": "DOKEMONO",
@@ -3135,7 +3135,7 @@
      "gestalt": 7,
      "beweglich": true,
      "art": 7,
-     "text": "SEID GEGRÜßT FREMDER.ICH KENNE EUCH NICHT.IHR MÜßT EIN BESON- DERER MENSCH SEIN."
+     "text": "SEID GEGRÜßT FREMDER.ICH KENNE EUCH NICHT.IHR MÜßT EIN BESON-\nDERER MENSCH SEIN."
     },
     {
      "name": "JO-KURT",
@@ -3148,7 +3148,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 10,
-     "text": "ICH BIN DER BERATER VOM KÖNIG O-SAMA SIRAMOTO. ER IST SEHR TRAURIG."
+     "text": "ICH BIN DER BERATER\nVOM KÖNIG O-SAMA\nSIRAMOTO.\nER IST SEHR TRAURIG."
     },
     {
      "name": "O-SAMA",
@@ -3161,7 +3161,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ICH BIN JA SO UN- GLÜCKLICH !"
+     "text": "ICH BIN JA SO UN-\nGLÜCKLICH !"
     },
     {
      "name": "TORITSUKENIN",
@@ -3174,7 +3174,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "GEHT BLOß NICHT IN DIESEN RAUM ! IHR KÖNNT DURCH DIE WÄNDE GEHEN !"
+     "text": "GEHT BLOß NICHT IN\nDIESEN RAUM !\nIHR KÖNNT DURCH DIE\nWÄNDE GEHEN !"
     },
     {
      "name": "OYAKATA",
@@ -3187,7 +3187,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "ICH BIN EIN ALTER MÖNCH, DER NIEMALS DIE ERLEUCHTUNG FINDEN WIRD."
+     "text": "ICH BIN EIN ALTER\nMÖNCH, DER NIEMALS\nDIE ERLEUCHTUNG\nFINDEN WIRD."
     },
     {
      "name": "KODOKU",
@@ -3200,7 +3200,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "EINST WAR ICH EIN PHILOSOPH AM HOFE MEINES KÖNIGS, O-SAMA."
+     "text": "EINST WAR ICH EIN\nPHILOSOPH AM HOFE\nMEINES KÖNIGS,\nO-SAMA."
     },
     {
      "name": "KABIN-SAN",
@@ -3213,7 +3213,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "MÖCHTET IHR EINE VON DIESEN VASEN KAUFEN ?"
+     "text": "MÖCHTET IHR EINE VON\nDIESEN VASEN\nKAUFEN ?"
     },
     {
      "name": "TOMU-SAN",
@@ -3226,7 +3226,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ICH BIN SEHR FROH ! SEIT KIKORO WEG GING,STEHT DIE ZEIT IN DIESEM ORT STILL !"
+     "text": "ICH BIN SEHR FROH !\nSEIT KIKORO WEG GING,STEHT DIE ZEIT IN\nDIESEM ORT STILL !"
     },
     {
      "name": "MATSU-SAN",
@@ -3239,7 +3239,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH WERDE HIER WARTENBIS ICH STERBEN WERDE. MEINE TOCHTER IST VERLOREN !"
+     "text": "ICH WERDE HIER WARTENBIS ICH STERBEN\nWERDE.\nMEINE TOCHTER IST\nVERLOREN !"
     },
     {
      "name": "KOGUERU-SAN",
@@ -3252,7 +3252,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "SEID GESEGNET, MEIN SOHN. HABT IHR VIELLEICHT EINE WARME DECKE FÜR MICH ?"
+     "text": "SEID GESEGNET, MEIN\nSOHN.\nHABT IHR VIELLEICHT\nEINE WARME DECKE FÜR\nMICH ?"
     },
     {
      "name": "ZUJI-TOSHA",
@@ -3265,7 +3265,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "ICH HÄTTE EIN SCHÖNESBOOT FÜR EUCH ZU VER-KAUFEN ! BRAUCHT IHR EINES ?"
+     "text": "ICH HÄTTE EIN SCHÖNESBOOT FÜR EUCH ZU VER-KAUFEN !\nBRAUCHT IHR EINES ?"
     }
    ],
    "weltSpalte": 207,
@@ -3289,7 +3289,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "SUCHT DEN STEIN, DER ALLES ERLEUCHTET UND MIT DEM IHR ALLES SEHEN KÖNNT."
+     "text": "SUCHT DEN STEIN, DER\nALLES ERLEUCHTET UND\nMIT DEM IHR ALLES\nSEHEN KÖNNT."
     },
     {
      "name": "KOJINSHA",
@@ -3302,7 +3302,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "WILLKOMMEN IM SCHREINDER WÄLDER. BESUCHT DEN BUDDHA AUF DER INSEL !"
+     "text": "WILLKOMMEN IM SCHREINDER WÄLDER.\nBESUCHT DEN BUDDHA\nAUF DER INSEL !"
     },
     {
      "name": "KAMI-KAZE",
@@ -3315,7 +3315,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "ICH SCHÜTZE DEN SCHREIN VOR ALLEM BÖSEN !"
+     "text": "ICH SCHÜTZE DEN\nSCHREIN VOR ALLEM\nBÖSEN !"
     },
     {
      "name": "HON-DA",
@@ -3341,7 +3341,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "ES GIBT EINEN ORT, DER EIN GEHEIMNIS VERBIRGT."
+     "text": "ES GIBT EINEN ORT,\nDER EIN GEHEIMNIS\nVERBIRGT."
     },
     {
      "name": "SANSIBAR",
@@ -3367,7 +3367,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "ICH BIN DER PRIESTER DES SCHREINES. SCHWIMMT ZUM BUDDHA ER KANN EUCH HELFEN."
+     "text": "ICH BIN DER PRIESTER\nDES SCHREINES.\nSCHWIMMT ZUM BUDDHA\nER KANN EUCH HELFEN."
     },
     {
      "name": "BUDDHA",
@@ -3380,7 +3380,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "DA IHR NUN ZU MIR GE-KOMMEN SEID, WOLLT IHR SICHER DAS RÄTSELHÖREN, NEH ?"
+     "text": "DA IHR NUN ZU MIR GE-KOMMEN SEID, WOLLT\nIHR SICHER DAS RÄTSELHÖREN, NEH ?"
     },
     {
      "name": "UP-SALA",
@@ -3406,7 +3406,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "       SATOR        AREPO        TENET        OPERA        ROTAS"
+     "text": "       SATOR\n       AREPO\n       TENET\n       OPERA\n       ROTAS"
     },
     {
      "name": "HERBERT",
@@ -3419,7 +3419,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "WAS EUCH NICHT UM- BRINGT, MACHT EUCH NUR HÄRTER."
+     "text": "WAS EUCH NICHT UM-\nBRINGT, MACHT EUCH\nNUR HÄRTER."
     },
     {
      "name": "THOMAS",
@@ -3432,7 +3432,7 @@
      "gestalt": 2,
      "beweglich": true,
      "art": 2,
-     "text": "ICH HABE DER WELT NICHTS ZU SAGEN."
+     "text": "ICH HABE DER WELT\nNICHTS ZU SAGEN."
     }
    ],
    "weltSpalte": 182,
@@ -3456,7 +3456,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "DIES IST DER EINZIGE LADEN IN YAMABITO, INDEM ES FISCH,REIS UNDBAMBUS GIBT.WOLLT IHRETWAS ESSEN ?"
+     "text": "DIES IST DER EINZIGE\nLADEN IN YAMABITO, INDEM ES FISCH,REIS UNDBAMBUS GIBT.WOLLT IHRETWAS ESSEN ?"
     },
     {
      "name": "ANA-TOL",
@@ -3469,7 +3469,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 28,
-     "text": "WOLLT IHR EUCH HIER VON EUREN REISEN AUS-RUHEN ?"
+     "text": "WOLLT IHR EUCH HIER\nVON EUREN REISEN AUS-RUHEN ?"
     },
     {
      "name": "ASHIATO",
@@ -3482,7 +3482,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WILLKOMMEN IM GROßEN KAUFHAUS VON YAMA- BITO. BEI MIR KÖNNT IHR ALLES KAUFEN !"
+     "text": "WILLKOMMEN IM GROßEN\nKAUFHAUS VON YAMA-\nBITO.\nBEI MIR KÖNNT IHR\nALLES KAUFEN !"
     },
     {
      "name": "SEMMONKA",
@@ -3495,7 +3495,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "ICH BETE ZU \"BUDDHA\".ER MÖGE MIR ALLE MEINE SÜNDEN VERGE- BEN."
+     "text": "ICH BETE ZU 'BUDDHA'.ER MÖGE MIR ALLE\nMEINE SÜNDEN VERGE-\nBEN."
     },
     {
      "name": "BO-ING",
@@ -3508,7 +3508,7 @@
      "gestalt": 6,
      "beweglich": true,
      "art": 6,
-     "text": "IM NORDEN DES TALES HAT RASMUS ETWAS VER-GRABEN."
+     "text": "IM NORDEN DES TALES\nHAT RASMUS ETWAS VER-GRABEN."
     },
     {
      "name": "RASMUS",
@@ -3521,7 +3521,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "YAMABITO IST EINE GUTVERSTECKTE STADT ! DESHALB IST ES SO LANGWEILIG HIER !"
+     "text": "YAMABITO IST EINE GUTVERSTECKTE STADT !\nDESHALB IST ES SO\nLANGWEILIG HIER !"
     },
     {
      "name": "HAZUBEKI-NO",
@@ -3534,7 +3534,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "MEIN NACHBAR IST ÖDE,MEIN MANN IST ÖDE, DIE STADT IST ÖDE,  DAS FRUSTRIERT !"
+     "text": "MEIN NACHBAR IST ÖDE,MEIN MANN IST ÖDE,\nDIE STADT IST ÖDE,\n\nDAS FRUSTRIERT !"
     },
     {
      "name": "HAJIRU",
@@ -3547,7 +3547,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "ICH REPARIERE ALLE EURE SACHEN, DIE KAPUTT SIND. RECHT SO ?"
+     "text": "ICH REPARIERE ALLE\nEURE SACHEN, DIE\nKAPUTT SIND.\nRECHT SO ?"
     },
     {
      "name": "BUDDHA",
@@ -3560,7 +3560,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "ICH WERDE EUCH HELFENWENN IHR DAS RÄTSEL LÖST. WERDET IHR ES LÖSEN ?"
+     "text": "ICH WERDE EUCH HELFENWENN IHR DAS RÄTSEL\nLÖST. WERDET IHR ES\nLÖSEN ?"
     },
     {
      "name": "ZUGAI",
@@ -3573,7 +3573,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 10,
-     "text": "STÖRT MICH NICHT ! ICH KONTROLLIERE DIE AUßENMAUERN."
+     "text": "STÖRT MICH NICHT !\nICH KONTROLLIERE DIE\nAUßENMAUERN."
     },
     {
      "name": "KIZAMIME",
@@ -3586,7 +3586,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "WENN IHR YAMABITO VERLAßT, SO FAHRT DEN FLUß NACH OSTEN WEITER."
+     "text": "WENN IHR YAMABITO\nVERLAßT, SO FAHRT\nDEN FLUß NACH OSTEN\nWEITER."
     }
    ],
    "weltSpalte": 167,
@@ -3610,7 +3610,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "ICH BIN DER DOKTOR DIESES VERDAMMTEN ORTES. SOLL ICH EUCH HELFEN ?"
+     "text": "ICH BIN DER DOKTOR\nDIESES VERDAMMTEN\nORTES. SOLL ICH EUCH\nHELFEN ?"
     },
     {
      "name": "JUSU-FUKURO",
@@ -3623,7 +3623,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "SAWA-BYOKI IST EIN VERDAMMTER ORT."
+     "text": "SAWA-BYOKI IST EIN\nVERDAMMTER ORT."
     },
     {
      "name": "HACHIMITSU",
@@ -3636,7 +3636,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "DIE BIENEN HABEN VIELHONIG IM SOMMER GE- SAMMELT. MÖCHTET IHR WELCHEN KAUFEN ?"
+     "text": "DIE BIENEN HABEN VIELHONIG IM SOMMER GE-\nSAMMELT.\nMÖCHTET IHR WELCHEN\nKAUFEN ?"
     },
     {
      "name": "IKUSA-SAN",
@@ -3649,7 +3649,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "DIE WAFFEN, DIE ICH FÜHRE, SIND ZWAR SCHWACH, DAFÜR ABER VON BESTER QUALITÄT. INTERESSE ?"
+     "text": "DIE WAFFEN, DIE ICH\nFÜHRE, SIND ZWAR\nSCHWACH, DAFÜR ABER\nVON BESTER QUALITÄT.\nINTERESSE ?"
     },
     {
      "name": "ON-YOKU",
@@ -3662,7 +3662,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "ICH HOFFE, MEINE MASSAGE WIRD EUCH GE-FALLEN !"
+     "text": "ICH HOFFE, MEINE\nMASSAGE WIRD EUCH GE-FALLEN !"
     },
     {
      "name": "YOMU-SAN",
@@ -3675,7 +3675,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "ICH STUDIERTE DIE GESCHICHTE DER INSEL UND MACHTE INTERESSANTE ENT- DECKUNGEN."
+     "text": "ICH STUDIERTE DIE\nGESCHICHTE DER INSEL\nUND MACHTE\nINTERESSANTE ENT-\nDECKUNGEN."
     },
     {
      "name": "MARCUSAN",
@@ -3688,7 +3688,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "VOR LANGER ZEIT FAND ICH IN DEN BERGEN EINE PERLE. SIE WAR SCHWARZ UND GLÄNZTE MATT."
+     "text": "VOR LANGER ZEIT FAND\nICH IN DEN BERGEN\nEINE PERLE. SIE WAR\nSCHWARZ UND GLÄNZTE\nMATT."
     },
     {
      "name": "SHOKO",
@@ -3701,7 +3701,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "WENN IHR STADTPLÄNE SUCHT, DANN SEID IHR BEI MIR GERADE RICHTIG !"
+     "text": "WENN IHR STADTPLÄNE\nSUCHT, DANN SEID IHR\nBEI MIR GERADE\nRICHTIG !"
     },
     {
      "name": "BIJOTSUKA",
@@ -3714,7 +3714,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "ICH BIN KÜNSTLER UND ENTWERFE MUSTER FÜR DIESE KERAMIKEN."
+     "text": "ICH BIN KÜNSTLER UND\nENTWERFE MUSTER FÜR\nDIESE KERAMIKEN."
     },
     {
      "name": "SHINWA",
@@ -3727,7 +3727,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "LEGENDEN BERICHTEN VON EINEM GEWALTIGEN KAMPF, DEN DER GOTT HACHIMAN AUF DIESER INSEL FOCHT."
+     "text": "LEGENDEN BERICHTEN\nVON EINEM GEWALTIGEN\nKAMPF, DEN DER GOTT\nHACHIMAN AUF DIESER\nINSEL FOCHT."
     },
     {
      "name": "KENKYUJO",
@@ -3740,7 +3740,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "DAS ARBEITSAMT FÜR ARBEITSLOSE ZAUBERER HAT HEUTE GE- SCHLOSSEN."
+     "text": "DAS ARBEITSAMT FÜR\nARBEITSLOSE ZAUBERER\nHAT HEUTE GE-\nSCHLOSSEN."
     },
     {
      "name": "GYOSHONIN",
@@ -3753,7 +3753,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "GESTERN ERST SPRACH ICH MIT SHINWA, DEM WEISEN. ER ERZÄHLTE MIR VIEL VON DAMALS."
+     "text": "GESTERN ERST SPRACH\nICH MIT SHINWA, DEM\nWEISEN.\nER ERZÄHLTE MIR VIEL\nVON DAMALS."
     },
     {
      "name": "ICHIBA",
@@ -3766,7 +3766,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "SCHÖÖÖÖNE TRÄUME !!! SCHÖÖÖÖNE TRÄUME !!!  TRÄUME AUS DEM SUMPF!"
+     "text": "SCHÖÖÖÖNE TRÄUME !!!\nSCHÖÖÖÖNE TRÄUME !!!\n\nTRÄUME AUS DEM SUMPF!"
     },
     {
      "name": "UIUIUI",
@@ -3779,7 +3779,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "DAS WASSER IST SCHÖN WARM, NICHT ?"
+     "text": "DAS WASSER IST SCHÖN\nWARM, NICHT ?"
     },
     {
      "name": "NUMA",
@@ -3792,7 +3792,7 @@
      "gestalt": 4,
      "beweglich": false,
      "art": 20,
-     "text": "ICH BEFREIE EUCH, VONJEDEM FLUCH. SEID IHR VERFLUCHT ?"
+     "text": "ICH BEFREIE EUCH, VONJEDEM FLUCH.\nSEID IHR VERFLUCHT ?"
     },
     {
      "name": "FURONIN",
@@ -3805,7 +3805,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "ICH FRAGE MICH GERADEOB DIE BUCHSTABEN ET-WAS ZU BEDEUTEN HABEN."
+     "text": "ICH FRAGE MICH GERADEOB DIE BUCHSTABEN ET-WAS ZU BEDEUTEN\nHABEN."
     }
    ],
    "weltSpalte": 282,
@@ -3829,7 +3829,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ICH KÖNNTE EUCH EINE MENGE BEIBRINGEN, WASWAFFEN BETRIFFT. WOLLT IHR MICH ALS LEHRER AKZEPTIEREN ?"
+     "text": "ICH KÖNNTE EUCH EINE\nMENGE BEIBRINGEN, WASWAFFEN BETRIFFT.\nWOLLT IHR MICH ALS\nLEHRER AKZEPTIEREN ?"
     },
     {
      "name": "ARASOI-SAN",
@@ -3842,7 +3842,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "GEFALLEN EUCH MEINE WAFFEN ? IHR KÖNNT SIE KAUFEN!"
+     "text": "GEFALLEN EUCH MEINE\nWAFFEN ?\nIHR KÖNNT SIE KAUFEN!"
     },
     {
      "name": "SHINJIN",
@@ -3855,7 +3855,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "SHINJIN IST JAPANISCHUND HEIßT \"PERLE\"."
+     "text": "SHINJIN IST JAPANISCHUND HEIßT 'PERLE'."
     },
     {
      "name": "TANTEJI",
@@ -3868,7 +3868,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "WAS SUCHT IHR HIER BEI MIR ? WENN IHR PLÄNE DER STADT SUCHT, DANN NICHT BEI MIR !"
+     "text": "WAS SUCHT IHR HIER\nBEI MIR ?\nWENN IHR PLÄNE DER\nSTADT SUCHT, DANN\nNICHT BEI MIR !"
     },
     {
      "name": "ZAPPA-DONG",
@@ -3894,7 +3894,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH BIN U-TA, DIE SCHWESTER VON RÜDIGER."
+     "text": "ICH BIN U-TA,\nDIE SCHWESTER VON\nRÜDIGER."
     },
     {
      "name": "ANNETTE",
@@ -3920,7 +3920,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "TRÄNENTROPFEN SIND WIE PERLEN AUF WEIßEMSCHNEE, SIE FRIEREN NIE, SONDERN SPENDEN WÄRME..."
+     "text": "TRÄNENTROPFEN SIND\nWIE PERLEN AUF WEIßEMSCHNEE, SIE FRIEREN\nNIE, SONDERN SPENDEN\nWÄRME..."
     },
     {
      "name": "SHIHAISHA",
@@ -3933,7 +3933,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH SCHOR EINEN EID, BIS ZU MEINEM TODE ZU SCHWEIGEN.              <67>MIST !<66>"
+     "text": "ICH SCHOR EINEN EID,\nBIS ZU MEINEM TODE\nZU SCHWEIGEN.\n\n            (MIST !)"
     },
     {
      "name": "OGON",
@@ -3959,7 +3959,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ICH BEGEHE SEPPUKU. WOLLT IHR MIR ASSISTIEREN ?"
+     "text": "ICH BEGEHE SEPPUKU.\nWOLLT IHR MIR\nASSISTIEREN ?"
     },
     {
      "name": "HON-YAKUSHA",
@@ -3972,7 +3972,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "ICH BIN DER SCHREIBERMEINES HERRN SHI- HAISHA."
+     "text": "ICH BIN DER SCHREIBERMEINES HERRN SHI-\nHAISHA."
     },
     {
      "name": "MAGURO",
@@ -3985,7 +3985,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "VERSUCHT MEINEN FISCH !"
+     "text": "VERSUCHT MEINEN\nFISCH !"
     },
     {
      "name": "SOKUSEKI-NO",
@@ -3998,7 +3998,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "OH ! ICH HABE EUCH NICHT ERWARTET. WIE HEIßT IHR ?"
+     "text": "OH !\nICH HABE EUCH NICHT\nERWARTET.\nWIE HEIßT IHR ?"
     },
     {
      "name": "USO-WO-TSUKO",
@@ -4011,7 +4011,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "DER \"KAMBAN\" SPRUCH IST GUT VERSTECKT !"
+     "text": "DER 'KAMBAN' SPRUCH\nIST GUT VERSTECKT !"
     },
     {
      "name": "SHUKUJI",
@@ -4024,7 +4024,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "ES WAR SICHER HARTE ARBEIT BIS HIERHER VORZUSTOßEN. ...ÜBRIGENS, KENNT IHR USO-WO-TSUKO ?"
+     "text": "ES WAR SICHER HARTE\nARBEIT BIS HIERHER\nVORZUSTOßEN.\n...ÜBRIGENS, KENNT\nIHR USO-WO-TSUKO ?"
     }
    ],
    "weltSpalte": 285,
@@ -4048,7 +4048,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "WILLKOMMEN IN DER GEHEIMEN SCHMIEDE. HABT IHR GENUG GELD FÜR EINE GUTE RÜSTUNGMITGEBRACHT ?"
+     "text": "WILLKOMMEN IN DER\nGEHEIMEN SCHMIEDE.\nHABT IHR GENUG GELD\nFÜR EINE GUTE RÜSTUNGMITGEBRACHT ?"
     },
     {
      "name": "UDO",
@@ -4061,7 +4061,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "AUF DER ERDE VERKAUFEICH POMMES <69> CURRY- WÜRSTE IM IMBISS."
+     "text": "AUF DER ERDE VERKAUFEICH POMMES & CURRY-\nWÜRSTE IM IMBISS."
     },
     {
      "name": "KOBAN",
@@ -4074,7 +4074,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 10,
-     "text": "GEHT NICHT DURCH DIE TÜR ! DIESER ORT IST EIN HEILIGER ORT !"
+     "text": "GEHT NICHT DURCH DIE\nTÜR !\nDIESER ORT IST EIN\nHEILIGER ORT !"
     },
     {
      "name": "RÜDIGER",
@@ -4087,7 +4087,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "WILLKOMMEN IN DEM SPIEL \"NIPPON\". ICH HOFFE, EUCH GE- FÄLLT UNSER PROGRAMM."
+     "text": "WILLKOMMEN IN DEM\nSPIEL 'NIPPON'.\nICH HOFFE, EUCH GE-\nFÄLLT UNSER PROGRAMM."
     },
     {
      "name": "THORSTEN",
@@ -4100,7 +4100,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH SCHUF DIE LAND- KARTEN, STÄDTE, TEXTEUND DIE GRAFIK. FRAGEN ? SCHREIBT MIR !"
+     "text": "ICH SCHUF DIE LAND-\nKARTEN, STÄDTE, TEXTEUND DIE GRAFIK.\nFRAGEN ?\nSCHREIBT MIR !"
     },
     {
      "name": "DAITOMO",
@@ -4113,7 +4113,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ICH FRAGE MICH, WER WOHL DIE FIXE IDEE HATTE DEN OZEAN MIT \"SCHIFFEN\" ZU BEFAHREN !"
+     "text": "ICH FRAGE MICH, WER\nWOHL DIE FIXE IDEE\nHATTE DEN OZEAN MIT\n'SCHIFFEN' ZU\nBEFAHREN !"
     },
     {
      "name": "JOJO",
@@ -4126,7 +4126,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "FRÜHER WAREN DIE TAGEVIEL FRÖHLICHER. DAMALS WAR VIELES AN-DERS."
+     "text": "FRÜHER WAREN DIE TAGEVIEL FRÖHLICHER.\nDAMALS WAR VIELES AN-DERS."
     },
     {
      "name": "SENKO-SAN",
@@ -4139,7 +4139,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "RIECHT IHR DEN SÜßEN DUFT DES WEIHRAUCHES?WOLLT IHR MEDITIEREN?"
+     "text": "RIECHT IHR DEN SÜßEN\nDUFT DES WEIHRAUCHES?WOLLT IHR MEDITIEREN?"
     },
     {
      "name": "DOYO",
@@ -4152,7 +4152,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "ICH KENNE JEMANDEN, DER SKLAVEN VERKAUFT.SIE SIND SEHR NÜTZ- LICH FÜR EUCH. WOLLT IHR EINEN ?"
+     "text": "ICH KENNE JEMANDEN,\nDER SKLAVEN VERKAUFT.SIE SIND SEHR NÜTZ-\nLICH FÜR EUCH.\nWOLLT IHR EINEN ?"
     },
     {
      "name": "SHIYAKUSHO",
@@ -4165,7 +4165,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ICH BIN DER STADT- VERWALTER VON FUNATA-BI."
+     "text": "ICH BIN DER STADT-\nVERWALTER VON FUNATA-BI."
     },
     {
      "name": "DOREI",
@@ -4178,7 +4178,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "DIESE SKLAVEN TRAGEN EURE SACHEN. WOLLT IHR EINEN KAUFEN ?"
+     "text": "DIESE SKLAVEN TRAGEN\nEURE SACHEN.\nWOLLT IHR EINEN\nKAUFEN ?"
     },
     {
      "name": "SHINKO-SURU",
@@ -4191,7 +4191,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ICH VERKAUFE EUCH BOOTE. KAUFT IHR MIR EINS AB ?"
+     "text": "ICH VERKAUFE EUCH\nBOOTE.\nKAUFT IHR MIR EINS\nAB ?"
     },
     {
      "name": "GENJUMIN",
@@ -4204,7 +4204,7 @@
      "gestalt": 2,
      "beweglich": true,
      "art": 2,
-     "text": "ICH KOMME AUS DEM DSCHUNGEL !"
+     "text": "ICH KOMME AUS DEM\nDSCHUNGEL !"
     },
     {
      "name": "TO-EL-PEL",
@@ -4230,7 +4230,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 11,
-     "text": "IST DIESER GARTEN NICHT EIN SCHÖNES PLÄTZCHEN ?"
+     "text": "IST DIESER GARTEN\nNICHT EIN SCHÖNES\nPLÄTZCHEN ?"
     }
    ],
    "weltSpalte": 135,
@@ -4254,7 +4254,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "HIER IM SCHREIN WERDEICH EUCH EIN RÄTSEL STELLEN. WOLLT IHR ES LÖSEN ?"
+     "text": "HIER IM SCHREIN WERDEICH EUCH EIN RÄTSEL\nSTELLEN.\nWOLLT IHR ES LÖSEN ?"
     },
     {
      "name": "DAITOKAI",
@@ -4267,7 +4267,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "WILLKOMMEN IN TEIJ- NASHI AUF DER INSEL DER MAGIE."
+     "text": "WILLKOMMEN IN TEIJ-\nNASHI AUF DER INSEL\nDER MAGIE."
     },
     {
      "name": "TOJIK",
@@ -4280,7 +4280,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "ICH BIN DER WÄCHTER DER MAGIE."
+     "text": "ICH BIN DER WÄCHTER\nDER MAGIE."
     },
     {
      "name": "ZABYB",
@@ -4293,7 +4293,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "DURCH DIESES MAGISCHEFELD GELANGT IHR DIREKT ZUR STADT KOKORO-KAZAN."
+     "text": "DURCH DIESES MAGISCHEFELD GELANGT IHR\nDIREKT ZUR STADT\nKOKORO-KAZAN."
     },
     {
      "name": "KADO-SAKUIN",
@@ -4306,7 +4306,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "KONNICHI-WA, ICH BIN DER KARTOGRAPH DER STADT TEIJNASHI. SCHAUT EUCH NUR IN MEINEN KARTEN UM !"
+     "text": "KONNICHI-WA, ICH BIN\nDER KARTOGRAPH DER\nSTADT TEIJNASHI.\nSCHAUT EUCH NUR IN\nMEINEN KARTEN UM !"
     },
     {
      "name": "FURO",
@@ -4319,7 +4319,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "NEHMT EIN BAD, UM EUCH ZU REINIGEN. SOLL ICH EUCH GESELL-SCHAFT LEISTEN ?"
+     "text": "NEHMT EIN BAD, UM\nEUCH ZU REINIGEN.\nSOLL ICH EUCH GESELL-SCHAFT LEISTEN ?"
     },
     {
      "name": "MOMOKU-NO",
@@ -4332,7 +4332,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "WER SEID IHR ? ICH HÖRTE EURE SCHRITTE NOCH NIE IN DIESEN GEMÄCHERN."
+     "text": "WER SEID IHR ?\nICH HÖRTE EURE\nSCHRITTE NOCH NIE IN\nDIESEN GEMÄCHERN."
     },
     {
      "name": "EN-NO-GYOJA",
@@ -4345,7 +4345,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "ICH HALTE EUCH FÜR WÜRDIG, MEINE FÄHIG- KEITEN ZU ERLERNEN. WOLLT IHR MEIN ERBE ÜBERNEHMEN ?"
+     "text": "ICH HALTE EUCH FÜR\nWÜRDIG, MEINE FÄHIG-\nKEITEN ZU ERLERNEN.\nWOLLT IHR MEIN ERBE\nÜBERNEHMEN ?"
     }
    ],
    "weltSpalte": 255,
@@ -4369,7 +4369,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "HINTER DIESER WAND IST EIN SCHATZ VER- BORGEN."
+     "text": "HINTER DIESER WAND\nIST EIN SCHATZ VER-\nBORGEN."
     },
     {
      "name": "TAKA",
@@ -4382,7 +4382,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "IM SCHREIN DER MAGIE WERDET IHR DAS GROßE SPRUCHBUCH FINDEN."
+     "text": "IM SCHREIN DER MAGIE\nWERDET IHR DAS GROßE\nSPRUCHBUCH FINDEN."
     },
     {
      "name": "KASAI",
@@ -4395,7 +4395,7 @@
      "gestalt": 7,
      "beweglich": true,
      "art": 7,
-     "text": "DIESES FEUER IST MAGISCH !"
+     "text": "DIESES FEUER IST\nMAGISCH !"
     },
     {
      "name": "MICHISHINBE",
@@ -4408,7 +4408,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "AUF DIREKTEM WEGE WERDET IHR DAS BUCH NICHT FINDEN."
+     "text": "AUF DIREKTEM WEGE\nWERDET IHR DAS BUCH\nNICHT FINDEN."
     },
     {
      "name": "SOSA-SAN",
@@ -4421,7 +4421,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "IHR BEFINDET EUCH IM LINKEN FLÜGEL DES SCHREINS DER MAGIE. GEHT DURCH DEN RECHTEN !"
+     "text": "IHR BEFINDET EUCH IM\nLINKEN FLÜGEL DES\nSCHREINS DER MAGIE.\nGEHT DURCH DEN\nRECHTEN !"
     },
     {
      "name": "SOSI-SAN",
@@ -4434,7 +4434,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "KONNICHI-WA. IHR SEID AUF DEM RECHTEN WEG, DAS BUCHZU FINDEN."
+     "text": "KONNICHI-WA.\nIHR SEID AUF DEM\nRECHTEN WEG, DAS BUCHZU FINDEN."
     },
     {
      "name": "KYODASHO",
@@ -4447,7 +4447,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "HINTER DIESER WAND IST ES VERSTECKT, DASBUCH VON KI."
+     "text": "HINTER DIESER WAND\nIST ES VERSTECKT, DASBUCH VON KI."
     },
     {
      "name": "DAI-ICHI-NO",
@@ -4460,7 +4460,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "EIN SPRUCHBUCH OHNE SPRÜCHE IST ZIEMLICH SINNLOS. DESHALB RATEICH EUCH\n SUCHT DIE ZEHN SPRÜCHE !"
+     "text": "EIN SPRUCHBUCH OHNE\nSPRÜCHE IST ZIEMLICH\nSINNLOS. DESHALB RATEICH EUCH: SUCHT DIE\nZEHN SPRÜCHE !"
     },
     {
      "name": "KATA-MARAN",
@@ -4473,7 +4473,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "DIE KUNST DER MAGIE ZU ERLERNEN IST NICHTEINFACH. ZU GROß SINDIHRE MÄCHTE FÜR UN- EINGEWEIHTE."
+     "text": "DIE KUNST DER MAGIE\nZU ERLERNEN IST NICHTEINFACH. ZU GROß SINDIHRE MÄCHTE FÜR UN-\nEINGEWEIHTE."
     },
     {
      "name": "EI-ORNU",
@@ -4486,7 +4486,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "VIELEN LEUTEN IST DERÜBERSCHWENGLICHE GE- BRAUCH DER MAGIE ZUM VERDERBEN GEWORDEN."
+     "text": "VIELEN LEUTEN IST DERÜBERSCHWENGLICHE GE-\nBRAUCH DER MAGIE ZUM\nVERDERBEN GEWORDEN."
     }
    ],
    "weltSpalte": 255,
@@ -4510,7 +4510,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "ICH FÜHRE UHREN  UND HUNDE.BRAUCHT IHR WELCHE ?"
+     "text": "ICH FÜHRE UHREN  UND\nHUNDE.BRAUCHT IHR\nWELCHE ?"
     },
     {
      "name": "NAMORI-SAN",
@@ -4523,7 +4523,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "RÜSTUNGEN SIND SEHR WICHTIG IN EINER WELTWIE DIESER. BENÖTIGT IHR SCHUTZ ?"
+     "text": "RÜSTUNGEN SIND SEHR\nWICHTIG IN EINER WELTWIE DIESER.\nBENÖTIGT IHR SCHUTZ ?"
     },
     {
      "name": "SHIBO-SAN",
@@ -4536,7 +4536,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "MEINE WAFFEN SIND VONBESTER QUALITÄT. WOLLT IHR EURE AUS- STATTUNG ERWEITERN ?"
+     "text": "MEINE WAFFEN SIND VONBESTER QUALITÄT.\nWOLLT IHR EURE AUS-\nSTATTUNG ERWEITERN ?"
     },
     {
      "name": "SHOFU",
@@ -4549,7 +4549,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "WILLKOMMEN IM THAI- SHOP ! WOLLT IHR EUCH VON UNS VERWÖHNEN LASSEN?"
+     "text": "WILLKOMMEN IM THAI-\nSHOP !\nWOLLT IHR EUCH VON\nUNS VERWÖHNEN LASSEN?"
     },
     {
      "name": "SHIRI",
@@ -4562,7 +4562,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 11,
-     "text": "KOMMT INS WASSER UND SPIELT MIT MIR ! ICH KENNE SPIELE ZU ZWEIT !  WOLLT IHR EUCH MIR ANVERTRAUEN?"
+     "text": "KOMMT INS WASSER UND\nSPIELT MIT MIR !\nICH KENNE SPIELE ZU\nZWEIT !  WOLLT IHR\nEUCH MIR ANVERTRAUEN?"
     },
     {
      "name": "KAGI-SAN",
@@ -4575,7 +4575,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "DIE BESTEN SCHLÜSSEL IN NIPPON BEKOMMT IHRBEI MIR ! SIE PASSEN IN JEDES SCHLOß. INTERESSE ?"
+     "text": "DIE BESTEN SCHLÜSSEL\nIN NIPPON BEKOMMT IHRBEI MIR !\nSIE PASSEN IN JEDES\nSCHLOß. INTERESSE ?"
     },
     {
      "name": "SABISHII",
@@ -4588,7 +4588,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "EINSAM BIN ICH HIER AUF DIESER ABGESCHIE-DENEN INSEL !"
+     "text": "EINSAM BIN ICH HIER\nAUF DIESER ABGESCHIE-DENEN INSEL !"
     },
     {
      "name": "FUNE",
@@ -4601,7 +4601,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "CHUIBUKAI IST IN VIELE INSELN AUFGE- SPALTEN. KAUFT EIN BOOT BEI MIR !"
+     "text": "CHUIBUKAI IST IN\nVIELE INSELN AUFGE-\nSPALTEN. KAUFT EIN\nBOOT BEI MIR !"
     },
     {
      "name": "SENKYAKU",
@@ -4614,7 +4614,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "NEHMT IHR MICH MIT AUF EUER BOOT ? ICH MUß NACH NIKKO- YOKU !"
+     "text": "NEHMT IHR MICH MIT\nAUF EUER BOOT ?\nICH MUß NACH NIKKO-\nYOKU !"
     },
     {
      "name": "REFERI",
@@ -4627,7 +4627,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "DER SCHILDMEISTER DERBURG CHUIBUKAI BIN ICH !"
+     "text": "DER SCHILDMEISTER DERBURG CHUIBUKAI BIN\nICH !"
     },
     {
      "name": "KADO-SAN",
@@ -4640,7 +4640,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "ICH ZEICHNE  LAND- KARTEN.SO HABE ICH EINE KARTE VON CHUI- BUKAI GEFERTIGT !"
+     "text": "ICH ZEICHNE  LAND-\nKARTEN.SO HABE ICH\nEINE KARTE VON CHUI-\nBUKAI GEFERTIGT !"
     },
     {
      "name": "KOJO-SURU",
@@ -4653,7 +4653,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "SEID IHR VON EINER KRANKHEIT BEFALLEN ?"
+     "text": "SEID IHR VON EINER\nKRANKHEIT BEFALLEN ?"
     },
     {
      "name": "MATSU-TOJO",
@@ -4666,7 +4666,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "HIER, AUF DEM VOR- PLATZ VON CHUIBUKAI, WURDE EINST DER MARKTABGEHALTEN."
+     "text": "HIER, AUF DEM VOR-\nPLATZ VON CHUIBUKAI,\nWURDE EINST DER MARKTABGEHALTEN."
     },
     {
      "name": "KOJIBUMI",
@@ -4692,7 +4692,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "PAßT AUF, WO IHR HIN-TRETET ! IHR BEFINDET EUCH IN EINEM LABOR !"
+     "text": "PAßT AUF, WO IHR HIN-TRETET !\nIHR BEFINDET EUCH IN\nEINEM LABOR !"
     },
     {
      "name": "BYOKI-NO",
@@ -4705,7 +4705,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "MIR IST SCHLECHT ! WIESO GEHT ES EUCH GUT ? HABT IHR EINE MEDIZINGEGEN DAS FIEBER ?"
+     "text": "MIR IST SCHLECHT !\nWIESO GEHT ES EUCH\nGUT ?\nHABT IHR EINE MEDIZINGEGEN DAS FIEBER ?"
     }
    ],
    "weltSpalte": 256,
@@ -4729,7 +4729,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH BIN DER SCHMIED VON SHIN-EN. VOM BO-STAB BIS ZUM HAN-KYU STELLE ICH ALLE WAFFEN HER !"
+     "text": "ICH BIN DER SCHMIED\nVON SHIN-EN.\nVOM BO-STAB BIS ZUM\nHAN-KYU STELLE ICH\nALLE WAFFEN HER !"
     },
     {
      "name": "CHIKARA",
@@ -4742,7 +4742,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH STELLE DIE GROßENWAFFEN DER MAGIE HER.WOLLT IHR WELCHE KAUFEN ?  SIE SIND NICHT BILLIG !"
+     "text": "ICH STELLE DIE GROßENWAFFEN DER MAGIE HER.WOLLT IHR WELCHE\nKAUFEN ?  SIE SIND\nNICHT BILLIG !"
     },
     {
      "name": "HOSHI-SURU",
@@ -4755,7 +4755,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "ICH BIETE EUCH MEINE SKLAVEN ZUM KAUFE AN.SIE SIND FRISCH GE- GEFANGEN WORDEN. BRAUCHT IHR EINEN ?"
+     "text": "ICH BIETE EUCH MEINE\nSKLAVEN ZUM KAUFE AN.SIE SIND FRISCH GE-\nGEFANGEN WORDEN.\nBRAUCHT IHR EINEN ?"
     },
     {
      "name": "KUZU",
@@ -4768,7 +4768,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "SEHT MICH NICHT SO AN !! ICH BIN NUR EINE SKLAVIN. HOSHI-SURU VERKAUFT MICH !"
+     "text": "SEHT MICH NICHT SO\nAN !! ICH BIN NUR\nEINE SKLAVIN.\nHOSHI-SURU VERKAUFT\nMICH !"
     },
     {
      "name": "DIN-NER",
@@ -4781,7 +4781,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WIE WÄR\"S ZUR AB- WECHSLUNG MAL MIT BAMBUS-SPROSSEN ODER SOJABOHNEN ?"
+     "text": "WIE WÄR'S ZUR AB-\nWECHSLUNG MAL MIT\nBAMBUS-SPROSSEN ODER\nSOJABOHNEN ?"
     },
     {
      "name": "GEIJUTSU",
@@ -4794,7 +4794,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH BIN EINE KÜNST- LERIN.ICH SCHAFFE GERADE DAS STILLEBEN VON EINEM EI AUF EINEM STUHL !"
+     "text": "ICH BIN EINE KÜNST-\nLERIN.ICH SCHAFFE\nGERADE DAS STILLEBEN\nVON EINEM EI AUF\nEINEM STUHL !"
     },
     {
      "name": "HAN-TEI",
@@ -4807,7 +4807,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "SEID GEGRÜßT ! IHR MÖCHTET SICHER- LICH MEINE RÜSTUNGEN ANPROBIEREN !"
+     "text": "SEID GEGRÜßT !\nIHR MÖCHTET SICHER-\nLICH MEINE RÜSTUNGEN\nANPROBIEREN !"
     },
     {
      "name": "CHOBO",
@@ -4820,7 +4820,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "GENIEßT IHR AUCH DEN AUSBLICK AUF DAS \"NICHTS\" ?"
+     "text": "GENIEßT IHR AUCH DEN\nAUSBLICK AUF DAS\n'NICHTS' ?"
     },
     {
      "name": "SHIAN-SURU",
@@ -4833,7 +4833,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "WIE LIEGT \"NIPPON\" WOHL IM UNIVERSUM.ISTES EIN SCHWEBENER ZU-STAND, ODER FÄLLT ES STÄNDIG NACH UNTEN ?"
+     "text": "WIE LIEGT 'NIPPON'\nWOHL IM UNIVERSUM.ISTES EIN SCHWEBENER ZU-STAND, ODER FÄLLT ES\nSTÄNDIG NACH UNTEN ?"
     },
     {
      "name": "KYAKU",
@@ -4846,7 +4846,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "DARF ICH EUCH ETWAS ZU TRINKEN ANBIETEN, IN MEINEM CAFE AM RANDE DES ABGRUNDS ?"
+     "text": "DARF ICH EUCH ETWAS\nZU TRINKEN ANBIETEN,\nIN MEINEM CAFE AM\nRANDE DES ABGRUNDS ?"
     },
     {
      "name": "KAGE-MIZU",
@@ -4859,7 +4859,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "EINE VERGNÜGUNGSFAHRTAUF MEINEM SCHATTEN- WASSER GEFÄLLIG ? DANN STEIGT IN EINS DER BOOTE !"
+     "text": "EINE VERGNÜGUNGSFAHRTAUF MEINEM SCHATTEN-\nWASSER GEFÄLLIG ?\nDANN STEIGT IN EINS\nDER BOOTE !"
     },
     {
      "name": "NOROI",
@@ -4872,7 +4872,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "ICH BEFREIE LEUTE VONIHREM FLUCH ! SEID IHR VERFLUCHT ?"
+     "text": "ICH BEFREIE LEUTE VONIHREM FLUCH !\nSEID IHR VERFLUCHT ?"
     },
     {
      "name": "SOFU",
@@ -4885,7 +4885,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ICH HABE MEINEM ENKELKYAKU GEHOLFEN, SEIN CAFE AUFZUBAUEN."
+     "text": "ICH HABE MEINEM ENKELKYAKU GEHOLFEN, SEIN\nCAFE AUFZUBAUEN."
     },
     {
      "name": "SAINO",
@@ -4898,7 +4898,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "DIE SCHATTEN DER NACHT SIND MEINE FREUNDE. NUN BESUCHE ICH DIE SCHATTEN DES WASSERS."
+     "text": "DIE SCHATTEN DER\nNACHT SIND MEINE\nFREUNDE.\nNUN BESUCHE ICH DIE\nSCHATTEN DES WASSERS."
     },
     {
      "name": "SHUNKAN",
@@ -4911,7 +4911,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "ICH WARTE AUF EIN BOOT, WELCHES MICH MITNIMMT !"
+     "text": "ICH WARTE AUF EIN\nBOOT, WELCHES MICH\nMITNIMMT !"
     },
     {
      "name": "YOFUKU-NA",
@@ -4924,7 +4924,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "ICH BRACHTE ES ZU REICHTUM IN SHIN-EN."
+     "text": "ICH BRACHTE ES ZU\nREICHTUM IN SHIN-EN."
     }
    ],
    "weltSpalte": 310,
@@ -4948,7 +4948,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "IHR SEHT ZIEMLICH VERWARZT AUS ! WOLLT IHR EIN BAD NEHMEN ?"
+     "text": "IHR SEHT ZIEMLICH\nVERWARZT AUS !\nWOLLT IHR EIN BAD\nNEHMEN ?"
     },
     {
      "name": "TOSATSU-SURU",
@@ -4961,7 +4961,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "BENÖTIGT IHR VIELLEICHT NOCH WAFFEN ?"
+     "text": "BENÖTIGT IHR\nVIELLEICHT NOCH\nWAFFEN ?"
     },
     {
      "name": "JOMASHUKUNIN",
@@ -4974,7 +4974,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ICH FERTIGE SCHLÜSSELFÜR JEDE HAUSTÜR AN. HABT IHR NOCH WELCHE ?"
+     "text": "ICH FERTIGE SCHLÜSSELFÜR JEDE HAUSTÜR AN.\nHABT IHR NOCH\nWELCHE ?"
     },
     {
      "name": "OSU-UMA",
@@ -4987,7 +4987,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "SOLLTET IHR DAS SONNENPFERD DER GÖTTIN AMATERASU SUCHEN, SO GEBE ICH EUCH EINEN RAT !"
+     "text": "SOLLTET IHR DAS\nSONNENPFERD DER\nGÖTTIN AMATERASU\nSUCHEN, SO GEBE ICH\nEUCH EINEN RAT !"
     },
     {
      "name": "BUDDHA",
@@ -5000,7 +5000,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "ICH STELLE EUCH EIN RÄTSEL ! LÖST IHR ES ?"
+     "text": "ICH STELLE EUCH EIN\nRÄTSEL !\nLÖST IHR ES ?"
     },
     {
      "name": "TSUWARANAI",
@@ -5013,7 +5013,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "WAS KANN ICH FÜR EUCHTUN, FREMDER ? ICH BIN NUR EIN ARMERBAUER."
+     "text": "WAS KANN ICH FÜR EUCHTUN, FREMDER ?\nICH BIN NUR EIN ARMERBAUER."
     },
     {
      "name": "MANUKO",
@@ -5026,7 +5026,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "ICH HABE MEINE AUGEN-GLÄSER VERLOREN... HABT IHR SIE GESEHEN?"
+     "text": "ICH HABE MEINE AUGEN-GLÄSER VERLOREN...\nHABT IHR SIE GESEHEN?"
     },
     {
      "name": "BAKKURU",
@@ -5039,7 +5039,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH FING STARKE MÄNNER EIN, UM SIE ALS SKLAVEN ZU VER- KAUFEN. MÖCHTET IHR EINEN ?"
+     "text": "ICH FING STARKE\nMÄNNER EIN, UM SIE\nALS SKLAVEN ZU VER-\nKAUFEN. MÖCHTET IHR\nEINEN ?"
     },
     {
      "name": "KAPPU-KEKI",
@@ -5052,7 +5052,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "ICH VERKAUFE EUCH MAGISCHE TOR-SYMBOLE.BRAUCHT IHR WELCHE ?"
+     "text": "ICH VERKAUFE EUCH\nMAGISCHE TOR-SYMBOLE.BRAUCHT IHR WELCHE ?"
     },
     {
      "name": "KOKUJIN",
@@ -5065,7 +5065,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "WIßT IHR EIGENTLICH, WO IHR EUCH GERADE BEFINDET ?"
+     "text": "WIßT IHR EIGENTLICH,\nWO IHR EUCH GERADE\nBEFINDET ?"
     },
     {
      "name": "SAKKA",
@@ -5078,7 +5078,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ICH BIN GESCHICHTS- SCHREIBER . AUCH LANDKARTEN HABE ICH BEREITS GEZEICH- NET."
+     "text": "ICH BIN GESCHICHTS-\nSCHREIBER .\nAUCH LANDKARTEN HABE\nICH BEREITS GEZEICH-\nNET."
     },
     {
      "name": "HANIKAMI",
@@ -5091,7 +5091,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "DIE STADT SHIN-EN LIEGT NAHE DEM RANDE DER WELT. ETWAS WEITER NÖRDLICH LIEGTEIN ZAUBERSPRUCH."
+     "text": "DIE STADT SHIN-EN\nLIEGT NAHE DEM RANDE\nDER WELT. ETWAS\nWEITER NÖRDLICH LIEGTEIN ZAUBERSPRUCH."
     },
     {
      "name": "YUSHI",
@@ -5104,7 +5104,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH FAND DEN SPIEGEL DER ERDE. SUCHT IHN, DENN ER KANN EUCH ETWAS VER- RATEN !"
+     "text": "ICH FAND DEN SPIEGEL\nDER ERDE.\nSUCHT IHN, DENN ER\nKANN EUCH ETWAS VER-\nRATEN !"
     },
     {
      "name": "ATSUMERU",
@@ -5117,7 +5117,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "ICH SAMMLE PILZE IN DEN DUNKLEN FEUCHTEN WÄLDERN."
+     "text": "ICH SAMMLE PILZE IN\nDEN DUNKLEN FEUCHTEN\nWÄLDERN."
     },
     {
      "name": "KATAKOTO",
@@ -5130,7 +5130,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 26,
-     "text": "WAWAWAS WOLLT IIIIHR VON MMMMIR ? ZEIZEIZEIGT MMMMIR EUEUEUEURE PAPPIERE !"
+     "text": "WAWAWAS WOLLT IIIIHR\nVON MMMMIR ?\nZEIZEIZEIGT MMMMIR\nEUEUEUEURE PAPPIERE !"
     },
     {
      "name": "SEISHONEN",
@@ -5143,7 +5143,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "EASY ALDER ! WAS WISSU VON MIR ?"
+     "text": "EASY ALDER !\nWAS WISSU VON MIR ?"
     }
    ],
    "weltSpalte": 215,
@@ -5167,7 +5167,7 @@
      "gestalt": 7,
      "beweglich": true,
      "art": 7,
-     "text": "ICH BIN VÖLLIG HILF- LOS. DAS FEUER HAT UNSER GANZES DORF VER- WÜSTET."
+     "text": "ICH BIN VÖLLIG HILF-\nLOS.\nDAS FEUER HAT UNSER\nGANZES DORF VER-\nWÜSTET."
     },
     {
      "name": "HOGO",
@@ -5180,7 +5180,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 26,
-     "text": "WILLKOMMEN IM LADEN DER MAGISCHEN RÜS- TUNGEN.ICH HOFFE,IHR HABT GENUG GELD MITGEBRACHT !"
+     "text": "WILLKOMMEN IM LADEN\nDER MAGISCHEN RÜS-\nTUNGEN.ICH HOFFE,IHR\nHABT GENUG GELD\nMITGEBRACHT !"
     },
     {
      "name": "KAEN",
@@ -5193,7 +5193,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WOLLT IHR ETWAS ZU ESSEN KAUFEN ? IN MEINEM LADEN GIBT ES GEKOCHTE FRÜCHTE UND WEICHEN HONIG !"
+     "text": "WOLLT IHR ETWAS ZU\nESSEN KAUFEN ?\nIN MEINEM LADEN GIBT\nES GEKOCHTE FRÜCHTE\nUND WEICHEN HONIG !"
     },
     {
      "name": "ATSUI-INU",
@@ -5206,7 +5206,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "IN MEINEM GESCHÄFT KÖNNT IHR ALLE LEBENSMITTEL KAUFEN, DIE ES GIBT. WOLLT IHR WÄHLEN ?"
+     "text": "IN MEINEM GESCHÄFT\nKÖNNT IHR ALLE\nLEBENSMITTEL KAUFEN,\nDIE ES GIBT.\nWOLLT IHR WÄHLEN ?"
     },
     {
      "name": "TAIMATSU",
@@ -5219,7 +5219,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WEIHT DIE HEILIGEN GROßEN BERGE DER WELT, INDEM IHR DORT MEDITIERT."
+     "text": "WEIHT DIE HEILIGEN\nGROßEN BERGE DER\nWELT, INDEM IHR DORT\nMEDITIERT."
     },
     {
      "name": "GUZEN",
@@ -5232,7 +5232,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "ES IST EIGENTLICH NUREIN ZUFALL, DAß ICH HIER BIN. EIGENTLICH BIN ICH AUF DER DURCHREISE."
+     "text": "ES IST EIGENTLICH NUREIN ZUFALL, DAß ICH\nHIER BIN.\nEIGENTLICH BIN ICH\nAUF DER DURCHREISE."
     },
     {
      "name": "TORAWARETA",
@@ -5245,7 +5245,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "HELFT MIR HIER HERAUSFREMDER ! ICH BIN GEFANGEN IM FEUER. ES WIRD MICH VERSCHLINGEN !"
+     "text": "HELFT MIR HIER HERAUSFREMDER !\nICH BIN GEFANGEN IM\nFEUER. ES WIRD MICH\nVERSCHLINGEN !"
     },
     {
      "name": "MOKUGEKISHA",
@@ -5258,7 +5258,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ICH KENNE DEN ORT, ANDEM DER SPIEGEL DER ERDE VERBORGEN IST."
+     "text": "ICH KENNE DEN ORT, ANDEM DER SPIEGEL DER\nERDE VERBORGEN IST."
     }
    ],
    "weltSpalte": 184,
@@ -5282,7 +5282,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "ICH BEGRÜßE EUCH IN DER SCHULE DER SCHWIMMKÜNSTE ! SEID IHR GEWILLT ZU LERNEN ?"
+     "text": "ICH BEGRÜßE EUCH IN\nDER SCHULE DER\nSCHWIMMKÜNSTE !\nSEID IHR GEWILLT ZU\nLERNEN ?"
     },
     {
      "name": "UKABU",
@@ -5295,7 +5295,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 28,
-     "text": "STÖRT MICH JETZT NICHT ! ICH VERSUCHE GERADE EINEN DREIFACHEN ZUMSEL MIT ÜBERSCHLAG"
+     "text": "STÖRT MICH JETZT\nNICHT !\nICH VERSUCHE GERADE\nEINEN DREIFACHEN\nZUMSEL MIT ÜBERSCHLAG"
     },
     {
      "name": "MOGURU",
@@ -5308,7 +5308,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "ICH TAUCHE HINAB IN DEN TIEFEN POOL."
+     "text": "ICH TAUCHE HINAB IN\nDEN TIEFEN POOL."
     },
     {
      "name": "YAKUSO",
@@ -5321,7 +5321,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "SOLLTET IHR EUCH HIERLANGWEILEN, SO EM- PFEHLE ICH EUCH DIESESCHIFFCHEN ! NEHMT SIE MIT INS WASSER"
+     "text": "SOLLTET IHR EUCH HIERLANGWEILEN, SO EM-\nPFEHLE ICH EUCH DIESESCHIFFCHEN ! NEHMT\nSIE MIT INS WASSER"
     },
     {
      "name": "YUEISHA",
@@ -5334,7 +5334,7 @@
      "gestalt": 7,
      "beweglich": true,
      "art": 7,
-     "text": "KONNICHI-WA ! WIE WÄR\"S MIT EINEM KLEINEN BAD ZU ZWEIT?"
+     "text": "KONNICHI-WA !\nWIE WÄR'S MIT EINEM\nKLEINEN BAD ZU ZWEIT?"
     },
     {
      "name": "KYUMEI",
@@ -5347,7 +5347,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "SEID IHR IN NOT ? ICH HABE GERADE DIENST ! ICH BIN DER LEBENSRETTER, DER EUCH RETTET !"
+     "text": "SEID IHR IN NOT ?\nICH HABE GERADE\nDIENST ! ICH BIN DER\nLEBENSRETTER, DER\nEUCH RETTET !"
     },
     {
      "name": "NAIFU",
@@ -5360,7 +5360,7 @@
      "gestalt": 4,
      "beweglich": true,
      "art": 20,
-     "text": "GUTEN TAG ! ICH VERKAUFE TAUCHER-MESSER. HABT IHR SCHON EINES ?"
+     "text": "GUTEN TAG !\nICH VERKAUFE TAUCHER-MESSER. HABT IHR\nSCHON EINES ?"
     },
     {
      "name": "PURU",
@@ -5373,7 +5373,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 28,
-     "text": "ICH KANN MICH IM WASSER SEHEN !"
+     "text": "ICH KANN MICH IM\nWASSER SEHEN !"
     },
     {
      "name": "SENSUIFU",
@@ -5386,7 +5386,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "MEIN BERUF IST TAUCHER !"
+     "text": "MEIN BERUF IST\nTAUCHER !"
     },
     {
      "name": "TENUGUI",
@@ -5399,7 +5399,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "AAAAAH ! EIN NEUER ! ICH HOFFE, IHR HABT EURE BADEHOSE EINGE- PACKT !"
+     "text": "AAAAAH ! EIN NEUER !\nICH HOFFE, IHR HABT\nEURE BADEHOSE EINGE-\nPACKT !"
     },
     {
      "name": "KAISUJIPANTSU",
@@ -5412,7 +5412,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 10,
-     "text": "ICH HOFFE, IHR SEID KEIN ANHÄNGER DER \"FREI-KÖRPER-KULTUR\".SOWAS HABEN WIR HIER NICHT GERNE !"
+     "text": "ICH HOFFE, IHR SEID\nKEIN ANHÄNGER DER\n'FREI-KÖRPER-KULTUR'.SOWAS HABEN WIR HIER\nNICHT GERNE !"
     },
     {
      "name": "ONSEN",
@@ -5425,7 +5425,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 10,
-     "text": "GUTEN TAG ! DARF ICH BITTE EUREN NICHTSCHWIMMER-AUS- WEIS SEHEN ?"
+     "text": "GUTEN TAG !\nDARF ICH BITTE EUREN\nNICHTSCHWIMMER-AUS-\nWEIS SEHEN ?"
     }
    ],
    "weltSpalte": 179,
@@ -5449,7 +5449,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "WOLLT IHR BEI MIR TORSYMBOLE KAUFEN ? SIE ERSCHLIEßEN EUCH DIE WELT !"
+     "text": "WOLLT IHR BEI MIR\nTORSYMBOLE KAUFEN ?\nSIE ERSCHLIEßEN EUCH\nDIE WELT !"
     },
     {
      "name": "DJ",
@@ -5462,7 +5462,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH VERKAUFE EUCH GUTE NAHRUNGSMITTEL !BENÖTIGT IHR WEG- ZEHRUNG ?"
+     "text": "ICH VERKAUFE EUCH\nGUTE NAHRUNGSMITTEL !BENÖTIGT IHR WEG-\nZEHRUNG ?"
     },
     {
      "name": "KOME",
@@ -5475,7 +5475,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WIR FÜHREN REIS AUS SHIN-EN ! SOLLTET IHR INTERESSEHEGEN ?"
+     "text": "WIR FÜHREN REIS AUS\nSHIN-EN !\nSOLLTET IHR INTERESSEHEGEN ?"
     },
     {
      "name": "BUDDHA",
@@ -5488,7 +5488,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "SEID GEGRÜßT, OH RÄTSELFREUDIGER ! SEID IHR BEREIT DAS RÄTSEL ZU LÖSEN ?"
+     "text": "SEID GEGRÜßT, OH\nRÄTSELFREUDIGER !\nSEID IHR BEREIT DAS\nRÄTSEL ZU LÖSEN ?"
     },
     {
      "name": "BUDDHA",
@@ -5501,7 +5501,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "MEIN RÄTSEL SOLLTE LEICHT ZU LÖSEN SEIN.SEID IHR BEREIT ?"
+     "text": "MEIN RÄTSEL SOLLTE\nLEICHT ZU LÖSEN SEIN.SEID IHR BEREIT ?"
     },
     {
      "name": "JOZU-NA",
@@ -5514,7 +5514,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "KÜHNER KRIEGER ! BEI MIR SOLLTET IHR BLEIBEN, UM EUER WAFFENGESCHICK ZU VERBESSERN !"
+     "text": "KÜHNER KRIEGER !\nBEI MIR SOLLTET IHR\nBLEIBEN, UM EUER\nWAFFENGESCHICK ZU\nVERBESSERN !"
     },
     {
      "name": "SHOKUBUTSUEN",
@@ -5527,7 +5527,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "ICH LIEBE DAS LEBEN. ABER NOCH MEHR LIEBE ICH DIE PFLANZENWELT.SCHAUT EUCH NUR MEINEPALMEN AN !"
+     "text": "ICH LIEBE DAS LEBEN.\nABER NOCH MEHR LIEBE\nICH DIE PFLANZENWELT.SCHAUT EUCH NUR MEINEPALMEN AN !"
     },
     {
      "name": "KINKA",
@@ -5540,7 +5540,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "SEID IHR NUR GEKOMMENUM BEI MIR GOLD ZU KAUFEN ?"
+     "text": "SEID IHR NUR GEKOMMENUM BEI MIR GOLD ZU\nKAUFEN ?"
     },
     {
      "name": "BANZAI",
@@ -5553,7 +5553,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "ICH BIN ALLSEITS BE- KANNT FÜR DIE SCHNELLE AUSFÜHRUNG MEINER AUFTRÄGE !"
+     "text": "ICH BIN ALLSEITS BE-\nKANNT FÜR DIE\nSCHNELLE AUSFÜHRUNG\nMEINER AUFTRÄGE !"
     },
     {
      "name": "GANDALF",
@@ -5566,7 +5566,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "MEIN NAME IST BEKANNTIN VIELEN WELTEN ! ICH BIN ZAUBERER VON BERUF !"
+     "text": "MEIN NAME IST BEKANNTIN VIELEN WELTEN !\nICH BIN ZAUBERER VON\nBERUF !"
     },
     {
      "name": "JUNKAI",
@@ -5579,7 +5579,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "ICH BIN WÄCHTER DER STADT UND AUF EINEM RUNDGANG DURCH NIKKO-YOKU."
+     "text": "ICH BIN WÄCHTER DER\nSTADT UND AUF EINEM\nRUNDGANG DURCH NIKKO-YOKU."
     },
     {
      "name": "UZUMAKI",
@@ -5592,7 +5592,7 @@
      "gestalt": 4,
      "beweglich": false,
      "art": 20,
-     "text": "WIE DIESE SPIRALE, SODREHT SICH DIE WELT UM DEN ABGRUND DES UNIVERSUMS."
+     "text": "WIE DIESE SPIRALE, SODREHT SICH DIE WELT\nUM DEN ABGRUND DES\nUNIVERSUMS."
     },
     {
      "name": "MASSAIJ",
@@ -5605,7 +5605,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "ICH BIN GELERNTE MASSEUSE. SOLL ICH EUCH MEINE KÜNSTE ZEIGEN ?"
+     "text": "ICH BIN GELERNTE\nMASSEUSE.\nSOLL ICH EUCH MEINE\nKÜNSTE ZEIGEN ?"
     },
     {
      "name": "OTOKO",
@@ -5618,7 +5618,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "SUCHT AM RANDE DER BERGE."
+     "text": "SUCHT AM RANDE DER\nBERGE."
     },
     {
      "name": "INORI",
@@ -5631,7 +5631,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 28,
-     "text": "ICH BETE ZU HACHIMAN,ER MÖGE DIESE WAFFEN STÄRKEN, AUF DAß ICH SIEGEN KANN, IM NÄCH-STEN KAMPFE."
+     "text": "ICH BETE ZU HACHIMAN,ER MÖGE DIESE WAFFEN\nSTÄRKEN, AUF DAß ICH\nSIEGEN KANN, IM NÄCH-STEN KAMPFE."
     },
     {
      "name": "KIZUKARENAI",
@@ -5644,7 +5644,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "ICH WAR FRÜHER KOPF- GELDJÄGER.INTERSSIERTIHR EUCH FÜHR MEINEN FANG ?"
+     "text": "ICH WAR FRÜHER KOPF-\nGELDJÄGER.INTERSSIERTIHR EUCH FÜHR MEINEN\nFANG ?"
     }
    ],
    "weltSpalte": 193,
@@ -5668,7 +5668,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 26,
-     "text": "KÖNNT IHR SCHWIMMEN, OH FREMDER ?"
+     "text": "KÖNNT IHR SCHWIMMEN,\nOH FREMDER ?"
     },
     {
      "name": "KACHIKI-NA",
@@ -5681,7 +5681,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "SEID UNBEUGSAM, WIE ICH, DANN KANN EUCH NICHTS PASSIEREN. ICH KÄMPFE FÜR GE- RECHTIGKEIT !"
+     "text": "SEID UNBEUGSAM, WIE\nICH, DANN KANN EUCH\nNICHTS PASSIEREN.\nICH KÄMPFE FÜR GE-\nRECHTIGKEIT !"
     },
     {
      "name": "TANREN-SURU",
@@ -5694,7 +5694,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH TRAINIERE WACKEREKRIEGER,WIE IHR EINERSEID ! WOLLT IHR HIER EUER GESCHICK TESTEN ?"
+     "text": "ICH TRAINIERE WACKEREKRIEGER,WIE IHR EINERSEID !\nWOLLT IHR HIER EUER\nGESCHICK TESTEN ?"
     },
     {
      "name": "UCHIKOROSU",
@@ -5707,7 +5707,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "MEIN SORTIMENT AN WAFFEN IST GROß, IN DIESER STADT. INTERESSIERT ES EUCH?"
+     "text": "MEIN SORTIMENT AN\nWAFFEN IST GROß, IN\nDIESER STADT.\nINTERESSIERT ES EUCH?"
     },
     {
      "name": "YOROI",
@@ -5720,7 +5720,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "SEHT DIESE VIELEN RÜSTUNGEN HIER ! SOLLTET IHR WELCHE KAUFEN WOLLEN ?"
+     "text": "SEHT DIESE VIELEN\nRÜSTUNGEN HIER !\nSOLLTET IHR WELCHE\nKAUFEN WOLLEN ?"
     },
     {
      "name": "KIOKU-SUBEKI",
@@ -5733,7 +5733,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "EXISTIERE ICH NUN, ODER NICHT ?  IST DIEWELT RUND,ODER FLACH?DIESE FRAGEN BESCHÄF-TIGEN MICH SEHR !"
+     "text": "EXISTIERE ICH NUN,\nODER NICHT ?  IST DIEWELT RUND,ODER FLACH?DIESE FRAGEN BESCHÄF-TIGEN MICH SEHR !"
     },
     {
      "name": "OMOITSUKI",
@@ -5746,7 +5746,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "IN DIESEM GARTEN HABEICH OFT GENUG GUTE IDEEN. ES IST SO RUHIG HIER."
+     "text": "IN DIESEM GARTEN HABEICH OFT GENUG GUTE\nIDEEN.\nES IST SO RUHIG HIER."
     },
     {
      "name": "SU-ZUKI",
@@ -5759,7 +5759,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "ICH SAH EINEN KLEINENSPIEGEL, NICHT WEIT VON HIER, AUF EINER KLEINEN INSEL."
+     "text": "ICH SAH EINEN KLEINENSPIEGEL, NICHT WEIT\nVON HIER, AUF EINER\nKLEINEN INSEL."
     },
     {
      "name": "KUKUNAI",
@@ -5772,7 +5772,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "ICH BIN EIN EINHEI- MISCHER DES SCHREINS.LANG LEBE ICH SCHON HIER !"
+     "text": "ICH BIN EIN EINHEI-\nMISCHER DES SCHREINS.LANG LEBE ICH SCHON\nHIER !"
     },
     {
      "name": "KAGE",
@@ -5785,7 +5785,7 @@
      "gestalt": 7,
      "beweglich": true,
      "art": 23,
-     "text": "ICH BIN DER SCHATTEN DER WAFFEN DES SCHREINS. NIEMAND SOLL IHNEN ZUNAHE TRETEN !"
+     "text": "ICH BIN DER SCHATTEN\nDER WAFFEN DES\nSCHREINS.\nNIEMAND SOLL IHNEN ZUNAHE TRETEN !"
     },
     {
      "name": "UZI",
@@ -5798,7 +5798,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 10,
-     "text": "IHR SEID EIN GUTER SCHWIMMER ! LAßT MICH EUCH MEINE BEWUNDERUNG AUSSPRECHEN !"
+     "text": "IHR SEID EIN GUTER\nSCHWIMMER !\nLAßT MICH EUCH MEINE\nBEWUNDERUNG\nAUSSPRECHEN !"
     },
     {
      "name": "SVEN",
@@ -5811,7 +5811,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 10,
-     "text": "HALLO ! ICH HOFFE, ES IST ALLES OK ?"
+     "text": "HALLO !\nICH HOFFE, ES IST\nALLES OK ?"
     },
     {
      "name": "SCHNASSN",
@@ -5824,7 +5824,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "ICH SORGE GUT FÜR EUER PFERD ! IST ES NOCH GESUND ?"
+     "text": "ICH SORGE GUT FÜR\nEUER PFERD !\nIST ES NOCH GESUND ?"
     }
    ],
    "weltSpalte": 125,
@@ -5848,7 +5848,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "KONNICHI WA ! ICH BEFÖRDERE LEUTE DURCH DIE GEGEND."
+     "text": "KONNICHI WA !\nICH BEFÖRDERE LEUTE\nDURCH DIE GEGEND."
     },
     {
      "name": "BOTO",
@@ -5861,7 +5861,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ES IST BESSER, MAN BEFÄHRT DIE FLÜSSE DES DSCHUNGELS MIT EINEM BOOT ! HABT IHR EINS ?"
+     "text": "ES IST BESSER, MAN\nBEFÄHRT DIE FLÜSSE\nDES DSCHUNGELS MIT\nEINEM BOOT !\nHABT IHR EINS ?"
     },
     {
      "name": "BIRU-GAISHA",
@@ -5874,7 +5874,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "IHR BEFINDET EUCH HIER IN DER ÄLTESTEN BIERBRAUEREI DER WELT."
+     "text": "IHR BEFINDET EUCH\nHIER IN DER ÄLTESTEN\nBIERBRAUEREI DER\nWELT."
     },
     {
      "name": "MORASANAI",
@@ -5887,7 +5887,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH GEWÄHRE DEN BE- WOHNERN DIESES DORFESSCHUTZ, IN FORM VON RÜSTUNGEN. SOLLEN SIEEUCH AUCH SCHÜTZEN ?"
+     "text": "ICH GEWÄHRE DEN BE-\nWOHNERN DIESES DORFESSCHUTZ, IN FORM VON\nRÜSTUNGEN. SOLLEN SIEEUCH AUCH SCHÜTZEN ?"
     },
     {
      "name": "HAIBUTSU",
@@ -5900,7 +5900,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ES GIBT EINE SCHULE IM SÜDEN, WO IHR LERNEN KÖNNT, AUCH IMDUNKELN ZU SEHEN."
+     "text": "ES GIBT EINE SCHULE\nIM SÜDEN, WO IHR\nLERNEN KÖNNT, AUCH IMDUNKELN ZU SEHEN."
     },
     {
      "name": "FRANK",
@@ -5913,7 +5913,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ICH BLEIBE WOHL NICHTMEHR LANGE IN DIESEM DORF. BALD ZIEHE ICH WEG."
+     "text": "ICH BLEIBE WOHL NICHTMEHR LANGE IN DIESEM\nDORF.\nBALD ZIEHE ICH WEG."
     },
     {
      "name": "YUMI",
@@ -5926,7 +5926,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH VERKAUFE ZWAR NURWENIG, JEDOCH FERTIGEICH GUTE LANG-BOGEN AN. BRAUCHT IHR WELCHE ?"
+     "text": "ICH VERKAUFE ZWAR NURWENIG, JEDOCH FERTIGEICH GUTE LANG-BOGEN\nAN.\nBRAUCHT IHR WELCHE ?"
     },
     {
      "name": "HAKUSHI",
@@ -5939,7 +5939,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ES GIBT EIN FELD IN JANGURU, WELCHES EUCHIN DIE NÄHE VON FUNA-TABI BRINGT."
+     "text": "ES GIBT EIN FELD IN\nJANGURU, WELCHES EUCHIN DIE NÄHE VON FUNA-TABI BRINGT."
     },
     {
      "name": "TAISHIKAN",
@@ -5952,7 +5952,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "IHR BEFINDET EUCH IN DER BOTSCHAFT DER UBAS IM LANDE VON AMATERASU."
+     "text": "IHR BEFINDET EUCH IN\nDER BOTSCHAFT DER\nUBAS IM LANDE VON\nAMATERASU."
     },
     {
      "name": "UTSUKUSHISA",
@@ -5965,7 +5965,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "HABT VERTRAUEN ZU MIRUND STEIGT MIT MIR INDAS KÜHLE BAD. WOLLT IHR MIR DAFÜR GOLD GEBEN ?"
+     "text": "HABT VERTRAUEN ZU MIRUND STEIGT MIT MIR INDAS KÜHLE BAD.\nWOLLT IHR MIR DAFÜR\nGOLD GEBEN ?"
     },
     {
      "name": "HEIEKI",
@@ -5978,7 +5978,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 10,
-     "text": "KONNICHI-WA. ICH BIN AUF STREIFE. GOTT SEI DANK, IST DIESE ZEIT NUN AUCH BALD VORÜBER."
+     "text": "KONNICHI-WA.\nICH BIN AUF STREIFE.\nGOTT SEI DANK, IST\nDIESE ZEIT NUN AUCH\nBALD VORÜBER."
     },
     {
      "name": "TABI",
@@ -5991,7 +5991,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "ICH BIN EIN PILGER AUF DEM WEGE NACH TAYO-HOKA. DORT SOLL DIE SONNEN-GÖTTIN WOHNEN."
+     "text": "ICH BIN EIN PILGER\nAUF DEM WEGE NACH\nTAYO-HOKA.\nDORT SOLL DIE SONNEN-GÖTTIN WOHNEN."
     },
     {
      "name": "SHINKONFUFU",
@@ -6004,7 +6004,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 21,
-     "text": "GEHT NACH KAMI-NO- MURA. DORT ERFAHRT IHR ETWAS ÜBER EINEN ZAUBERSPRUCH."
+     "text": "GEHT NACH KAMI-NO-\nMURA. DORT ERFAHRT\nIHR ETWAS ÜBER EINEN\nZAUBERSPRUCH."
     },
     {
      "name": "YODAKO",
@@ -6017,7 +6017,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "LANGE BIN ICH AUF DENMEEREN GESEGELT. ICH WAR KAPITÄN."
+     "text": "LANGE BIN ICH AUF DENMEEREN GESEGELT.\nICH WAR KAPITÄN."
     },
     {
      "name": "SHITSUBO",
@@ -6043,7 +6043,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 27,
-     "text": "GROß IST DER DSCHUNGEL !"
+     "text": "GROß IST DER\nDSCHUNGEL !"
     }
    ],
    "weltSpalte": 105,
@@ -6067,7 +6067,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "ICH GRÜßE EUCH ! BEI MIR BEKOMMT IHR ALLES MÖGLICHE ! LAUTER KRIMSKRAMS. HABEN ?"
+     "text": "ICH GRÜßE EUCH !\nBEI MIR BEKOMMT IHR\nALLES MÖGLICHE !\nLAUTER KRIMSKRAMS.\nHABEN ?"
     },
     {
      "name": "TOSATSUBA",
@@ -6080,7 +6080,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "WIR ÜBERNEHMEN JEDE SCHLACHT MIT FREUDEN.IHR KÖNNT ABER AUCH DIE WAFFEN DAFÜR HIERKAUFEN. WOLLT IHR ?"
+     "text": "WIR ÜBERNEHMEN JEDE\nSCHLACHT MIT FREUDEN.IHR KÖNNT ABER AUCH\nDIE WAFFEN DAFÜR HIERKAUFEN. WOLLT IHR ?"
     },
     {
      "name": "YAKUSHA",
@@ -6093,7 +6093,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 13,
-     "text": "ICH HOFFE, ICH MACHE EUCH KEINE ANGST ! ICH BIN EIN NINJA !"
+     "text": "ICH HOFFE, ICH MACHE\nEUCH KEINE ANGST !\nICH BIN EIN NINJA !"
     },
     {
      "name": "FUCHIGI-NA",
@@ -6106,7 +6106,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "MEIN HAUS HAT NOCH EINEN WEITEREN AUS- GANG. FINDET IHN !"
+     "text": "MEIN HAUS HAT NOCH\nEINEN WEITEREN AUS-\nGANG.\nFINDET IHN !"
     },
     {
      "name": "WAKIYAKU",
@@ -6119,7 +6119,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "EINST WAR ICH SAMURAIDARSTELLER IN EINEM GROßARTIGEN FILM, DERIRGENDWO IN \"JAPAN\" GEDREHT WURDE."
+     "text": "EINST WAR ICH SAMURAIDARSTELLER IN EINEM\nGROßARTIGEN FILM, DERIRGENDWO IN 'JAPAN'\nGEDREHT WURDE."
     },
     {
      "name": "BAIDOKU",
@@ -6132,7 +6132,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "HALLO FREMDER, HABT IHR LUST AUF MICH ?"
+     "text": "HALLO FREMDER,\nHABT IHR LUST AUF\nMICH ?"
     },
     {
      "name": "SHINU",
@@ -6145,7 +6145,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 21,
-     "text": "IST ES SCHON SO SCHLIMM, DAß IHR ZUM DOKTOR MÜßT ?"
+     "text": "IST ES SCHON SO\nSCHLIMM, DAß IHR ZUM\nDOKTOR MÜßT ?"
     },
     {
      "name": "SHURYOKA",
@@ -6158,7 +6158,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 29,
-     "text": "HEHEHE... WOLLT IHR EINE NACHT BLEIBEN, EDLER HERR ?"
+     "text": "HEHEHE...\nWOLLT IHR EINE NACHT\nBLEIBEN, EDLER HERR ?"
     },
     {
      "name": "ZEIKIN",
@@ -6171,7 +6171,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "GUT, DAß IHR KOMMT. IHR MÜßT SICHER NOCH STEUERN ZAHLEN, ODER ?"
+     "text": "GUT, DAß IHR KOMMT.\nIHR MÜßT SICHER NOCH\nSTEUERN ZAHLEN,\nODER ?"
     },
     {
      "name": "DAIMYO",
@@ -6184,7 +6184,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "WOLLT IHR MEIN SAMU- RAI WERDEN ?"
+     "text": "WOLLT IHR MEIN SAMU-\nRAI WERDEN ?"
     },
     {
      "name": "NOZEISHA",
@@ -6197,7 +6197,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "ALS ORDENTLICHER STADTBEWOHNER ZAHLE ICH MEINE STEUERN IMMER PÜNKTLICH."
+     "text": "ALS ORDENTLICHER\nSTADTBEWOHNER ZAHLE\nICH MEINE STEUERN\nIMMER PÜNKTLICH."
     },
     {
      "name": "BAISHUNFU",
@@ -6210,7 +6210,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "HABT IHR SCHON EINES MEINER MÄDCHEN BEEHRT, DIE HIER FÜR MICH ARBEITEN ?"
+     "text": "HABT IHR SCHON EINES\nMEINER MÄDCHEN\nBEEHRT, DIE HIER FÜR\nMICH ARBEITEN ?"
     },
     {
      "name": "BAISHUNFU-NO",
@@ -6223,7 +6223,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 11,
-     "text": "IHR SEHT GUT AUS ! WIE IST EUER NAME ?"
+     "text": "IHR SEHT GUT AUS !\nWIE IST EUER NAME ?"
     },
     {
      "name": "SAKENOMI",
@@ -6236,7 +6236,7 @@
      "gestalt": 2,
      "beweglich": true,
      "art": 18,
-     "text": "JOHOHO... UN\"NE BUDDEL VOLL RUM ! HÖHÖHÖ...  UUUPS! SSSCHULLIGUNG !"
+     "text": "JOHOHO...\nUN'NE BUDDEL VOLL\nRUM !\nHÖHÖHÖ...  UUUPS!\nSSSCHULLIGUNG !"
     },
     {
      "name": "SHINSHITSU",
@@ -6249,7 +6249,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "WENN IHR DEN SPRUCH, DER ANGST EINFLÖßT SUCHT, DANN GEHT NACHTAIYO-HOKA."
+     "text": "WENN IHR DEN SPRUCH,\nDER ANGST EINFLÖßT\nSUCHT, DANN GEHT NACHTAIYO-HOKA."
     },
     {
      "name": "MASUTADO",
@@ -6286,7 +6286,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "IHR BEFINDET EUCH IM HOF DER SONNENGÖTTIN  AMATERASU-OMI-NO-KAMI"
+     "text": "IHR BEFINDET EUCH IM\nHOF DER SONNENGÖTTIN\n\nAMATERASU-OMI-NO-KAMI"
     },
     {
      "name": "KADO",
@@ -6299,7 +6299,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "ICH BIN EIN WÄCHTER DER SMARAGDSTADT. IST SIE NICHT WUNDER-SCHÖN ?"
+     "text": "ICH BIN EIN WÄCHTER\nDER SMARAGDSTADT.\nIST SIE NICHT WUNDER-SCHÖN ?"
     },
     {
      "name": "NIWASHI",
@@ -6312,7 +6312,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "ICH BIN GÄRTNER IM GARTEN DER SONNE. HIER WACHSEN DIE LICHTROSEN VON NIPPON."
+     "text": "ICH BIN GÄRTNER IM\nGARTEN DER SONNE.\nHIER WACHSEN DIE\nLICHTROSEN VON\nNIPPON."
     },
     {
      "name": "AMATERASU",
@@ -6325,7 +6325,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 8,
-     "text": "SEID GEGRÜßT,TOSHIRO.EURE SUCHE WÄHRT LANGE, JEDOCH WERDET IHR EUER ZIEL BALD ERREICHEN."
+     "text": "SEID GEGRÜßT,TOSHIRO.EURE SUCHE WÄHRT\nLANGE, JEDOCH WERDET\nIHR EUER ZIEL BALD\nERREICHEN."
     },
     {
      "name": "YATSU",
@@ -6338,7 +6338,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 18,
-     "text": "AUF DER INSEL DER SONNE LIEGT EIN ZAU- BERSPRUCH VERSTECKT, HÖRTE ICH."
+     "text": "AUF DER INSEL DER\nSONNE LIEGT EIN ZAU-\nBERSPRUCH VERSTECKT,\nHÖRTE ICH."
     },
     {
      "name": "HOKOSHA",
@@ -6351,7 +6351,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "IHR SEID EIN BESUCHERDER STADT, STIMMTS ? ICH SAH ES GLEICH !"
+     "text": "IHR SEID EIN BESUCHERDER STADT, STIMMTS ?\nICH SAH ES GLEICH !"
     },
     {
      "name": "MIFUNE",
@@ -6377,7 +6377,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 29,
-     "text": "ICH KENNE EINEN ORT, AN DEM MAN EUCH ÜBER FREUND UND FEIND ETWAS SAGEN KANN."
+     "text": "ICH KENNE EINEN ORT,\nAN DEM MAN EUCH ÜBER\nFREUND UND FEIND\nETWAS SAGEN KANN."
     },
     {
      "name": "KANKAKU",
@@ -6390,7 +6390,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "HABT IHR EUCH EIGENT-LICH SCHON EINMAL ÜBER DEN SINN EURER SUCHE GEDANKEN GE- MACHT, TOSHIRO ?"
+     "text": "HABT IHR EUCH EIGENT-LICH SCHON EINMAL\nÜBER DEN SINN EURER\nSUCHE GEDANKEN GE-\nMACHT, TOSHIRO ?"
     },
     {
      "name": "KYOFU",
@@ -6403,7 +6403,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "GEGENSTÄNDE NUTZEN SICH AB, NEH ?"
+     "text": "GEGENSTÄNDE NUTZEN\nSICH AB, NEH ?"
     },
     {
      "name": "BUDDHA",
@@ -6416,7 +6416,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "WOLLT IHR DAS RÄTSEL DER SONNE LÖSEN ?"
+     "text": "WOLLT IHR DAS RÄTSEL\nDER SONNE LÖSEN ?"
     },
     {
      "name": "HANA-SHI-AITE",
@@ -6429,7 +6429,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "MEIN FREUND MIFUNE UND ICH EXPERIMEN- TIERTEN VOR VIELEN JAHREN AN EINEM ZAU- BERSPRUCH !"
+     "text": "MEIN FREUND MIFUNE\nUND ICH EXPERIMEN-\nTIERTEN VOR VIELEN\nJAHREN AN EINEM ZAU-\nBERSPRUCH !"
     },
     {
      "name": "JO MEI",
@@ -6442,7 +6442,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "DER EINGESCHLOSSEN<41> BERG HAT EINE BE- STIMMTE ZEIT."
+     "text": "DER EINGESCHLOSSENN\nBERG HAT EINE BE-\nSTIMMTE ZEIT."
     },
     {
      "name": "TEIBO",
@@ -6455,7 +6455,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "ICH WERDE WOHL BALD DEN KRIEGSDIENST VER-WEIGERN. WOLLT IHR MEINE WAFFE KAUFEN ?"
+     "text": "ICH WERDE WOHL BALD\nDEN KRIEGSDIENST VER-WEIGERN. WOLLT IHR\nMEINE WAFFE KAUFEN ?"
     },
     {
      "name": "MOJI",
@@ -6468,7 +6468,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "WER SEID IHR ? ICH KANN EUCH NICHT SEHEN !"
+     "text": "WER SEID IHR ?\nICH KANN EUCH NICHT\nSEHEN !"
     },
     {
      "name": "KANKI",
@@ -6481,7 +6481,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "GEHT IN DAS SCHLOß VON AMATERASU UND SPRECHT MIT IHR."
+     "text": "GEHT IN DAS SCHLOß\nVON AMATERASU UND\nSPRECHT MIT IHR."
     }
    ],
    "weltSpalte": 44,
@@ -6505,7 +6505,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 29,
-     "text": "MEINE SKLAVEN HELFEN EUCH TRAGEN. BRAUCHT IHR NOCH WELCHE ?"
+     "text": "MEINE SKLAVEN HELFEN\nEUCH TRAGEN.\nBRAUCHT IHR NOCH\nWELCHE ?"
     },
     {
      "name": "SHITSUMAI-PURU",
@@ -6518,7 +6518,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "EINE LANGE REISE HAT EUCH STAUBIG UND SCHMUTZIG GEMACHT. SOLL ICH EUCH REIN- WASCHEN ?"
+     "text": "EINE LANGE REISE HAT\nEUCH STAUBIG UND\nSCHMUTZIG GEMACHT.\nSOLL ICH EUCH REIN-\nWASCHEN ?"
     },
     {
      "name": "KATASA",
@@ -6531,7 +6531,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH VERKAUFE EUCH KATANAS,YARIS,KLEIN- BÖGEN UND SASUMATAS. HABT IHR INTERESSE ?"
+     "text": "ICH VERKAUFE EUCH\nKATANAS,YARIS,KLEIN-\nBÖGEN UND SASUMATAS.\nHABT IHR INTERESSE ?"
     },
     {
      "name": "AIKAGI",
@@ -6544,7 +6544,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "MIT MEINEN SCHLÜSSELNÖFFNET IHR JEDE TÜR. HABT IHR NOCH WELCHE?"
+     "text": "MIT MEINEN SCHLÜSSELNÖFFNET IHR JEDE TÜR.\nHABT IHR NOCH WELCHE?"
     },
     {
      "name": "NOGARERU",
@@ -6557,7 +6557,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "ES WIRD FÜR EUCH SCHWIERIG SEIN, IN DAS SCHLOß ZU GELAN- GEN."
+     "text": "ES WIRD FÜR EUCH\nSCHWIERIG SEIN, IN\nDAS SCHLOß ZU GELAN-\nGEN."
     },
     {
      "name": "KUFUKU",
@@ -6570,7 +6570,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WENN IHR HUNGER LEIDET, SEID IHR BEI MIR GENAU RICHTIG. LEIDET IHR ?"
+     "text": "WENN IHR HUNGER\nLEIDET, SEID IHR BEI\nMIR GENAU RICHTIG.\nLEIDET IHR ?"
     },
     {
      "name": "NOROU",
@@ -6583,7 +6583,7 @@
      "gestalt": 7,
      "beweglich": false,
      "art": 23,
-     "text": "LASTET EIN FLUCH AUF EUCH, MEIN FREUND ?"
+     "text": "LASTET EIN FLUCH AUF\nEUCH, MEIN FREUND ?"
     },
     {
      "name": "DOKU",
@@ -6596,7 +6596,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "ICH BIN DA, UM ALLEN LEUTEN ZU HELFEN, DIEKRANK SIND. GEHÖRT IHR DAZU ?"
+     "text": "ICH BIN DA, UM ALLEN\nLEUTEN ZU HELFEN, DIEKRANK SIND.\nGEHÖRT IHR DAZU ?"
     },
     {
      "name": "KADA-WER",
@@ -6609,7 +6609,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH HOFFE, IHR HABT NICHT BEI KATASA EUREWAFFEN GEKAUFT ?"
+     "text": "ICH HOFFE, IHR HABT\nNICHT BEI KATASA EUREWAFFEN GEKAUFT ?"
     },
     {
      "name": "HIDO",
@@ -6622,7 +6622,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "DER ERSTE TAG IM MONAT DER RATTE IST EIN WICHTIGES DATUM."
+     "text": "DER ERSTE TAG IM\nMONAT DER RATTE IST\nEIN WICHTIGES DATUM."
     },
     {
      "name": "JOSEI",
@@ -6635,7 +6635,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH BIN DIE KONKUBINEDES DAIMYOS. GEHT ZU MEINEM HERRN,UND SEID FREUNDLICH ZU IHM."
+     "text": "ICH BIN DIE KONKUBINEDES DAIMYOS.\nGEHT ZU MEINEM HERRN,UND SEID FREUNDLICH\nZU IHM."
     },
     {
      "name": "NEMURU",
@@ -6648,7 +6648,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "IHR SEID WEIT GEREISTFREMDER. LEGT EUCH IN EINEM VON MEINEN ZIMMERN NIEDER !"
+     "text": "IHR SEID WEIT GEREISTFREMDER.\nLEGT EUCH IN EINEM\nVON MEINEN ZIMMERN\nNIEDER !"
     },
     {
      "name": "HENKA",
@@ -6674,7 +6674,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "DER SPRUCH MUKERU KANN IN DER MITTE DER4 FEUER AM AUSGANG DES TALES GEFUNDEN WERDEN."
+     "text": "DER SPRUCH MUKERU\nKANN IN DER MITTE DER4 FEUER AM AUSGANG\nDES TALES GEFUNDEN\nWERDEN."
     },
     {
      "name": "ATAMA GA ITA",
@@ -6687,7 +6687,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 10,
-     "text": "OOOOH, WAR DAS \"NE DURCHZECHTE NACHT !  WAT HEBB WI LACHT !"
+     "text": "OOOOH, WAR DAS 'NE\nDURCHZECHTE NACHT !\n\nWAT HEBB WI LACHT !"
     },
     {
      "name": "TAIRIKU",
@@ -6700,7 +6700,7 @@
      "gestalt": 5,
      "beweglich": false,
      "art": 5,
-     "text": "ICH BIN SEHR WEIT VONZU HAUSE ENTFERNT, SCHEINT MIR !"
+     "text": "ICH BIN SEHR WEIT VONZU HAUSE ENTFERNT,\nSCHEINT MIR !"
     }
    ],
    "weltSpalte": 76,
@@ -6724,7 +6724,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "NA, ENDLICH HABT IHR ES GESCHAFFT, BIS HIERHER ZU KOMMEN."
+     "text": "NA, ENDLICH HABT IHR\nES GESCHAFFT, BIS\nHIERHER ZU KOMMEN."
     },
     {
      "name": "KAMOTSU",
@@ -6737,7 +6737,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WILLKOMMEN IN MEINEM LADEN. BEI MIR BEKOMMT IHR ALL DEN KLEINKRAM. BRAUCHT IHR IHN ?"
+     "text": "WILLKOMMEN IN MEINEM\nLADEN.\nBEI MIR BEKOMMT IHR\nALL DEN KLEINKRAM.\nBRAUCHT IHR IHN ?"
     },
     {
      "name": "TAKENOKO",
@@ -6750,7 +6750,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "BEI MIR STEHEN DIE LEUTE OFT SCHLANGE FÜR FRISCHEN BAMBUS. SEID IHR HUNGRIG ?"
+     "text": "BEI MIR STEHEN DIE\nLEUTE OFT SCHLANGE\nFÜR FRISCHEN BAMBUS.\nSEID IHR HUNGRIG ?"
     },
     {
      "name": "HEIWA",
@@ -6763,7 +6763,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "MEINE WAFFEN WERDEN EUCH HELFEN, EUREN FRIEDEN ZU FINDEN. WOLLT IHR FRIEDEN ?"
+     "text": "MEINE WAFFEN WERDEN\nEUCH HELFEN, EUREN\nFRIEDEN ZU FINDEN.\nWOLLT IHR FRIEDEN ?"
     },
     {
      "name": "SENSEI",
@@ -6776,7 +6776,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 9,
-     "text": "AUCH IHR KÖNNT DIE FÄHIGKEIT ERLANGEN, WÄRME BESSER ZU ER- KENNEN.WOLLT IHR ES AUCH VERSUCHEN ?"
+     "text": "AUCH IHR KÖNNT DIE\nFÄHIGKEIT ERLANGEN,\nWÄRME BESSER ZU ER-\nKENNEN.WOLLT IHR ES\nAUCH VERSUCHEN ?"
     },
     {
      "name": "KADABRA",
@@ -6789,7 +6789,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 18,
-     "text": "ICH TREIBE DIE BÖSEN GEISTER AUS, DIE EUCHPLAGEN, WENN SIE EUCHPLAGEN. PLAGEN SIE ?"
+     "text": "ICH TREIBE DIE BÖSEN\nGEISTER AUS, DIE EUCHPLAGEN, WENN SIE EUCHPLAGEN.\nPLAGEN SIE ?"
     },
     {
      "name": "BUDDHA",
@@ -6802,7 +6802,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "SEID IHR GEWILLT DAS RÄTSEL ZU LÖSEN, DAS ICH EUCH AUFGEBE ?"
+     "text": "SEID IHR GEWILLT DAS\nRÄTSEL ZU LÖSEN, DAS\nICH EUCH AUFGEBE ?"
     },
     {
      "name": "MUYO-NO",
@@ -6815,7 +6815,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "ES IST ZWAR GEGEN DENGLAUBEN,ABER ICH VER-KAUFE SKLAVEN. SEID IHR IN NÖTEN ?"
+     "text": "ES IST ZWAR GEGEN DENGLAUBEN,ABER ICH VER-KAUFE SKLAVEN.\nSEID IHR IN NÖTEN ?"
     },
     {
      "name": "GEN-YA",
@@ -6828,7 +6828,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "TRETET IHR IN DIESES MAGISCHE FELD, SO ÜBERBRÜCKT IHR EINE GEWALTIGE ENTFERNUNG."
+     "text": "TRETET IHR IN DIESES\nMAGISCHE FELD, SO\nÜBERBRÜCKT IHR EINE\nGEWALTIGE ENTFERNUNG."
     },
     {
      "name": "NETSU",
@@ -6841,7 +6841,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "DIE WÄRME AN SICH ISTEINE GUTE SACHE. MAN KANN SIE MIT DER RICHTIGEN TECHNIK SINNVOLL EINSETZEN."
+     "text": "DIE WÄRME AN SICH ISTEINE GUTE SACHE.\nMAN KANN SIE MIT DER\nRICHTIGEN TECHNIK\nSINNVOLL EINSETZEN."
     },
     {
      "name": "JOGENSHA",
@@ -6854,7 +6854,7 @@
      "gestalt": 4,
      "beweglich": true,
      "art": 4,
-     "text": "ICH HABE EUCH SCHON DURCH DIE WAND GE- SEHEN, OH WANDERER."
+     "text": "ICH HABE EUCH SCHON\nDURCH DIE WAND GE-\nSEHEN, OH WANDERER."
     },
     {
      "name": "KOGASU",
@@ -6867,7 +6867,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "SEID GESEGNET, MEIN SOHN. IHR SEID FREMD HIER, SONST WÜRDE ICH EUCH KENNEN."
+     "text": "SEID GESEGNET, MEIN\nSOHN.\nIHR SEID FREMD HIER,\nSONST WÜRDE ICH EUCH\nKENNEN."
     },
     {
      "name": "KOMASHARU",
@@ -6893,7 +6893,7 @@
      "gestalt": 5,
      "beweglich": true,
      "art": 5,
-     "text": "WEIT BIN ICH GEREIST UND DIE REISE HAT SICH GELOHNT !"
+     "text": "WEIT BIN ICH GEREIST\nUND DIE REISE HAT\nSICH GELOHNT !"
     },
     {
      "name": "KOKOROMIRU",
@@ -6906,7 +6906,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "GEHT IN DAS WALDSTÜCKUND VERSUCHT MICH DORT AUSZUMACHEN."
+     "text": "GEHT IN DAS WALDSTÜCKUND VERSUCHT MICH\nDORT AUSZUMACHEN."
     },
     {
      "name": "MIZUUMI",
@@ -6919,7 +6919,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ICH FRAGE MICH GERADEOB MAN NICHT AUCH FREMDE SCHIFFE VON WEITEM SEHEN KANN."
+     "text": "ICH FRAGE MICH GERADEOB MAN NICHT AUCH\nFREMDE SCHIFFE VON\nWEITEM SEHEN KANN."
     }
    ],
    "weltSpalte": 88,
@@ -6943,7 +6943,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "SEID GEGRÜßT ! IN MEINER TAVERNE KÖNNT IHR WOHLGEHÜTETÜBERNACHTEN. WOLLT IHR ?"
+     "text": "SEID GEGRÜßT !\nIN MEINER TAVERNE\nKÖNNT IHR WOHLGEHÜTETÜBERNACHTEN.\nWOLLT IHR ?"
     },
     {
      "name": "KOGU",
@@ -6956,7 +6956,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WEIT SEID IHR GE- KOMMEN AUF EURER REISE, OH FREMDER."
+     "text": "WEIT SEID IHR GE-\nKOMMEN AUF EURER\nREISE, OH FREMDER."
     },
     {
      "name": "TOBOSHII",
@@ -6969,7 +6969,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "GEBT MIR ETWAS GOLD, HERR, DAMIT ICH MIR ETWAS ZU TRINKEN KAUFEN KANN."
+     "text": "GEBT MIR ETWAS GOLD,\nHERR, DAMIT ICH MIR\nETWAS ZU TRINKEN\nKAUFEN KANN."
     },
     {
      "name": "HANGANKA",
@@ -6982,7 +6982,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "AUF EINER DIESER SCHRIFTROLLEN HABE ICH EINE KARTE VON ATATAKAMI GEZEICHNET."
+     "text": "AUF EINER DIESER\nSCHRIFTROLLEN HABE\nICH EINE KARTE VON\nATATAKAMI GEZEICHNET."
     },
     {
      "name": "ON-YOKA",
@@ -6995,7 +6995,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 11,
-     "text": "IHR SEID NUN SCHON DURCH DAS WASSER GE- SCHWOMMEN. NUN LAßT MICH EUCH MASSIEREN."
+     "text": "IHR SEID NUN SCHON\nDURCH DAS WASSER GE-\nSCHWOMMEN.\nNUN LAßT MICH EUCH\nMASSIEREN."
     },
     {
      "name": "NAGURIEI",
@@ -7008,7 +7008,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 18,
-     "text": "ICH BIN IM DORF ALS SCHLÄGER VERSCHRIEN !JEDOCH BILDE ICH EUCHGERNE IM KAMPFE AUS. SEID IHR BEREIT ?"
+     "text": "ICH BIN IM DORF ALS\nSCHLÄGER VERSCHRIEN !JEDOCH BILDE ICH EUCHGERNE IM KAMPFE AUS.\nSEID IHR BEREIT ?"
     },
     {
      "name": "TSUIHO-SURU",
@@ -7021,7 +7021,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "HABT IHR IRGENDWELCHEPROBLEME MIT MAGISCHEN FLÜCHEN ?"
+     "text": "HABT IHR IRGENDWELCHEPROBLEME MIT\nMAGISCHEN FLÜCHEN ?"
     },
     {
      "name": "TATE",
@@ -7034,7 +7034,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ZWISCHEN MEINEN RÜS- TUNGEN FINDET IHR AUCH EINE MAGISCHE. SEID IHR INTERESSIERT ?"
+     "text": "ZWISCHEN MEINEN RÜS-\nTUNGEN FINDET IHR\nAUCH EINE MAGISCHE.\nSEID IHR\nINTERESSIERT ?"
     },
     {
      "name": "FUJINKA-I",
@@ -7047,7 +7047,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "SEID WILLKOMMEN. ICH HEILE EURE WUNDENFÜR WEITERE HEROISCHETATEN. SEID IHR VERWUNDET ?"
+     "text": "SEID WILLKOMMEN.\nICH HEILE EURE WUNDENFÜR WEITERE HEROISCHETATEN.\nSEID IHR VERWUNDET ?"
     },
     {
      "name": "WO OMON",
@@ -7060,7 +7060,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ICH BIN ANGESTELLTER DENKER AM HOFE HACHI-MANS. ICH BEDENKE DIE PLÄNEMEINES HERRN."
+     "text": "ICH BIN ANGESTELLTER\nDENKER AM HOFE HACHI-MANS.\nICH BEDENKE DIE PLÄNEMEINES HERRN."
     },
     {
      "name": "YUMOA",
@@ -7073,7 +7073,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "SO DUNKEL DIESE ECKE DER WELT AUCH SEIN MAG, EIN SCHLOßGARTENDARF AUCH HIER NICHT FEHLEN."
+     "text": "SO DUNKEL DIESE ECKE\nDER WELT AUCH SEIN\nMAG, EIN SCHLOßGARTENDARF AUCH HIER NICHT\nFEHLEN."
     },
     {
      "name": "DAMASU",
@@ -7086,7 +7086,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "GEHT NACH KOKORO- KAZAN.DORT WERDET IHRETWAS ÜBER EINEN MÄCHTIGEN ZAUBER- SPRUCH ERFAHREN."
+     "text": "GEHT NACH KOKORO-\nKAZAN.DORT WERDET IHRETWAS ÜBER EINEN\nMÄCHTIGEN ZAUBER-\nSPRUCH ERFAHREN."
     },
     {
      "name": "MAMORU",
@@ -7099,7 +7099,7 @@
      "gestalt": 7,
      "beweglich": true,
      "art": 23,
-     "text": "IHR SEID JETZT AM HOFE HACHIMANS, DES MÄCHTIGSTEN GOTTES NIPPONS."
+     "text": "IHR SEID JETZT AM\nHOFE HACHIMANS, DES\nMÄCHTIGSTEN GOTTES\nNIPPONS."
     },
     {
      "name": "SOSAKU",
@@ -7112,7 +7112,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 28,
-     "text": "ICH MACHE NACH- FORSCHUNGEN ÜBER DIE BURG ATATAKAMI."
+     "text": "ICH MACHE NACH-\nFORSCHUNGEN ÜBER DIE\nBURG ATATAKAMI."
     },
     {
      "name": "ARUKU",
@@ -7125,7 +7125,7 @@
      "gestalt": 10,
      "beweglich": true,
      "art": 26,
-     "text": "KONNICHI-WA. ICH KENNE EUCH NICHT.SEID IHR VON HIER ?"
+     "text": "KONNICHI-WA.\nICH KENNE EUCH NICHT.SEID IHR VON HIER ?"
     },
     {
      "name": "URANJI",
@@ -7138,7 +7138,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "ICH BIN WÜTEND !!! LAßT MICH ALLEIN."
+     "text": "ICH BIN WÜTEND !!!\nLAßT MICH ALLEIN."
     }
    ],
    "weltSpalte": 109,
@@ -7162,7 +7162,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "ICH VERKAUFE EUCH ETWAS ZU ESSEN, WENN IHR WOLLT."
+     "text": "ICH VERKAUFE EUCH\nETWAS ZU ESSEN, WENN\nIHR WOLLT."
     },
     {
      "name": "BOROICHI",
@@ -7175,7 +7175,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "WILLKOMMEN IN MEINEM TRÖDELLADEN. MÖCHTET IHR ETWAS KAUFEN ?"
+     "text": "WILLKOMMEN IN MEINEM\nTRÖDELLADEN.\nMÖCHTET IHR ETWAS\nKAUFEN ?"
     },
     {
      "name": "KYUSOKU",
@@ -7188,7 +7188,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "ENTSPANNT EUCH BEI EINEM BAD. WOLLT IHR EUCH AUCH MASSIEREN LASSEN ?"
+     "text": "ENTSPANNT EUCH BEI\nEINEM BAD.\nWOLLT IHR EUCH AUCH\nMASSIEREN LASSEN ?"
     },
     {
      "name": "BUDDHA",
@@ -7201,7 +7201,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "ICH HABE EIN RÄTSEL FÜR EUCH,TOSHIRO. SEID IHR BEREIT, ES ZU LÖSEN ?"
+     "text": "ICH HABE EIN RÄTSEL\nFÜR EUCH,TOSHIRO.\nSEID IHR BEREIT, ES\nZU LÖSEN ?"
     },
     {
      "name": "KAKUREBA",
@@ -7214,7 +7214,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 28,
-     "text": "ICH SAH DEN SPIEGEL DER ERDE, NICHT WEIT VON HIER AUF EINER INSEL."
+     "text": "ICH SAH DEN SPIEGEL\nDER ERDE, NICHT WEIT\nVON HIER AUF EINER\nINSEL."
     },
     {
      "name": "CHIFUSU",
@@ -7227,7 +7227,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "WIE IST EUER WOHLBE- FINDEN ?"
+     "text": "WIE IST EUER WOHLBE-\nFINDEN ?"
     },
     {
      "name": "BURATSUKU",
@@ -7240,7 +7240,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "LANGE HABE ICH GEBRAUCHT,UM DIE VER-BORGENE FELSENSTADT KOKORO-KAZAN ZU FIN- DEN."
+     "text": "LANGE HABE ICH\nGEBRAUCHT,UM DIE VER-BORGENE FELSENSTADT\nKOKORO-KAZAN ZU FIN-\nDEN."
     },
     {
      "name": "ANKOKU",
@@ -7253,7 +7253,7 @@
      "gestalt": 2,
      "beweglich": true,
      "art": 2,
-     "text": "OH, WIE DUNKEL ES HIER IST."
+     "text": "OH, WIE DUNKEL ES\nHIER IST."
     },
     {
      "name": "FUKURO-KOJI",
@@ -7266,7 +7266,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "HIER SCHEINT ES TAT- SÄCHLICH NICHT MEHR WEITER ZU GEHEN."
+     "text": "HIER SCHEINT ES TAT-\nSÄCHLICH NICHT MEHR\nWEITER ZU GEHEN."
     },
     {
      "name": "HAIJSHIRATSU",
@@ -7279,7 +7279,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 11,
-     "text": "NEHMT EIN ERFRISCHEN-DES BAD, OH FREMDER WANDERER."
+     "text": "NEHMT EIN ERFRISCHEN-DES BAD, OH FREMDER\nWANDERER."
     },
     {
      "name": "MIMIYORI-NA",
@@ -7292,7 +7292,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "IHR STEHT HIER AM EINGANG VON KOKORO- KAZAN, DER FELSEN- STADT."
+     "text": "IHR STEHT HIER AM\nEINGANG VON KOKORO-\nKAZAN, DER FELSEN-\nSTADT."
     },
     {
      "name": "NAKUNARU",
@@ -7305,7 +7305,7 @@
      "gestalt": 0,
      "beweglich": true,
      "art": 0,
-     "text": "HILFE ! ICH FINDE DEN AUSGANGNICHT MEHR."
+     "text": "HILFE !\nICH FINDE DEN AUSGANGNICHT MEHR."
     },
     {
      "name": "HIMITSU",
@@ -7318,7 +7318,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "AUF DER NACHBARINSEL FINDET IHR EINEN ZAUBERSPRUCH, MIT DEMIHR DURCH WÄNDE GEHENKÖNNT."
+     "text": "AUF DER NACHBARINSEL\nFINDET IHR EINEN\nZAUBERSPRUCH, MIT DEMIHR DURCH WÄNDE GEHENKÖNNT."
     },
     {
      "name": "SAM-SON",
@@ -7331,7 +7331,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "HABT IHR EINEN GAUL, OH FREMDER ?"
+     "text": "HABT IHR EINEN GAUL,\nOH FREMDER ?"
     }
    ],
    "weltSpalte": 168,
@@ -7368,7 +7368,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 15,
-     "text": "ZEIT IST WIE EIN KLEINES STÜCK GLÜCK. SIE IST UNVERGÄNGLICHUND BEEINFLUßBAR."
+     "text": "ZEIT IST WIE EIN\nKLEINES STÜCK GLÜCK.\nSIE IST UNVERGÄNGLICHUND BEEINFLUßBAR."
     },
     {
      "name": "DARASHINAI",
@@ -7381,7 +7381,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "IN DIESER STADT WER- DET IHR AUCH DIE TRANSPORTMÖGLICHKEIT AUF EINE ANDERE INSELFINDEN."
+     "text": "IN DIESER STADT WER-\nDET IHR AUCH DIE\nTRANSPORTMÖGLICHKEIT\nAUF EINE ANDERE INSELFINDEN."
     },
     {
      "name": "JISSHUSEI",
@@ -7394,7 +7394,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "ICH BIN EIN PRAKTI- KANT DES WAFFEN- SCHMIEDS DAGAKI. ER BILDET MICH AUS."
+     "text": "ICH BIN EIN PRAKTI-\nKANT DES WAFFEN-\nSCHMIEDS DAGAKI.\nER BILDET MICH AUS."
     },
     {
      "name": "NETTAI",
@@ -7407,7 +7407,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ES GIBT EINE WEITERE VULKANINSEL, SIE LIEGT IM WESTEN. SIE IST AUßERGEWÖHN- LICH."
+     "text": "ES GIBT EINE WEITERE\nVULKANINSEL, SIE\nLIEGT IM WESTEN.\nSIE IST AUßERGEWÖHN-\nLICH."
     },
     {
      "name": "DAGAKI",
@@ -7420,7 +7420,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "LANGE BRAUCHTE ICH, UM DIESE WAFFEN ZU SCHMIEDEN. SEID IHR GEKOMMEN, UM SIE ZU KAUFEN ?"
+     "text": "LANGE BRAUCHTE ICH,\nUM DIESE WAFFEN ZU\nSCHMIEDEN. SEID IHR\nGEKOMMEN, UM SIE ZU\nKAUFEN ?"
     },
     {
      "name": "YADOYA",
@@ -7433,7 +7433,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "DER GASTHOF VON KOKORO-HI HEIßT EUCH WILLKOMMEN, FREMDER. BLEIBT IHR EINE NACHTBEI UNS ?"
+     "text": "DER GASTHOF VON\nKOKORO-HI HEIßT EUCH\nWILLKOMMEN, FREMDER.\nBLEIBT IHR EINE NACHTBEI UNS ?"
     },
     {
      "name": "FUKURO",
@@ -7446,7 +7446,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "EINE HEIDENARBEIT, DIESE SÄCKE VOLL GOLDAN DIE WÄNDE ZU STELLEN."
+     "text": "EINE HEIDENARBEIT,\nDIESE SÄCKE VOLL GOLDAN DIE WÄNDE ZU\nSTELLEN."
     },
     {
      "name": "SOMEI",
@@ -7459,7 +7459,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "IHR SEID DEN RICHTI- GEN WEG GEGANGEN. HIER IST DIE SCHULE DES ABSOLUTEN KAMPFES."
+     "text": "IHR SEID DEN RICHTI-\nGEN WEG GEGANGEN.\nHIER IST DIE SCHULE\nDES ABSOLUTEN\nKAMPFES."
     },
     {
      "name": "NYUGAKU",
@@ -7472,7 +7472,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "SEID IHR BEREIT FÜR EINEN KAMPF ? ICH TRAINIERE EUCH GUT !"
+     "text": "SEID IHR BEREIT FÜR\nEINEN KAMPF ?\nICH TRAINIERE EUCH\nGUT !"
     },
     {
      "name": "SEITO",
@@ -7485,7 +7485,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "ICH BIN AN ALLEN WAFFEN DER WELT AUS- GEBILDET WORDEN."
+     "text": "ICH BIN AN ALLEN\nWAFFEN DER WELT AUS-\nGEBILDET WORDEN."
     },
     {
      "name": "SHINJU-NA",
@@ -7498,7 +7498,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "HABT IHR NOCH GENUG VON DEN STANGEN, DIE MAN AUCH \"WEIHRAUCH\" NENNT ?"
+     "text": "HABT IHR NOCH GENUG\nVON DEN STANGEN, DIE\nMAN AUCH 'WEIHRAUCH'\nNENNT ?"
     },
     {
      "name": "UNCHIN",
@@ -7511,7 +7511,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "BETRETET DIESES FELD,UND IHR WERDET AUF EINE FERNE INSEL TRANSPORTIERT."
+     "text": "BETRETET DIESES FELD,UND IHR WERDET AUF\nEINE FERNE INSEL\nTRANSPORTIERT."
     },
     {
      "name": "OWARI",
@@ -7524,7 +7524,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ICH HABE GERADE MEINELEHRE BEIM MEISTER NYUGAKU BEENDET."
+     "text": "ICH HABE GERADE MEINELEHRE BEIM MEISTER\nNYUGAKU BEENDET."
     },
     {
      "name": "YABU",
@@ -7537,7 +7537,7 @@
      "gestalt": 13,
      "beweglich": true,
      "art": 13,
-     "text": "KOMMT NICHT ZU NAHE. MAN KÖNNTE EUCH SEHENWIE IHR MIT MIR SPRECHT !"
+     "text": "KOMMT NICHT ZU NAHE.\nMAN KÖNNTE EUCH SEHENWIE IHR MIT MIR\nSPRECHT !"
     },
     {
      "name": "KYOTAN",
@@ -7550,7 +7550,7 @@
      "gestalt": 9,
      "beweglich": true,
      "art": 25,
-     "text": "ICH BIN ERSTAUNT, DAßIHR ES FERTIG GE- BRACHT HABT ÜBER DAS FEUER ZU LAUFEN."
+     "text": "ICH BIN ERSTAUNT, DAßIHR ES FERTIG GE-\nBRACHT HABT ÜBER DAS\nFEUER ZU LAUFEN."
     }
    ],
    "weltSpalte": 248,
@@ -7574,7 +7574,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "HIER LEBE ICH NUN, FERNAB VON MEINEN JÜNGERN."
+     "text": "HIER LEBE ICH NUN,\nFERNAB VON MEINEN\nJÜNGERN."
     },
     {
      "name": "KEMURI",
@@ -7587,7 +7587,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 14,
-     "text": "ICH VERKAUFE WEIH- RAUCH FÜR DIE GLÄUBI-GEN. BRAUCHT IHR WELCHEN ?"
+     "text": "ICH VERKAUFE WEIH-\nRAUCH FÜR DIE GLÄUBI-GEN.\nBRAUCHT IHR WELCHEN ?"
     },
     {
      "name": "MUTEKI-NO",
@@ -7600,7 +7600,7 @@
      "gestalt": 12,
      "beweglich": true,
      "art": 12,
-     "text": "ICH HABE ES WEIT GE- BRACHT IN MEINEM LEBEN. DIE BESTE RÜSTUNG KÖNNT IHR BEIMIR KAUFEN !"
+     "text": "ICH HABE ES WEIT GE-\nBRACHT IN MEINEM\nLEBEN. DIE BESTE\nRÜSTUNG KÖNNT IHR BEIMIR KAUFEN !"
     },
     {
      "name": "BUDDHA",
@@ -7626,7 +7626,7 @@
      "gestalt": 11,
      "beweglich": true,
      "art": 27,
-     "text": "IHR SEID DEM PARADIESSCHON SEHR NAHE ! SUCHT ES, UND IHR WERDET ES FINDEN."
+     "text": "IHR SEID DEM PARADIESSCHON SEHR NAHE !\nSUCHT ES, UND IHR\nWERDET ES FINDEN."
     },
     {
      "name": "YATUKA-NA",
@@ -7639,7 +7639,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 13,
-     "text": "GEHT IN DIE STADT UNDSUCHT DIE STATUE NEBEN DER KARTE. SIE WIRD EUCH REICH MACHEN."
+     "text": "GEHT IN DIE STADT UNDSUCHT DIE STATUE\nNEBEN DER KARTE.\nSIE WIRD EUCH REICH\nMACHEN."
     },
     {
      "name": "KAIZO",
@@ -7652,7 +7652,7 @@
      "gestalt": 15,
      "beweglich": true,
      "art": 31,
-     "text": "ICH FORDERE IM NAMEN ALLER BAUERNVERBÄNDE DES LANDES, NEUE REFORMEN FÜR DIE LANDWIRTSCHAFT !!!"
+     "text": "ICH FORDERE IM NAMEN\nALLER BAUERNVERBÄNDE\nDES LANDES, NEUE\nREFORMEN FÜR DIE\nLANDWIRTSCHAFT !!!"
     },
     {
      "name": "ARIKATA",
@@ -7665,7 +7665,7 @@
      "gestalt": 14,
      "beweglich": true,
      "art": 30,
-     "text": "MEIN BRUDER SHIRU KENNT DIE POSITION DER WAHRHEIT. IHR FINDET IHN IN DERSTADT."
+     "text": "MEIN BRUDER SHIRU\nKENNT DIE POSITION\nDER WAHRHEIT.\nIHR FINDET IHN IN DERSTADT."
     },
     {
      "name": "YUME",
@@ -7678,7 +7678,7 @@
      "gestalt": 7,
      "beweglich": true,
      "art": 7,
-     "text": "ICH HABE LETZTE NACHTVON ALTEN VULKANEN UND LAVAMEEREN GE- TRÄUMT."
+     "text": "ICH HABE LETZTE NACHTVON ALTEN VULKANEN\nUND LAVAMEEREN GE-\nTRÄUMT."
     },
     {
      "name": "SHIRU",
@@ -7691,7 +7691,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 30,
-     "text": "BESITZT IHR DIE KUGELDER MAGIE, SO STELLT DIE FOLGENDE KOMBINA-TION EIN"
+     "text": "BESITZT IHR DIE KUGELDER MAGIE, SO STELLT\nDIE FOLGENDE KOMBINA-TION EIN:"
     },
     {
      "name": "JO-SO",
@@ -7704,7 +7704,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "ICH BIN VETERINÄR. IST EUER PFERD VER- LETZT ?"
+     "text": "ICH BIN VETERINÄR.\nIST EUER PFERD VER-\nLETZT ?"
     },
     {
      "name": "HANNES",
@@ -7741,7 +7741,7 @@
      "gestalt": 8,
      "beweglich": false,
      "art": 24,
-     "text": "WOHL NUN, TOSHIRO ! LÖSET DAS LETZTE RÄTSEL, AUF DAS ICH EURE GEWANDHEIT AUF DAS MAXIMUM STEIGERE."
+     "text": "WOHL NUN, TOSHIRO !\nLÖSET DAS LETZTE\nRÄTSEL, AUF DAS ICH\nEURE GEWANDHEIT AUF\nDAS MAXIMUM STEIGERE."
     },
     {
      "name": "FURUMONO",
@@ -7754,7 +7754,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 15,
-     "text": "DIES IST DIE LETZTE STADT EURER SUCHE, TOSHIRO. ERINNERT EUCH AN DAS SCHATTEN-WASSER IN SHIN-EN !"
+     "text": "DIES IST DIE LETZTE\nSTADT EURER SUCHE,\nTOSHIRO. ERINNERT\nEUCH AN DAS SCHATTEN-WASSER IN SHIN-EN !"
     },
     {
      "name": "JUYO-NA",
@@ -7767,7 +7767,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 28,
-     "text": "BEI MIR KÖNNT IHR DAS LETZTE NO-DACHI KAUFEN. BRAUCHT IHR ES ?"
+     "text": "BEI MIR KÖNNT IHR\nDAS LETZTE NO-DACHI\nKAUFEN.\nBRAUCHT IHR ES ?"
     },
     {
      "name": "KYUTOKUSHA",
@@ -7780,7 +7780,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "SEID VORSICHTIG, UND GEBT DER STATUE, WAS SIE VERLANGT !"
+     "text": "SEID VORSICHTIG, UND\nGEBT DER STATUE,\nWAS SIE VERLANGT !"
     },
     {
      "name": "KAGE NO OI",
@@ -7793,7 +7793,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "HÜTET EUCH VOR DEN SCHATTEN. SIE SIND TÜCKISCH UNDKÖNNEN EUCH LEICHT IN DEN TOD TREIBEN !"
+     "text": "HÜTET EUCH VOR DEN\nSCHATTEN.\nSIE SIND TÜCKISCH UNDKÖNNEN EUCH LEICHT\nIN DEN TOD TREIBEN !"
     },
     {
      "name": "SHOGAI",
@@ -7806,7 +7806,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "SUCHT AUCH NACH DER KARTE, DIE NICHT WEIT VON HIER LIEGT !"
+     "text": "SUCHT AUCH NACH DER\nKARTE, DIE NICHT\nWEIT VON HIER LIEGT !"
     },
     {
      "name": "NU-IS-SHLUS",
@@ -7819,7 +7819,7 @@
      "gestalt": 14,
      "beweglich": false,
      "art": 14,
-     "text": "ICH BEGLÜCKWÜNSCHE EUCH ! WEIT HABT IHR ES GEBRACHT ! ABER SEID IHR AUCH WIRK- LICH GERÜSTET ?"
+     "text": "ICH BEGLÜCKWÜNSCHE\nEUCH ! WEIT HABT IHR\nES GEBRACHT ! ABER\nSEID IHR AUCH WIRK-\nLICH GERÜSTET ?"
     }
    ],
    "weltSpalte": 314,
@@ -7843,7 +7843,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 27,
-     "text": "ICH SINGE EIN LOBLIEDAUF DEN, DER DIE ROLLENSPIELE ERFAND."
+     "text": "ICH SINGE EIN LOBLIEDAUF DEN, DER DIE\nROLLENSPIELE ERFAND."
     },
     {
      "name": "FAWN",
@@ -7856,7 +7856,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "ICH WAR EINE STADT, AUF EINER INSEL, DIE NIEMAND SO RECHT ZU BEACHTEN SCHIEN."
+     "text": "ICH WAR EINE STADT,\nAUF EINER INSEL, DIE\nNIEMAND SO RECHT ZU\nBEACHTEN SCHIEN."
     },
     {
      "name": "DARDIN",
@@ -7869,7 +7869,7 @@
      "gestalt": 13,
      "beweglich": false,
      "art": 13,
-     "text": "EIN GEWALTIGES HÖHLENLABYRINTH RE- PRÄSENTIERE ICH. DUNKEL WAR ES HIER."
+     "text": "EIN GEWALTIGES\nHÖHLENLABYRINTH RE-\nPRÄSENTIERE ICH.\nDUNKEL WAR ES HIER."
     },
     {
      "name": "PERINIAN",
@@ -7882,7 +7882,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 18,
-     "text": "IN MEINEN TIEFEN FANDMAN GLÜHEND HEIßE STÄBE, DIE EIN BRAND-MAL HINTERLIEßEN."
+     "text": "IN MEINEN TIEFEN FANDMAN GLÜHEND HEIßE\nSTÄBE, DIE EIN BRAND-MAL HINTERLIEßEN."
     },
     {
      "name": "YEW",
@@ -7895,7 +7895,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "HIER STAND EINST EINESTOLZE STADT, IN DER DER TEMPEL DES LICHTSERBAUT WURDE."
+     "text": "HIER STAND EINST EINESTOLZE STADT, IN DER\nDER TEMPEL DES LICHTSERBAUT WURDE."
     },
     {
      "name": "BRITI-LO",
@@ -7908,7 +7908,7 @@
      "gestalt": 12,
      "beweglich": false,
      "art": 12,
-     "text": "DIES WAR MEINE RESI- DENZ. ICH WAR DER GUTE HERRSCHER DES LANDES UND BELOHNTE MEINE ABENTEURER."
+     "text": "DIES WAR MEINE RESI-\nDENZ. ICH WAR DER\nGUTE HERRSCHER DES\nLANDES UND BELOHNTE\nMEINE ABENTEURER."
     },
     {
      "name": "AMBROSIA",
@@ -7921,7 +7921,7 @@
      "gestalt": 11,
      "beweglich": false,
      "art": 11,
-     "text": "HIER FING ALLES AN. JEDER WAR WOHL EINMALIN DIESER STADT."
+     "text": "HIER FING ALLES AN.\nJEDER WAR WOHL EINMALIN DIESER STADT."
     },
     {
      "name": "GULCH",
@@ -7934,7 +7934,7 @@
      "gestalt": 4,
      "beweglich": false,
      "art": 20,
-     "text": "VIEL REICHTUM KONNTE MAN IN MEINEM INNERN FINDEN."
+     "text": "VIEL REICHTUM KONNTE\nMAN IN MEINEM INNERN\nFINDEN."
     },
     {
      "name": "HELL-FIRE",
@@ -7947,7 +7947,7 @@
      "gestalt": 7,
      "beweglich": false,
      "art": 7,
-     "text": "DAS FEUER DER HÖLLE NANNTE MAN MICH."
+     "text": "DAS FEUER DER HÖLLE\nNANNTE MAN MICH."
     },
     {
      "name": "DAWN",
@@ -7960,7 +7960,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 9,
-     "text": "ICH ERSCHIEN NUR DES NACHTS, WENN DER MONDGÜNSTIG STAND."
+     "text": "ICH ERSCHIEN NUR DES\nNACHTS, WENN DER MONDGÜNSTIG STAND."
     },
     {
      "name": "MONTOR-EA",
@@ -7986,7 +7986,7 @@
      "gestalt": 10,
      "beweglich": false,
      "art": 26,
-     "text": "HIER GAB ES NICHTS INTERESSANTES ZU SEHEN."
+     "text": "HIER GAB ES NICHTS\nINTERESSANTES ZU\nSEHEN."
     },
     {
      "name": "DOOM",
@@ -7999,7 +7999,7 @@
      "gestalt": 2,
      "beweglich": false,
      "art": 2,
-     "text": "IN MEINEN TIEFEN LAUERTE DAS VERDERBENIN FORM VON DRACHEN UND ÄHNLICHEM GETIER."
+     "text": "IN MEINEN TIEFEN\nLAUERTE DAS VERDERBENIN FORM VON DRACHEN\nUND ÄHNLICHEM GETIER."
     },
     {
      "name": "EXODUS",
@@ -8012,7 +8012,7 @@
      "gestalt": 7,
      "beweglich": false,
      "art": 23,
-     "text": "ICH WAR DAS ZIEL DES GANZEN SPIELS."
+     "text": "ICH WAR DAS ZIEL DES\nGANZEN SPIELS."
     },
     {
      "name": "GREY",
@@ -8025,7 +8025,7 @@
      "gestalt": 15,
      "beweglich": false,
      "art": 31,
-     "text": "HIER KONNTE MAN SCHLÜSSEL, GEMMEN UNDANDERE DINGE VON DER DIEBESGILDE KAUFEN."
+     "text": "HIER KONNTE MAN\nSCHLÜSSEL, GEMMEN UNDANDERE DINGE VON DER\nDIEBESGILDE KAUFEN."
     },
     {
      "name": "MORINIA",
@@ -8038,7 +8038,7 @@
      "gestalt": 9,
      "beweglich": false,
      "art": 25,
-     "text": "DIE MINEN VON MORINIADIE SCHÄTZE LAGEN TIEF VERBORGEN. NUR DER MUT\"GE FAND SIE."
+     "text": "DIE MINEN VON MORINIADIE SCHÄTZE LAGEN\nTIEF VERBORGEN.\nNUR DER MUT'GE FAND\nSIE."
     }
    ],
    "weltSpalte": 22,

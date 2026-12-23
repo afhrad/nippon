@@ -390,6 +390,52 @@ Spiels ist. „Mokuteki" heißt auf Japanisch *Ziel, Zweck*. Zusammen mit der
 Schlußmap auf der Kartendiskette und der Inschrift (Artefakt 9) ergibt das den
 Umriss des Spielendes → Frage A10. ✅
 
+### Mokuteki — was in der Zielstadt gesagt wird ✅
+
+Seit die Stadttexte richtig entschlüsselt sind (Sitzung 19), lässt sich Stadt
+38 lesen. Sie heißt **MOKUTEKI**, Region **ABGRUND** (der Zettel nennt sie
+englisch „Void"), und ihre sieben Bewohner sagen fast nur Dinge, die das
+Spielende betreffen:
+
+> **BUDDHA** *(untertänig)* — WOHL NUN, TOSHIRO ! LÖSET DAS LETZTE RÄTSEL,
+> AUF DAS ICH EURE GEWANDHEIT AUF DAS MAXIMUM STEIGERE.
+>
+> **FURUMONO** — DIES IST DIE LETZTE STADT EURER SUCHE, TOSHIRO. ERINNERT
+> EUCH AN DAS SCHATTENWASSER IN SHIN-EN !
+>
+> **KYUTOKUSHA** — SEID VORSICHTIG, UND GEBT DER STATUE, WAS SIE VERLANGT !
+>
+> **KAGE NO OI** — HÜTET EUCH VOR DEN SCHATTEN. SIE SIND TÜCKISCH UND KÖNNEN
+> EUCH LEICHT IN DEN TOD TREIBEN !
+>
+> **SHOGAI** — SUCHT AUCH NACH DER KARTE, DIE NICHT WEIT VON HIER LIEGT !
+>
+> **NU-IS-SHLUS** — ICH BEGLÜCKWÜNSCHE EUCH ! WEIT HABT IHR ES GEBRACHT !
+> ABER SEID IHR AUCH WIRKLICH GERÜSTET ?
+
+Daraus für **Frage A10** (wie das Spiel endet):
+
+- Die Spielfigur heißt **TOSHIRO**. Der Name steht fünfmal in den Dialogen
+  und ist damit gesetzt, nicht frei wählbar. ✅
+- Mokuteki trägt **Rätsel 15**, das letzte. Buddha stellt es und setzt bei
+  Lösung die **Gewandtheit auf das Maximum**.
+- „GEBT DER STATUE, WAS SIE VERLANGT" — die elf Statuen aus der
+  Gesamtstatistik haben eine Rolle im Finale.
+- „SUCHT AUCH NACH DER KARTE, DIE NICHT WEIT VON HIER LIEGT" — das ist die
+  **Schlußmap** auf Spur 34/10 der Kartendiskette
+  ([Datenformate.md](Datenformate.md)) und die Kachel `MAP` (25).
+- Der Hinweis auf das **Schattenwasser in Shin-En** verweist auf eine andere
+  Stadt; das Rätsel endet also nicht in Mokuteki allein.
+- Die Schatten sind dieselben, die nachts als Gegner Nr. 10 auftreten
+  ([Kampfsystem.md](Kampfsystem.md)).
+
+🟡 Die Zeremonie selbst ist damit noch nicht belegt — aber alle Bausteine
+liegen jetzt beisammen: Zielstadt, letztes Rätsel, Statue, Schlußkarte,
+Inschrift (Artefakt 9).
+
+Nebenbei: Ulti-Tori heißt im Spiel **AMBRO-INSELN**, nicht „Isles of Luck" —
+auch hier ist der Zettel englisch und das Spiel deutsch.
+
 ### Die Gesamtstatistik der Autoren ✅
 
 `Technische Doku/Gesamtstatistik.TIF`:

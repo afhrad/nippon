@@ -612,6 +612,77 @@ wird, mit fünf Zeilen (`UPOS`, `DPOS`, `ZANZ`).
 
 ---
 
+## Wie Texte auf den Disketten verschlüsselt sind ✅
+
+Alle Texte auf den Disketten — Stadtdialoge, Spruchtexte, Gegnernamen — sind
+mit **XOR 79** abgelegt. Die Regel steht in `PRSTRING` (`PROCS.asm`):
+
+```asm
+PRSTRINGA       LDA $FFFF,X
+                EOR #38
+                EOR #105        ; zusammen: EOR #79
+                JSR NPRINT
+```
+
+Dazu drei Konventionen:
+
+- **Bit 7 des gespeicherten Bytes beendet eine Zeichenkette.** `GETSTRING`
+  zählt daran die Einträge ab, wenn es den n-ten Text sucht.
+- `NPRINT` behandelt Werte **unter 4 als Steuerzeichen**:
+  0 = Bildschirm löschen, **1 = Zeilenumbruch**, 2 = nach unten, 3 = nach oben.
+- Alle übrigen Werte maskiert `NPRINT` mit `AND #63` zum Zeichensatzindex.
+  Bei Spalte 21 bricht es selbsttätig um (`CPX #21`) — die **Textbreite ist
+  also 21 Zeichen**.
+
+Wichtig für die Darstellung: Der **Selbstumbruch ist Teil der Gestaltung**.
+Viele gespeicherte Zeilen sind länger als 21 Zeichen und verlassen sich
+darauf, dass `NPRINT` umbricht; die Steuerzeichen kommen zusätzlich dazu. Wer
+die Texte nachbaut, muss beides tun — sonst stimmt das Schriftbild nicht.
+Die Spruchtexte dagegen sind durchweg als feste 21-Zeichen-Zeilen gesetzt,
+mit Leerzeichen zentriert und ganz ohne Steuerzeichen.
+
+### Der Zeichensatz
+
+| Index | Zeichen |
+|---|---|
+| 0 | Ä |
+| 1–26 | A–Z |
+| 27 | Ö |
+| 29 | Ü |
+| **30** | **ß** |
+| 31 | – |
+| 32 | Leerzeichen |
+| 33–63 | wie ASCII; 59 = § |
+
+⚠️ **Eine Abweichung vom Autorenzettel.** `Technische Doku/Zeichensatz.TIF`
+führt ß auf **28** und `^` auf **30**. Die Spieldaten sagen das Gegenteil:
+Index 30 kommt in den Stadttexten **243-mal** vor, Index 28 **kein einziges
+Mal**. Deutscher Text von 1988 ohne ein einziges ß gibt es nicht — es gilt der
+Befund, nicht der Zettel ([E-002](Entscheidungen.md)).
+
+### Was das berichtigt
+
+Bis Sitzung 19 hatte `stadttexte.py` eine **von Hand erschlossene**
+Zeichentabelle. 46 ihrer 50 Einträge waren richtig; vier nicht:
+
+| Code | Tabelle (geraten) | richtig |
+|---|---|---|
+| `$4E` | Leerzeichen | **Zeilenumbruch** (Steuerzeichen 1) |
+| `$75` | Zeilenumbruch | **`:`** |
+| `$68` | `"` | **`'`** |
+| `$11` | ß | ß ✅ (die Regel bestätigt es) |
+
+Die ersten beiden waren vertauscht. Dadurch standen in
+`Dokumentation/Texte/stadtdialoge.txt` **alle Zeilenumbrüche an der falschen
+Stelle** — die Texte lasen sich als Fließtext statt in der Gestalt, die der
+Spieler sieht. Die Datei ist neu erzeugt und gibt jetzt das 21-Zeichen-Raster
+des Originals wieder.
+
+Entschlüsselt wird zentral in `Werkzeuge/texte.py` (`entschluessle`,
+`zerlege_ketten`).
+
+---
+
 ## Der 512-Byte-Kopf einer Stadt ✅
 
 **Damit ist Frage B4 beantwortet.**

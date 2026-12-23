@@ -23,6 +23,49 @@ def umlaute(s):
     return "".join(SONDER.get(c, c) for c in s)
 
 
+# --- Texte von den Disketten ------------------------------------------
+#
+# Auf den Disketten liegen Texte verschlüsselt. `PRSTRING` in PROCS.asm gibt
+# jedes Byte mit `EOR #38 / EOR #105` aus — zusammen **XOR 79**. Bit 7 des
+# gespeicherten Bytes schließt eine Zeichenkette ab (`GETSTRING` zählt daran
+# die Einträge ab). `NPRINT` behandelt Werte unter 4 als Steuerzeichen und
+# maskiert alle übrigen mit `AND #63` zum Zeichensatzindex.
+#
+# Der Zeichensatz (Technische Doku/Zeichensatz.TIF, Abweichung siehe unten):
+#   0 = Ä, 1–26 = A–Z, 27 = Ö, 29 = Ü, 30 = ß, 31 = –, 32 = Leerzeichen,
+#   33–63 wie ASCII, dabei 59 = §.
+#
+# Der Zettel führt ß auf 28 und `^` auf 30. Die Spieldaten sagen das
+# Gegenteil: 30 kommt 243-mal vor, 28 kein einziges Mal. Es gilt der Befund.
+ZEICHENSATZ = {0: "Ä", 27: "Ö", 29: "Ü", 30: "ß", 31: "–", 59: "§"}
+
+
+def entschluessle(bytes_, bis_ende=False):
+    """Entschlüsselt Diskettentext. Mit `bis_ende` endet er beim Bit-7-Zeichen."""
+    aus = []
+    for b in bytes_:
+        a = (b & 127) ^ 79
+        if a < 4:
+            aus.append(STEUER[a])
+        else:
+            i = a & 63
+            aus.append(ZEICHENSATZ.get(
+                i, chr(64 + i) if 1 <= i <= 26 else chr(i)))
+        if bis_ende and b & 128:
+            break
+    return "".join(aus)
+
+
+def zerlege_ketten(bytes_):
+    """Zerlegt einen Block in die einzelnen, mit Bit 7 beendeten Ketten."""
+    ketten, anfang = [], 0
+    for i, b in enumerate(bytes_):
+        if b & 128:
+            ketten.append(entschluessle(bytes_[anfang:i + 1]))
+            anfang = i + 1
+    return ketten
+
+
 def zerlege_dat(rest):
     """Zerlegt den Operanden einer DAT-Zeile in Texte und Zahlen."""
     teile = []

@@ -61,6 +61,14 @@ Spur 35, Sektor 6) → [Datenformate.md](Datenformate.md).
 Entwicklermenü → [Originalanalyse.md](Originalanalyse.md) Abschnitt 5a, und der
 Kraftverbrauch durch Gelände → [Zustaende.md](Zustaende.md) Abschnitt 5a.
 
+Ebenfalls in Sitzung 19: Die **Textverschlüsselung** aller Disketten ist
+geklärt — XOR 79 nach `PRSTRING`, Bit 7 beendet eine Kette, Werte unter 4 sind
+Steuerzeichen, die Textbreite ist 21. Damit sind die **zehn Spruchtexte** neu
+erschlossen und die Stadtdialoge mit den richtigen Zeilenumbrüchen neu erzeugt.
+Teilantworten zu **A10** (Mokuteki, das letzte Rätsel, die Statue, die
+Schlußkarte) → [Originalanalyse.md](Originalanalyse.md),
+[Magiesystem.md](Magiesystem.md), [Datenformate.md](Datenformate.md).
+
 Ebenfalls in Sitzung 19: Die **Gegnernamen** sind jetzt quelltextbelegt. Sie
 stehen ab `ENAMERAM` (`$7D00`) im selben Diskettenblock wie die Werte, mit
 XOR 79 verschlüsselt. Acht unserer aus Dateinamen geratenen Namen waren falsch

@@ -77,10 +77,10 @@ Zwei Punkte sind damit geklärt:
 
 - **Frage A24 (Kyofu):** „Alle Personen flüchten" — `FEARFLG` lässt die Gegner
   fliehen, nicht kämpfen. ✅
-- **Kajiboru heißt „Fireball"** und ist nach dieser Liste ein *Schuß*, nicht ein
-  Artefakt-Lader. Der Quelltext zeigt das Laden. 🟡 Entweder hat sich die
-  Bedeutung während der Entwicklung verschoben, oder der Spruch tut beides. Im
-  Zweifel gilt der Quelltext ([E-002](Entscheidungen.md)).
+- **Kajiboru** steht auf dem Zettel als „Fireball". Das ist überholt: Der
+  Spruchtext im Spiel (siehe unten) beschreibt ausdrücklich das Übertragen
+  von Zauberkraft auf Artefakte, genau wie der Quelltext. Der Zettelname ist
+  ein früher Entwurf. ✅
 
 🟡 Zwei Abweichungen zur Spalte „Kosten" oben: Die Autoren nennen Yukuri
 „verlangsamt Gegner", der Quelltext stellt die Zeit vor. Auch hier gilt der
@@ -178,6 +178,46 @@ Alterung und eine Jahreszählung führt, war bekannt; dass einzelne Orte an ein
 **bestimmtes Datum** gebunden sind, ist neu. Das könnte **Frage A28** erklären
 — warum man beim Heiler für „altern lassen" bezahlt: um ein Datum zu
 erreichen. Noch nicht belegt.
+
+---
+
+## 3a. Die Spruchtexte des Spiels ✅
+
+Jeder Spruch hat einen eigenen **Schriftrollentext**, den man beim Finden
+liest. Er liegt auf der Kartendiskette ab **Spur 33, Sektor 8** — elf Blöcke,
+je einer pro Spruch. Der erste Block ist leer; ausgeliefert wurden zehn Texte.
+Vollständig in [Texte/spruchtexte.txt](Texte/spruchtexte.txt).
+
+Die Texte ergänzen und berichtigen die Wirkungstabelle:
+
+| Spruch | Was der Text sagt, das wir noch nicht wussten |
+|---|---|
+| **Saimuji** | „DIE MAGIE ERSCHRECKT ANDERE STADTBEWOHNER" — Hypnose hat einen **Preis**: die Umstehenden reagieren. |
+| **Yukuri** | „BEDENKT WOHL, DAß IHR DABEI EBENFALLS ÄLTER, HUNGRIGER UND MÜDER WERDET." Die vorgestellte Zeit **vergeht wirklich**. |
+| **Kajiboru** | „ZAUBERKRAFT AUF ANDERE ARTEFAKTE ÜBERTRÄGT … DANN WERDET IHR SCWÄCHER." Bestätigt den Quelltext gegen den Zettel. |
+| **Kamban** | „UM DIE VOLLE WIRKUNG ZU ERZIELEN, RUFT WÄHREND DES KAMPFES DAS WORT **'YAKIJOK'**" |
+| **Naosu** | „ERNEUERT ABGETRENNTE GLIEDMAßEN (AUßER DEM KOPF)… NICHT SO STARK WIE EIN KRÄUTERTRANK EINES DOKTORS." |
+| **Tsuranuku** | „EINE GEWISSE KRAFT IN EINER OPFERSCHALE DEN GÖTTERN ÜBERLASSEN" — das sind die Kosten je Geländeart aus `ZSCASTDAT`. |
+| **Mukeru** | „ER KEHRT ABER AUCH GLEICHZEITIG FREUNDE ZU FEINDEN UM." Das Angriffsbit wird **invertiert**, nicht gesetzt. |
+| **Mosha** | „DAS ZIEHEN EINER WAFFE BRICHT DIE ILLUSION UND ENTLARVT DEN ZAUBERER." |
+| **Kyofu** | „JEDER WIRD VERSUCHEN SICH VON DER QUELLE FORTZUBEWEGEN" — bestätigt A24. |
+| **Deguchi** | „AUS EINER STADT ODER AUS DEN TIEFEN EINER HÖHLE HERAUS. DIE MACHT REICHT NICHT UM DAS LAND NIPPON ZU VERLASSEN." |
+
+🟡 **„SCWÄCHER"** steht wirklich so in den Daten — ein Tippfehler der Autoren,
+kein Entschlüsselungsfehler (geprüft an den Rohbytes).
+
+### Das Zauberwort `YAKIJOK` 🟡
+
+Der Kamban-Text fordert auf, im Kampf ein Wort zu **rufen**. Das ist der
+einzige Ort im ganzen Spiel, an dem es vorkommt: Eine Suche über alle
+Disketten findet die Zeichenkette nur in diesem Spruchtext selbst — und
+zusätzlich im Klartext auf `EDITOR1A`, der Arbeitskopie der Autoren. **Kein
+Programmcode prüft darauf.**
+
+Das Spiel hat im Kampf auch keine Tastatureingabe. Nach allem, was die Daten
+hergeben, ist `YAKIJOK` also **Beiwerk ohne Wirkung** — ein Köder, der zum
+Ausprobieren verleitet. Für die Neuimplementierung heißt das: Der Text bleibt,
+eine Wirkung wird nicht nachgebaut, solange sich keine findet.
 
 ---
 

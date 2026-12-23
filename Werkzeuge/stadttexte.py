@@ -9,11 +9,15 @@ Jede Stadt belegt 30 Blöcke:
     16–17 Personendaten (CDATRAM)
     18–29 Texte (TEXTRAM ab $9000)
 
-Die Texte nutzen eine eigene Zeichenkodierung: das Alphabet ist
-**rückwärts** abgelegt. Siehe Dokumentation/Datenformate.md.
-Nur Lesezugriff.
+Die Texte sind mit **XOR 79** verschlüsselt (PRSTRING in PROCS.asm:
+`EOR #38 / EOR #105`). Entschlüsselt wird in texte.py.
+Siehe Dokumentation/Datenformate.md. Nur Lesezugriff.
 """
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from texte import entschluessle
 
 SPT = [21] * 17 + [19] * 7 + [18] * 6 + [17] * 5
 # Zonengrenzen aus GETTSDAT in PROCS.asm
@@ -21,18 +25,6 @@ ZONE_START = [598, 490, 357, 0]
 ZONE_TRACK = [31, 25, 18, 1]
 ZONE_SPT = [17, 18, 19, 21]
 
-# Zeichentabelle: A–O liegen rückwärts auf $00–$0E, P–Z rückwärts auf $15–$1F
-ZEICHEN = {}
-for _i, _c in enumerate("ONMLKJIHGFEDCBA"):
-    ZEICHEN[_i] = _c
-for _i, _c in enumerate("ZYXWVUTSRQP"):
-    ZEICHEN[0x15 + _i] = _c
-ZEICHEN.update({0x0F: "Ä", 0x11: "ß", 0x12: "Ü", 0x14: "Ö"})
-# Ziffern liegen ebenfalls rückwärts: $7F = 0 … $76 = 9
-for _i in range(10):
-    ZEICHEN[0x7F - _i] = str(_i)
-ZEICHEN.update({0x4E: " ", 0x6F: " ", 0x61: ".", 0x62: "-", 0x63: ",",
-                0x68: '"', 0x6E: "!", 0x70: "?", 0x74: "§", 0x75: "\n"})
 
 BLOECKE_JE_STADT = 30
 ZEILENBREITE = 20
@@ -53,13 +45,7 @@ def lies_block(d, block):
 
 
 def text(bs, bis_ende=True):
-    out = ""
-    for c in bs:
-        v = c & 127
-        out += ZEICHEN.get(v, f"<{v:02X}>")
-        if bis_ende and c & 128:
-            break
-    return out.rstrip()
+    return entschluessle(bs, bis_ende).rstrip()
 
 
 def lies_stadt(d, nr):
@@ -104,8 +90,9 @@ def zeige(stadt, nr):
             rolle += f", Rätsel {p['raetsel']}"
         print(f"\n  {p['name']}  [{rolle}]")
         print(f"    Tonfall: {toene or '—'}")
-        for i in range(0, len(p["haupttext"]), ZEILENBREITE * 3):
-            print(f"    {p['haupttext'][i:i + ZEILENBREITE * 3]}")
+        # Die Texte tragen die Zeilenumbrüche des Originals (Steuerzeichen 1).
+        for zeile in p["haupttext"].split("\n"):
+            print(f"    {zeile}")
 
 
 if __name__ == "__main__":

@@ -102,6 +102,23 @@ test("Aus der Stadt hinaus ist frei — so verlässt man sie", () => {
   assert.ok(k.begehbar(-1, 10), "außerhalb darf nicht sperren");
 });
 
+test("Die Texte tragen die Zeilenumbrüche und Sonderzeichen des Originals", () => {
+  // XOR 79 nach PRSTRING; Steuerzeichen 1 ist der Umbruch, Zeichen 30 das ß.
+  const alle = b.staedte.flatMap((s) => s.personen).map((p) => p.text);
+  assert.ok(alle.some((x) => x.includes("\n")), "Umbrüche müssen erhalten sein");
+  const ganz = alle.join(" ");
+  for (const z of ["ß", "Ä", "Ö", "Ü"]) {
+    assert.ok(ganz.includes(z), `${z} muss vorkommen`);
+  }
+  assert.ok(!ganz.includes("<"), "kein Zeichen darf unentschlüsselt bleiben");
+
+  // Die gespeicherten Zeilen dürfen länger als 21 Zeichen sein: NPRINT bricht
+  // bei Spalte 21 selbsttätig um (CPX #21). Die Umbrüche im Text kommen
+  // zusätzlich dazu. Beides zusammen ergibt die Darstellung des Originals.
+  const lang = alle.flatMap((x) => x.split("\n")).filter((z) => z.length > 21);
+  assert.ok(lang.length > 0, "auf den Selbstumbruch wird gebaut");
+});
+
 test("565 Personen, alle mit Namen und gültiger Gestalt", () => {
   const alle = b.staedte.flatMap((s) => s.personen);
   assert.equal(alle.length, 565);

@@ -310,22 +310,16 @@ def spielbinary():
     return inhalt[2:], inhalt[0] | inhalt[1] << 8
 
 
-# Der Zeichensatz des Spiels: 0 = Ä, 1–26 = A–Z, 27 = Ö, 28 = ß, 29 = Ü.
-# PRSTRING gibt jedes Byte als `EOR #38 / EOR #105` aus, also XOR 79; Bit 7
-# markiert das letzte Zeichen eines Namens.
-NIPPONZEICHEN = {64: "Ä", 91: "Ö", 92: "ß", 93: "Ü", 94: "^", 95: "-"}
-
-
 def entpacke_namen(roh):
-    """Die Namensliste aus ENAMERAM, wie GETSTRING und PRSTRING sie lesen."""
-    namen, wort = [], ""
-    for b in roh:
-        z = (b & 127) ^ 79
-        wort += NIPPONZEICHEN.get(z, chr(z))
-        if b & 128:
-            namen.append(wort)
-            wort = ""
-    return namen
+    """Die Namensliste aus ENAMERAM, wie GETSTRING und PRSTRING sie lesen.
+
+    Verschlüsselung und Zeichensatz stehen in texte.py; siehe
+    Dokumentation/Datenformate.md.
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from texte import zerlege_ketten
+
+    return zerlege_ketten(roh)
 
 
 def gegnerblock(diskette="NIPPON1B.D64"):
