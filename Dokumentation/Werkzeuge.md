@@ -64,6 +64,33 @@ schreibt PNG ohne Fremdbibliotheken.
 Es diente zunächst der Überprüfung: Dass ein zusammenhängender Archipel und
 erkennbare Stadtgrundrisse entstehen, bestätigt die angenommene Geometrie.
 
+⚠️ Die Kachelnamen in `karte.py` sind die von 1991 und an mehreren Stellen
+überholt — Kachel 54 heißt dort „Temple", nach der Autorentabelle aber
+**Schule**. Maßgeblich ist die berichtigte Tabelle `KACHELN` in `export.py`
+(siehe [Datenformate.md](Datenformate.md)).
+
+---
+
+## `schlusskarte.py` — der Kartenausschnitt des Spielendes
+
+```bash
+python3 Werkzeuge/schlusskarte.py Dokumentation/Bilder
+```
+
+Zeichnet die Südostecke der Weltkarte zweimal: einmal so, wie der Spieler sie
+kennt, und einmal so, wie sie nach dem Gebet aussieht. Dazu wechselt das
+Werkzeug die drei Blöcke aus, die `EBLCKCHK` im Spiel umleitet (31/1, 32/4 und
+33/7 gegen 34/10–12).
+
+Es liest die Weltkarte **von der Spieldiskette**, nach der in Sitzung 20
+geklärten Blockregel: 640 Blöcke ab Spur 1, Sektor 0, jeder ein Feld von
+16 × 16 Kacheln, 20 nebeneinander. Die Benennung folgt `KACHELN` aus
+`export.py`, nicht der überholten Tabelle in `karte.py`.
+
+Erzeugt `schlusskarte-vorher.png` und `schlusskarte-nachher.png` und nennt zum
+Schluß, wie viele Felder sich unterscheiden (229 von 163.840).
+Siehe [Originalanalyse.md](Originalanalyse.md), Abschnitt 5b.
+
 ---
 
 ## `texte.py` — Spieltexte aus dem Quelltext
@@ -138,7 +165,7 @@ python3 Werkzeuge/export.py          # oder: cd Spiel && npm run daten
 
 | Datei | Inhalt |
 |---|---|
-| `weltkarte.bin` | 320 × 512 Bytes, ein Byte je Feld |
+| `weltkarte.bin` | 320 × 512 Bytes, ein Byte je Feld — seit Sitzung 20 von der Spieldiskette gelesen, nicht mehr aus `Maps/` |
 | `kacheln.png` | 64 Geländekacheln à 16 × 16 |
 | `stadtkacheln.png` | 64 Stadtkacheln à 16 × 16 |
 | `stadtkarten.bin` | 40 Städte à 64 × 64 Felder |

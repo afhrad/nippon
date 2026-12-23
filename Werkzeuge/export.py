@@ -83,18 +83,52 @@ def lies(pfad):
         return f.read()[2:]          # zwei Bytes C64-Ladeadresse
 
 
-def weltkarte():
-    """Die Welt ist 320 Felder breit und 512 hoch, zeilenweise abgelegt.
+# Die Weltkarte belegt 640 Blöcke ab Spur 1, Sektor 0 der Kartendiskette.
+WELT_BLOECKE = 640
+WELT_BLOCKKANTE = 16                     # jeder Block trägt 16 × 16 Kacheln
+WELT_BLOCKSPALTEN = WELT_SPALTEN // WELT_BLOCKKANTE      # 20 nebeneinander
 
-    Das Vorschauprogramm SHOWMAP.C dreht beim Zeichnen um 90°, weil 512
-    Zeilen nicht auf einen 640 × 480-Bildschirm passen. Das ist eine
-    Eigenart jenes Programms, nicht des Spiels: Die Spielerposition läuft
-    über `PLRPOSX` (Spalte, 0–319) und `PLRPOSY` (Zeile, 0–511).
+
+def weltkarte():
+    """Die Welt ist 320 Felder breit und 512 hoch — gelesen von der Diskette.
+
+    Die 640 Kartenblöcke liegen ab Spur 1, Sektor 0 fortlaufend auf
+    `NIPPON1B`. Jeder Block trägt ein Feld von **16 × 16 Kacheln**; 20 Blöcke
+    stehen nebeneinander, 32 untereinander. Der Blockindex ist zugleich der
+    laufende Sektorindex (Frage B23, Sitzung 20).
+
+    Bis Sitzung 20 kam die Karte aus `Referenzen/C64/Maps/1..4`, den Dateien
+    des Karteneditors. Die sind byte-identisch — das prüft `vergleiche()` —,
+    aber die Spieldiskette ist die Quelle, die zählt (E-002).
+
+    Die Spielerposition läuft über `PLRPOSX`/`PLRPOSY` in **halben Feldern**,
+    also 0–639 und 0–1023; `GETMAP` teilt durch 32 und erhält den Block.
     """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from d64 import off
+
+    d = open(os.path.join(REF, "NIPPON1B.D64"), "rb").read()
+    karte = bytearray(WELT_SPALTEN * WELT_ZEILEN)
+    for n in range(WELT_BLOECKE):
+        spur, sektor = 1, n
+        while sektor >= SPT[spur - 1]:
+            sektor -= SPT[spur - 1]
+            spur += 1
+        blk = d[off(spur, sektor):off(spur, sektor) + 256]
+        bs, bz = n % WELT_BLOCKSPALTEN, n // WELT_BLOCKSPALTEN
+        for z in range(WELT_BLOCKKANTE):
+            i = (bz * WELT_BLOCKKANTE + z) * WELT_SPALTEN + bs * WELT_BLOCKKANTE
+            karte[i:i + WELT_BLOCKKANTE] = blk[z * WELT_BLOCKKANTE:
+                                               (z + 1) * WELT_BLOCKKANTE]
+    return bytes(karte), WELT_SPALTEN, WELT_ZEILEN
+
+
+def weltkarte_aus_editordateien():
+    """Dieselbe Karte, wie der Karteneditor sie ablegt — zum Gegenprüfen."""
     d = b"".join(lies(os.path.join(REF, "Maps", str(n))) for n in "1234")
     if len(d) != WELT_SPALTEN * WELT_ZEILEN:
         sys.exit(f"Weltkarte: {len(d)} Bytes statt {WELT_SPALTEN * WELT_ZEILEN}")
-    return d, WELT_SPALTEN, WELT_ZEILEN
+    return d
 
 
 # Zeichensatz und Farbtabelle liegen auf jeder Datendiskette ab

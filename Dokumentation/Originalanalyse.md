@@ -388,11 +388,12 @@ Fähigkeiten und Artefakten — noch nicht im Einzelnen geprüft.
 beantwortet: *Deguchi* lässt sie nicht verlassen, weil sie das **Ziel** des
 Spiels ist. „Mokuteki" heißt auf Japanisch *Ziel, Zweck*.
 
-🟡 **Offen bleibt, wie Mokuteki zum Ende gehört.** Die Siegkette läuft
-nicht über diese Stadt, sondern über eine Einsiedelei, die erst auf der Karte
-erscheint (Abschnitt 5b). Mokuteki trägt das letzte Rätsel, und alle 16 Rätsel
-sind Siegbedingung — so viel ist belegt. Ob die Stadt darüber hinaus eine
-Rolle spielt, sagt der Quelltext nicht.
+**Mokuteki liegt auf dem Weg zum Ende** — das war in Sitzung 19 noch offen und
+ist seit Sitzung 20 belegt. Die Stadt erscheint erst, wenn das Gebet die drei
+Kartenblöcke eingewechselt hat, und sie ist die **vorletzte** Station: hinter
+der Brücke und dem Feuerweg, vor dem Schädel. Sie trägt das letzte Rätsel,
+und alle 16 Rätsel sind Siegbedingung — wer das Ende betreten will, muß also
+erst hier gewesen sein (Abschnitt 5b).
 
 ### Mokuteki — was in der Zielstadt gesagt wird ✅
 
@@ -564,11 +565,55 @@ und am Ende steht die Einsiedelei. Damit ist auch die ältere Lesung berichtigt:
 Die Schlußkarte ist **keine eigene kleine Karte**, sondern ein Austausch von
 drei Blöcken der Weltkarte.
 
+### Wo das alles auf der Karte liegt ✅
+
+Seit **B23** gelöst ist ([Datenformate.md](Datenformate.md)), lassen sich die
+drei Blöcke verorten. Es sind die Blöcke 599, 619 und 639 — die **drei
+untersten der rechten Randspalte**, also die Südostecke der Weltkarte:
+Spalten 304–319, Zeilen 464–511.
+
+| Ort | Feld | `PLRPOS` |
+|---|---|---|
+| Der Ort, an dem gebetet wird | 292 / 507 | 584 / 1014 |
+| Brücke (vorher) | 297–303 / 509 | |
+| Brücke (neu dazu) | 304–310 / 509 | |
+| Feuerweg nach Norden | 311 / 503–508 | |
+| **Mokuteki**, Stadt 38 | 314 / 502 | 628 / 1004 |
+| **Der Schädel**, Stadt 40 | 315 / 482 | 630 / 964 |
+
+![Vorher](Bilder/schlusskarte-vorher.png)
+![Nachher](Bilder/schlusskarte-nachher.png)
+
+*Links die Karte, wie der Spieler sie kennt; rechts dieselbe Stelle nach dem
+Gebet. Erzeugt mit `Werkzeuge/schlusskarte.py`.*
+
+**Der Weg ist eine Kette, und jedes Glied hat seine Voraussetzung:**
+
+1. Die **Brücke** endet vorher bei Spalte 303 mitten im Nichts — genau das,
+   was der Text beschreibt: „eine Brücke, die sich wie ein weiter Bogen in das
+   Nichts erstreckt". Das Gebet verlängert sie um sieben Kacheln bis ans Ufer.
+2. Dahinter führt ein Weg aus **sechs Feuerkacheln** nach Norden. Feuer
+   schadet — außer man trägt das **Amulet von Hi** (Artefakt 5), das
+   „durch Feuer gehen" erlaubt ([Magiesystem.md](Magiesystem.md)).
+3. Am oberen Ende liegt **Mokuteki**, die Zielstadt. Auch sie erscheint erst
+   mit dem Gebet: Auf der normalen Weltkarte ist an ihrer Stelle Void.
+4. Von Mokuteki führt ein schmaler, von **Bergwänden eingefaßter Wasserkanal**
+   zwanzig Felder weiter nach Norden — ein Fjord, den man nur zu **Schiff**
+   befahren kann.
+5. Dort oben, auf einer kleinen Insel, liegt der **Schädel**: Stadt 40.
+
+Das erklärt das Schiff in der Schlußanimation, und es erklärt den Text
+„IHR DURCHQUERT DIE HÖHLE IM INNERN DES SCHÄDELS UND ERREICHT DAS ANDERE UFER"
+wörtlich.
+
 ### Stufe 3: Die Schlußstätte betreten
 
-Die neue Einsiedelei ist **Stadt 40**. Die Positionstabelle hat dafür einen
-Eintrag mehr als es Städte gibt — `MECHKDTB DAT 41,13,6,10,10` zählt 41
-Einträge in `CPOSRAM` bei 40 Städten. `CITYLOAD` fängt jede Nummer ab 40 ab und
+Die Schlußstätte ist **Stadt 40**, und das ist der **Schädel**, nicht die
+Einsiedelei — die ist Mokuteki, Stadt 38. Die Positionstabelle in
+`Editor1b/citypos` entscheidet das: Eintrag 38 steht auf 628/1004 (Feld
+314/502, die Einsiedelei), Eintrag 40 auf 630/964 (Feld 315/482, der Schädel).
+Sie hat einen Eintrag mehr als es Städte gibt — `MECHKDTB DAT 41,13,6,10,10`
+zählt 41 Einträge in `CPOSRAM` bei 40 Städten. `CITYLOAD` fängt jede Nummer ab 40 ab und
 springt nach `ENDLOAD`. Dort stehen die letzten zwei Bedingungen:
 
 ```asm

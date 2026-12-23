@@ -122,8 +122,17 @@ Die zehn Artefaktnamen stehen als `ARTEFLIST` in `TEXTE.asm` und sind damit
 nicht mehr nur aus der Autorentabelle belegt
 → [Magiesystem.md](Magiesystem.md), Abschnitt 3.
 
-Neu eingetragen: **B23** — wie die Weltkarte auf der Spieldiskette adressiert
-ist. Ohne diese Zuordnung läßt sich die Schlußkarte nicht zeichnen.
+Ebenfalls in Sitzung 20: **B23** — die Weltkarte liegt als 640 Blöcke ab
+Spur 1, Sektor 0 auf der Kartendiskette, jeder Block ein Feld von 16 × 16
+Kacheln, 20 nebeneinander und 32 untereinander. Alle 640 stimmen
+byte-identisch mit den Editordateien überein; `export.py` liest sie jetzt von
+der Spieldiskette. Dazu: `PLRPOSX`/`PLRPOSY` zählen in **halben Feldern**
+→ [Datenformate.md](Datenformate.md).
+
+Damit ließ sich die Schlußkarte endlich zeichnen — `Werkzeuge/schlusskarte.py`
+und die beiden Bilder in `Dokumentation/Bilder/`. Der Weg führt über die
+Brücke, einen Feuerweg (dafür braucht man das Amulet von Hi), **Mokuteki** und
+einen von Bergen eingefaßten Wasserkanal zum **Schädel**, der Stadt 40 ist.
 
 Dabei berichtigt: Die Schlussmap ist **keine eigene Karte**; der Fluch der
 unlesbaren Schrift wirkt **nicht** bis zum Spielende, sondern wird dort
@@ -156,7 +165,6 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | B11 | Format der **Vollbilder** `pic 0`–`pic 5` (Zeichensätze und Sprites sind geklärt) | ED, QT `ICONS.asm` |
 | B12 | Format der Musik- und Klangdaten. **Weniger dringend seit Sitzung 19:** Die 16 Klänge liegen als MP3 in `Referenzen/Sounds/` vor und sind damit unmittelbar verwendbar; nur das C64-Format selbst ist noch unerschlossen. | QT `SourceB/SOUND.asm`, ED `music` |
 | B13 | Was ist `SPIX QUE` auf `SOURCEB`? Format nicht erkannt. | DAT |
-| B23 | **Wie ist die Weltkarte auf der Spieldiskette adressiert?** Die 640 Kartenblöcke lassen sich keiner Stelle der 320×512-Karte aus `Referenzen/C64/Maps/` zuordnen — auch nicht nach `AND 63`. `SETLDPAR` lädt streifenweise mit `LDBLOKCTR` 3 und `LDCALLCTR` 112. Ohne diese Zuordnung läßt sich nicht sagen, **wo** die drei Schlußblöcke (34/10–12) auf der Karte liegen und wie die Brücke aussieht. | QT `SETLDPAR`, `LDMAPEXE` |
 
 ## C — Inhalt und Geschichte
 

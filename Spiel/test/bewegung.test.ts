@@ -113,6 +113,19 @@ test("Die Spielzeit läuft wie im Original", () => {
   assert.equal(h.alter, alter + 1, "einmal je Spieljahr altern");
 });
 
+test("Mokuteki steht noch nicht auf der Weltkarte", () => {
+  // Stadt 38 liegt auf Feld 314/502, aber dort ist bis zum Spielende nichts:
+  // Erst wenn ENDFLG gesetzt ist, wechselt EBLCKCHK drei Kartenbloecke aus und
+  // laesst Bruecke, Feuerweg und Einsiedelei erscheinen (Originalanalyse 5b).
+  assert.equal(welt.kachelname(314, 502), "VOID");
+  // Auch die Bruecke bricht vorher im Nichts ab: Feld 303 ist die letzte.
+  assert.equal(welt.kachelname(303, 509), "Brücke w");
+  assert.equal(welt.kachelname(304, 509), "VOID");
+  // Der Ort, an dem gebetet wird, steht dagegen von Anfang an da. Welche
+  // Kachel das ist, sagt ICON6C nicht — es prueft nur die Position.
+  assert.equal(welt.kachelname(292, 507), "Schule");
+});
+
 test("Das Spiel beginnt am 5. Tag im Monat des Hundes, Jahr 682", () => {
   const h = held();
   // Im Original stehen TAG=4 und MONAT=10 auf Spur 18/17, weil beide ab null

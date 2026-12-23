@@ -836,6 +836,56 @@ Karten nutzen wenige Kacheln, Zeichensätze sind Bitmuster.
 
 Die Zeichensätze auf 34/8 und 34/9 sind auf beiden Disketten byte-identisch.
 
+### Wie die Weltkarte auf der Diskette liegt ✅
+
+**Damit ist Frage B23 beantwortet** (Sitzung 20).
+
+Die **640 Kartenblöcke** liegen ab **Spur 1, Sektor 0** der Kartendiskette
+fortlaufend hintereinander, bis Spur 33, Sektor 7. Jeder Block trägt ein
+quadratisches Feld von **16 × 16 Kacheln**; **20 Blöcke stehen nebeneinander,
+32 untereinander**:
+
+```
+Blockindex   = laufender Sektorindex ab Spur 1, Sektor 0   (0 … 639)
+Blockspalte  = Blockindex mod 20          Blockzeile = Blockindex div 20
+Feldbereich  = Spalten Blockspalte×16 … +15, Zeilen Blockzeile×16 … +15
+```
+
+20 × 16 = 320 Spalten, 32 × 16 = 512 Zeilen. ✅
+
+**Nachgeprüft:** Alle 640 Blöcke der Diskette stimmen nach dieser Regel
+**byte-identisch** mit den Dateien `Referenzen/C64/Maps/1..4` des
+Karteneditors überein — 640 von 640, ohne eine einzige Abweichung. Die
+Editordateien sind also dieselbe Karte, nur zeilenweise umsortiert. Seit
+Sitzung 20 liest `export.py` die Karte direkt von der Spieldiskette, weil das
+die Quelle ist, die zählt ([E-002](Entscheidungen.md)); das Ergebnis ist
+unverändert.
+
+> ⚠️ Dieser Abgleich war bis Sitzung 20 zweimal gescheitert, und beide Male
+> aus demselben banalen Grund: Zwei der vier Editordateien tragen die
+> C64-Ladeadresse von zwei Bytes am Anfang. Acht Bytes Versatz, und keine
+> einzige Kachel paßt mehr.
+
+### Die Spielerposition zählt in halben Feldern ✅
+
+`PLRPOSX` und `PLRPOSY` sind 16-Bit-Werte, aber sie zählen **nicht in
+Kacheln**: Sie laufen von 0 bis 639 beziehungsweise 0 bis 1023, also in
+**halben Feldern**. Darum ergeben die Zeitberge und die Stadtpositionen
+Zahlen wie 1014, die auf einer 320 × 512 großen Karte zunächst unmöglich
+wirken.
+
+`GETMAP` zieht erst den Bildversatz ab (`ATTACKSPA` 18, `ATTACKZEI` 6) und
+teilt dann durch 32 — das ergibt genau die Blocknummer, denn ein Block ist
+16 Kacheln, also 32 halbe Felder breit:
+
+```asm
+GETMAPA         LSR PLRPOSX+1      ; fünfmal: Division durch 32
+                ROR PLRPOSX
+```
+
+Der Startcharakter steht auf `PLRPOSX` 243, `PLRPOSY` 271 — das ist Feld
+**121/135**, in Akuji.
+
 ### Was die Sektorzettel bedeuteten ✅
 
 **Damit ist Frage B22 beantwortet.** Die Beschriftungen, die ich in Sitzung 19

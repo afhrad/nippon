@@ -2271,3 +2271,108 @@ trotzdem grün, weil `tsx` nicht typprüft — ich hatte mich auf das falsche
 Signal verlassen. Jetzt nachgetragen; `tsc` ist sauber.
 
 90 Tests, alle grün, Typprüfung sauber.
+
+
+---
+
+## Sitzung 20, zweiter Teil — B23 und die Karte des Finales
+
+**Auftrag:** „ja, kannst du das spiel schon im browser starten?" — B23 angehen,
+und das Spiel starten.
+
+### Das Spiel läuft
+
+`npm start` läuft, der Entwicklungsserver liefert alles aus: Seite, Quelltext
+und alle Daten mit Statuscode 200, die Weltkarte mit ihren 163.840 Bytes.
+Selbst hineinschauen konnte ich nicht — die Chrome-Erweiterung ist nicht
+verbunden —, aber die Auslieferung ist geprüft.
+
+### B23 scheiterte an acht Bytes
+
+Die Frage war, wie die Weltkarte auf der Spieldiskette adressiert ist. Ich
+hatte sie zweimal nicht beantworten können und beide Male denselben Fehler
+gemacht: Zwei der vier Editordateien tragen die C64-Ladeadresse von zwei Bytes
+am Anfang. Ich hatte sie roh aneinandergehängt — 163.848 Bytes statt 163.840.
+Acht Bytes Versatz, und keine einzige Kachel paßt mehr.
+
+Dabei hatte ich die Prüfung sogar eingebaut: Die Zahl 163.848 stand in meiner
+eigenen Ausgabe, direkt über dem Ergebnis „NICHT in der Weltkarte". Ich habe
+sie gelesen und nicht gesehen. `karte.py` hat für genau diesen Fall eine
+Funktion `ohne_ladeadresse` — ich habe sie beim zweiten Versuch benutzt, aber
+in der ersten Suche nicht.
+
+Mit den richtigen Bytes war es dann in einem Durchlauf klar:
+
+```
+640 Kartenbloecke geprueft:  komplett byte-identisch 640/640
+```
+
+Die Karte liegt als **640 Blöcke ab Spur 1, Sektor 0**, jeder ein Feld von
+**16 × 16 Kacheln**, 20 nebeneinander und 32 untereinander. Der Blockindex ist
+der laufende Sektorindex.
+
+### Der Schlüssel lag in einer halbierten Zahl
+
+Was mich auf die Spur brachte, war ein Widerspruch: Die Gebetsstelle steht im
+Quelltext als 584/1014, aber die Karte ist nur 320 × 512 groß. Also las ich
+die rohen Startkoordinaten von der Diskette: 243/271. In `welt.json` steht
+121/135 — genau die Hälfte.
+
+`PLRPOSX` und `PLRPOSY` zählen in **halben Feldern**. `export.py` halbierte
+schon immer, mit dem Kommentar „in halben Feldern" an einer ganz anderen
+Stelle; die Folgerung hatte nie jemand gezogen. Und damit fällt alles
+zusammen: `GETMAP` teilt durch 32, ein Block ist 16 Kacheln breit, also 32
+halbe Felder — die Division **ist** die Blocknummer.
+
+### Die Karte des Finales
+
+Jetzt ließ sich zeichnen, was ich vorher nur als Bytes hatte. Die drei
+ausgetauschten Blöcke sind 599, 619 und 639 — die **Südostecke** der Welt.
+Und der Weg ist eine Kette, in der jedes Glied seine Voraussetzung hat:
+
+Die **Brücke** bricht vorher bei Spalte 303 mitten im Nichts ab — genau das,
+was der Text sagt: „eine Brücke, die sich wie ein weiter Bogen in das Nichts
+erstreckt". Das Gebet verlängert sie um sieben Kacheln ans Ufer. Dahinter
+führt ein Weg aus **sechs Feuerkacheln** nach Norden — den geht nur, wer das
+**Amulet von Hi** trägt, das Artefakt für „durch Feuer gehen". Am Ende liegt
+**Mokuteki**. Von dort führt ein schmaler, von Bergwänden eingefaßter
+**Wasserkanal** zwanzig Felder nach Norden, zu einer Insel mit dem
+**Schädel**.
+
+Ein Fjord, den man nur zu Schiff befahren kann — und in der Schlußanimation
+steht ein Schiff. Das hatte ich im ersten Teil der Sitzung als hübsches Detail
+notiert, ohne zu ahnen, daß es die Fortsetzung des Weges ist.
+
+### Eine Umdeutung
+
+Ich hatte Stadt 40 für die Einsiedelei gehalten. Die Positionstabelle sagt
+etwas anderes: Eintrag 38 steht auf Feld 314/502 — das ist die Einsiedelei,
+und das ist **Mokuteki**. Eintrag 40 steht auf 315/482, dem **Schädel**.
+
+Damit klärt sich auch, was ich im ersten Teil noch als offen markiert hatte:
+wie Mokuteki zum Ende gehört. Es liegt mitten auf dem Weg, als vorletzte
+Station — und weil es das letzte Rätsel trägt und alle 16 Rätsel
+Siegbedingung sind, muß man ohnehin dort gewesen sein.
+
+### Die Karte kommt jetzt vom Original
+
+`export.py` las die Weltkarte bisher aus `Referenzen/C64/Maps/` — den Dateien
+des Karteneditors, also einer Nebenquelle. Das war nie geprüft, es ging nur
+nicht anders. Jetzt ist belegt, daß beide byte-identisch sind, und die Karte
+kommt von der Spieldiskette ([E-002](Dokumentation/Entscheidungen.md)). Die
+erzeugten Daten haben sich dadurch um kein Byte geändert — was die beste
+Bestätigung ist, die es dafür geben kann.
+
+### Noch eine Berichtigung
+
+Mein neues Werkzeug nahm die Kachelnamen aus `karte.py`. Die stammen aus
+`SHOWMAP.C` von 1991 und sind an mehreren Stellen überholt: Dort heißt Kachel
+54 „Temple", nach der Autorentabelle aber **Schule**. Ich hatte die
+Gebetsstelle schon als „Tempel" dokumentiert, bevor ein Test es auffliegen
+ließ. Das Werkzeug nutzt jetzt die berichtigte Tabelle aus `export.py`, und
+in `Werkzeuge.md` steht eine Warnung bei `karte.py`.
+
+Welche Kachel es ist, spielt für die Mechanik übrigens keine Rolle: `ICON6C`
+prüft nur die Position, nicht den Untergrund.
+
+91 Tests, alle grün, Typprüfung sauber.
