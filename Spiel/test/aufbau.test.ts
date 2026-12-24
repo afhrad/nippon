@@ -67,3 +67,31 @@ test("Zwischen Karte und Schriftrolle bleibt ein schwarzer Streifen", () => {
   // Im Original sind das 20 Punkte — die Karte hört vor dem Textfeld auf.
   assert.equal(STATUS_OBEN - FENSTER_HOEHE, 20);
 });
+
+test("Die Ausrüstungsfigur ist 24 × 48 wie im Original", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { dirname, join } = await import("node:path");
+  const hier = dirname(fileURLToPath(import.meta.url));
+  const daten = join(hier, "..", "public", "daten");
+
+  // PNG-Kopf: Breite und Höhe stehen als zwei 32-Bit-Zahlen ab Versatz 16.
+  const png = readFileSync(join(daten, "ausruestung.png"));
+  const breite = png.readUInt32BE(16);
+  const hoehe = png.readUInt32BE(20);
+
+  const welt = JSON.parse(readFileSync(join(daten, "welt.json"), "utf8")) as
+    { ansichtBreite: number; ansichtHoehe: number };
+
+  // Im Foto gemessen: die Figur ist 48 Punkte hoch. Ein C64-Sprite ist
+  // 24 breit — die fünf Teile liegen versetzt übereinander, nicht gestapelt
+  // (5 × 21 wären 105, gleichmäßig versetzt um 9 wären es 57).
+  assert.equal(hoehe, 48, "Figurhöhe wie im Original");
+  assert.equal(welt.ansichtHoehe, hoehe, "welt.json nennt dieselbe Höhe");
+  assert.equal(welt.ansichtBreite, 24, "ein Sprite breit");
+  assert.equal(breite, 5 * welt.ansichtBreite, "fünf Ausrüstungsgruppen");
+
+  // Sie muss zwischen Kartenfenster und Symbolleiste passen.
+  assert.ok(LEISTE_OBEN - hoehe >= FENSTER_HOEHE - 12,
+    "die Figur ragt höchstens wenig in den schwarzen Streifen");
+});

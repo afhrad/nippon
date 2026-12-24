@@ -2712,3 +2712,43 @@ Originals 48. Sie beginnt dadurch bei Bildzeile 115 statt 122 und ragt neun
 Punkte in den schwarzen Streifen. Nicht störend, aber notiert.
 
 108 Tests, alle grün.
+
+### Nachtrag: die Ausrüstungsfigur — ein größerer Fehler als gedacht
+
+TS bat, die Figur von 57 auf 48 Punkte zu bringen. Ich wollte den Versatz der
+fünf Teile nachrechnen — 21 + 4×v = 48 ergibt 6,75, also ging die Annahme
+„gleichmäßig untereinander“ nicht auf. Daraufhin habe ich unsere Fassung
+neben das Foto gelegt.
+
+Links eine saubere Figur mit Kopf, Armen, Lendenschurz und Beinen. Rechts
+**verstreute Einzelpunkte**. Die Höhe war das kleinere Problem.
+
+### Hires statt Multicolor
+
+Die Lösung stand auf demselben Blatt, das ich vorgestern als „C64-Interna“
+abgetan hatte. `Datenverteilung PseudoVICS.TIF` sagt für den Displaybereich:
+„8 Sprites (1,5,6,7,8=hires/2,3,4=multi)“. `SETASHP` legt die Rüstung auf
+die Plätze 0 und 4–7 — **die hires-Plätze**. Multicolor sind nur 1 und 2,
+und die trägt die Waffe (`SETWSHP`, mit eigenen Positionstabellen).
+
+Unser Werkzeug las alle als Multicolor: vier Doppelpunkte je Byte statt acht
+Punkten. Nach der Umstellung standen auf einen Schlag fünf erkennbare
+Gestalten da — vier Rüstungen und die unbekleidete Figur.
+
+Die Versätze habe ich dann am Foto abgelesen statt geraten: **0, 9, 18, 25,
+33**. Der Schurz liegt damit auf 26–32 und die Beine auf 33–47, genau wo das
+Foto sie zeigt — und die Gesamthöhe ist 48.
+
+### Was mich das lehrt
+
+Ich hätte den Fehler viel früher sehen können. Die Figur war die ganze Zeit
+im Spiel sichtbar, und „verstreute Punkte“ ist kein subtiler Fehler. Gesehen
+habe ich ihn erst, als ich unsere Fassung **neben** das Original legte. Ein
+Bild allein prüft nichts; erst der Vergleich tut es. Dasselbe galt heute
+früh bei den Animationsfarben, die TS auffielen und mir nicht.
+
+🟡 Offen bleibt der **Kopf**: `armors` enthält nur Kopfbedeckung, Rumpf,
+Hüfte und Beine. Das Gesicht steht nicht darin, und Sprite 3 ist es auch
+nicht — das ist laut `MEQUIPIRQ` die flackernde Magiewaffe. Als D9 notiert.
+
+108 Tests, alle grün.

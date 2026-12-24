@@ -271,10 +271,33 @@ Quelle, die der Frage fehlte.
 
 ### Die Statusfigur
 
-Sie steht **rechts unten**, als eine zusammenhängende Gestalt von rund
-24 × 57 Punkten. Die Teile liegen **untereinander**, nicht nebeneinander; die
-Schätzung in unserer Umsetzung war richtig. `ausruestung.png` mit fünf
-Gruppen zu 24 Punkten Breite gibt das korrekt wieder.
+Sie steht **rechts unten** und ist **24 × 48 Punkte** groß — ein Sprite
+breit, und im Foto von Bildzeile 122 bis 169. Sie besteht aus **fünf
+hires-Sprites**, die `SETASHP` auf die Plätze 0 und 4–7 legt; die Waffe
+kommt getrennt dazu, auf den Multicolor-Plätzen 1 und 2 (`SETWSHP`, mit
+eigenen Positionstabellen `WPNXPSDT` / `WPNYPSDT`).
+
+⚠️ **Zwei Fehler unserer Umsetzung, Sitzung 20 berichtigt.**
+
+Erstens las `export.py` die Fünf als **Multicolor**. Sie sind aber hires:
+`Datenverteilung PseudoVICS.TIF` sagt für den Displaybereich ausdrücklich
+„8 Sprites (1,5,6,7,8=hires/2,3,4=multi)“, und `SETASHP` belegt genau die
+hires-Plätze. Jedes Byte trägt also acht Punkte, nicht vier Doppelpunkte —
+bei der falschen Lesart zerfiel die Figur in verstreute Einzelpunkte.
+
+Zweitens lagen die Teile gleichmäßig um 9 Punkte versetzt, was 57 Punkte
+Höhe ergab. Am Foto abgelesen sind die Versätze **0, 9, 18, 25, 33**, und
+damit stimmt die Höhe von 48: Kopfbedeckung 0–8, Rumpf mit Armen 11–27,
+Hüfte 26–32, Beine 33–47.
+
+Die fünf Gruppen zeigen nacheinander vier Rüstungen und die unbekleidete
+Figur. `test/aufbau.test.ts` hält die Maße fest.
+
+🟡 **Der Kopf fehlt noch.** Die Datei `Editor1b/armors` enthält nur
+Kopfbedeckung, Rumpf, Hüfte und Beine; das Gesicht, das auf dem Foto klar zu
+sehen ist, steht nicht darin. Sprite 3 ist es nicht — das ist laut
+`MEQUIPIRQ` die flackernde magische Waffe. Vermutlich liegt der Kopf in
+`Playerspr` (`$F000`, „Ram Spielershapes“). Noch nicht verfolgt.
 
 Zwei Stufen sind auf den Fotos zu sehen: der Anfangszustand mit bloßem
 Lendenschurz (`Nippon_akuji.png`) und eine gekleidete Stufe mit Gewand,

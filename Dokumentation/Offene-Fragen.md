@@ -183,6 +183,7 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 
 | # | Frage | Entscheidung durch |
 |---|---|---|
+| D9 | **Wo liegt der Kopf der Statusfigur?** `Editor1b/armors` enthält nur Kopfbedeckung, Rumpf, Hüfte und Beine — das Gesicht fehlt, obwohl es auf den Bildschirmfotos klar zu sehen ist. Sprite 3 ist die flackernde Magiewaffe (`MEQUIPIRQ`). Vermutlich `Playerspr` (`$F000`). | QT `SETASHP`, DAT |
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
 
 ## E — Projektumfeld

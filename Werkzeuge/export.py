@@ -438,29 +438,42 @@ PORTRAET_TEILE = 5
 PORTRAET_GRUPPEN = 5
 
 
+# Versatz der fünf Teile untereinander, abgelesen an
+# `Referenzen/Bilder/Nippon_akuji.png` (Sitzung 20). Die Figur ist dort
+# 48 Punkte hoch: Kopf 0–8, Rumpf 11–27, Hüfte 26–32, Beine 33–47.
+PORTRAET_VERSATZ = (0, 9, 18, 25, 33)
+PORTRAET_HOEHE = 48
+
+
 def portraetbild():
-    """Fünf Ausrüstungsansichten, jede aus fünf übereinander gelegten Sprites."""
+    """Fünf Ausrüstungsansichten, jede aus fünf übereinander gelegten Sprites.
+
+    ⚠️ Diese Sprites sind **hires**, nicht Multicolor. `Datenverteilung
+    PseudoVICS.TIF` sagt es für den Displaybereich ausdrücklich:
+    „8 Sprites (1,5,6,7,8=hires/2,3,4=multi)“ — und `SETASHP` belegt für die
+    Rüstung genau die Sprites 0 und 4–7, also die hires-Plätze. Multicolor
+    sind nur 1 und 2, die die Waffe tragen (`SETWSHP`).
+
+    Jedes Byte trägt also **acht** Punkte, nicht vier Doppelpunkte; ein Sprite
+    ist 24 Punkte breit. Bis Sitzung 20 las dieses Werkzeug die Daten als
+    Multicolor, wodurch die Figur in Einzelpunkte zerfiel.
+    """
     d = lies(os.path.join(REF, "Editor1b", "armors"))
-    mca, mcb = BGI_ZU_RGB(SPRITE_MCA), BGI_ZU_RGB(SPRITE_MCB)
-    teil_hoehe = 9                       # Versatz der Teile untereinander
-    breite = PORTRAET_GRUPPEN * 24
-    hoehe = 21 + (PORTRAET_TEILE - 1) * teil_hoehe
+    breite, hoehe = PORTRAET_GRUPPEN * 24, PORTRAET_HOEHE
     zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
     for gruppe in range(PORTRAET_GRUPPEN):
         for teil in range(PORTRAET_TEILE):
             n = gruppe * PORTRAET_TEILE + teil
-            eigen = C64[ARMCOLDTA[n]] + (255,)
-            oy = teil * teil_hoehe
+            farbe = C64[ARMCOLDTA[n]] + (255,)
+            oy = PORTRAET_VERSATZ[teil]
             for y in range(21):
+                if oy + y >= hoehe:
+                    break
                 wort = (d[n * 64 + y * 3] << 16 | d[n * 64 + y * 3 + 1] << 8
                         | d[n * 64 + y * 3 + 2])
-                for paar in range(12):
-                    wert = wort >> (22 - paar * 2) & 3
-                    if wert == 0:
-                        continue
-                    f = eigen if wert == 2 else (mca if wert == 1 else mcb)
-                    for h in range(2):
-                        zeilen[oy + y][gruppe * 24 + paar * 2 + h] = f
+                for x in range(24):
+                    if wort >> (23 - x) & 1:
+                        zeilen[oy + y][gruppe * 24 + x] = farbe
     return zeilen, breite, hoehe
 
 
@@ -753,7 +766,7 @@ if __name__ == "__main__":
             "figurfarben": [list(C64[f]) for f in (11, 9, 2, 12, 11, 9, 2, 12, 10)],
             # Rüstung → Ansichtsgruppe: (Rüstung & 3), ohne Rüstung die fünfte
             "ansichtBreite": 24,
-            "ansichtHoehe": 21 + 4 * 9,
+            "ansichtHoehe": PORTRAET_HOEHE,
             # Startwerte aus Editor1a/chardat.beginner, siehe Zustaende.md
             "start": {"spalte": 121, "zeile": 135,
                       "str": 8, "bew": 5, "ges": 9, "tre": 8, "wit": 0,
