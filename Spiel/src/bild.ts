@@ -251,7 +251,7 @@ export class Anzeige {
     // Waffenkenntnis unten rechts, in den kleinen Ziffern des Originals.
     const kenntnis = s.held.waffe >= 16 ? 3 : (s.held.kenntnisse[s.held.waffe] ?? 0);
     this.status.schreibe(c, kleineZiffern(`${(kenntnis + 1) * 25}%`),
-      36, 23, 1, STATUS_OBEN);
+      36, 23, this.status.farbeBei(23, 36), STATUS_OBEN);
 
   }
 

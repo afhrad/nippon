@@ -99,20 +99,37 @@ export class Statuszeichner {
     this.setzePhase(0);
   }
 
+  /**
+   * Eine Maske in einer Farbe einfärben.
+   *
+   * Das geschieht auf einer eigenen Hilfsfläche, **nicht** auf der Tafel:
+   * `source-in` wirkt auf die ganze Zeichenfläche, nicht nur auf das
+   * gefüllte Rechteck. Färbte man die Farbreihen nacheinander auf der Tafel
+   * ein, löschte jede Reihe alle vorher gezeichneten, und übrig bliebe die
+   * letzte.
+   */
+  private eingefaerbt(quelle: CanvasImageSource, qx: number, qy: number,
+                      breite: number, farbe: number): HTMLCanvasElement {
+    const hilfe = document.createElement("canvas");
+    hilfe.width = breite;
+    hilfe.height = ZEICHEN;
+    const h = hilfe.getContext("2d");
+    if (!h) throw new Error("kein 2D-Kontext zum Einfärben");
+    h.drawImage(quelle, qx, qy, breite, ZEICHEN, 0, 0, breite, ZEICHEN);
+    h.globalCompositeOperation = "source-in";
+    const [r, g, b] = this.daten.palette[farbe] ?? [255, 255, 255];
+    h.fillStyle = `rgb(${r},${g},${b})`;
+    h.fillRect(0, 0, breite, ZEICHEN);
+    return hilfe;
+  }
+
   /** Den weißen Satz für jede der 16 Farben einmal einfärben. */
   private baueTafel(): void {
-    const c = this.tctx;
     const breite = this.tafel.width;
     for (let farbe = 0; farbe < 16; farbe++) {
-      const y = farbe * ZEICHEN;
-      c.clearRect(0, y, breite, ZEICHEN);
-      c.drawImage(this.satz, 0, y);
-      c.save();
-      c.globalCompositeOperation = "source-in";
-      const [r, g, b] = this.daten.palette[farbe] ?? [255, 255, 255];
-      c.fillStyle = `rgb(${r},${g},${b})`;
-      c.fillRect(0, y, breite, ZEICHEN);
-      c.restore();
+      const reihe = this.eingefaerbt(this.satz, 0, 0, breite, farbe);
+      this.tctx.clearRect(0, farbe * ZEICHEN, breite, ZEICHEN);
+      this.tctx.drawImage(reihe, 0, farbe * ZEICHEN);
     }
   }
 
@@ -124,20 +141,12 @@ export class Statuszeichner {
     const p = ((phase % ROLLE_PHASEN) + ROLLE_PHASEN) % ROLLE_PHASEN;
     if (p === this.phase) return;
     this.phase = p;
-    const c = this.tctx;
     const x = ROLLE_ERSTES * ZEICHEN;
     const breite = ROLLE_ZEICHEN * ZEICHEN;
     for (let farbe = 0; farbe < 16; farbe++) {
-      const y = farbe * ZEICHEN;
-      c.clearRect(x, y, breite, ZEICHEN);
-      c.drawImage(this.phasen, 0, p * ZEICHEN, breite, ZEICHEN,
-        x, y, breite, ZEICHEN);
-      c.save();
-      c.globalCompositeOperation = "source-in";
-      const [r, g, b] = this.daten.palette[farbe] ?? [255, 255, 255];
-      c.fillStyle = `rgb(${r},${g},${b})`;
-      c.fillRect(x, y, breite, ZEICHEN);
-      c.restore();
+      const reihe = this.eingefaerbt(this.phasen, 0, p * ZEICHEN, breite, farbe);
+      this.tctx.clearRect(x, farbe * ZEICHEN, breite, ZEICHEN);
+      this.tctx.drawImage(reihe, x, farbe * ZEICHEN);
     }
   }
 
@@ -160,6 +169,12 @@ export class Statuszeichner {
       this.male(c, nr, farbe, (spalte + i) * ZEICHEN,
         oben + (zeile - this.daten.zeile0) * ZEICHEN);
     });
+  }
+
+  /** Die Farbe, die die Vorlage für eine Stelle vorsieht. */
+  farbeBei(zeile: number, spalte: number): number {
+    const i = (zeile - this.daten.zeile0) * this.daten.spalten + spalte;
+    return this.daten.farben[i] ?? 1;
   }
 
   /** Die ganze Vorlage: Rolle, Iconkasten, Kopf, Hände, Füße. */

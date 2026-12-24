@@ -2907,3 +2907,54 @@ wandern zwischen den vier Phasen sichtbar.
 ⚠️ **Im Browser gesehen habe ich es nicht** — die Chrome-Erweiterung ist den
 ganzen Tag nicht verbunden. Die Probe zeigt, daß die Daten stimmen, nicht daß
 der TypeScript-Code sie richtig zeichnet. Das muß TS prüfen.
+
+---
+
+## Sitzung 20, neunter Teil — im Browser gesehen, drei Fehler
+
+TS sah sich den Umbau an: „es paßt leider nicht.“ Er hatte recht — **die
+Schriftrolle fehlte vollständig**, der Statusbereich war schwarz. Diesmal war
+die Chrome-Erweiterung verbunden, und ich konnte selbst hinsehen.
+
+### Der Fehler: `source-in` wirkt auf die ganze Fläche
+
+Ich färbte den weißen Zeichensatz für jede der 16 Farben ein, indem ich ihn
+in eine Reihe der Tafel zeichnete und mit `globalCompositeOperation =
+"source-in"` ein Rechteck darüber füllte.
+
+`source-in` behält aber nur, wo **beide** Ebenen decken — und zwar auf der
+**ganzen Zeichenfläche**, nicht nur im gefüllten Rechteck. Jede Farbreihe
+löschte also alle vorher gezeichneten. Übrig blieb allein die letzte, Farbe
+15; die Vorlage benutzt 2, 3, 5, 8, 9 und 10. Alles unsichtbar.
+
+Behoben: Eingefärbt wird jetzt auf einer eigenen Hilfsfläche in Zeichengröße,
+das Ergebnis dann in die Tafel kopiert.
+
+Das ist genau der Fehler, den meine Python-Probe **nicht** finden konnte: Sie
+prüfte die Daten, nicht den Zeichenweg. Ich hatte das gestern so geschrieben
+— und es stimmte: „Das belegt, daß die Daten stimmen, nicht daß der Code sie
+richtig zeichnet.“ Nur nützt eine richtig benannte Lücke nichts, wenn man sie
+nicht schließt.
+
+### Zwei weitere Abweichungen, im Vergleich mit dem Foto gefunden
+
+Nachdem die Rolle stand, habe ich den Statusbereich des Originalfotos
+ausgeschnitten und danebengelegt:
+
+- **Die leeren Balkensegmente waren sichtbar** (dunkelblau). Im Original
+  zeichnet `SETBALKEN` dort überhaupt nichts, der Hintergrund bleibt schwarz.
+  Dadurch wirkten unsere Balken viel länger als die des Originals.
+- **`W:100%` stand in Weiß** statt in Grün. Ich hatte die Farbe fest
+  gesetzt, statt sie aus der Vorlage zu nehmen — die sie für genau diese
+  Stelle nennt. Jetzt liest `farbeBei` sie dort ab.
+
+### Geprüft, diesmal am laufenden Bild
+
+Rolle, Text, Iconkasten, Balken, Kopf, Hände, Füße und `W:100%` stehen
+richtig. Keine Konsolenfehler. Und beim Gehen ändert sich die Meldung, die Uhr
+läuft — und **die Ränder der Rolle nehmen eine andere Form an**: Die Drehung
+läuft.
+
+Was noch offen ist: Die Figur trägt ein dunkles Band am Kopf, das Original
+nicht erkennbar. Das kommt aus der Kopfbedeckung der Rüstungsgruppe, nicht
+aus dem Umbau — noch nicht nachgegangen.

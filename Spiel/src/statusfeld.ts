@@ -28,7 +28,9 @@ export const BALKEN_NAMEN = ["STR", "BEW", "GES", "TRE", "MAG"] as const;
 
 const ROT = "#8b3932";
 const GRUEN = "#55a049";
-const LEER = "#1a2030";
+/** Leere Segmente zeichnet das Original gar nicht — dort bleibt der
+ *  schwarze Hintergrund stehen. */
+const LEER = "";
 const SEGMENT_HOEHE = 6;
 const SEGMENT_BREITE = 6;
 const BALKEN_ABSTAND = 8;
@@ -69,6 +71,7 @@ export function zeichneBalken(
         farbe = s === 0 ? ROT : GRUEN;
         hoehe = Math.max(1, Math.round((SEGMENT_HOEHE - 1) * rest / SEGMENT_EINHEITEN));
       }
+      if (!farbe) continue;
       c.fillStyle = farbe;
       c.fillRect(x, y + (SEGMENT_HOEHE - 1 - hoehe), SEGMENT_BREITE, hoehe);
     }
