@@ -1261,3 +1261,52 @@ Startcharakter in [Zustaende.md](Zustaende.md) rekonstruiert wurde.
 | Musik und Klänge (das **Ergebnis** liegt als 16 MP3 in `Referenzen/Sounds/` vor, nur das C64-Format fehlt) | `SourceB/SOUND.asm` | B12 |
 | Rätselformat | `Editor1a/riddle.seq_d` | B8 |
 | `SPIX QUE` | `SourceB` | B13 |
+
+
+## Die Nachtfarben stecken im oberen Nibble ✅
+
+Jede Kachelfarbe trägt **zwei** Farben: eine für den Tag und eine für die
+Nacht. `LIGHTCHK` in `PROCS.asm` prüft die Stunde — Nacht ist von 22 bis 4 —
+und ruft bei jedem Wechsel `LIGHT1`:
+
+```asm
+LIGHT1    LDX #0
+LIGHT1A   LDA ZS1FARBDT,X
+          ASL ZS1FARBDT,X     ; das untere Nibble nach oben
+          ASL ZS1FARBDT,X
+          ASL ZS1FARBDT,X
+          ASL ZS1FARBDT,X
+          LSR                 ; das obere Nibble nach unten
+          LSR
+          LSR
+          LSR
+          ORA ZS1FARBDT,X
+          STA ZS1FARBDT,X
+          INX
+          BNE LIGHT1A         ; alle 256 Zeichen
+```
+
+Das **vertauscht die beiden Nibbles** jedes der 256 Farbbytes. Derselbe Aufruf
+schaltet also hin und zurück; `LIGHTFLG` merkt sich, welche Hälfte gerade
+oben liegt.
+
+Die Zahlen bestätigen es. In der Farbtabelle der Kartendiskette
+(`NIPPON1A (V2).D64`, Spur 35 Sektor 6):
+
+| | die häufigsten Werte |
+|---|---|
+| unteres Nibble (Tag) | 5 (53×), 2 und 9 (je 32×), 14 und 15 (je 24×) |
+| oberes Nibble (Nacht) | **6 (164×)**, 2 (32×), 8 (14×) |
+
+Farbe 6 ist **dunkelblau**: Zwei Drittel aller Zeichen werden nachts
+schlicht dunkelblau, während tagsüber Grün, Braun und Grau vorherrschen.
+
+⚠️ **Wir werfen dieses Nibble bisher weg.** `zs_block()` in `export.py`
+nimmt nur `b & 15`. Für eine sichtbare Nacht bräuchte es ein zweites
+Kachelbild und einen zweiten Satz Animationsbilder, je Diskette. Das
+Testmenü (Taste C) schaltet Tag und Nacht bereits um, bisher aber nur für
+die Gegner.
+
+Nebenbei zeigt `SUNSET`, was der Sonnenaufgang sonst noch tut: Er füllt die
+Magiepunkte auf (`MAXWIT` nach `MOMWIT`) — sofern kein Fluch (`CURSES` Bit 3)
+das verhindert — und läßt die Artefakte nachzählen (`ARTEFSET`).

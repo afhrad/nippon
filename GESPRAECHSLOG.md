@@ -3196,3 +3196,55 @@ und steht als **D10** in den Offenen Fragen: Es ist bei dieser Gruppe leer,
 also gibt es am Foto nichts zu messen.
 
 125 Tests.
+
+---
+
+## Sitzung 20, fünfzehnter Teil — ein Testmenü
+
+TS: ein Admin-Menü auf Taste C, zum Prüfen an verschiedenen Stellen.
+Kollisionen, Schattierung, Tag/Nacht, Position setzen, Startposition setzen,
+die ein Neuladen überlebt.
+
+Alles sechs gebaut und im Browser durchprobiert. Zwei Entscheidungen dabei:
+
+**Das Menü zieht alle Tasten an sich**, solange es offen ist. Sonst wählt
+ein getipptes „5“ nebenbei das fünfte Symbol. Und das Spiel ruht derweil —
+niemand zieht, niemand greift an, man liest ja gerade.
+
+**Keine Browserdialoge.** Für die Positionseingabe wäre `prompt()` der
+kürzeste Weg, aber ein solcher Dialog legt die Seite still und ist auch sonst
+ein Fremdkörper. Stattdessen tippt man die Ziffern ins Menü selbst, Enter
+bestätigt, Esc bricht ab.
+
+Der **Startplatz** liegt im `localStorage`, nicht im Spielstand: Er gehört zur
+Testsitzung, nicht zum Charakter. Die drei Schalter sind absichtlich *nicht*
+dauerhaft — nach einem Neuladen soll das Spiel sich wieder wie das Spiel
+verhalten, nur eben an der gewählten Stelle.
+
+### Ein Fund nebenbei: die Nachtfarben
+
+Beim Suchen, woran „Tag/Nacht“ überhaupt hängt, fiel `LIGHT1` auf. Die
+Routine schiebt jedes der 256 Farbbytes viermal nach links und das
+ursprüngliche Byte viermal nach rechts, dann ODER — das **vertauscht die
+beiden Nibbles**. Jede Kachelfarbe trägt also eine Tag- *und* eine
+Nachtfarbe, und derselbe Aufruf schaltet hin und zurück.
+
+Nachgezählt: Im oberen Nibble steht **164 mal die 6** — dunkelblau. Zwei
+Drittel aller Zeichen werden nachts schlicht dunkelblau.
+
+Wir werfen dieses Nibble bisher weg (`b & 15` in `zs_block`). Eine sichtbare
+Nacht bräuchte ein zweites Kachelbild und einen zweiten Satz
+Animationsbilder je Diskette — ein eigenes Vorhaben, nicht Teil dieses
+Auftrags. In [Datenformate.md](Dokumentation/Datenformate.md) steht der Fund
+mit den Zahlen.
+
+### Beim Prüfen gestolpert
+
+Die Kollision schien kaputt: Tastendrücke bewegten die Figur nicht. Es lag am
+Prüfverfahren — das Spiel läuft die Schritte über eine Uhr und eine Menge
+gedrückter Tasten, und meine Drücke waren so kurz, daß `keydown` und `keyup`
+in denselben Rahmen fielen. Mit gehaltener Taste kam prompt
+„WASSER — KEIN DURCHKOMMEN“, und mit abgeschalteter Kollision stand die Figur
+anschließend mitten im See.
+
+138 Tests.

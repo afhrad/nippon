@@ -1,0 +1,223 @@
+/**
+ * Admin- und Testmenü, Taste `C`.
+ *
+ * Gehört **nicht** zum Original — es ist eine Entwicklungshilfe. Um eine
+ * Stelle der Welt zu prüfen, soll man nicht erst dorthin laufen müssen, und
+ * um eine Kachel zu betrachten, nicht erst einen Weg dahin suchen.
+ *
+ * Das Menü hält seinen Zustand selbst und verarbeitet die Tasten; `main.ts`
+ * fragt die Schalter ab und führt aus, was `taste()` zurückgibt. Diese
+ * Trennung hält die Spielschleife frei von Menülogik und macht beides
+ * einzeln prüfbar.
+ *
+ * Der **Startplatz** überlebt das Neuladen der Seite: Er liegt im
+ * `localStorage`, nicht im Spielstand, denn er ist eine Eigenschaft der
+ * Testsitzung und nicht des Charakters.
+ */
+
+/** Wo das Spiel nach einem Neuladen beginnen soll. */
+export interface Startplatz {
+  spalte: number;
+  zeile: number;
+  /** Stadtnummer, oder `null` für die Weltkarte. */
+  stadt: number | null;
+}
+
+/** Ob die Uhr über Tag und Nacht entscheidet, oder was erzwungen ist. */
+export type Zeitlage = "uhr" | "tag" | "nacht";
+
+/** Die laufende Zifferneingabe beim Setzen einer Position. */
+export interface Eingabe {
+  feld: "spalte" | "zeile";
+  text: string;
+  /** Die schon bestätigte Spalte, während die Zeile getippt wird. */
+  spalte: number;
+}
+
+/** Was `main.ts` nach einem Tastendruck tun soll. */
+export type Wirkung =
+  | { art: "nichts" }
+  | { art: "springen"; spalte: number; zeile: number }
+  | { art: "startMerken" }
+  | { art: "startVergessen" }
+  | { art: "zeit"; lage: Zeitlage }
+  | { art: "meldung"; text: string };
+
+const SCHLUESSEL = "nippon.startplatz";
+
+/**
+ * Der gemerkte Startplatz, oder `null`.
+ *
+ * `localStorage` kann werfen — im privaten Modus mancher Browser, oder wenn
+ * die Seite von `file://` kommt. Ein fehlender Startplatz ist kein Fehler,
+ * also wird jede Störung still zu „nichts gemerkt".
+ */
+export function startplatzLesen(): Startplatz | null {
+  try {
+    const roh = localStorage.getItem(SCHLUESSEL);
+    if (!roh) return null;
+    const p: unknown = JSON.parse(roh);
+    if (typeof p !== "object" || p === null) return null;
+    const o = p as Record<string, unknown>;
+    if (typeof o["spalte"] !== "number" || typeof o["zeile"] !== "number") return null;
+    const stadt = typeof o["stadt"] === "number" ? o["stadt"] : null;
+    return { spalte: o["spalte"], zeile: o["zeile"], stadt };
+  } catch {
+    return null;
+  }
+}
+
+export function startplatzSchreiben(p: Startplatz): boolean {
+  try {
+    localStorage.setItem(SCHLUESSEL, JSON.stringify(p));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function startplatzVergessen(): void {
+  try {
+    localStorage.removeItem(SCHLUESSEL);
+  } catch {
+    // Dann war auch nichts zu vergessen.
+  }
+}
+
+/** Höchste sinnvolle Koordinate — die Weltkarte ist 256 × 256 Kacheln. */
+const GRENZE = 9999;
+
+export class Admin {
+  offen = false;
+  /** Aus: durch Wände, Personen und Gegner hindurch. */
+  kollisionen = true;
+  /** Aus: der Schattenwurf des Originals entfällt, alles ist sichtbar. */
+  schattierung = true;
+  zeit: Zeitlage = "uhr";
+  eingabe: Eingabe | null = null;
+
+  /** Ob das Menü gerade Tasten an sich zieht. */
+  get faengtTasten(): boolean {
+    return this.offen;
+  }
+
+  /** Nachts? `null` heißt: die Uhr soll entscheiden. */
+  nachtErzwungen(): boolean | null {
+    return this.zeit === "uhr" ? null : this.zeit === "nacht";
+  }
+
+  /**
+   * Eine Taste verarbeiten.
+   *
+   * Liefert `null`, wenn die Taste das Menü nichts angeht — dann soll
+   * `main.ts` sie wie gewohnt behandeln.
+   */
+  taste(key: string): Wirkung | null {
+    if (!this.offen) {
+      if (key === "c" || key === "C") {
+        this.offen = true;
+        return { art: "nichts" };
+      }
+      return null;
+    }
+    if (this.eingabe) return this.eingabetaste(key);
+
+    switch (key) {
+      case "1":
+        this.kollisionen = !this.kollisionen;
+        return { art: "nichts" };
+      case "2":
+        this.schattierung = !this.schattierung;
+        return { art: "nichts" };
+      case "3":
+        this.zeit = this.zeit === "uhr" ? "tag" : this.zeit === "tag" ? "nacht" : "uhr";
+        return { art: "zeit", lage: this.zeit };
+      case "4":
+        this.eingabe = { feld: "spalte", text: "", spalte: 0 };
+        return { art: "nichts" };
+      case "5":
+        return { art: "startMerken" };
+      case "6":
+        return { art: "startVergessen" };
+      case "c":
+      case "C":
+      case "Escape":
+        this.offen = false;
+        return { art: "nichts" };
+      default:
+        return { art: "nichts" };   // im Menü schluckt alles andere
+    }
+  }
+
+  /** Tasten während der Zifferneingabe. */
+  private eingabetaste(key: string): Wirkung {
+    const e = this.eingabe;
+    if (!e) return { art: "nichts" };
+
+    if (key === "Escape") {
+      this.eingabe = null;
+      return { art: "nichts" };
+    }
+    if (key === "Backspace") {
+      e.text = e.text.slice(0, -1);
+      return { art: "nichts" };
+    }
+    if (key >= "0" && key <= "9") {
+      if (e.text.length < 4) e.text += key;
+      return { art: "nichts" };
+    }
+    if (key !== "Enter") return { art: "nichts" };
+
+    const wert = e.text === "" ? -1 : Number(e.text);
+    if (wert < 0 || wert > GRENZE) {
+      this.eingabe = null;
+      return { art: "meldung", text: "KEINE ZAHL." };
+    }
+    if (e.feld === "spalte") {
+      this.eingabe = { feld: "zeile", text: "", spalte: wert };
+      return { art: "nichts" };
+    }
+    this.eingabe = null;
+    this.offen = false;
+    return { art: "springen", spalte: e.spalte, zeile: wert };
+  }
+
+  /**
+   * Die Zeilen der Einblendung.
+   *
+   * `platz` ist der gemerkte Startplatz, damit das Menü zeigt, was beim
+   * nächsten Neuladen geschieht.
+   */
+  zeilen(hier: Startplatz, platz: Startplatz | null): string[] {
+    if (this.eingabe) {
+      const e = this.eingabe;
+      return [
+        "POSITION SETZEN",
+        "",
+        e.feld === "spalte"
+          ? `SPALTE:  ${e.text}_`
+          : `SPALTE:  ${e.spalte}`,
+        e.feld === "zeile" ? `ZEILE:   ${e.text}_` : "ZEILE:",
+        "",
+        "ZIFFERN, ENTER — ESC BRICHT AB",
+      ];
+    }
+    const an = (b: boolean) => (b ? "AN " : "AUS");
+    const zeit = this.zeit === "uhr" ? "NACH DER UHR" : this.zeit === "tag" ? "TAG" : "NACHT";
+    const wo = hier.stadt === null ? "WELT" : `STADT ${hier.stadt}`;
+    const gemerkt = platz === null
+      ? "NICHTS GEMERKT"
+      : `${platz.stadt === null ? "WELT" : `STADT ${platz.stadt}`} ${platz.spalte}/${platz.zeile}`;
+    return [
+      `1  KOLLISIONEN    ${an(this.kollisionen)}`,
+      `2  SCHATTIERUNG   ${an(this.schattierung)}`,
+      `3  TAG/NACHT      ${zeit}`,
+      "",
+      `4  POSITION SETZEN   (JETZT ${wo} ${hier.spalte}/${hier.zeile})`,
+      `5  START HIER MERKEN`,
+      `6  START VERGESSEN   (${gemerkt})`,
+      "",
+      "C ODER ESC SCHLIESST",
+    ];
+  }
+}

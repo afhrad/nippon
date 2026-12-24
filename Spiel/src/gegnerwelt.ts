@@ -19,6 +19,17 @@ const RICHTUNGEN: readonly (readonly [number, number])[] = [
  */
 export class Gegnerwelt {
   readonly gegner: Gegner[] = [];
+  /**
+   * `null`: die Uhr des Helden entscheidet über Tag und Nacht. Sonst ist es
+   * erzwungen — das Testmenü setzt es, damit man nicht bis 22 Uhr laufen
+   * muß, um die Nachtgegner zu sehen.
+   */
+  nachtErzwungen: boolean | null = null;
+
+  /** Ob gerade Nacht ist — erzwungen oder nach der Uhr. */
+  istNachtJetzt(held: Charakter): boolean {
+    return this.nachtErzwungen ?? istNacht(held.stunde);
+  }
 
   constructor(private readonly daten: Kampfdaten, private readonly zufall: Zufall) {}
 
@@ -32,7 +43,7 @@ export class Gegnerwelt {
 
     const art = this.daten.gegner[this.zufall() & 31];
     if (!art) return undefined;
-    if (!erscheint(art, held.stufe, istNacht(held.stunde), this.zufall)) return undefined;
+    if (!erscheint(art, held.stufe, this.istNachtJetzt(held), this.zufall)) return undefined;
 
     const platz = this.freierPlatz(karte, held);
     if (!platz) return undefined;

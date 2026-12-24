@@ -208,3 +208,39 @@ Ergibt sich aus [Offene-Fragen.md](Offene-Fragen.md):
 - **Musikwandler** — Klang- und Musikdaten lesbar machen (Frage B12).
 - **Bildbetrachter** — die Vollbilder `pic 0`–`pic 5` (Frage B11).
 
+
+
+## Das Testmenü im Spiel (Taste C)
+
+Gehört **nicht** zum Original, sondern ist eine Entwicklungshilfe: Um eine
+Stelle der Welt zu prüfen, soll man nicht erst dorthin laufen müssen.
+`Spiel/src/admin.ts`.
+
+**C** öffnet und schließt es, **Esc** schließt ebenfalls. Solange es offen
+ist, zieht es **alle** Tasten an sich — sonst würde ein getipptes „5“
+nebenbei ein Symbol wählen — und das Spiel ruht: niemand zieht, niemand
+greift an.
+
+| Taste | Wirkung |
+|---|---|
+| **1** | Kollisionen an/aus. Aus geht es durch Gelände, Personen und Gegner hindurch. |
+| **2** | Schattierung an/aus. Aus entfällt der Schattenwurf des Originals, alles ist sichtbar. |
+| **3** | Tag/Nacht: *nach der Uhr* → *Tag* → *Nacht* → *nach der Uhr*. |
+| **4** | Position setzen: Spalte tippen, **Enter**, Zeile tippen, **Enter**. **Esc** bricht ab, **Rücktaste** löscht. |
+| **5** | Die jetzige Stelle als Startplatz merken. |
+| **6** | Startplatz vergessen. |
+
+### Der Startplatz überlebt das Neuladen
+
+Punkt 5 legt Ort und Koordinate im `localStorage` ab (`nippon.startplatz`),
+nicht im Spielstand: Er ist eine Eigenschaft der *Testsitzung*, nicht des
+Charakters. Nach **F5** beginnt das Spiel dort — in der Stadt, wenn man in
+einer stand. Die drei Schalter sind bewußt **nicht** dauerhaft; sie beginnen
+jedes Mal wie im Spiel.
+
+### Was Tag/Nacht bisher tut
+
+Die Umschaltung erzwingt den Zustand für das Erscheinen der Gegner
+(`nurNachts`) und stellt die Uhr mit — auf 12 oder 23 Uhr —, damit Anzeige
+und Zustand zusammenpassen. **Sichtbar** ist die Nacht noch nicht; was dazu
+fehlt, steht in [Datenformate.md](Datenformate.md) unter „Die Nachtfarben“.

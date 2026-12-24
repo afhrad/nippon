@@ -16,14 +16,19 @@ export interface Schrittergebnis {
  * Verändert `held` und liefert, ob der Schritt möglich war. Die Blickrichtung
  * ändert sich auch dann, wenn der Weg versperrt ist — wie im Original, wo man
  * sich erst dreht und dann geht.
+ *
+ * `ohneKollision` gehört dem Testmenü (siehe admin.ts) und läßt durch alles
+ * hindurch; im Spiel selbst ist es immer falsch.
  */
-export function schritt(welt: Karte, held: Charakter, richtung: Richtung): Schrittergebnis {
+export function schritt(
+  welt: Karte, held: Charakter, richtung: Richtung, ohneKollision = false,
+): Schrittergebnis {
   held.blick = richtung;
   const [dx, dy] = VERSATZ[richtung];
   const spalte = held.spalte + dx;
   const zeile = held.zeile + dy;
 
-  if (!welt.begehbar(spalte, zeile)) {
+  if (!ohneKollision && !welt.begehbar(spalte, zeile)) {
     return {
       gegangen: false,
       meldung: `${welt.kachelname(spalte, zeile).toUpperCase()} — KEIN DURCHKOMMEN`,

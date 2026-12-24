@@ -45,6 +45,11 @@ type Ort =
   | { art: "welt" }
   | { art: "stadt"; stadt: Stadtdaten; karte: Bytekarte; personen: Person[] };
 
+import {
+  Admin, startplatzLesen, startplatzSchreiben, startplatzVergessen,
+  type Startplatz,
+} from "./admin";
+
 type Einblendung =
   | { art: "keine" }
   | { art: "tonwahl"; person: Person }
@@ -112,6 +117,9 @@ async function start(): Promise<void> {
 
   // Entwicklungshilfe: ?stadt=<nr> startet unmittelbar in einer Stadt.
   const sofort = new URLSearchParams(location.search).get("stadt");
+  /** Das Testmenü, Taste C. Siehe admin.ts. */
+  const admin = new Admin();
+  const gemerkt = startplatzLesen();
   let einblendung: Einblendung = { art: "keine" };
   let gewaehlt = 1;
   let meldung = "NIPPON";
@@ -177,7 +185,59 @@ async function start(): Promise<void> {
     meldung = ausgang.art === "text" ? person.name : ausgang.text.slice(0, 48);
   }
 
+  /** Wo wir gerade stehen — für das Menü und zum Merken. */
+  function hierJetzt(): Startplatz {
+    return {
+      spalte: held.spalte, zeile: held.zeile,
+      stadt: ort.art === "stadt" ? ort.stadt.nr : null,
+    };
+  }
+
+  /** Was das Testmenü angestoßen hat, ausführen. */
+  function adminWirkung(w: ReturnType<Admin["taste"]>): void {
+    if (!w) return;
+    switch (w.art) {
+      case "springen":
+        held.spalte = w.spalte;
+        held.zeile = w.zeile;
+        gegnerwelt.leeren();
+        imKampf = false;
+        meldung = `GESETZT AUF ${w.spalte}/${w.zeile}`;
+        break;
+      case "startMerken": {
+        const hier = hierJetzt();
+        meldung = startplatzSchreiben(hier)
+          ? `START GEMERKT: ${hier.spalte}/${hier.zeile}`
+          : "KONNTE NICHT MERKEN.";
+        break;
+      }
+      case "startVergessen":
+        startplatzVergessen();
+        meldung = "START VERGESSEN.";
+        break;
+      case "zeit":
+        // Die Uhr mitstellen, damit Anzeige und Zustand zusammenpassen.
+        if (w.lage === "tag") held.stunde = 12;
+        else if (w.lage === "nacht") held.stunde = 23;
+        break;
+      case "meldung":
+        meldung = w.text;
+        break;
+      default:
+        break;
+    }
+  }
+
   addEventListener("keydown", (e) => {
+    // Das Testmenü geht vor: solange es offen ist, zieht es alle Tasten an
+    // sich, damit ein getipptes "5" keine Spielfunktion auslöst.
+    const w = admin.taste(e.key);
+    if (w) {
+      e.preventDefault();
+      gedrueckt.clear();
+      adminWirkung(w);
+      return;
+    }
     if (einblendung.art === "tonwahl") {
       if (e.key >= "1" && e.key <= "7") { tonWaehlen(Number(e.key) - 1); e.preventDefault(); }
       else if (e.key === "Escape") einblendung = { art: "keine" };
@@ -324,7 +384,7 @@ async function start(): Promise<void> {
         return;
       }
     }
-    if (ort.art === "welt") {
+    if (ort.art === "welt" && admin.kollisionen) {
       const dx = richtung === "links" ? -1 : richtung === "rechts" ? 1 : 0;
       const dy = richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0;
       if (gegnerwelt.an(held.spalte + dx, held.zeile + dy)) {
@@ -333,7 +393,7 @@ async function start(): Promise<void> {
         return;
       }
     }
-    const belegt = personen().some((p) =>
+    const belegt = admin.kollisionen && personen().some((p) =>
       p.spalte === held.spalte + (richtung === "links" ? -1 : richtung === "rechts" ? 1 : 0)
       && p.zeile === held.zeile + (richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0));
     if (belegt) {
@@ -341,7 +401,7 @@ async function start(): Promise<void> {
       meldung = "HIER STEHT JEMAND.";
       return;
     }
-    const ergebnis = schritt(k, held, richtung);
+    const ergebnis = schritt(k, held, richtung, !admin.kollisionen);
     meldung = ergebnis.meldung;
     if (ergebnis.gegangen) schrittAnimieren(held);
     if (ort.art === "welt") {
@@ -355,14 +415,28 @@ async function start(): Promise<void> {
     const stadt = staedte.alle[nr];
     if (stadt) betreten(stadt);
   }
+  // Ein im Testmenü gemerkter Startplatz geht vor: Er überlebt das Neuladen
+  // der Seite, damit man dieselbe Stelle wieder und wieder prüfen kann.
+  if (gemerkt) {
+    if (gemerkt.stadt !== null) {
+      const stadt = staedte.alle[gemerkt.stadt];
+      if (stadt) betreten(stadt);
+    }
+    held.spalte = gemerkt.spalte;
+    held.zeile = gemerkt.zeile;
+    weltplatz = { spalte: gemerkt.spalte, zeile: gemerkt.zeile };
+    meldung = `TESTSTART ${gemerkt.spalte}/${gemerkt.zeile}`;
+  }
 
   function bild(jetzt: number): void {
+    gegnerwelt.nachtErzwungen = admin.nachtErzwungen();
     const richtung = [...gedrueckt].at(-1);
-    if (richtung && einblendung.art === "keine" && jetzt - letzterSchritt >= SCHRITT_MS) {
+    const ruht = einblendung.art !== "keine" || admin.offen;
+    if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
       letzterSchritt = jetzt;
       gehen(richtung);
     }
-    if (einblendung.art === "keine" && jetzt - seitLetztemZug >= ZUG_MS) {
+    if (!ruht && jetzt - seitLetztemZug >= ZUG_MS) {
       seitLetztemZug = jetzt;
       gegnerzug();
       personenzug();
@@ -373,6 +447,7 @@ async function start(): Promise<void> {
       kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche,
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
+      ohneSchatten: !admin.schattierung,
       magieGelernt: held.maxWit > 0,
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       // Was `ICONCHK` prüft. Was wir noch nicht führen — Weihrauch,
@@ -385,7 +460,12 @@ async function start(): Promise<void> {
         imWasser: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       },
     };
-    if (einblendung.art === "tonwahl") {
+    if (admin.offen) {
+      szene.einblendung = {
+        titel: admin.eingabe ? "ADMIN" : "ADMIN — TASTE C",
+        zeilen: admin.zeilen(hierJetzt(), startplatzLesen()),
+      };
+    } else if (einblendung.art === "tonwahl") {
       szene.einblendung = {
         titel: `${einblendung.person.name} ANSPRECHEN`,
         zeilen: TONFAELLE.map((t, i) => `${i + 1}  ${t}${i === 4 ? "  (10 GOLD)" : ""}`),
