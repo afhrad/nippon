@@ -3135,3 +3135,64 @@ Den Rumpf konnte ich nicht gegen das Foto prüfen: Akuji trägt dort eine
 andere Rüstung, der Held fängt in Bauernkluft an.
 
 124 Tests, im Browser nachgemessen.
+
+---
+
+## Sitzung 20, vierzehnter Teil — die Figur ausgemessen
+
+TS: vergleiche das Foto vergrößert mit unserer Figur, da ist ein Versatz, und
+die Füße stimmen nicht.
+
+Also beide nebeneinander gelegt, vierfach vergrößert. Beim ersten Versuch
+zeigte meine Montage eine braungraue Rüstung neben Akujis nacktem
+Oberkörper — mein Vergleichsskript griff Gruppe 0 statt der richtigen. Das
+Spiel selbst lag richtig.
+
+### Der Held trägt gar nichts
+
+`welt.json` setzt die Startrüstung auf **8**, und das ist kein Zufallswert:
+`PARMOR` gibt dem Index 8 den Schutzwert **0**, und `ARMDAM` setzt
+`MOMARMOR` auf genau 8, wenn eine Rüstung im Kampf zerbricht. Acht heißt
+„keine“. Die *Bauernkluft* ist also nicht die fehlende Rüstung, sondern die
+billigste gekaufte — `niparmor.PNG` zeigt sie im Laden für 100 Goldstücke.
+
+### Zwei Byte, die alles verschoben
+
+Beim Nachmessen der Sprites bekam ich zuerst Unsinn: Teile, die aussahen wie
+Blöcke mit Streifen daneben, und beste Treffer weit links der Figur. Die
+Datei `armors` ist **1602** Byte lang, nicht 1600 — die ersten zwei sind die
+C64-Ladeadresse. `export.py` zieht sie ab, mein Meßskript nicht. Mit dem
+Versatz stimmte nichts; ohne ihn war alles sofort klar.
+
+### Die Versätze
+
+Jedes Teil über alle Höhen gegen das Foto geschoben und die Deckung
+gezählt. Vier von fünf treffen **auf den Punkt** — jeder gesetzte
+Spritepunkt auf einem hellen Fotopunkt, kein einziger daneben:
+
+| Teil | abgelesen | gemessen | Deckung |
+|---|---|---|---|
+| Kopf | 0 | 0 | 22/22 |
+| Rumpf | 9 | **8** | 234/234 |
+| Gewand | 18 | 11 ⚠️ | nicht meßbar |
+| Hüfte | 25 | 25 | 67/67 |
+| Beine | 33 | **28** | 144/144 |
+
+Die Beine lagen **fünf** Punkte zu tief — das waren TS' Füße: Die zu
+tiefen Sprites überdeckten die Füße, die als Zeichen in der Vorlage stehen.
+Der Rumpf einen Punkt — das war der Versatz. Beides hatte ich in einer
+früheren Sitzung „abgelesen“ statt gemessen.
+
+### Und eine Priorität
+
+Danach stimmten alle Zeilen, aber der weiße Lendenschurz war angeschnitten.
+Auf dem C64 verdeckt das Sprite mit der **kleineren** Nummer das mit der
+gröÞeren; der Schurz ist Sprite 6, die Beine sind Sprite 7. Wir malten
+vorwärts und schnitten uns damit die Beine in den Schurz. Rückwärts
+gezeichnet stimmt es.
+
+Jetzt deckt sich die Figur Zeile für Zeile mit dem Foto. Teil 2 bleibt offen
+und steht als **D10** in den Offenen Fragen: Es ist bei dieser Gruppe leer,
+also gibt es am Foto nichts zu messen.
+
+125 Tests.

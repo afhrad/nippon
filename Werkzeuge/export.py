@@ -438,10 +438,23 @@ PORTRAET_TEILE = 5
 PORTRAET_GRUPPEN = 5
 
 
-# Versatz der fünf Teile untereinander, abgelesen an
-# `Referenzen/Bilder/Nippon_akuji.png` (Sitzung 20). Die Figur ist dort
-# 48 Punkte hoch: Kopf 0–8, Rumpf 11–27, Hüfte 26–32, Beine 33–47.
-PORTRAET_VERSATZ = (0, 9, 18, 25, 33)
+# Versatz der fünf Teile untereinander. In Sitzung 20 zunächst nur abgelesen,
+# dann an `Referenzen/Bilder/Nippon_akuji.png` **ausgemessen**: Jedes Teil wurde
+# über alle Höhen gegen das Foto geschoben und die Deckung gezählt. Vier der
+# fünf treffen dabei auf den Punkt — 100 % der gesetzten Punkte, kein einziger
+# Fehltreffer:
+#
+#     Teil 0 (Kopf)   v= 0   22/22
+#     Teil 1 (Rumpf)  v= 8   234/234    (abgelesen war 9)
+#     Teil 3 (Hüfte)  v=25   67/67
+#     Teil 4 (Beine)  v=28   144/144    (abgelesen war 33)
+#
+# ⚠️ **Teil 2 ist geschätzt.** Akuji trägt im Foto keine Rüstung (MOMARMOR=8,
+# Gruppe 4), und dort ist dieses Teil leer — es gibt also nichts zu messen. Der
+# Wert 11 stammt aus einem Abgleich der anderen Gruppen gegen den Oberkörper
+# von Gruppe 4 und gewinnt bei zwei von vier Gruppen; 12 liegt dicht dahinter.
+# Sobald ein unskaliertes Bild einer bekleideten Figur auftaucht, nachmessen.
+PORTRAET_VERSATZ = (0, 8, 11, 25, 28)
 PORTRAET_HOEHE = 48
 
 
@@ -462,7 +475,12 @@ def portraetbild():
     breite, hoehe = PORTRAET_GRUPPEN * 24, PORTRAET_HOEHE
     zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
     for gruppe in range(PORTRAET_GRUPPEN):
-        for teil in range(PORTRAET_TEILE):
+        # **Rückwärts.** `SETARMSHP` legt die fünf Teile auf die Sprites
+        # 0, 4, 5, 6, 7, und auf dem C64 verdeckt das Sprite mit der
+        # *kleineren* Nummer das mit der größeren. Teil 3 (Sprite 6) liegt
+        # also vor Teil 4 (Sprite 7). Malten wir vorwärts, schnitten die
+        # Beine in den weißen Lendenschurz.
+        for teil in reversed(range(PORTRAET_TEILE)):
             n = gruppe * PORTRAET_TEILE + teil
             farbe = C64[ARMCOLDTA[n]] + (255,)
             oy = PORTRAET_VERSATZ[teil]

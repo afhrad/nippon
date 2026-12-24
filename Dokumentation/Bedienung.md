@@ -603,3 +603,31 @@ kein Problem, weil Sprites über dem Zeichenbild liegen.
 Liegen die Sprites zu tief, verdeckt das Haar das Gesicht, und der ganze Kopf
 wirkt abgesackt. Deshalb wird der Statusbereich **nach** der Symbolleiste
 gezeichnet: Die Figur gehört oben darüber.
+
+### Die fünf Teile der Figur ✅
+
+Die Kleidung besteht aus **fünf Sprites**, die `SETARMSHP` auf die Plätze
+**0, 4, 5, 6, 7** legt — lauter hires-Plätze. Ihre Höhen sind am Foto
+ausgemessen, jedes Teil über alle Höhen geschoben und die Deckung gezählt:
+
+| Teil | Sprite | Versatz | Punkt | Deckung |
+|---|---|---|---|---|
+| Kopf | 0 | 0 | 118 | 22/22 |
+| Rumpf | 4 | 8 | 126 | 234/234 |
+| Gewand | 5 | 11 ⚠️ | 129 | geschätzt |
+| Hüfte | 6 | 25 | 143 | 67/67 |
+| Beine | 7 | 28 | 146 | 144/144 |
+
+Vier Teile treffen **auf den Punkt**: jeder gesetzte Punkt des Sprites liegt
+auf einem hellen Punkt des Fotos, kein einziger daneben.
+
+**Die Reihenfolge zählt.** Auf dem C64 verdeckt das Sprite mit der
+*kleineren* Nummer das mit der gröÞeren. Teil 3 (Sprite 6, der weiße
+Lendenschurz) liegt also **vor** Teil 4 (Sprite 7, die Beine). Wer vorwärts
+malt, schneidet sich die Beine in den Schurz.
+
+Teil 2 ist bei der Startausrüstung leer: Der Held beginnt **ohne Rüstung**.
+`PARMOR` gibt dem Index 8 den Schutzwert 0, und `ARMDAM` setzt `MOMARMOR` auf
+genau 8, wenn eine Rüstung zerbricht. Die *Bauernkluft* ist keine fehlende
+Rüstung, sondern die billigste gekaufte — `niparmor.PNG` zeigt sie im Laden
+für 100 Goldstücke.

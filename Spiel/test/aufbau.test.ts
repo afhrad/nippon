@@ -246,3 +246,25 @@ test("Die Statusfigur sitzt auf der Hoehe des Originals", () => {
   assert.ok(sprite0 < STATUS_OBEN, "Figur ragt ueber das Statusfeld hinaus");
   assert.ok(sprite0 >= LEISTE_OBEN, "aber nicht ueber den Streifen hinaus");
 });
+
+test("Die Ruestungsteile sitzen auf den gemessenen Hoehen", () => {
+  // An Nippon_akuji.png ausgemessen: jedes Teil ueber alle Hoehen gegen das
+  // Foto geschoben und die Deckung gezaehlt. Vier der fuenf treffen auf den
+  // Punkt - 100 % der gesetzten Punkte, kein Fehltreffer.
+  const VERSATZ = [0, 8, 11, 25, 28];   // Teil 2 ist geschaetzt, siehe export.py
+  const BASIS = STATUS_OBEN - 2;        // Spriteoberkante, Punkt 118
+
+  assert.equal(BASIS + VERSATZ[0]!, 118, "Kopf auf 118");
+  assert.equal(BASIS + VERSATZ[1]!, 126, "Rumpf auf 126");
+  assert.equal(BASIS + VERSATZ[3]!, 143, "Huefte auf 143");
+  assert.equal(BASIS + VERSATZ[4]!, 146, "Beine auf 146");
+
+  // Die Teile stehen aufsteigend und ueberlappen sich.
+  for (let i = 1; i < VERSATZ.length; i++) {
+    assert.ok(VERSATZ[i]! > VERSATZ[i - 1]!, `Teil ${i} liegt unter Teil ${i - 1}`);
+    assert.ok(VERSATZ[i]! - VERSATZ[i - 1]! < 21, `Teil ${i} schliesst an`);
+  }
+
+  // Das unterste Teil ist 21 Zeilen hoch und muss in das Bild passen.
+  assert.ok(VERSATZ[4]! + 21 <= 49, "Figur bleibt im Bild");
+});

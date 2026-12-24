@@ -228,3 +228,22 @@ Vorschlag für die kommenden Sitzungen, in dieser Reihenfolge:
   `DATCITY2` fehlt sie als einzige (Frage B21).
 - Die mit `TS` gekennzeichneten Fragen — am besten nach und nach, wenn sie im
   Zusammenhang auftauchen.
+
+
+## D10 — Wie hoch sitzt das Gewandsprite der Statusfigur?
+
+Die fünf Rüstungssprites der Statusfigur sind an
+`Referenzen/Bilder/Nippon_akuji.png` ausgemessen (siehe
+[Bedienung.md](Bedienung.md)). Vier davon treffen auf den Punkt. Das **fünfte,
+Teil 2 (Sprite 5, das Gewand)**, läßt sich dort nicht messen: Akuji trägt
+keine Rüstung, und bei dieser Gruppe ist das Teil leer.
+
+Der benutzte Wert **11** stammt aus einem Abgleich der vier bekleideten
+Gruppen gegen den Oberkörper der unbekleideten und gewinnt bei zwei von
+ihnen; **12** liegt dicht dahinter.
+
+Zu klären ist er mit einem **unskalierten** Bildschirmfoto einer bekleideten
+Figur. `niparmor.PNG` zeigt zwar den Rüstungsladen, ist aber auf 400×250
+hochgerechnet und daher zum Messen untauglich. Die richtigen Werte stünden
+auch in den Spriteregistern `V2+2`, `+10`, `+12`, `+14`, `+16` — die liegen
+im RAM bei $0423 und werden von keiner Diskettendatei dorthin geladen.
