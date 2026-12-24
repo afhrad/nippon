@@ -3062,3 +3062,31 @@ Modernisierung, sondern eine Falle. E-009 wollte das Blättern sparen, nicht
 verwischen, was überhaupt geht. Als E-012 festgehalten.
 
 122 Tests, im Browser gesehen.
+
+---
+
+## Sitzung 20, zwölfter Teil — vier Punkte zu hoch
+
+TS: die Icons in den Kästen sitzen zu hoch, sie müssen in die Mitte; später
+sollen sie hinter der Rolle wegscrollen.
+
+Ich hatte die Sprites an den Kastenrand plus einen Punkt gesetzt — gerechnet,
+nicht gemessen. Die Messung am Originalfoto: Der Innenraum zwischen den
+Rahmenlinien reicht von Punkt **171 bis 189**, das Symbol „Gehen“ steht auf
+**173–187**. Beide haben die Mitte 180. Meine Oberkante lag auf 169, also
+vier Punkte zu hoch.
+
+Daß es genau 15 Zeilen sind, paßt zum Sprite: Symbol 2 belegt die Zeilen 0
+bis 14. Die Sprite-Oberkante liegt damit auf 173, und nach unten ragt das 21
+Zeilen hohe Sprite über den Kasten hinaus — dort ist es leer.
+
+### Das Scrollen vorbereitet
+
+Weil die Symbole später seitlich durchgleiten und hinter der Rolle
+verschwinden sollen, zeichne ich sie jetzt mit **Beschnitt auf den
+Innenraum**. Das erledigt nebenbei die äußeren Kästen sauberer als vorher:
+Bisher schnitt ich den Bildausschnitt zurecht, jetzt steht das ganze Sprite
+an seinem Platz und das Fenster beschneidet es. Zum Scrollen ist dann nur
+noch `x` zu verschieben.
+
+123 Tests, im Browser gesehen.

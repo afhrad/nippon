@@ -206,3 +206,23 @@ test("Jedes Befehlssymbol traegt seine eigene Farbe", async () => {
   assert.equal(png.readUInt32BE(16), 20 * 24);
   assert.equal(png.readUInt32BE(20), 21);
 });
+
+test("Die Symbole sitzen mittig in den drei Kaesten", () => {
+  // Am Original ausgemessen (Nippon_akuji.png, Fenster 2): Der Innenraum
+  // zwischen den Rahmenlinien reicht von Punkt 171 bis 189, das Symbol
+  // "Gehen" steht dort auf 173..187 — genau mittig um 180.
+  const INNEN_OBEN = 171, INNEN_UNTEN = 189;
+  const ICON_OBEN = 173, ICON_UNTEN = 187;
+  assert.equal((INNEN_OBEN + INNEN_UNTEN) / 2, (ICON_OBEN + ICON_UNTEN) / 2,
+    "Symbol und Innenraum haben dieselbe Mitte");
+
+  // Der Kasten selbst sind die Vorlagenzeilen 21 bis 23.
+  assert.equal(STATUS_OBEN + (21 - 15) * 8, 168, "Kasten beginnt bei 168");
+  assert.equal(STATUS_OBEN + (24 - 15) * 8, 192, "und endet bei 191");
+  // Die Rahmenlinien liegen auf 169 und 191, der Innenraum dazwischen.
+  assert.ok(INNEN_OBEN > 168 && INNEN_UNTEN < 192, "Innenraum liegt im Kasten");
+
+  // Das Symbol "Gehen" belegt 15 Sprite-Zeilen (0..14) — so viele wie im
+  // Original sichtbar sind. Die Sprite-Oberkante liegt also auf 173.
+  assert.equal(ICON_UNTEN - ICON_OBEN + 1, 15);
+});

@@ -19,6 +19,23 @@ const ROLLE_MS = 70;
 /** Breite eines Symbols in der Leiste — 24 × 21 auf 16 × 14 verkleinert. */
 const LEISTE_SYMBOL = 16;
 
+/**
+ * Die drei Kästen unten in der Schriftrolle, aus der Bildschirmvorlage:
+ * Innenraum in Spalte und Breite (in Zeichen). Das mittlere ist drei Zeichen
+ * weit und nimmt ein ganzes Sprite auf, die äußeren nur zwei.
+ */
+const ICONFENSTER: [number, number][] = [[15, 2], [19, 3], [24, 2]];
+/**
+ * Lage der Symbolsprites darin, am Original ausgemessen
+ * (`Referenzen/Bilder/Nippon_akuji.png`): Der Innenraum zwischen den
+ * Rahmenlinien reicht von Punkt 171 bis 189, die **Oberkante des Sprites**
+ * liegt bei 173. Das Sprite ragt unten über den Kasten hinaus, dort ist es
+ * aber leer — die Symbolgrafik selbst endet spätestens bei Zeile 18.
+ */
+const ICON_INNEN_OBEN = 171;
+const ICON_INNEN_HOEHE = 19;
+const ICON_OBEN = 173;
+
 
 
 export interface Szene {
@@ -333,15 +350,24 @@ export class Anzeige {
   private zeichneIconfenster(gewaehlt: number, lage: Symbollage): void {
     const c = this.ctx;
     const drei = dreierfenster(gewaehlt + 1, lage);
-    // Innenbereiche aus der Bildschirmvorlage: Spalten 15–16, 19–21, 24–25.
-    const kaesten: [number, number][] = [[15, 2], [19, 3], [24, 2]];
-    const oben = STATUS_OBEN + (21 - 15) * ZEICHEN + 1;
     drei.forEach((nr, k) => {
-      const [spalte, zeichen] = kaesten[k]!;
+      const [spalte, zeichen] = ICONFENSTER[k]!;
       const breite = zeichen * ZEICHEN;
-      const quelle = (nr - 1) * SPRITE_BREITE + (SPRITE_BREITE - breite) / 2;
-      c.drawImage(this.symbole, quelle, 0, breite, SPRITE_HOEHE,
-        spalte * ZEICHEN, oben, breite, SPRITE_HOEHE);
+      const x = spalte * ZEICHEN;
+      // Auf den Innenraum beschneiden. Die Symbole gleiten im Original
+      // seitlich durch die Fenster und verschwinden hinter der Rolle; mit
+      // dem Beschnitt ist das später nur noch eine Verschiebung von `x`.
+      c.save();
+      c.beginPath();
+      c.rect(x, ICON_INNEN_OBEN, breite, ICON_INNEN_HOEHE);
+      c.clip();
+      // Das Sprite ist 24 breit; in den schmalen äußeren Fenstern wird es
+      // links und rechts beschnitten, deshalb mittig ansetzen.
+      c.drawImage(this.symbole, (nr - 1) * SPRITE_BREITE, 0,
+        SPRITE_BREITE, SPRITE_HOEHE,
+        x - (SPRITE_BREITE - breite) / 2, ICON_OBEN,
+        SPRITE_BREITE, SPRITE_HOEHE);
+      c.restore();
     });
   }
 

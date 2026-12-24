@@ -97,7 +97,14 @@ dort nicht immer drei benachbarte Nummern.
 Die Fenster sind verschieden breit: das mittlere ist drei Zeichen weit und
 nimmt ein ganzes Sprite auf, die äußeren sind zwei Zeichen weit und
 beschneiden es — im Original, weil die Symbole seitlich **hereingleiten**
-(`MOVEICON`, `SETICON`).
+(`MOVEICON`, `SETICON`) und dabei hinter der Rolle verschwinden.
+
+**Ausgemessen** an `Nippon_akuji.png`: Der Innenraum eines Kastens reicht von
+Punkt **171 bis 189** (zwischen den Rahmenlinien auf 169 und 191), die
+**Oberkante des Symbolsprites** liegt auf **173**. Das Symbol „Gehen“ steht
+dort auf 173–187 und ist damit genau um 180 zentriert, die Mitte des
+Innenraums. Nach unten ragt das 21 Zeilen hohe Sprite über den Kasten
+hinaus, ist dort aber leer.
 
 Nach dem C64-Wiki **blinkt das mittlere Fenster**, solange der Iconmodus
 aktiv ist; den schaltet der Feuerknopf ein. Den Iconmodus haben wir noch
