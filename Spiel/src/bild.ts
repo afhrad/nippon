@@ -296,10 +296,10 @@ export class Anzeige {
         c.fillStyle = "#3a4a6a";
         c.fillRect(x, LEISTE_OBEN, breite, LEISTE_HOEHE);
       }
-      c.globalAlpha = i === gewaehlt ? 1 : 0.6;
+      // Nicht abblenden: Jedes Symbol trägt seine Farbe aus ICONDAT, und die
+      // soll man sehen. Den gewählten hebt sein Hintergrund hervor.
       c.drawImage(this.symbole, i * SPRITE_BREITE, 0, SPRITE_BREITE, SPRITE_HOEHE,
         x, oben, breite, hoehe);
-      c.globalAlpha = 1;
     }
   }
 

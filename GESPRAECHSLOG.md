@@ -2958,3 +2958,51 @@ läuft.
 Was noch offen ist: Die Figur trägt ein dunkles Band am Kopf, das Original
 nicht erkennbar. Das kommt aus der Kopfbedeckung der Rüstungsgruppe, nicht
 aus dem Umbau — noch nicht nachgegangen.
+
+---
+
+## Sitzung 20, zehnter Teil — die Symbole bekommen ihre Farben
+
+TS: „Die Icons oben müssen noch entsprechend eingefärbt werden. Dafür muß es
+eine Farbtabelle geben.“
+
+Die gibt es: **`ICONDAT`** bei `$0462`, ein Byte je Symbol. Untere vier Bit
+die Farbe, Bit 7 sperrt. `ICONOFF` setzt das Bit, `ICONON` löscht es mit
+`AND #15` und behält dabei die Farbe — daran war die Tabelle zu erkennen.
+Nebenbei erklärt das, warum in den drei Fenstern des Originals nicht immer
+drei benachbarte Symbole stehen: `NEXTICON` überspringt die gesperrten.
+
+### Die Startwerte standen nicht im Programm
+
+`ICONDAT` liegt im RAM, und keine Datei der Spieldisketten lädt dorthin. Ich
+habe das Hauptprogramm nach einem 20-Byte-Muster durchsucht, das zu den aus
+Bildschirmfotos abgelesenen Farben paßt — nichts.
+
+Also andersherum: Ich habe die drei Iconfenster aus allen zehn deutschen
+Bildschirmfotos ausgeschnitten, die Fenster über ihre dunklen Flächen
+automatisch gefunden und je Fenster die häufigste Nicht-Hintergrundfarbe
+gegen die C64-Palette gehalten. Das ergab neun Farben — aber die **Zuordnung
+zur Symbolnummer** blieb wacklig: Der Formabgleich gegen unseren
+Symbolstreifen scheiterte, weil die Fotos um das 1,25-fache skaliert und
+dadurch interpoliert sind.
+
+### TS wußte, wo sie stehen
+
+Auf den Hinweis hin: `Referenzen/sprites/` enthält die zwanzig Symbole
+**einzeln als GIF**, benannt und numeriert — und jedes trägt seine Farbe als
+Paletteneintrag 0. Damit entfiel das Raten über die Zuordnung vollständig.
+
+Es sind **zehn Farben auf zwanzig Symbole**. Und das mühsam aus den Fotos
+Gemessene war nicht umsonst: Es dient jetzt als Gegenprobe. Von den sieben
+dort eindeutig erkennbaren Symbolen stimmen **sechs genau**, beim siebten
+(Ausrüstung) liegt die Farbe eine Graustufe daneben — bei interpolierten
+Fotos die erwartbare Genauigkeit. Meine beiden gröberen Abweichungen kamen
+nicht von falsch gemessenen Farben, sondern von falsch zugeordneten Symbolen.
+
+### Nebenbei
+
+Die Abblendung nicht gewählter Symbole ist entfallen. Sie war sinnvoll,
+solange alle gleich aussahen; jetzt ist die Farbe die Information, und den
+gewählten hebt sein Hintergrund hervor.
+
+113 Tests, im Browser gesehen.

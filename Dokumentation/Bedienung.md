@@ -48,6 +48,55 @@ Gewohnheiten zu verletzen.
 | **Zahl eingeben** | hoch/runter ändert die Ziffer, links/rechts wechselt die Stelle, Feuer bestätigt. Start `00000`, Höchstwert `99999` |
 | **Symbolmodus im Kampf** | Feuerknopf **2–3 Sekunden** halten |
 
+## Die Farben der Befehlssymbole ✅
+
+**Gefunden in Sitzung 20.** Jedes Symbol trägt eine eigene Farbe. Sie steht
+im Original in **`ICONDAT`** (`$0462`), ein Byte je Symbol:
+
+- **untere vier Bit:** die C64-Farbe
+- **Bit 7:** das Symbol ist gesperrt
+
+`ICONOFF` setzt Bit 7 (`ORA #128`), `ICONON` löscht es mit `AND #15` — und
+behält dabei die Farbe. `ICONCHK` schaltet so je nach Spielzustand frei:
+Symbol 1 hängt an `MAPFLG`, 6 an `INCENSE`, 13 an `INFRA`, 15 an `UHR` und so
+fort. `NEXTICON` überspringt beim Blättern die gesperrten (`BMI`) — deshalb
+stehen in den drei Fenstern des Originals nicht immer drei **benachbarte**
+Symbole.
+
+### Woher die Startwerte stammen
+
+⚠️ **Nicht aus dem Programm.** `ICONDAT` liegt im RAM bei `$0462`, und keine
+Datei der Spieldisketten lädt dorthin; eine Tabelle mit den Anfangsfarben ist
+im Quelltext nicht zu finden. Die Suche danach im gesamten Hauptprogramm blieb
+ergebnislos.
+
+Sie stehen aber in den Symbolbildern der Autoren: `Referenzen/sprites/`
+enthält die zwanzig Symbole einzeln als GIF, und jedes trägt seine Farbe als
+**Paletteneintrag 0**. `Werkzeuge/export.py` liest sie von dort.
+
+**Gegengeprüft** an den Originalbildschirmfotos in `Referenzen/Bilder/`: Dort
+sind sieben Symbole eindeutig zu erkennen; bei sechs stimmt die Farbe genau,
+beim siebten (Ausrüstung) liegt sie eine Graustufe daneben. Da die
+Screenshots um das 1,25-fache skaliert und dadurch farbverschoben sind, ist
+das die erwartbare Genauigkeit.
+
+| Nr. | Symbol | Farbe |
+|---|---|---|
+| 1, 5, 9, 10, 16, 19 | Angreifen, Status, Zaubern, Schwimmen, Benutzen, Verstecken | hellrot |
+| 2, 8 | Gehen, Spruch lernen | braun |
+| 3 | Sprechen | weiß |
+| 4 | Ausrüstung | grau |
+| 6, 14, 20 | Meditieren, Gold, Öffnen | gelb |
+| 7 | Programm | hellgrün |
+| 11, 13 | Teleport, Infravision | rot |
+| 12 | Essen | hellblau |
+| 15, 18 | Zeit, Schlafen | orange |
+| 17 | Suchen | grün |
+
+Zehn Farben auf zwanzig Symbole. In unserer Leiste werden die Symbole
+deshalb **nicht mehr abgeblendet** — die Farbe ist die Information; den
+gewählten hebt sein Hintergrund hervor.
+
 ## Die 20 Befehlssymbole
 
 Vollständige Liste aus `Referenzen/sprites/`. Das Handbuch beschreibt 13 davon.

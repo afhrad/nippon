@@ -170,3 +170,39 @@ test("Der Statuszeichensatz traegt 128 Zeichen", async () => {
   assert.equal(png.readUInt32BE(16), 128 * 8, "128 Zeichen nebeneinander");
   assert.equal(png.readUInt32BE(20), 8, "ein Zeichen hoch");
 });
+
+test("Jedes Befehlssymbol traegt seine eigene Farbe", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { dirname, join } = await import("node:path");
+  const hier = dirname(fileURLToPath(import.meta.url));
+
+  // Im Original steht die Farbe in ICONDAT ($0462): untere vier Bit Farbe,
+  // Bit 7 sperrt das Symbol. Die Startwerte stehen nicht im Programm, wohl
+  // aber in den Symbolbildern der Autoren — Paletteneintrag 0 jedes GIF.
+  const sprites = join(hier, "..", "..", "Referenzen", "sprites");
+  const { readdirSync } = await import("node:fs");
+  const namen = readdirSync(sprites).filter((n) => n.endsWith(".gif")).sort();
+  assert.equal(namen.length, 20, "zwanzig Symbolbilder");
+
+  const farben = namen.map((n) => {
+    const d = readFileSync(join(sprites, n));
+    assert.equal(d.toString("latin1", 0, 3), "GIF");
+    assert.ok(d[8 + 2]! & 0x80, `${n}: globale Farbtabelle`);
+    return `${d[13]},${d[14]},${d[15]}`;
+  });
+
+  // Es sind zehn verschiedene Farben — nicht alle Symbole gleich, und auch
+  // nicht zwanzig verschiedene.
+  assert.equal(new Set(farben).size, 10, "zehn verschiedene Farben");
+  // Angreifen und Status teilen sich eine Farbe, Gehen hat eine andere.
+  assert.equal(farben[0], farben[4], "Angreifen und Status gleich");
+  assert.notEqual(farben[0], farben[1], "Angreifen und Gehen verschieden");
+  assert.equal(farben[2], "255,255,255", "Sprechen ist weiß");
+
+  // Und das erzeugte Bild trägt sie: zwanzig Symbole zu 24 Punkten.
+  const png = readFileSync(
+    join(hier, "..", "public", "daten", "symbole.png"));
+  assert.equal(png.readUInt32BE(16), 20 * 24);
+  assert.equal(png.readUInt32BE(20), 21);
+});

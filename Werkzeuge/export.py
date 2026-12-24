@@ -731,6 +731,65 @@ def zeichenbild(satz, anzahl):
     return zeilen, breite, hoehe
 
 
+# Die zwanzig Befehlssymbole tragen je eine eigene Farbe. Im Original steht
+# sie in `ICONDAT` ($0462, ein Byte je Symbol): die unteren vier Bit sind die
+# Farbe, Bit 7 sperrt das Symbol (`ICONOFF` setzt es, `ICONON` löscht es mit
+# AND #15 und behält dabei die Farbe). Die **Startwerte** stehen nicht im
+# Programm — sie liegen erst zur Laufzeit im RAM bei $0462, und keine Datei
+# der Spieldisketten lädt dorthin.
+#
+# Sie stehen aber in den Symbolbildern der Autoren: `Referenzen/sprites/`
+# enthält die zwanzig Symbole einzeln als GIF, und jedes trägt seine Farbe
+# als **Paletteneintrag 0**. Gegengeprüft an den Originalbildschirmfotos in
+# `Referenzen/Bilder/` — bei sechs von sieben dort ablesbaren Symbolen genau
+# dieselbe Farbe, beim siebten eine Graustufe daneben.
+SPRITE_GIFS = os.path.join(REF, "..", "sprites")
+
+
+def gif_farbe(pfad):
+    """Paletteneintrag 0 eines GIF — die Farbe, in der das Symbol gezeichnet ist."""
+    with open(pfad, "rb") as f:
+        kopf = f.read(16)
+    if kopf[:3] != b"GIF" or not kopf[10] & 0x80:
+        raise ValueError(f"{pfad}: kein GIF mit globaler Farbtabelle")
+    return tuple(kopf[13:16])
+
+
+def symbolfarben():
+    """Die C64-Farbnummer jedes der zwanzig Symbole, aus den GIFs der Autoren."""
+    namen = sorted(n for n in os.listdir(SPRITE_GIFS) if n.endswith(".gif"))
+    if len(namen) != 20:
+        raise ValueError(f"{len(namen)} Symbol-GIFs statt 20")
+    farben = []
+    for n in namen:
+        rgb = gif_farbe(os.path.join(SPRITE_GIFS, n))
+        # Die GIFs benutzen eine andere C64-Palettenfassung als wir; die
+        # Zuordnung ist trotzdem eindeutig (zehn Farben, keine zwei fallen
+        # auf dieselbe zusammen).
+        farben.append(min(range(16),
+                          key=lambda i: sum((a - b) ** 2
+                                            for a, b in zip(C64[i], rgb))))
+    return farben
+
+
+def symbolbild():
+    """Die zwanzig Symbole nebeneinander, jedes in seiner eigenen Farbe."""
+    d = lies(os.path.join(REF, "Editor1b", "icons"))
+    anzahl = min(20, len(d) // 64)
+    farben = symbolfarben()
+    breite, hoehe = anzahl * 24, 21
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    for n in range(anzahl):
+        farbe = C64[farben[n]] + (255,)
+        for y in range(21):
+            wort = (d[n * 64 + y * 3] << 16 | d[n * 64 + y * 3 + 1] << 8
+                    | d[n * 64 + y * 3 + 2])
+            for x in range(24):
+                if wort >> (23 - x) & 1:
+                    zeilen[y][n * 24 + x] = farbe
+    return zeilen, breite, hoehe, farben
+
+
 def staedte():
     """Liest alle 40 Städte von den beiden Stadtdisketten."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -781,10 +840,9 @@ if __name__ == "__main__":
     png(os.path.join(ZIEL, "figur-eigen.png"), b, h, eigen)
     print(f"figur.png       {b} × {h}  ({anzahl} Sprites, multicolor)")
 
-    fest, _, b, h, anzahl = spritebild("icons", einfarbig=True,
-                                       farbe=(190, 190, 210, 255))
-    png(os.path.join(ZIEL, "symbole.png"), b, h, fest)
-    print(f"symbole.png     {b} × {h}  ({anzahl} Symbole)")
+    zeilen, b, h, symbfarben = symbolbild()
+    png(os.path.join(ZIEL, "symbole.png"), b, h, zeilen)
+    print(f"symbole.png     {b} × {h}  (20 Symbole, je eigene Farbe aus ICONDAT)")
 
     fest, eigen, b, h, anzahl = gestaltbild()
     png(os.path.join(ZIEL, "gestalten.png"), b, h, fest)

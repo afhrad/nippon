@@ -179,6 +179,7 @@ python3 Werkzeuge/export.py          # oder: cd Spiel && npm run daten
 | `schriftrolle.png` | die vier Drehphasen der Schriftrolle (16 Zeichen je Phase) |
 | `statuszeichen.png` | der Statusbereich-Zeichensatz, 128 Zeichen als weiße Maske |
 | `statusfeld.json` | die Bildschirmvorlage des Statusfelds samt Farben und Palette |
+| `symbole.png` | die 20 Befehlssymbole, jedes in seiner Farbe aus `Referenzen/sprites/` |
 
 Die erzeugten Dateien sind eingecheckt, damit der Bau des Spiels nicht von den
 Disketten abhängt.
