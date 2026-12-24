@@ -375,6 +375,15 @@ async function start(): Promise<void> {
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       magieGelernt: held.maxWit > 0,
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
+      // Was `ICONCHK` prüft. Was wir noch nicht führen — Weihrauch,
+      // Artefakte, Uhr, Schlüssel, Verstecken — bleibt vorerst aus; die
+      // zugehörigen Symbole sind dann gesperrt, wie beim neuen Charakter.
+      lage: {
+        inStadt: ort.art !== "welt",
+        magieGelernt: held.maxWit > 0,
+        schwimmfaehig: false,
+        imWasser: karte().kachelname(held.spalte, held.zeile) === "Wasser",
+      },
     };
     if (einblendung.art === "tonwahl") {
       szene.einblendung = {

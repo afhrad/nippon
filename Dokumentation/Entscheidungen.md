@@ -206,3 +206,28 @@ Iconkasten der Vorlage bleibt sichtbar, aber leer.
 **Nicht übernommen:** Die Magiebalken-Beschriftung. Der Zeichensatz kennt nur
 die Buchstaben S, T, R, B, E, W und G — genug für STR, BEW, GES und TRE, aber
 nicht für den fünften Balken. Offenbar war er auch im Original unbeschriftet.
+
+## E-012 — Nur verfügbare Symbole, und die drei Kästen des Originals
+
+**Datum:** 2026-12-24 · **Status:** gültig · **ändert E-009**
+
+Die Befehlsleiste zeigt weiterhin alle Symbole auf einmal und direkt
+anklickbar ([E-009](#e-009--befehlsleiste-alle-symbole-sichtbar)), aber
+**nur die gerade verfügbaren** — nach denselben Bedingungen, die `ICONCHK`
+im Original prüft (siehe [Bedienung.md](Bedienung.md)). Beim Spielbeginn sind
+das acht von zwanzig.
+
+Zusätzlich werden die **drei Kästen** unten in der Schriftrolle gefüllt, wie
+im Original: in der Mitte das gewählte Symbol, links und rechts das
+vorhergehende und das nächste verfügbare.
+
+**Begründung:** Zwanzig Symbole anzuzeigen, von denen zwölf nichts tun, ist
+keine Modernisierung, sondern eine Falle — E-009 wollte den Umweg über das
+Blättern sparen, nicht die Information verwischen, was überhaupt geht. Und
+die Kästen sind ohnehin da: Sie gehören zur Bildschirmvorlage und standen
+leer. (Entscheidung TS, Sitzung 20.)
+
+**Noch nicht umgesetzt:** Der **Iconmodus**. Im Original schaltet ihn der
+Feuerknopf ein, und das mittlere Fenster blinkt dabei; dahinter liegen
+Textmenüs (Ausrüstung, Status, Programm, Essen, Tonfall beim Sprechen).
+Bei uns wählt man unmittelbar.

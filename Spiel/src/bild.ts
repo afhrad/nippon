@@ -6,7 +6,8 @@ import {
 import { schattenwurf } from "./schatten";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import { zeichneBalken } from "./statusfeld";
-import { kleineZiffern, Statuszeichner } from "./statuszeichen";
+import { kleineZiffern, Statuszeichner, ZEICHEN } from "./statuszeichen";
+import { dreierfenster, verfuegbare, type Symbollage } from "./symbole";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
 import type { Gegner, Kampfdaten } from "./kampf";
@@ -15,6 +16,8 @@ const SPRITE_BREITE = 24;
 const SPRITE_HOEHE = 21;
 /** Abstand zweier Drehphasen der Schriftrolle — das `LTIMER 1` des Originals. */
 const ROLLE_MS = 70;
+/** Breite eines Symbols in der Leiste — 24 × 21 auf 16 × 14 verkleinert. */
+const LEISTE_SYMBOL = 16;
 
 
 
@@ -34,6 +37,8 @@ export interface Szene {
   /** Die Figur steht im Wasser und schwimmt. */
   schwimmt?: boolean;
   gewaehlt: number;
+  /** Was gerade verfügbar ist — entscheidet über die Symbole (ICONCHK). */
+  lage: Symbollage;
   meldung: string;
   /** Mehrzeilige Einblendung über dem Bild, etwa ein Gespräch. */
   einblendung?: { titel: string; zeilen: string[] };
@@ -53,6 +58,8 @@ export class Anzeige {
   private letzteMeldung = "";
   private drehungen = 0;
   private letzteDrehung = 0;
+  /** Die Symbole, die zuletzt in der Leiste standen (für Mausklicks). */
+  private sichtbar: number[] = [];
   /** Zwischenbilder der eingefärbten Gestalten. */
   private readonly eingefaerbt = new Map<string, HTMLCanvasElement>();
 
@@ -110,7 +117,7 @@ export class Anzeige {
     c.restore();
 
     this.zeichneStatus(s);
-    this.zeichneSymbolleiste(s.gewaehlt);
+    this.zeichneSymbolleiste(s.gewaehlt, s.lage);
     if (s.einblendung) this.zeichneEinblendung(s.einblendung);
   }
 
@@ -248,6 +255,8 @@ export class Anzeige {
     // Balken links; ihre Beschriftung STR/BEW/GES/TRE steht in der Vorlage.
     zeichneBalken(c, s.held, s.magieGelernt ?? false, 0, BALKEN_UNTEN);
 
+    this.zeichneIconfenster(s.gewaehlt, s.lage);
+
     // Waffenkenntnis unten rechts, in den kleinen Ziffern des Originals.
     const kenntnis = s.held.waffe >= 16 ? 3 : (s.held.kenntnisse[s.held.waffe] ?? 0);
     this.status.schreibe(c, kleineZiffern(`${(kenntnis + 1) * 25}%`),
@@ -278,29 +287,62 @@ export class Anzeige {
   }
 
   /**
-   * Alle 20 Symbole gleichzeitig (E-009), im leeren Streifen zwischen Karte
-   * und Schriftrolle. Das Original hat dort nichts und zeigt statt dessen
-   * drei Fenster **in** der Rolle; zwanzig Symbole brauchen die ganze Breite.
-   * Sie werden dafür von 24 × 21 auf 16 × 14 verkleinert.
+   * Die Symbolleiste im leeren Streifen zwischen Karte und Schriftrolle:
+   * alle **gerade verfügbaren** Symbole nebeneinander (E-009), verkleinert.
+   *
+   * Welche verfügbar sind, entscheidet `ICONCHK` — siehe symbole.ts. Das
+   * Original zeigt immer nur drei auf einmal; wir zeigen alle, aber keines,
+   * das dort gesperrt wäre.
    */
-  private zeichneSymbolleiste(gewaehlt: number): void {
+  private zeichneSymbolleiste(gewaehlt: number, lage: Symbollage): void {
     const c = this.ctx;
-    const breite = BILD_BREITE / 20;
-    const hoehe = Math.round(SPRITE_HOEHE * breite / SPRITE_BREITE);
-    const oben = LEISTE_OBEN + Math.floor((LEISTE_HOEHE - hoehe) / 2);
+    this.sichtbar = verfuegbare(lage);
+    const anzahl = this.sichtbar.length;
     c.fillStyle = "#000";
     c.fillRect(0, LEISTE_OBEN, BILD_BREITE, LEISTE_HOEHE);
-    for (let i = 0; i < 20; i++) {
-      const x = i * breite;
-      if (i === gewaehlt) {
+    if (anzahl === 0) return;
+
+    // Feste Größe, mittig: die Leiste wird nicht breiter, wenn im Lauf des
+    // Spiels Symbole hinzukommen, und nicht lückig, wenn es wenige sind.
+    const breite = Math.min(LEISTE_SYMBOL, BILD_BREITE / anzahl);
+    const hoehe = Math.round(SPRITE_HOEHE * breite / SPRITE_BREITE);
+    const oben = LEISTE_OBEN + Math.floor((LEISTE_HOEHE - hoehe) / 2);
+    const links = Math.floor((BILD_BREITE - anzahl * breite) / 2);
+    this.sichtbar.forEach((nr, i) => {
+      const x = links + i * breite;
+      if (nr - 1 === gewaehlt) {
         c.fillStyle = "#3a4a6a";
         c.fillRect(x, LEISTE_OBEN, breite, LEISTE_HOEHE);
       }
-      // Nicht abblenden: Jedes Symbol trägt seine Farbe aus ICONDAT, und die
-      // soll man sehen. Den gewählten hebt sein Hintergrund hervor.
-      c.drawImage(this.symbole, i * SPRITE_BREITE, 0, SPRITE_BREITE, SPRITE_HOEHE,
-        x, oben, breite, hoehe);
-    }
+      // Nicht abblenden: Jedes Symbol trägt seine Farbe aus ICONDAT.
+      c.drawImage(this.symbole, (nr - 1) * SPRITE_BREITE, 0,
+        SPRITE_BREITE, SPRITE_HOEHE, x, oben, breite, hoehe);
+    });
+  }
+
+  /**
+   * Die drei Kästen unten in der Schriftrolle — so wie im Original.
+   *
+   * In der Mitte steht das **gewählte** Symbol, links und rechts das
+   * vorhergehende und das nächste **verfügbare** (`NEXTICON` überspringt die
+   * gesperrten). Die Fenster der Vorlage sind verschieden breit: das mittlere
+   * ist drei Zeichen weit und nimmt ein ganzes Sprite auf, die äußeren sind
+   * zwei Zeichen weit, dort wird das Symbol beschnitten — im Original, weil
+   * es gerade hereingleitet.
+   */
+  private zeichneIconfenster(gewaehlt: number, lage: Symbollage): void {
+    const c = this.ctx;
+    const drei = dreierfenster(gewaehlt + 1, lage);
+    // Innenbereiche aus der Bildschirmvorlage: Spalten 15–16, 19–21, 24–25.
+    const kaesten: [number, number][] = [[15, 2], [19, 3], [24, 2]];
+    const oben = STATUS_OBEN + (21 - 15) * ZEICHEN + 1;
+    drei.forEach((nr, k) => {
+      const [spalte, zeichen] = kaesten[k]!;
+      const breite = zeichen * ZEICHEN;
+      const quelle = (nr - 1) * SPRITE_BREITE + (SPRITE_BREITE - breite) / 2;
+      c.drawImage(this.symbole, quelle, 0, breite, SPRITE_HOEHE,
+        spalte * ZEICHEN, oben, breite, SPRITE_HOEHE);
+    });
   }
 
   private zeichneEinblendung(e: { titel: string; zeilen: string[] }): void {
@@ -325,14 +367,19 @@ export class Anzeige {
     });
   }
 
-  /** Bildpunkt im Fenster → Nummer des Symbols, oder -1. */
+  /** Bildpunkt in der Leiste → Nummer des Symbols (0-basiert), oder -1. */
   symbolAnPunkt(klientX: number, klientY: number): number {
     const r = this.leinwand.getBoundingClientRect();
     const x = (klientX - r.left) / this.zoom;
     const y = (klientY - r.top) / this.zoom;
     if (y < LEISTE_OBEN || y >= LEISTE_OBEN + LEISTE_HOEHE) return -1;
-    const nr = Math.floor(x / (BILD_BREITE / 20));
-    return nr >= 0 && nr < 20 ? nr : -1;
+    const anzahl = this.sichtbar.length;
+    if (anzahl === 0) return -1;
+    const breite = Math.min(LEISTE_SYMBOL, BILD_BREITE / anzahl);
+    const i = Math.floor(
+      (x - Math.floor((BILD_BREITE - anzahl * breite) / 2)) / breite);
+    const nr = this.sichtbar[i];
+    return nr === undefined ? -1 : nr - 1;
   }
 }
 

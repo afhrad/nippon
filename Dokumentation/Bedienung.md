@@ -48,6 +48,61 @@ Gewohnheiten zu verletzen.
 | **Zahl eingeben** | hoch/runter ändert die Ziffer, links/rechts wechselt die Stelle, Feuer bestätigt. Start `00000`, Höchstwert `99999` |
 | **Symbolmodus im Kampf** | Feuerknopf **2–3 Sekunden** halten |
 
+## Wann welches Symbol verfügbar ist ✅
+
+**Aus `ICONCHK` (NIPPON.asm), Sitzung 20.** Die Routine läuft bei jedem
+Bildaufbau durch und setzt in `ICONDAT` Bit 7 (gesperrt) oder löscht es.
+`MAPFLG` ist **1 in der Stadt** und **0 auf der Weltkarte** (`CITYLOAD` setzt
+es, `MAPLOAD` löscht es).
+
+| Nr. | Symbol | Bedingung im Quelltext |
+|---|---|---|
+| 1 | Angreifen | `MAPFLG = 0` — nur auf der Weltkarte |
+| 3 | Sprechen | `MAPFLG ≠ 0` — nur in der Stadt |
+| 6 | Meditieren | `INCENSE` — Weihrauch im Gepäck |
+| 8 | Spruch lernen | `ARTEFAKTS+1` Bit 0 |
+| 9 | Zaubern | `MSENSEI` — beim Sensei gelernt |
+| 10 | Schwimmen | `SHAPE = 0` **und** `SWIM` **und** `MOMSTR` |
+| 11 | Teleport | `ARTEFAKTS` Bit 7 **und** `MAPFLG = 0` |
+| 13 | Infravision | `INFRA` |
+| 14 | Gold sammeln | `MAPFLG ≠ 0` — nur in der Stadt |
+| 15 | Zeit | `UHR` |
+| 16 | Benutzen | `ARTEFAKTS AND 15` — ein benutzbarer Gegenstand |
+| 19 | Verstecken | `HIDE` **und** `SHAPE = 0` **und** `ATTACKFLG = 0` |
+| 20 | Öffnen | `KEY` **und** `MAPFLG ≠ 0` |
+
+**Sieben Symbole rührt `ICONCHK` nie an** — sie sind immer verfügbar:
+**Gehen (2), Ausrüstung (4), Status (5), Programm (7), Essen (12), Suchen
+(17), Schlafen (18).** Das deckt sich mit dem C64-Wiki, das genau diese als
+dauerhaft verfügbar beschreibt.
+
+### Beim Spielbeginn
+
+Ein neuer Charakter steht auf der Weltkarte, ohne Weihrauch, Artefakte, Uhr,
+Schlüssel oder Magie. Dann sind **acht Symbole** verfügbar:
+
+**1 Angreifen, 2 Gehen, 4 Ausrüstung, 5 Status, 7 Programm, 12 Essen,
+17 Suchen, 18 Schlafen.**
+
+Betritt man eine Stadt, fällt Angreifen weg, Sprechen und Gold sammeln kommen
+hinzu — dann sind es neun.
+
+### Die drei Kästen unter der Schriftrolle
+
+Sie gehören zur Bildschirmvorlage (Zeilen 21–23, Spalten 14–26). In der
+**Mitte steht das gewählte Symbol**, links und rechts das vorhergehende und
+das nächste — wobei `NEXTICON` die gesperrten überspringt. Deshalb stehen
+dort nicht immer drei benachbarte Nummern.
+
+Die Fenster sind verschieden breit: das mittlere ist drei Zeichen weit und
+nimmt ein ganzes Sprite auf, die äußeren sind zwei Zeichen weit und
+beschneiden es — im Original, weil die Symbole seitlich **hereingleiten**
+(`MOVEICON`, `SETICON`).
+
+Nach dem C64-Wiki **blinkt das mittlere Fenster**, solange der Iconmodus
+aktiv ist; den schaltet der Feuerknopf ein. Den Iconmodus haben wir noch
+nicht — bei uns wählt man unmittelbar.
+
 ## Die Farben der Befehlssymbole ✅
 
 **Gefunden in Sitzung 20.** Jedes Symbol trägt eine eigene Farbe. Sie steht

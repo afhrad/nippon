@@ -3006,3 +3006,59 @@ solange alle gleich aussahen; jetzt ist die Farbe die Information, und den
 gewählten hebt sein Hintergrund hervor.
 
 113 Tests, im Browser gesehen.
+
+---
+
+## Sitzung 20, elfter Teil — nur noch, was geht
+
+TS: nur die beim Start aktiven Icons zeigen, und sie gehören in die drei
+leeren Kästen unter der Rolle; das mittlere ist die aktive Funktion. Dazu der
+Hinweis auf das C64-Wiki.
+
+### `ICONCHK` sagt es genau
+
+Die Routine läuft bei jedem Bildaufbau durch und setzt oder löscht in
+`ICONDAT` das Sperrbit. Dreizehn Symbole hängen je an einer Bedingung,
+**sieben rührt sie nie an**: Gehen, Ausrüstung, Status, Programm, Essen,
+Suchen, Schlafen. Genau die nennt auch das Wiki als dauerhaft verfügbar —
+zwei unabhängige Quellen, dasselbe Ergebnis.
+
+`MAPFLG` war zuerst unklar: Der Name legt „Weltkarte“ nahe, die Logik aber
+das Gegenteil (Angreifen nur bei `MAPFLG = 0`, Sprechen nur bei `≠ 0`).
+`CITYLOAD` setzt es auf 1, `MAPLOAD` auf 0 — es ist die **Stadt**.
+
+**Beim Spielbeginn sind acht Symbole verfügbar:** Angreifen, Gehen,
+Ausrüstung, Status, Programm, Essen, Suchen, Schlafen. In der Stadt fällt
+Angreifen weg, Sprechen und Gold sammeln kommen hinzu.
+
+### Die Kästen waren schon da
+
+Sie gehören zur Bildschirmvorlage und standen seit dem Umbau leer. Jetzt
+tragen sie, was sie sollen: in der Mitte das Gewählte, links und rechts die
+Nachbarn — wobei `NEXTICON` die gesperrten überspringt. Wählt man Status,
+steht rechts Programm, nicht Meditieren: Weihrauch hat niemand am Anfang.
+
+Die Fenster sind verschieden breit. Das mittlere nimmt ein ganzes Sprite auf,
+die äußeren beschneiden es — im Original, weil die Symbole seitlich
+hereingleiten (`MOVEICON`).
+
+### Was das Wiki beitrug
+
+Vor allem die **Bedienung**, die im Quelltext nicht als solche dasteht: Alles
+läuft über den Joystick, die Tastatur wird nicht gebraucht. Der Feuerknopf
+schaltet den **Iconmodus** ein, erkennbar daran, daß das mittlere Fenster
+**blinkt**. Im Kampf unterscheidet die Druckdauer: kurz schlägt zu, zwei bis
+drei Sekunden öffnen den Iconmodus. Hinter mehreren Symbolen liegen
+**Textmenüs** — Ausrüstung, Status, Programm, Essen, und beim Sprechen die
+Wahl des Tonfalls.
+
+Beides haben wir noch nicht; es ist in [E-012](Dokumentation/Entscheidungen.md)
+ausdrücklich als offen vermerkt, damit es nicht untergeht.
+
+### E-009 geändert
+
+Zwanzig Symbole zu zeigen, von denen zwölf nichts tun, war keine
+Modernisierung, sondern eine Falle. E-009 wollte das Blättern sparen, nicht
+verwischen, was überhaupt geht. Als E-012 festgehalten.
+
+122 Tests, im Browser gesehen.
