@@ -583,16 +583,36 @@ def animationsbilder():
     return roh[2 + ab:2 + ab + ANI_BILDER * 32]
 
 
-def animationsbild(bilder, farben):
-    """Die 24 Bilder nebeneinander als Punktzeilen, wie `kachelbild_echt`."""
+def animationsbild(bilder, farben, plaetze):
+    """Die 24 Bilder nebeneinander als Punktzeilen, wie `kachelbild_echt`.
+
+    Die Farbe nimmt jedes Bild von **seiner Zielkachel**, nicht von seiner
+    Stelle im Vorrat. `ZSANI` ändert nur den Zeichensatz; die Farbtabelle
+    `ZS1FARBDT` rührt es nicht an. Eine Wasserkachel bleibt also blau,
+    gleichgültig welches Einzelbild gerade darin steht.
+
+    Darum braucht jeder Zeichensatz seinen eigenen Streifen: Gelände und
+    Stadt teilen sich zwar die Bilder 0–5, färben sie aber verschieden
+    (Feuer im Gelände 8 = orange, in der Stadt 2 = rot).
+    """
+    # Welches Bild gehoert zu welcher Zielkachel?
+    ziel = {}
+    for p in plaetze:
+        if p["erstesBild"] is None:
+            continue
+        for b in range(p["erstesBild"], p["erstesBild"] + p["bilder"]):
+            ziel[b] = p["kachel"]
+
     breite, hoehe = ANI_BILDER * KACHEL_PUNKTE, KACHEL_PUNKTE
     zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
     for nr in range(ANI_BILDER):
+        kachel = ziel.get(nr)
         for viertel in range(4):              # 0 lo, 1 ro, 2 lu, 3 ru
             ox = nr * KACHEL_PUNKTE + (viertel & 1) * 8
             oy = (viertel >> 1) * 8
-            vorn = C64[farben[nr * 4 + viertel] if nr * 4 + viertel < len(farben)
-                       else 1] + (255,)
+            # Bilder, die dieser Zeichensatz nie zeigt, bleiben weiss.
+            f = 1 if kachel is None else farben[kachel * 4 + viertel]
+            vorn = C64[f] + (255,)
             for y in range(8):
                 byte = bilder[nr * 32 + viertel * 8 + y]
                 for x in range(8):
@@ -666,9 +686,16 @@ if __name__ == "__main__":
     print(f"stadtkacheln.png {b} × {h}  (Originalfarben von der Stadtdiskette)")
 
     bilder = animationsbilder()
-    zeilen, b, h = animationsbild(bilder, landfarben)
-    png(os.path.join(ZIEL, "animationsbilder.png"), b, h, zeilen)
-    print(f"animationsbilder.png {b} × {h}  ({ANI_BILDER} Einzelbilder)")
+    gelaendeplaetze = animationsdaten("NIPPON1B.D64")
+    stadtplaetze = animationsdaten("NIPPON2A.D64")
+
+    # Je Zeichensatz ein Streifen, weil die Farbe von der Zielkachel kommt.
+    for name, farben, plaetze in (("welt", landfarben, gelaendeplaetze),
+                                  ("stadt", stadtfarben, stadtplaetze)):
+        zeilen, b, h = animationsbild(bilder, farben, plaetze)
+        png(os.path.join(ZIEL, f"animationsbilder-{name}.png"), b, h, zeilen)
+        print(f"animationsbilder-{name}.png {b} × {h}  "
+              f"({ANI_BILDER} Einzelbilder, Farben der Zielkacheln)")
 
     with open(os.path.join(ZIEL, "animation.json"), "w", encoding="utf-8") as f:
         json.dump({
@@ -676,8 +703,8 @@ if __name__ == "__main__":
             "kachelPunkte": KACHEL_PUNKTE,
             # Ein Platz je Interrupt, 16 Plaetze - ein Umlauf dauert 16 Bilder.
             "plaetzeJeUmlauf": 16,
-            "gelaende": animationsdaten("NIPPON1B.D64"),
-            "stadt": animationsdaten("NIPPON2A.D64"),
+            "gelaende": gelaendeplaetze,
+            "stadt": stadtplaetze,
         }, f, ensure_ascii=False, indent=1)
     print("animation.json")
 

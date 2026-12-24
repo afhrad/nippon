@@ -444,6 +444,12 @@ animiert Kacheln, indem es zur Laufzeit den **Zeichensatz selbst**
 verändert — nicht einzelne Felder der Karte. Wer eine Wasserkachel sieht,
 sieht immer dieselbe Kachelnummer; was sich bewegt, sind die Bits dahinter.
 
+⚠️ **Nur der Zeichensatz wird verändert, nie die Farbtabelle.** `ZSANI`
+rührt `ZS1FARBDT` nicht an. Eine Wasserkachel bleibt also blau, gleichgültig
+welches Einzelbild gerade in ihr steht — jedes Bild trägt die Farbe **seiner
+Zielkachel**, nicht die seiner Stelle im Vorrat. Wer das verwechselt, bekommt
+eine Animation, deren Farbe bei jedem Bildwechsel umspringt.
+
 Die Routine steht in `INTERRUPTS.asm` unter der Überschrift
 `;--- 16/16 ZEICHENSATZANIMATION`. Sie führt **16 Plätze** und arbeitet je
 Interrupt **einen** davon ab — daher der Name: einer von sechzehn, und nach
@@ -497,7 +503,7 @@ sind.
 | **Feuer** | 1 | Schleife über 2 Bilder |
 | Feuer o / u / l / r | 2 | schiebt in die jeweilige Richtung |
 | Feuer lo / ro / lu / ru | 2 | **zwei Richtungen zugleich**, also diagonal |
-| Burg links oben | 2 | Vor/Zurück über 4 Bilder |
+| Burg links oben | 2 | Vor/Zurück über 4 Bilder — die **Fahne** weht |
 
 In den Städten:
 
@@ -541,9 +547,11 @@ Deshalb teilen sich Gelände und Stadt **einen** Vorrat, und die Belegung
 Nur die ersten sechs Bilder werden von beiden Seiten benutzt; die übrigen
 gehören je einer. Deshalb kommt der gemeinsame Vorrat ohne Dopplung aus.
 
-`Werkzeuge/export.py` legt beides nach `Spiel/public/daten/`:
-`animation.json` mit den Plätzen beider Zeichensätze und
-`animationsbilder.png` mit den 24 Einzelbildern.
+`Werkzeuge/export.py` legt das nach `Spiel/public/daten/`: `animation.json`
+mit den Plätzen beider Zeichensätze, dazu **zwei** Bilderstreifen,
+`animationsbilder-welt.png` und `animationsbilder-stadt.png`. Zwei, weil die
+Farbe von der Zielkachel kommt und beide Seiten dieselben Bilder 0–5
+verschieden färben: Feuer ist im Gelände orange (8), in der Stadt rot (2).
 
 ### Die Farben der Karte ✅
 

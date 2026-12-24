@@ -2467,11 +2467,56 @@ dauert 160 ms. 🟡 Ob wirklich beide Interrupts in jedem Rahmen laufen,
 habe ich nicht bis zum Ende verfolgt; der Wert steht als `TAKT_MS` an einer
 Stelle und läßt sich leicht ändern.
 
-### Eine Beobachtung, die ich nicht deuten kann
+### Kachel 45 ist eine Fahne
 
 Im Gelände ist eine Kachel animiert, die ich nicht erwartet hätte: **Kachel
-45, die linke obere Ecke der Burg**, mit Vor/Zurück über vier Bilder. Im Bild
-sind es grüne Punkte über den Zinnen, die ihre Lage ändern. Fahnen? Vögel?
-Rauch? Der Quelltext sagt dazu nichts — eine Frage an den Autor.
+45, die linke obere Ecke der Burg**, mit Vor/Zurück über vier Bilder — grüne
+Punkte über den Zinnen, die ihre Lage ändern. Der Quelltext sagt dazu nichts.
+TS hat es aufgelöst: **eine wehende Fahne.** Eingetragen.
 
 99 Tests, alle grün, Typprüfung sauber.
+
+
+---
+
+## Sitzung 20, vierter Teil — der Farbfehler
+
+TS sah sich die Animation im Browser an und meldete zweierlei: Kachel 45 ist
+eine Fahne — und „außerdem werden die Farben dauernd gewechselt. das stimmt
+nicht".
+
+Er hatte recht, und es war mein Fehler.
+
+### Was ich übersehen hatte
+
+`ZSANI` ändert **nur den Zeichensatz**, nie die Farbtabelle `ZS1FARBDT`. Eine
+Wasserkachel bleibt blau, gleichgültig welches Einzelbild gerade in ihr steht.
+Mein `export.py` malte jedes Einzelbild aber in den Farben der Zeichen an
+**seiner Vorratsstelle** statt in denen seiner **Zielkachel**. Bild 1 des
+Wassers bekam so die Farbe der Zeichen 4–7, Bild 6 der Fahne die von Kachel 6.
+Sobald die Animation ein Bild einwechselte, sprang die Farbe mit.
+
+Nachgezählt: Von 28 verwendeten Einzelbildern trugen **24 eine fremde Farbe**.
+Nur das jeweils erste Wasserbild stimmte zufällig, weil Bild 0 und Kachel 0
+dieselbe Stelle sind — und ausgerechnet das Wasser hatte ich beim Sichten
+zuerst angesehen und für richtig befunden.
+
+Das ist die eigentliche Lehre: Ich hatte die Bilder visuell geprüft und
+„blaue Wellen, braune Lava, gelbe Laternen" notiert. Die Farben *sahen*
+plausibel aus, weil der C64-Vorrat nur 16 Farben hat und fast jede davon zu
+irgendetwas paßt. Plausibel ist nicht richtig. Gesehen hätte ich es nur in
+Bewegung — und in Bewegung sah es TS sofort.
+
+### Zwei Streifen statt einem
+
+Die Behebung bringt eine Folgerung mit sich: Gelände und Stadt teilen sich die
+Bilder 0–5, färben sie aber verschieden — Feuer ist im Gelände orange (8), in
+der Stadt rot (2). Ein gemeinsamer Bilderstreifen kann das nicht abbilden.
+Also legt `export.py` jetzt `animationsbilder-welt.png` und
+`animationsbilder-stadt.png` an, jedes Bild in den Farben seiner Zielkachel.
+
+Zwei Tests halten das fest: einer, daß die beiden Streifen nicht derselbe
+sind und warum (dieselbe Feuerkachel, verschiedene Farbe), einer, daß jedes
+Bild genau einer Zielkachel gehört — sonst gäbe es gar keine eindeutige Farbe.
+
+101 Tests, alle grün.

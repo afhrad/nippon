@@ -148,3 +148,50 @@ test("Kein Platz mischt Bildwechsel mit Schieben", () => {
     assert.ok(!(schiebt && wechselt), `Kachel ${p.kachel} täte beides`);
   }
 });
+
+test("Jeder Zeichensatz hat einen eigenen Bilderstreifen", () => {
+  // ZSANI aendert nur den Zeichensatz, nie die Farbtabelle ZS1FARBDT: eine
+  // Wasserkachel bleibt blau, gleichgueltig welches Einzelbild darin steht.
+  // Die Einzelbilder muessen daher in den Farben ihrer ZIELKACHEL vorliegen.
+  // Weil Gelaende und Stadt sich die Bilder 0-5 teilen, sie aber verschieden
+  // faerben, braucht jede Seite ihren eigenen Streifen.
+  const daten1 = join(hier, "..", "public", "daten");
+  const welt = readFileSync(join(daten1, "animationsbilder-welt.png"));
+  const stadt = readFileSync(join(daten1, "animationsbilder-stadt.png"));
+  assert.notDeepEqual(welt, stadt, "die beiden Streifen sind nicht derselbe");
+
+  // Und der Grund dafuer, schwarz auf weiss: dieselbe Feuerkachel traegt im
+  // Gelaende eine andere Farbe als in der Stadt.
+  const farbenVon = (datei: string) => (JSON.parse(
+    readFileSync(join(daten1, datei), "utf8"),
+  ) as { zeichenfarben: number[] }).zeichenfarben;
+  const landfarben = farbenVon("welt.json");
+  const stadtfarben = farbenVon("staedte.json");
+
+  const feuerLand = daten.gelaende.find((p) => p.kachel === 18);
+  const feuerStadt = daten.stadt.find((p) => p.kachel === 33);
+  assert.ok(feuerLand && feuerStadt, "beide Seiten animieren ein Feuer");
+  assert.equal(feuerLand.erstesBild, feuerStadt.erstesBild,
+    "und zwar mit denselben Einzelbildern");
+  assert.notEqual(landfarben[18 * 4], stadtfarben[33 * 4],
+    "aber in verschiedenen Farben");
+});
+
+test("Die Einzelbilder tragen die Farbe ihrer Zielkachel", () => {
+  // Gegenprobe zum Fehler aus Sitzung 20: zuerst nahm export.py die Farben
+  // der Vorratsstelle statt der Zielkachel, wodurch die Farbe bei jedem
+  // Bildwechsel umsprang. Hier wird geprueft, dass die Zuordnung eindeutig
+  // ist - nur dann gibt es ueberhaupt eine Farbe je Bild.
+  for (const plaetze of [daten.gelaende, daten.stadt]) {
+    const ziel = new Map<number, number>();
+    for (const p of plaetze) {
+      if (p.erstesBild === null) continue;
+      for (let b = p.erstesBild; b < p.erstesBild + (p.bilder ?? 1); b++) {
+        const schon = ziel.get(b);
+        assert.ok(schon === undefined || schon === p.kachel,
+          `Bild ${b} gehoerte zu Kachel ${schon} und ${p.kachel} zugleich`);
+        ziel.set(b, p.kachel);
+      }
+    }
+  }
+});

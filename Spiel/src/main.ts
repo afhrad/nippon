@@ -54,7 +54,7 @@ async function start(): Promise<void> {
   if (!leinwand) throw new Error("Zeichenfläche fehlt");
 
   const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
-    kacheln, stadtkacheln, animationsbilder,
+    kacheln, stadtkacheln, animationsbilderWelt, animationsbilderStadt,
     figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
@@ -64,7 +64,8 @@ async function start(): Promise<void> {
       Staedte.laden(),
       bildLaden("daten/kacheln.png"),
       bildLaden("daten/stadtkacheln.png"),
-      bildLaden("daten/animationsbilder.png"),
+      bildLaden("daten/animationsbilder-welt.png"),
+      bildLaden("daten/animationsbilder-stadt.png"),
       bildLaden("daten/figur.png"),
       bildLaden("daten/figur-eigen.png"),
       bildLaden("daten/symbole.png"),
@@ -78,10 +79,12 @@ async function start(): Promise<void> {
     weltdaten.kacheln.map((k) => k.name),
   );
   // Die beiden Zeichensaetze animieren sich selbst (siehe zeichensatz.ts).
+  // Jeder Zeichensatz hat seinen eigenen Bilderstreifen: ZSANI aendert nur
+  // den Zeichensatz, nie die Farbtabelle, also behaelt jede Kachel ihre Farbe.
   const belebt = {
-    welt: new AnimierterZeichensatz(kacheln, animationsbilder,
+    welt: new AnimierterZeichensatz(kacheln, animationsbilderWelt,
       animationsdaten.gelaende, kacheln.width, kacheln.height),
-    stadt: new AnimierterZeichensatz(stadtkacheln, animationsbilder,
+    stadt: new AnimierterZeichensatz(stadtkacheln, animationsbilderStadt,
       animationsdaten.stadt, stadtkacheln.width, stadtkacheln.height),
   };
 

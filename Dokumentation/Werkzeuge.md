@@ -174,7 +174,8 @@ python3 Werkzeuge/export.py          # oder: cd Spiel && npm run daten
 | `kampf.json` | 20 Waffen, 9 Rüstungen, 32 Gegner mit allen Werten |
 | `welt.json` | Kennzahlen, Kacheltabelle, Startwerte, Monatsnamen |
 | `animation.json` | die 16 Animationsplätze je Zeichensatz |
-| `animationsbilder.png` | die 24 Einzelbilder der Zeichensatzanimation |
+| `animationsbilder-welt.png` | die 24 Einzelbilder in Geländefarben |
+| `animationsbilder-stadt.png` | dieselben Bilder in Stadtfarben |
 
 Die erzeugten Dateien sind eingecheckt, damit der Bau des Spiels nicht von den
 Disketten abhängt.
