@@ -241,6 +241,79 @@ Form = 64 + (Art & 15) × 8 + (Richtung & 3) × 2
 
 ---
 
+## 4b. Die Laufzeitstruktur jedes bewegten Sprites ✅
+
+**Gefunden in Sitzung 20** auf dem Zettel
+`Technische Doku/Speicherbelegung der Sprite-Bewegungsroutine.TIF` und am
+Quelltext geprüft. Diese Struktur führt **jede bewegte Gestalt** — Gegner,
+Stadtbewohner und Geschosse gleichermaßen.
+
+`SMDAT` liegt bei `$0480` und ist **spaltenweise** abgelegt: 16 Felder zu je
+**8 Bytes**, also acht gleichzeitig bewegte Sprites. Die Beschriftung des
+Zettels und die Namen in `LABEL.asm` decken sich bis auf die zweite Hälfte:
+
+| Versatz | `LABEL.asm` | Zettel | Inhalt |
+|---|---|---|---|
+| `$00` | `SMJOBPTR` | Jobptr | Bits 0–2 der laufende Job, Bit 7 Job fertig |
+| `$08` | `SMTYP` | Typ | 0–4 Typ, 5 Kontakt, **6 Angriff**, 7 Typ-Umschalter |
+| `$10` | `SMXPOS` | Xpos | |
+| `$18` | `SMYPOS` | Ypos | |
+| `$20` | `SMART` | Moveart | 0–5 Zeichen, **6 „auf Zeichen“**, 7 beweglich |
+| `$28` | `SMSPD` | Speed | |
+| `$30` | `SMFIXPERS` | Fixpers | 0–5 Personen- oder Waffennummer, 6 Schuß aktiv, 7 Waffe |
+| `$38` | `SMCOL` | color | 0–3 Farbe, 5 Angriff, 6 **nachts**, 7 **fliegt** |
+| `$40` | `SMWEAPON` | *(Strength)* | Waffe |
+| `$48` | `SMHPTS` | *(Dexterity)* | Trefferpunkte |
+| `$50` | `SMDAM` | *(Weapon)* | Schaden |
+| `$58` | `SMHIT` | *(Armor)* | Trefferwert |
+| `$60` | `SMAC` | *(Experience)* | Rüstungsklasse |
+| `$68` | `SMSPDCTR` | Speedctr | |
+| `$70` | `SMSTPCTR` | Stepctr | |
+| `$78` | `SMBITCTR` | Bitctr | |
+
+⚠️ **Ab `$40` weicht die Endfassung vom Entwurf ab.** Der Zettel plante
+Strength, Dexterity, Weapon, Armor und ein Feld **Experience/Treasure**; die
+Trefferpunkte sollten in drei Bits von `Speed` stecken. Ausgeliefert wurde
+etwas anderes: Trefferpunkte bekamen ein eigenes Byte, Schaden und Trefferwert
+ebenfalls — und **Experience/Treasure entfiel ersatzlos**. Wieder gilt
+[E-002](Entscheidungen.md): der Zettel ist die Absicht, `LABEL.asm` die
+Wirklichkeit.
+
+### Was dabei neu herauskam
+
+Drei Bits waren bisher nirgends belegt, und der Quelltext kommentiert sie
+selbst:
+
+- **`SMCOL` Bit 7 = fliegt.** In `SECHRCHK` steht `BIT MOMCOL` mit dem
+  Kommentar `;FLIEGEN`; ist es gesetzt, entfällt die Geländeprüfung
+  vollständig (`LDA #0 / RTS`). Ein fliegendes Wesen geht überall hin.
+- **`SMCOL` Bit 6 = nachts.** Ergänzt die Nachtgegner aus Abschnitt 1 um
+  einen Merker am einzelnen Sprite.
+- **`SMART` Bit 6 = „auf Zeichen“.** Der Zweig trägt im Original den
+  Kommentar `;AUF ZEICHEN`: die Gestalt darf nur auf eine Kachel treten, die
+  ihrer eigenen Zeichennummer entspricht. So bleibt ein Fisch im Wasser,
+  ohne daß eine Geländetabelle nötig wäre.
+
+Dazu zwei Felder, die den Fernkampf belegen: `SMFIXPERS` Bit 6 „Schuß aktiv“
+und Bit 7 „Waffe“. Ein Geschoss ist kein eigener Mechanismus, sondern
+**dasselbe Sprite mit anderer Belegung** — bei einer Waffe tragen die Felder
+Schaden und Trefferwert statt der Werte einer Person. `NIPPON.asm` setzt beim
+Abschuß `SMART+4` auf 255 und `SMSPD+4` auf 1: die Geschosse belegen die
+oberen vier der acht Plätze.
+
+### Wann ein Gegner zuschlägt
+
+`MESETJOBC` prüft drei Dinge nacheinander, bevor `SETATTACK` fällt:
+
+1. `BIT MOMTYP` / `BVC` — **Bit 6 des Typs** muß gesetzt sein (Angriff).
+2. `BIT HIDEFLG` / `BPL` — wer sich **versteckt** hat, wird nicht angegriffen.
+3. `JOBDIRCTR` muß mindestens 3 erreicht haben.
+
+Damit ist ein Teil von Frage A35 beantwortet: `SETATTACK` ist kein Zufall,
+sondern hängt am Typ-Bit, am Versteck und an einem Zähler.
+
+---
+
 ## 5. Was das für die Neuimplementierung bedeutet
 
 Das Gegnerverhalten ist rekonstruiert, die Fragen A7, A8 und B16 sind

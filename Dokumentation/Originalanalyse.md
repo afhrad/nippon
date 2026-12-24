@@ -443,6 +443,30 @@ Inschrift (Artefakt 9).
 Nebenbei: Ulti-Tori heißt im Spiel **AMBRO-INSELN**, nicht „Isles of Luck" —
 auch hier ist der Zettel englisch und das Spiel deutsch.
 
+### Die Liste aller Leute — B9 beantwortet ✅
+
+`Technische Doku/Liste aller Leute.TIF` führt **alle Personen des Spiels
+alphabetisch, jede mit ihrer Stadt**. Damit ist Frage B9 beantwortet: Die
+Namen werden **nicht zufällig erzeugt**. Jeder ist einzeln vergeben und fest
+einer Stadt zugeordnet; es gibt keine Namensbausteine und keine Würfelei.
+
+Die Liste ist zugleich eine **Gegenprobe für unsere Extraktion**. Zwölf
+Stichproben quer durch das Alphabet — von `ABIRU-CHAN` über `QWERTY`,
+`HELL-FIRE` und `ZAPPA-DONG` bis `TARO DER WEISE` — stimmen in Name **und**
+Stadt mit den aus den Stadtdateien gelesenen Daten überein. Die drei
+scheinbaren Abweichungen beim ersten Durchgang waren sämtlich meine eigenen
+Lesefehler am Scan (`ADIRU` statt `ABIRU`) oder ein Irrtum in der Stichprobe
+(`MOKUTEKI` ist eine **Stadt**, keine Person).
+
+Die Zählung geht auf: **565 Personenplätze, 546 verschiedene Namen.** Der
+Unterschied sind Mehrfachvergaben, allen voran `BUDDHA` mit **16** Auftritten,
+dazu `SPIDER` dreimal, `SENSEI` und `DAIMYO` je zweimal. Das paßt zu den 564
+Personen der Gesamtstatistik.
+
+Bemerkenswert ist die Mischung: Neben japanischen Namen stehen westliche
+Scherznamen — `HERBERT`, `FRANK`, `HANNES`, `NORBERT`, `QWERTY`,
+`RAZAMATAZ`, `TARO DER WEISE`, `ZAPPA-DONG`.
+
 ### Die Gesamtstatistik der Autoren ✅
 
 `Technische Doku/Gesamtstatistik.TIF`:

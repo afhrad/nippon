@@ -22,16 +22,23 @@ Programm abweichen. Bei Widersprüchen gilt der Quelltext
 | `Berge, Spells, Artifacts.TIF` | 6 Zeitberge, 10 Sprüche, 10 Artefakte — je mit Wirkung und Position | [Magiesystem.md](../../Dokumentation/Magiesystem.md) |
 | `Icons, Menuflag.TIF` | Die **Reihenfolge aller 20 Symbole** und die Bits des Menü-Flags | [Bedienung.md](../../Dokumentation/Bedienung.md) |
 | `Gesamtstatistik.TIF` | 564 Personen, 171 Händler, 11 Statuen, 1653 Textbildschirme, 99 KB Text | [Originalanalyse.md](../../Dokumentation/Originalanalyse.md) |
-| `Liste aller Leute.TIF` | Namensliste der Personen | — |
-| `Speicher Mapping.TIF` | C64-Speicheraufteilung | — |
-| `Datenverteilung PseudoVICS.TIF` | Speicherverteilung der Grafikbänke | — |
-| `Speicherbelegung der Sprite-Bewegungsroutine.TIF` | Interna der Bewegungsroutine | — |
-| `Poke-Liste 1.TIF`, `Poke-Liste 2.TIF` | Adressen für das eingebaute POKE-Werkzeug | — |
+| `Liste aller Leute.TIF` | **Alle Personen alphabetisch mit ihrer Stadt** — beantwortet B9 und bestätigt unsere Extraktion | [Originalanalyse.md](../../Dokumentation/Originalanalyse.md) |
+| `Speicher Mapping.TIF` | Jeder benannte Speicherbereich mit Adresse; klärt `ZSkoldat` (A36) und die Größe von `ZSanidat` | [Datenformate.md](../../Dokumentation/Datenformate.md) |
+| `Datenverteilung PseudoVICS.TIF` | Die drei Bildschirmbereiche V1/V2/V3 mit je eigenem Spritesatz | — (C64-Interna) |
+| `Speicherbelegung der Sprite-Bewegungsroutine.TIF` | **Die Laufzeitstruktur jedes bewegten Sprites** — 16 Felder zu 8 Byte; belegt „fliegt“, „nachts“, „auf Zeichen“ und den Fernkampf | [Gegnerverhalten.md](../../Dokumentation/Gegnerverhalten.md) |
+| `Poke-Liste 1.TIF`, `Poke-Liste 2.TIF` | 81 benannte Werte des Spielstands ab `$0500` — Fertigkeiten, Begleiter, Zähler | [Datenformate.md](../../Dokumentation/Datenformate.md) |
 | `Disk Sector Map.JPG` | Sektorzettel, Farbfoto (bessere Fassung als in `../Diskettensektoren/`) | — |
-| `Texteddi 1–3.JPG` | Bildschirmfotos des Texteditors | — |
+| `Texteddi 1–3.JPG` | Handschriftliche Notizen zum Texteditor. ⚠️ Die Feldgrößen beschreiben ein **älteres Format**; brauchbar ist die Variablenbelegung auf Blatt 3 | [Datenformate.md](../../Dokumentation/Datenformate.md) |
 
-Die mit „—" gekennzeichneten betreffen C64-Interna, die bei der
-Neuimplementierung entfallen ([Originalanalyse.md](../../Dokumentation/Originalanalyse.md), Abschnitt 6).
+**Stand nach Sitzung 20: alle Blätter sind gesichtet.** Nur
+`Datenverteilung PseudoVICS.TIF` und `Disk Sector Map.JPG` tragen nichts bei,
+was nicht anderswo schon steht — das erste sind C64-Grafikinterna, das zweite
+eine bessere Aufnahme der schon ausgewerteten Sektorzettel.
+
+⚠️ Die vorige Fassung dieser Liste hatte sechs Blätter als „C64-Interna, die
+bei der Neuimplementierung entfallen“ abgetan — ohne hineingesehen zu haben.
+Das war falsch: Darunter lagen die Antwort auf B9, die Laufzeitstruktur aller
+Gegner und der Hinweis auf `ZSkoldat` (A36).
 
 ## Benachbarte Ordner, gleiche Herkunft
 

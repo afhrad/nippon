@@ -829,6 +829,26 @@ Stadtd.TIF`. Die Daten liegen im Speicher ab **`$7E00`**, auf der Diskette als
 | 046 | **Gatenummer** zum Magic-Field |
 | 047 | Scan-Bitkombination für das Wechselzeichen |
 
+### ⚠️ Der Texteditor-Zettel beschreibt ein älteres Format
+
+`Technische Doku/Texteddi 1–3.JPG` sind handschriftliche Notizen zum
+Texteditor von 1986 und enthalten dieselbe Tabelle — **mit anderen Größen**:
+Stadtname 16 Byte ab 0, Region 16 Byte ab 16. Nachgemessen an den
+Stadtdateien stimmt das nicht: Byte 12 beginnt die Region
+(`AKUJI` / `BAUMALLEE`, `TAKEDO` / `BENTENS INSEL`). Es gilt die Tabelle oben.
+
+Der Zettel beschreibt den **BASIC-Speicher des Editors** ab `$9000`, wo die
+Felder auf 16 Byte gerundet liegen; auf der Diskette sind sie auf 12 + 14
+gepackt. Ein Lehrstück zu [E-002](Entscheidungen.md): Autorenmaterial
+beschreibt die Absicht, die Daten entscheiden.
+
+Richtig und brauchbar ist dagegen die **Variablenbelegung** auf Texteddi 3.
+Sie benennt die Felder 28–47, die sonst namenlos wären: `Gate x,y` und
+`Gate Nr.` (das Magic-Field-Tor), `Ship x,y`, `Sleep x,y` (der Schlafplatz des
+Wirts), `Buddha x,y`, `Char x,y`, `Ware`, `Typart`, `Speed`, `Shape` und
+`WZcol`, die Farbe des Wechselzeichens. Die Namen decken sich mit der
+Tabelle oben.
+
 ### Die 16 Personen (Bytes 48–511)
 
 Jede Stadt führt **16 Personenplätze**, jedes Feld als Reihung von 16 Werten:
@@ -838,7 +858,7 @@ Jede Stadt führt **16 Personenplätze**, jedes Feld als Reihung von 16 Werten:
 | 048–063 | X-Positionen (Bit 7 = 1: Platz nicht belegt) |
 | 064–079 | Y-Positionen (Bit 7 = 1: Platz nicht belegt) |
 | 080–095 | **Personendatentyp** 0–32 (Bit 7 = 1: Händler) |
-| 096–111 | Personendaten: Bits 0–5 Zeichen, Bit 6 Laufart, Bit 7 Toggle |
+| 096–111 | **Bewegungsart**: Bits 0–5 Zeichen, Bit 6 „auf Zeichen“, Bit 7 beweglich |
 | 112–127 | Personendaten: **7 Ansprechbits** |
 | 128–351 | **Personennamen**, je 14 Byte |
 | 352–367 | Lobyte Textdaten |
@@ -860,6 +880,55 @@ und die Zusatzfragen stehen hier als Datenfelder. ✅
 nach Lage und Muster das **Hibyte**. Ein Tippfehler der Autoren.
 
 ---
+
+## Die Speicherkarte der Autoren ✅
+
+`Technische Doku/Speicher Mapping.TIF` listet **jeden benannten
+Speicherbereich** des Spiels mit Adresse, dazu zwei Ladelagen (`C-$7500` und
+`C-$2500`) und den Vermerk `file` für alles, was von Diskette nachkommt.
+Nachgeprüft an `LABEL.asm` stimmt sie.
+
+Sie klärt drei Dinge, die wir uns bisher herleiten mußten:
+
+| Bereich | Adresse | Was der Zettel sagt |
+|---|---|---|
+| `ZSanidat` | `$0300` | Animationsdaten — und sie reicht bis `$0370`, also **112 Byte**: genau die 7 Spalten zu 16, die wir hergeleitet hatten |
+| `ZSkoldat` | `$0370` | **„Kollisionsauswirkungen“** — das ist Frage A36, 64 Byte, eine je Kachel |
+| `ZScastdat` | `$03b0` | Daten für den „Pass“-Spruch |
+
+Dazu Bereiche, die wir noch gar nicht angesehen haben: `Dposram`
+(**Dungeon**-Positionsdaten, 6 Einträge laut `MECHKDTB`), `EHitpoints`
+(`$7540`), `Shotdat` (`$7580`, Daten zu Waffen) und `Plnshpram`
+(„Ram für Fluggerätshapes“).
+
+⚠️ Der Name `Fluggerät` führt in die Irre. `PLNEPOS` steht im Quelltext
+mitten im **Reittier**-Code (`ESTEEDC`, `LEAVESTED`, `STEEDSTAT`) und merkt
+sich, wo das Tier abgestellt wurde. Beim Aufsitzen setzt das Spiel zugleich
+`SHADEFL` auf 255 — einen **Schattenmerker**. Zusammen mit `SMCOL` Bit 7
+(„fliegt“, siehe [Gegnerverhalten.md](Gegnerverhalten.md)) deutet das darauf
+hin, daß das Reittier fliegt und einen Schatten auf den Boden wirft. Gehört
+zu Frage A11 und ist dort noch nicht zu Ende verfolgt.
+
+## Der Spielstand: was in `CHDT` steht ✅
+
+`Technische Doku/Poke-Liste 1–2.TIF` ist die Adressliste des eingebauten
+POKE-Werkzeugs und damit zugleich das **vollständige Verzeichnis des
+Spielstands** ab `$0500` — 81 benannte Werte. Das meiste ist aus
+`LABEL.asm` schon bekannt; drei Gruppen sind es nicht:
+
+- **Fertigkeiten**, einzeln als Bytes: `SWIM`, `HIDE`, `INFRA`, `ENDURANCE`,
+  `TEMPSTR`, dazu `WSKILLS` (`$0570`) als Block. `INFRAFLG` wird in
+  `ICON13` gesetzt und im Interrupt abgefragt — Infrarotsicht.
+- **Begleiter und Besitz**: `SLAVE` (`$05BD`), `OWNSHIP`, `SHIP`,
+  `STEEDSTAT`, `WATCHDOG`, dazu `FOOD`, `TOOLS`, `SACK`, `KEY`, `INCENSE`
+  und `UHR`. `SHOP10` trägt im Original den Kommentar `;SLAVES` — es gibt
+  einen Sklavenhändler.
+- **Zähler**, die die Zustände aus [Zustaende.md](Zustaende.md) tragen:
+  `SLEEPCTR`, `HUNGERCTR`, `HITPTCTR`, `SICKPTR`, `RESISTPTR`, `RESISTCTR`,
+  `DAMAGECTR`, `SHPDAM`, `SHPDAMCTR`.
+
+Für die Neuimplementierung ist das die Umrissliste dessen, was ein
+Spielstand enthalten muß.
 
 ## Belegung der Disketten ✅
 

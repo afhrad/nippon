@@ -161,7 +161,6 @@ Entschlüsseltes steht in [Datenformate.md](Datenformate.md). Offen ist noch:
 | # | Frage | Quelle |
 |---|---|---|
 | B8 | Format der Rätsel im Original | ED `riddle eddi`, `riddle.seq_d` |
-| B9 | Format der Namenslisten — werden Namen zufällig erzeugt? | ED `namen`, `name search` |
 | B11 | Format der **Vollbilder** `pic 0`–`pic 5` (Zeichensätze und Sprites sind geklärt) | ED, QT `ICONS.asm` |
 | B12 | Format der Musik- und Klangdaten. **Weniger dringend seit Sitzung 19:** Die 16 Klänge liegen als MP3 in `Referenzen/Sounds/` vor und sind damit unmittelbar verwendbar; nur das C64-Format selbst ist noch unerschlossen. | QT `SourceB/SOUND.asm`, ED `music` |
 | B13 | Was ist `SPIX QUE` auf `SOURCEB`? Format nicht erkannt. | DAT |
@@ -185,7 +184,6 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 | # | Frage | Entscheidung durch |
 |---|---|---|
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
-| D8 | Wie sind die **fünf Rüstungs-Sprites** der Statusfigur angeordnet? Die Grundstellung des Sprite-Blocks `V2` wird im Quelltext nirgends gesetzt; die Teile liegen derzeit geschätzt untereinander. Ein Bildschirmfoto des Originals würde es klären. | TS, QT `SETASHP` |
 
 ## E — Projektumfeld
 

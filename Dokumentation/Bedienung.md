@@ -259,3 +259,47 @@ Verfügung stand. Heute kann das eine eigene Taste sein.
 
 Die Zahleneingabe Ziffer für Ziffer mit dem Joystick dürfte unstrittig durch
 Tastatureingabe zu ersetzen sein.
+
+
+---
+
+## Wie das Original wirklich aussah ✅
+
+**Damit ist Frage D8 beantwortet.** In `Referenzen/Bilder/` liegen seit
+Sitzung 20 Bildschirmfotos des laufenden Spiels, von TS beigesteuert — die
+Quelle, die der Frage fehlte.
+
+### Die Statusfigur
+
+Sie steht **rechts unten**, als eine zusammenhängende Gestalt von rund
+24 × 57 Punkten. Die Teile liegen **untereinander**, nicht nebeneinander; die
+Schätzung in unserer Umsetzung war richtig. `ausruestung.png` mit fünf
+Gruppen zu 24 Punkten Breite gibt das korrekt wieder.
+
+Zwei Stufen sind auf den Fotos zu sehen: der Anfangszustand mit bloßem
+Lendenschurz (`Nippon_akuji.png`) und eine gekleidete Stufe mit Gewand,
+Gürtel und Kopfband (`nipasleepbud.png`). Auf dem Foto der englischen Fassung
+hält die Figur zusätzlich ein **gezücktes Schwert** — die Waffe wird also
+mitgezeichnet.
+
+### Die Statusbalken
+
+Links unten stehen die Werte als **senkrechte Balken**, und die Beschriftung
+darunter läuft **senkrecht** — je ein Buchstabe pro Zeile, von oben nach
+unten gelesen. Auf dem deutschen Foto sind es vier: **STR, BEW, GES, TRE**.
+
+⚠️ Auf dem Foto der englischen Fassung sind es **sieben**. Die Zahl der
+Balken ist also nicht fest; vermutlich kommen Werte hinzu, sobald sie
+freigeschaltet sind (`MAXWIT` bleibt ohne den Sensei-Kauf auf null, siehe
+Frage A33). Das ist noch nicht am Quelltext geprüft.
+
+### Weiteres auf den Fotos
+
+- Rechts unten steht ein Prozentwert: **`W: 100%`** in der deutschen,
+  **`A: 100`** in der englischen Fassung.
+- Die Textrolle ist eine gezeichnete **Schriftrolle mit eingerollten Enden**,
+  nicht ein schlichtes Rechteck.
+- Es sind jeweils nur **drei Symbole** sichtbar — die Leiste zeigt also
+  einen Ausschnitt, nicht alle zwanzig.
+- Der große Buddha sitzt zwischen **zwei Opferschalen** — genau den Kacheln,
+  die laut [Datenformate.md](Datenformate.md) animiert sind.

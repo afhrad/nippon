@@ -2520,3 +2520,106 @@ sind und warum (dieselbe Feuerkachel, verschiedene Farbe), einer, daß jedes
 Bild genau einer Zielkachel gehört — sonst gäbe es gar keine eindeutige Farbe.
 
 101 Tests, alle grün.
+
+
+---
+
+## Sitzung 20, fünfter Teil — die ungesichteten Autorenzeichnungen
+
+Auf die Frage „was nun?“ habe ich vier Wege vorgeschlagen und den Kampfplatz
+(A37) empfohlen. TS wählte einen anderen: die restlichen Autorenzeichnungen
+sichten. Das war die bessere Wahl, und zwar aus einem Grund, der mir
+unangenehm ist.
+
+### Ich hatte sie ungelesen abgetan
+
+In `Referenzen/Technische Doku/LIESMICH.md` stand bei acht Blättern ein
+Strich und darunter der Satz, sie beträfen „C64-Interna, die bei der
+Neuimplementierung entfallen“. Diesen Satz hatte ich in Sitzung 19 selbst
+geschrieben — nach den Dateinamen, ohne hineinzusehen. „Speicherbelegung der
+Sprite-Bewegungsroutine“ klang nach Rasterinterrupts und Zeigerarithmetik.
+
+Es war die **Laufzeitstruktur jedes bewegten Wesens im Spiel**.
+
+### Was die acht Blätter wirklich enthielten
+
+**Die Sprite-Bewegungsroutine** führt 16 Felder zu je 8 Bytes ab `$0480` —
+acht gleichzeitig bewegte Gestalten, Gegner und Stadtbewohner und Geschosse in
+derselben Struktur. `LABEL.asm` bestätigt sie Feld für Feld. Drei Bits waren
+bisher nirgends belegt, und der Quelltext kommentiert sie selbst: `SMCOL`
+Bit 7 `;FLIEGEN` (dann entfällt die Geländeprüfung ganz), Bit 6 nachts, und
+`SMART` Bit 6 `;AUF ZEICHEN` — die Gestalt darf nur auf ihre eigene Kachelart
+treten. So bleibt ein Fisch im Wasser, ohne daß es eine Geländetabelle
+braucht.
+
+Dazu der Fernkampf: Ein Geschoss ist kein eigener Mechanismus, sondern
+dasselbe Sprite mit anderer Belegung — bei einer Waffe tragen die Felder
+Schaden und Trefferwert statt der Werte einer Person.
+
+**Die Liste aller Leute** beantwortet B9: Die Namen werden nicht erzeugt,
+jeder ist einzeln vergeben und einer Stadt zugeordnet. Zwölf Stichproben
+stimmen mit unserer Extraktion überein — nachdem ich drei eigene Lesefehler
+bereinigt hatte (`ABIRU` statt `ADIRU`; `MOKUTEKI` ist eine Stadt, keine
+Person). 565 Plätze, 546 verschiedene Namen; `BUDDHA` kommt sechzehnmal vor.
+
+**Die Speicherkarte** nennt `ZSkoldat` bei `$0370` ausdrücklich
+„Kollisionsauswirkungen“ — das ist Frage A36, und wir wissen jetzt, wo sie
+liegt. Sie bestätigt auch beiläufig die Animationsstruktur von heute früh:
+`ZSanidat` reicht von `$0300` bis `$0370`, also 112 Byte, genau die sieben
+Spalten zu sechzehn.
+
+**Die Poke-Listen** sind die Umrissliste des Spielstands, 81 benannte Werte.
+Darin Fertigkeiten, die ich nicht kannte — `SWIM`, `HIDE`, `INFRA`,
+`ENDURANCE` — und ein `SLAVE`; `SHOP10` trägt im Original den Kommentar
+`;SLAVES`.
+
+### Zwei Stellen, an denen der Zettel irrt
+
+Der Reiz dieser Blätter ist zugleich ihre Gefahr: Sie sind von den Autoren,
+aber sie sind der **Entwurf**.
+
+Ab Feld 9 weicht die Sprite-Struktur ab. Der Zettel plante Strength,
+Dexterity und ein Feld **Experience/Treasure**; ausgeliefert wurde etwas
+anderes, und Experience entfiel ersatzlos. Und die Texteddi-Notiz gibt den
+Stadtnamen mit 16 Byte an, die Region ab Byte 16 — nachgemessen beginnt die
+Region bei Byte 12 (`AKUJI` / `BAUMALLEE`). Der Zettel beschreibt den
+BASIC-Speicher des Editors, wo die Felder auf 16 gerundet liegen; auf der
+Diskette sind sie gepackt.
+
+Beide Male gilt [E-002](Dokumentation/Entscheidungen.md), und beide Male habe
+ich es gemerkt, weil ich nachgemessen habe statt abzuschreiben.
+
+### Eine Berichtigung am eigenen Code
+
+Texteddi 3 behauptet für die Bewegungsdaten „B6=1: nicht gehen, B7=1: auf
+Zeichen“ — um ein Bit verschoben gegenüber dem Quelltext. Das ließ mich am
+eigenen Leser zweifeln, der Bit 7 als „beweglich“ liest. Nachgeschlagen:
+`SECHRCHKB` prüft Bit 6 und springt in den Zweig mit dem Kommentar
+`;AUF ZEICHEN`, `MESJOBA` prüft Bit 7 und nagelt den Job sonst auf „stehen“
+fest. Der Code war richtig, die Dokumentation beschrieb Bit 7 als „Toggle“ —
+das ist jetzt berichtigt.
+
+### Was ich daraus mitnehme
+
+Ein Dateiname ist kein Inhaltsverzeichnis. Ich hatte acht Dokumente der
+Autoren eingeordnet, ohne sie zu öffnen, und die Einordnung hielt eine
+Sitzung lang als Tatsache in einer Liesmich-Datei. Der Strich in dieser
+Tabelle sah aus wie ein Befund; er war eine Vermutung. Die Tabelle sagt das
+jetzt dazu.
+
+### Nachtrag: die Bildschirmfotos im Projekt
+
+Beim Prüfen vor dem Commit lag ein Verzeichnis `Referenzen/Bilder/` da, das
+ich nicht angelegt hatte — sechs Bildschirmfotos des laufenden Originals, von
+TS beigesteuert. Angesehen, bevor ich committe, und sie beantworten **D8**:
+Die Statusfigur steht rechts unten als eine zusammenhängende Gestalt, die
+Teile untereinander. Unsere Schätzung war richtig.
+
+Nebenbei zwei Dinge, die ich so nicht erwartet hätte: Die Balkenbeschriftung
+läuft **senkrecht** (STR, BEW, GES, TRE, je ein Buchstabe pro Zeile), und auf
+dem Foto der englischen Fassung sind es **sieben Balken** statt vier. Die Zahl
+ist also nicht fest. Und der große Buddha sitzt zwischen zwei Opferschalen —
+genau den Kacheln, deren Animation ich heute früh gefunden hatte.
+
+Die Bilder selbst habe ich **nicht mit eingecheckt**: Es ist Material von TS,
+und ob es ins Repository gehört, ist seine Entscheidung.
