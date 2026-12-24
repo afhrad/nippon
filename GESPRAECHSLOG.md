@@ -3473,3 +3473,114 @@ also wurde er beiseitegelegt und nach dem Test wieder eingesetzt, statt ihn
 zu löschen.
 
 149 Tests.
+
+---
+
+## Teil 19 — wie ein Gespräch wirklich abläuft
+
+TS: Nun zur Schriftrolle und den Texten darin, zur Zahleneingabe, und die
+Gespräche sollen dort stattfinden statt in einem Popup. Auch die Aktionen der
+Symbole sollen allmählich in den Blick kommen. **Zuerst aber die
+Gesprächsführung analysieren — die Verhaltensweisen sollten alle in den NPC
+Stadtdaten stehen.**
+
+Das war die richtige Reihenfolge. Die Analyse hat vier Dinge zutage gefördert,
+die den Nachbau verändern, und eine Korrektur an unserer eigenen Doku.
+
+### Es gibt nur eine Menüroutine
+
+Ich hatte erwartet, für jeden Befehl eine eigene Bedienung zu finden. Es gibt
+aber genau **eine**: `NMENU` in `PROCS.asm`. Das Tonfallmenü benutzt sie, das
+Fragenmenü, die Waffenauswahl, die Warenliste des Händlers — alle dieselbe
+Routine, unterschieden nur durch ein Flagbyte.
+
+Damit ist die Schriftrolle nicht ein Ort, an dem auch Menüs erscheinen, sondern
+**das** Bedienelement des Spiels. Fünf Zeilen zu 21 Zeichen, und der gewählte
+Eintrag wird nicht durch einen Balken markiert, sondern dadurch, dass seine 21
+Farbbytes umgefärbt werden.
+
+Zwei Bits von `NMENUFLG` tragen die ganze Unterscheidung: Bit 7 sagt, dass es
+eine Kopfzeile gibt, Bit 6 sagt, dass sie **mitwählbar** ist. Genau ein Menü
+im ganzen Spiel setzt Bit 6 — das Fragenmenü eines Gesprächs, wo die Kopfzeile
+„TEXT NOCHMAL SEHEN" heißt. Dass der Rückgabewert dann negativ wird, ist der
+Griff, an dem `ICON3` die Wiederholung aufhängt.
+
+### Die Bedienung ist spiegelbildlich, und das mit Absicht
+
+Im Iconmodus blättert man **links/rechts** und bricht mit **hoch/runter** ab.
+Im Menü ist es genau andersherum: hoch/runter blättert, links/rechts bricht ab.
+
+Das sah erst nach Inkonsequenz aus. Es ist aber die einzige Belegung, bei der
+ein unbedachter Stoß in dieselbe Richtung nicht zwei Dinge zugleich tut. Für
+die Tastatur heißt das: A/D blättern im Iconmodus, W/S im Menü — in beiden
+Fällen bricht die jeweils andere Achse ab.
+
+### Die Zahleneingabe hat immer eine Obergrenze
+
+`NINPUT` stellt fünf Ziffern, hoch/runter ändert die Ziffer, links/rechts
+wechselt die Stelle. Was ich nicht erwartet hatte: Bei **jedem** Tastendruck
+wird gegen einen mitgegebenen Höchstwert geprüft. Man kann gar nicht erst
+eingeben, was nicht geht — keine Fehlermeldung, die Ziffer bewegt sich
+einfach nicht mehr.
+
+Die Aufrufstellen sind eine kleine Liste dessen, wo das Spiel überhaupt Zahlen
+will: Kaufmenge, Essensmenge, Stunden für Yukuri, Uhr stellen — und das
+Cheatmenü des Originals, mit Stadtnummer 0–39 und Position 0–639/0–1023.
+
+Das Original hatte also selbst ein Testmenü mit Positionseingabe, und wir haben
+in Teil 15 eines nachgebaut, ohne davon zu wissen. Die Höchstwerte sind
+nebenbei ein weiterer Beleg für die Kartengröße: 640 × 1024 halbe Felder.
+
+### Der Buddha gehört nicht zum Sprechen
+
+Der stärkste Fund. `ICON3` bricht ab, sobald die Gestalt daneben den Spritetyp
+24 trägt — eine Statue spricht nicht auf „Sprechen" an. Stattdessen prüft das
+**Räucherstäbchen** (`ICON6`) genau diesen Typ und springt dann mit
+`JMP ICON3IN` mitten in die Gesprächsroutine hinein.
+
+Das erklärt eine Zahl, die mir beim Auszählen aufgefallen war: Von den 18
+Personen mit Ladentyp 14 („Rätsel") heißen **16 BUDDHA**. Wer die Rätsel
+sucht und nur das Sprechsymbol probiert, findet sie nie. Das Handbuch deutet
+es an („danach lässt sich mit einer Gottheit sprechen wie mit einem
+Einwohner") — der Quelltext sagt, dass es wörtlich zu nehmen ist: ab `ICON3IN`
+ist es dasselbe Gespräch.
+
+### Die Daten tragen das Verhalten, wie TS vermutet hat
+
+565 der 640 Personenplätze sind belegt. Ausgezählt:
+
+- **187 Händler**, 199 beweglich, und **358 an eine einzige Kachelart
+  gebunden**. Die häufigste Bindung ist Wasser — 160 Personen, das sind die
+  Boote und Fischer. Holzboden, Steinfliesen und Teppich halten Personen in
+  ihrem Haus.
+- **Niemand ist von Anfang an verschlossen.** Bit 7 von `FIXPTLKDT` ist in
+  keinem einzigen Datensatz gesetzt. Es ist keine Eigenschaft, sondern eine
+  Narbe, die erst das Spiel schlägt.
+- **Vier Personen nehmen keinen Tonfall an** — drei Spinnen in KOKUSO-DO und
+  SHIRU in HI-DO. Jeder Versuch verschließt sie, ohne dass je ein Satz fiele.
+- Die häufigste Tonfallmaske ist „normal + freundlich + Gold bietend", 251 Mal.
+
+### Zwei Korrekturen an unserer eigenen Doku
+
+**Erstens**, `FIXPSHOP` oben: Wir hatten „Rätselnummer" notiert. Das stimmt
+nur bei Ladentyp 14. Bei einem Warenladen liest `SHOPDEAL` dieselbe Stelle als
+**Anzahl der angebotenen Waren**. Dasselbe Nibble, zwei Bedeutungen, und
+welche gilt, entscheidet das Nibble darunter.
+
+**Zweitens**, die Fragenanzahl: Wir hatten „0 bis 3" aus `towns.xml`. Im
+Original kommt **auch die Vier vor**, dreizehnmal. Wieder eine Auslassung der
+Webaufbereitung, keine Strukturabweichung — aber beim Nachbau gilt das
+Original.
+
+Und eine Präzisierung, die mir erst beim Lesen von `ICON3EA` klar wurde: Für
+die Fragenanzahl zählt nicht, **welchen** Tonfall man wählt, sondern **der
+wievielte angenommene** er ist. Daraus folgt, warum nie mehr als drei Tonfälle
+je Person gesetzt sind — ein vierter liefe über `FIXPAANZ3` hinaus in
+`FIXPSHOP` hinein. Die Grenze ist keine Stilfrage, sie ist Speicherarithmetik.
+
+### Festgehalten
+
+`Dokumentation/Gespraeche.md` um den genauen Ablauf, die ausgezählten Daten
+und die Texttabellen erweitert, `Dokumentation/Bedienung.md` um die
+Schriftrolle als Menü und Eingabefeld. Noch kein Code — der kommt als
+Nächstes, und jetzt mit einer Vorlage, die bis auf die Farbbytes feststeht.

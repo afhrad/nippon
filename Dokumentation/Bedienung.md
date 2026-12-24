@@ -274,6 +274,12 @@ Das deckt sich mit dem Feld `answertype` in `Referenzen/Daten/towns.xml`
 (dort `bestechen` = Gold bietend). Zusatzfragen erscheinen als Menü, die Kopfzeile
 „TEXT NOCHMAL SEHEN" wiederholt den Haupttext.
 
+Der ganze Ablauf, Feld für Feld, steht in
+[Gespraeche.md](Gespraeche.md). Zwei Dinge daraus gehören auch hierher:
+**eine Statue spricht nicht auf „Sprechen" an** — dafür ist das
+Räucherstäbchen da — und ein Fluch (`CURSES` Bit 1) macht alle stumm bis auf
+den Magiehändler.
+
 ### Ausrüstung wechseln
 
 - Vier Menüpunkte: Waffe wechseln, Rüstung wechseln, Waffe ablegen, Rüstung ablegen.
@@ -318,6 +324,12 @@ nächsten Joystickbewegung.
 
 - **Meditieren** — an heiligen Orten, braucht Weihrauch. Danach lässt sich mit einer
   Gottheit sprechen wie mit einem Einwohner. Kultstätten liegen versteckt.
+  ✅ `ICON6` bestätigt das Handbuch und sagt genauer, wie: In der Stadt prüft es
+  die nächste Gestalt auf den Spritetyp 24 (`BUDDHA`) und springt dann mit
+  `JMP ICON3IN` **mitten in die Gesprächsroutine** — die Statue wird zur
+  Gesprächspartnerin, mit Tonfall, Haupttext und Fragen wie jeder Einwohner.
+  Außerhalb der Stadt führt derselbe Befehl zu den sechs Zeitbergen
+  ([Magiesystem.md](Magiesystem.md)).
 - **Gold sammeln** — auf dem Goldstapel stehen, auslösen; der Haufen verschwindet.
 - **Benutzen** — Gegenstände ohne Anleitung ausprobieren. Das Handbuch rät, vorher
   zu speichern.
@@ -657,3 +669,90 @@ Teil 2 ist bei der Startausrüstung leer: Der Held beginnt **ohne Rüstung**.
 genau 8, wenn eine Rüstung zerbricht. Die *Bauernkluft* ist keine fehlende
 Rüstung, sondern die billigste gekaufte — `niparmor.PNG` zeigt sie im Laden
 für 100 Goldstücke.
+---
+
+## Die Schriftrolle als Menü und Eingabefeld ✅
+
+*Belegt in Sitzung 20 aus `PROCS.asm` (`NMENU`, `NINPUT`).*
+
+Was das Handbuch als Bedienmuster beschreibt, steht im Programm als **eine
+einzige Routine**, die alle Befehle gemeinsam benutzen. Es gibt kein Menü
+neben der Rolle und keinen zweiten Eingabeweg — es gibt `NMENU` und `NINPUT`,
+und beide spielen in derselben Fläche.
+
+### Die Fläche
+
+Fünf Zeilen zu 21 Zeichen, Zeile 16 bis 20, Spalte 10 bis 30. Im Programm
+heißen die Ecken `UPOS` 650 und `DPOS` 810, die Zeilenanfänge stehen in
+`NMSELDAT` als 20, 60, 100, 140, 180. Der gewählte Eintrag wird nicht durch
+einen Balken markiert, sondern dadurch, dass seine **21 Farbbytes** von
+`NPCOL` auf `NMENUCOL` (9) umgesetzt werden.
+
+### `NMENU` — die Auswahl
+
+| Joystick | Wirkung |
+|---|---|
+| hoch / runter | blättert, Zeile für Zeile; am Rand rollt die Liste nach |
+| links / rechts | **bricht ab** (`NMENUCTR = NMENUANZ`) |
+| Feuer | wählt den hervorgehobenen Eintrag |
+
+Vier Einträge werden beim Öffnen gezeigt, die fünfte Zeile ist die Kopfzeile.
+Zwei Bits von `NMENUFLG` entscheiden über ihr Verhalten:
+
+- **Bit 7**: es gibt eine Kopfzeile (`NMENUHPTR`).
+- **Bit 6**: die Kopfzeile ist **mitwählbar**. Nur das Fragenmenü eines
+  Gesprächs setzt es — dort heißt die Kopfzeile „TEXT NOCHMAL SEHEN".
+  Ohne Bit 6 überspringt `NMSELON` die Zeile 0, die Kopfzeile ist dann bloße
+  Überschrift („WIE WIRD GESPROCHEN").
+- **Bit 2 und 4/5**: rechts neben dem Eintrag steht eine Zahl aus
+  `NMENUNPTR` — ein Byte oder zwei, ab Spalte 16. So zeigen die Läden ihre
+  Preise.
+- **Bit 3**: keine Hervorhebung, und statt „NICHTS WÄHLEN" steht „KNOPF ZUM
+  VERLASSEN" in der letzten Zeile.
+
+Der Rückgabewert ist der Index; er ist **negativ**, wenn die Kopfzeile gewählt
+wurde, und gleich der Anzahl bei Abbruch. Daran hängt die ganze Ablaufsteuerung
+der Befehle.
+
+### `NINPUT` — die Zahl
+
+Fünf Ziffern, alle auf `0`, die aktive Stelle in `NMENUCOL` hervorgehoben.
+Sie steht in der oberen oder unteren Zeile der Rolle, je nach `NPFLG`, um
+einen übergebenen Spaltenversatz eingerückt.
+
+| Joystick | Wirkung |
+|---|---|
+| hoch | Ziffer um eins herauf, nicht über 9 und nicht über den Höchstwert |
+| runter | Ziffer um eins herab, nicht unter 0 |
+| links / rechts | eine Stelle weiter, nicht über die fünf hinaus |
+| Feuer | übernimmt die Zahl |
+
+Der **Höchstwert** wird bei jedem Aufruf mitgegeben und bei jedem Tastendruck
+geprüft (`NINPUTCMP`): über ihn hinaus lässt sich die Ziffer nicht stellen.
+Die Aufrufstellen zeigen, wo im Spiel Zahlen eingegeben werden:
+
+| Stelle | Wofür | Höchstwert |
+|---|---|---|
+| `SHOP2`, `SHOP4` | Kaufmenge (`KAUFANZ`) | 99 oder was das Gold hergibt |
+| `ICON12` | wie viel gegessen wird | Vorrat, höchstens 9 |
+| `SPELL1` | Stunden für Yukuri | die Magiepunkte (`MOMWIT`) |
+| `TIMESET` | Tag, Monat, Jahr stellen | je nach Feld |
+| `CHEAT1` | Stadtnummer / Position | 39 / 639 / 1023 |
+| `CHEAT5` | Speicherstelle und Wert | 65535 / 255 |
+
+Die Höchstwerte von `CHEAT1` sind nebenbei ein Beleg für die Größe der
+Weltkarte: 640 mal 1024 halbe Felder, also 320 mal 512 Kacheln.
+
+### Was daraus für die Neufassung folgt
+
+Die Tastenbelegung ergibt sich von selbst, wenn man den Iconmodus danebenlegt.
+Dort blättert man **links/rechts** und bricht mit **hoch/runter** ab; im Menü
+ist es genau andersherum. Das ist kein Zufall, sondern verhindert, dass ein
+unbedachter Stoß in dieselbe Richtung zwei Dinge zugleich tut.
+
+| | Iconmodus | Menü und Zahleneingabe |
+|---|---|---|
+| blättern / ändern | A, D oder ←, → | W, S oder ↑, ↓ |
+| abbrechen | W, S oder ↑, ↓ | A, D oder ←, → |
+| bestätigen | Enter, Leertaste | Enter, Leertaste |
+| abbrechen (zusätzlich) | Esc | Esc |

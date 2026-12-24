@@ -300,3 +300,52 @@ deshalb gehört es dazu.
 Symbol. Ohne Leiste sieht man die Zuordnung nicht mehr, und sie wählten auch
 gesperrte. Der Mausklick bleibt, wandert aber auf die Kästen: links und
 rechts blättern, die Mitte führt aus.
+
+---
+
+## E-015 — Die Schriftrolle übernimmt Menüs, Texte und Zahlen
+
+**Sitzung 20, 2026-12-24**
+
+Alles, was das Spiel den Spieler fragt oder ihm sagt, läuft in der
+Schriftrolle — Gesprächstexte, Auswahlmenüs, Zahleneingaben. Kein eigenes
+Fenster, kein Popup, kein Browserdialog.
+
+**Warum.** Das ist keine Gestaltungsentscheidung, sondern der Befund aus
+`PROCS.asm`: Es gibt im ganzen Spiel genau **eine** Menüroutine (`NMENU`) und
+genau **eine** Zahleneingabe (`NINPUT`), und beide spielen in derselben Fläche
+von fünf Zeilen zu 21 Zeichen. Das Tonfallmenü, das Fragenmenü, die
+Waffenauswahl und die Warenliste des Händlers sind dasselbe Bedienelement mit
+verschiedenen Flagbytes. Ein Popup daneben wäre eine Erfindung, keine
+Rekonstruktion.
+
+Das Einblendungsfenster, mit dem wir Gespräche bisher gezeigt haben, entfällt
+damit.
+
+**Die Tasten.** Das Original belegt die beiden Joystickachsen in Menü und
+Iconmodus **spiegelbildlich**, und das verhindert, daß ein unbedachter Stoß in
+dieselbe Richtung zwei Dinge zugleich tut. Das übernehmen wir:
+
+| | Iconmodus ([E-014](#e-014--der-iconmodus-des-originals-ohne-leiste-darüber)) | Menü und Zahleneingabe |
+|---|---|---|
+| blättern, Ziffer ändern | A, D oder ←, → | W, S oder ↑, ↓ |
+| abbrechen | W, S oder ↑, ↓ | A, D oder ←, → |
+| bestätigen | Enter, Leertaste | Enter, Leertaste |
+| abbrechen (ergänzt) | Esc | Esc |
+
+**Was wir vom Original übernehmen.** Die wählbare Kopfzeile (`NMENUFLG` Bit 6,
+im Spiel nur beim Fragenmenü: „TEXT NOCHMAL SEHEN"), die Zahl rechts neben dem
+Eintrag für Preise, den Abschlußeintrag „NICHTS WÄHLEN", und vor allem die
+**Obergrenze der Zahleneingabe**: Statt eine zu große Zahl abzuweisen, läßt
+`NINPUT` sie gar nicht erst entstehen. Diese Art, einen Fehler unmöglich zu
+machen statt ihn zu melden, ist 1986 teurer gewesen als eine Fehlermeldung und
+heute die bessere Bedienung.
+
+**Was wir ändern dürfen.** Der gewählte Eintrag darf anders hervorgehoben
+werden als durch Umfärben von 21 Farbbytes, solange die Fläche dieselbe
+bleibt. Und Mausklick auf eine Zeile wählt sie, wie der Klick auf die Kästen
+im Iconmodus.
+
+Belege und Einzelheiten: [Bedienung.md](Bedienung.md), Abschnitt „Die
+Schriftrolle als Menü und Eingabefeld", und
+[Gespraeche.md](Gespraeche.md).

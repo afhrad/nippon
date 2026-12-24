@@ -1,27 +1,82 @@
 # Gespräche und Tonfall
 
-Rekonstruiert aus `SourceA/ICONS.asm` (`ICON3`, `TALKAKT`), `TEXTE.asm` und
-`LABEL.asm`, abgeglichen mit `Referenzen/Daten/towns.xml`.
+Rekonstruiert aus `SourceA/ICONS.asm` (`ICON3`, `ICON6`, `TALKAKT`),
+`PROCS.asm` (`NMENU`, `NINPUT`), `TEXTE.asm` und `LABEL.asm`, abgeglichen mit
+`Referenzen/Daten/towns.xml` und mit den Personendaten der Originaldisketten.
 
 Der letzte Regelblock des Spiels. Mit ihm liegt das Regelwerk vollständig vor.
 
-Stand: Sitzung 8, 2026-11-16
+Stand: Sitzung 8, 2026-11-16 — Ablauf, Datenfelder und Zahlen nachgetragen in
+Sitzung 20, 2026-12-24
 
 ---
 
-## 1. Ablauf eines Gesprächs ✅
+## 1. Wer überhaupt angesprochen werden kann ✅
 
-Das Symbol „Sprechen" ist nur in Städten verfügbar. Dort steht in jeder Stadt
-Platz für **16 feste Personen** (`FIXP…`-Tabellen im Stadtdatenblock).
+Jede Stadt führt in ihrem Datenblock **16 feste Personen** (`FIXP…`-Tabellen).
+Auf dem Bildschirm sind zugleich höchstens sieben Gestalten unterwegs, und
+`ICON3` unterscheidet sie nach ihrer Spritenummer:
 
-1. Der Spieler wählt einen **Tonfall** aus sieben Möglichkeiten.
-2. Das Spiel prüft, ob die Person auf diesen Tonfall **anspricht**.
-3. Spricht sie an, erscheint ihr Haupttext.
-4. Danach folgt eine Liste von **Zusatzfragen**, deren Anzahl vom gewählten
-   Tonfall abhängt.
-5. Bei Händlern führt die Auswahl in den Laden.
+| Sprite | Was es ist | Was „Sprechen" bewirkt |
+|---|---|---|
+| 0 | niemand in Reichweite | „IHR SPRECHT MIT NIEMANDEM." |
+| 1–3 | durchziehendes Volk ohne Datensatz | ein **Zufallsspruch** aus `MTEXTLIST`, kein Gespräch |
+| 4–7 | eine der 16 festen Personen | das vollständige Gespräch |
 
-## 2. Die sieben Tonfälle ✅
+Welche der 16 hinter einem Sprite steckt, steht in `SMFIXPERS` (untere 4 Bit).
+Ein Gespräch setzt eine **Spritekollision** voraus (`SPRKOLVAR`): man muss
+daneben stehen. `NEARSPR` sucht die nächste Gestalt aus.
+
+### Der Buddha wird nicht angesprochen, sondern beräuchert ✅
+
+Ist die Gestalt der Spritetyp 24 (`BUDDHA`), bricht „Sprechen" sofort ab. Der
+Zugang zu den Rätseln läuft stattdessen über das Symbol
+**Räucherstäbchen** (`ICON6`): steht in der Stadt ein Buddha daneben, springt
+`ICON6` mit `JMP ICON3IN` mitten in die Gesprächsroutine hinein — und von da
+an läuft alles wie bei jeder anderen Person.
+
+Das erklärt, warum unter den 18 Personen mit Ladentyp 14 („Rätsel") **16
+BUDDHA heißen**. Wer die Rätsel sucht und nur das Sprechsymbol probiert,
+findet sie nie.
+
+### Ein Fluch kann das Gespräch verschließen ✅
+
+Ist in `CURSES` Bit 1 gesetzt, spricht niemand mehr mit dem Spieler — mit
+genau einer Ausnahme: **Händler mit Ladentyp 8 (Magie)**. Der Fluch lässt sich
+also abkaufen, aber nur dort.
+
+---
+
+## 2. Der Ablauf, Schritt für Schritt ✅
+
+1. **Gestalt melden.** `PRTYP` gibt „IHR SPRECHT MIT …" aus. Der Artikel kommt
+   aus `ENAMEDAT`: Bits ab 2 wählen zwischen nichts, „ EINEM" und „ EINER",
+   darunter steht der Name der Gestalt. „IHR SPRECHT MIT EINER GEISHA."
+2. **Name nennen** (`PRNAME`, aus `FIXPNAME`), auf Knopfdruck warten.
+3. **Tonfall wählen.** Menü „WIE WIRD GESPROCHEN" mit sieben Einträgen.
+   Abbruch ergibt „SAYONARA."
+4. **Bezahlen.** Nur beim Tonfall 4: `TALKAKT` zieht 10 Gold ab. Reicht das
+   Gold nicht, endet das Gespräch hier.
+5. **Prüfen.** Ist in `FIXPTLKDT` das Bit des gewählten Tonfalls gesetzt, geht
+   es weiter. Sonst wird Bit 7 gesetzt — die Person ist **für immer**
+   verschlossen — und es erscheint „ES/ER/SIE SCHWEIGT", je nach den unteren
+   zwei Bit von `ENAMEDAT`.
+6. **Haupttext** ausgeben (`FIXPTXTL/H`), auf Knopfdruck warten.
+7. **Fragen stellen.** Menü aus `FIXPQSTL/H`. Die Kopfzeile „TEXT NOCHMAL
+   SEHEN" ist hier **mitwählbar** und führt zurück zu Schritt 6; der letzte
+   Eintrag heißt „NICHTS WÄHLEN".
+8. **Antwort** aus `FIXPANSL/H` ausgeben, dann zurück zu Schritt 7. Man darf
+   also jede Frage stellen, in beliebiger Reihenfolge, beliebig oft.
+
+Bei **Händlern** entfallen die Schritte 7 und 8: das Fragenmenü hat nur den
+einen Eintrag, und er führt in den Laden (`SHOPEXE`). Verlässt man ihn, gibt
+die Person ihren Abschiedssatz (`FIXPANS`, Eintrag 1). Das Gespräch ist bei
+Händlern nur die Eintrittstür.
+
+Wirkt **Saimuji** (`SPELLCTR`), fällt Schritt 3 bis 5 weg: keine Tonfallwahl,
+keine Prüfung, kein Risiko.
+
+## 3. Die sieben Tonfälle ✅
 
 Aus `QUESTTXT` in `TEXTE.asm`, mit der Bezeichnung aus `towns.xml` und der
 Häufigkeit über alle 558 Personen mit Gesprächsdaten:
@@ -51,7 +106,7 @@ Reicht das Gold nicht, kommt das Gespräch nicht zustande.
 
 ---
 
-## 3. Der falsche Tonfall ist endgültig ⚠️ ✅
+## 4. Der falsche Tonfall ist endgültig ⚠️ ✅
 
 Das ist die härteste Regel des Gesprächssystems.
 
@@ -78,12 +133,27 @@ hart die Regel in der Praxis war (vgl. Frage A13).
 
 ---
 
-## 4. Wie viele Fragen man stellen darf ✅
+## 5. Wie viele Fragen man stellen darf ✅
 
 Die Zahl der Zusatzfragen hängt vom Tonfall ab. Je Person gibt es **bis zu drei**
-unterschiedliche Werte, abgelegt in `FIXPAANZ1`, `FIXPAANZ2` und `FIXPAANZ3`.
-Der Code zählt die gesetzten Tonfall-Bits unterhalb des gewählten und greift
-damit den passenden Eintrag ab.
+unterschiedliche Werte, abgelegt in `FIXPAANZ1`, `FIXPAANZ2` und `FIXPAANZ3`
+(untere 3 Bit).
+
+Entscheidend ist nicht, **welcher** Tonfall gewählt wurde, sondern **der
+wievielte angenommene** er ist. `ICON3EA` schiebt die Tonfallmaske Bit für Bit
+durch und rückt für jedes gesetzte Bit um eine Tabelle weiter, bis zum
+gewählten Bit einschließlich:
+
+```
+Rang = Anzahl der angenommenen Tonfälle bis einschließlich des gewählten
+Rang 1 → FIXPAANZ1,  Rang 2 → FIXPAANZ2,  Rang 3 → FIXPAANZ3
+```
+
+Wer also von „normal, freundlich, Gold bietend" das **freundlich** wählt,
+bekommt `FIXPAANZ2`. Dass **nie mehr als drei** Tonfälle angenommen werden,
+ist deshalb keine Stilfrage, sondern Pflicht: ein vierter liefe über
+`FIXPAANZ3` hinaus in `FIXPSHOP` hinein. Die Daten halten sich daran — unter
+565 Personen hat keine vier.
 
 Das deckt sich exakt mit `towns.xml`, wo `answertype` **nie mehr als drei**
 Einträge hat:
@@ -94,12 +164,17 @@ Einträge hat:
 | 2 | 86 |
 | 3 | 420 |
 
-| Zusatzfragen | Häufigkeit |
-|---|---|
-| 0 | 14 |
-| 1 | 468 |
-| **2** | **942** |
-| 3 | 60 |
+| Zusatzfragen | Häufigkeit (`towns.xml`) | in den Originaldaten |
+|---|---|---|
+| 0 | 14 | 179 |
+| 1 | 468 | 480 |
+| **2** | **942** | **960** |
+| 3 | 60 | 63 |
+| 4 | — | **13** |
+
+⚠️ Hier weicht die Webaufbereitung ab: im Original kommt **auch die Vier vor**
+(13 Mal über alle drei Tabellen). Die unteren 3 Bit fassen 0 bis 7, Platz wäre
+also für mehr; genutzt wird bis 4.
 
 Beispiel aus `towns.xml` für Wushi-san in Akuji:
 
@@ -126,7 +201,7 @@ gegen den dauerhaften Gesprächsabbruch.
 
 ---
 
-## 5. Die Personendaten einer Stadt ✅
+## 6. Die Personendaten einer Stadt ✅
 
 Jede Stadt führt 16 Personen. Je Person gibt es:
 
@@ -134,18 +209,26 @@ Jede Stadt führt 16 Personen. Je Person gibt es:
 |---|---|
 | `FIXPXPOS` / `FIXPYPOS` | Position in der Stadt |
 | `FIXPTYP` | Gestalt; **Bit 7 gesetzt = Händler** |
-| `FIXPMART` | Bewegung und Geländebindung |
+| `FIXPMART` | Bit 7 beweglich, Bit 6 an eine Kachel gebunden, Bits 0–5 diese Kachel |
 | `FIXPTLKDT` | angenommene Tonfälle, Bit 7 = verschlossen |
 | `FIXPNAME` | Name, 14 Zeichen |
 | `FIXPTXTL/H` | Zeiger auf den Haupttext |
 | `FIXPQSTL/H` | Zeiger auf die Fragenliste |
 | `FIXPANSL/H` | Zeiger auf die Antwortliste |
-| `FIXPAANZ1-3` | Fragenanzahl je Tonfall (untere 3 Bit) |
-| `FIXPSHOP` | Händlertyp (untere 4 Bit), Rätselnummer (obere 4 Bit) |
+| `FIXPAANZ1-3` | Fragenanzahl je Rang (untere 3 Bit) |
+| `FIXPSHOP` | Ladentyp (untere 4 Bit), je nach Ladentyp Warenzahl oder Rätselnummer (obere 4 Bit) |
 
-Bemerkenswert ist die **Doppelnutzung der oberen Nibbles**: `FIXPSHOP` trägt oben
-die Rätselnummer, `FIXPAANZ3` oben den Warenlisten-Versatz des Händlers
-([Handel.md](Handel.md)). Auf einem Rechner mit 64 KB war kein Byte übrig.
+Bemerkenswert ist die **Doppelnutzung der oberen Nibbles**. `FIXPAANZ3` trägt
+oben den Warenlisten-Versatz des Händlers ([Handel.md](Handel.md)) und
+`FIXPAANZ2` in Bit 7 die Angabe „ohne Händlerbild". Das obere Nibble von
+`FIXPSHOP` bedeutet sogar **zweierlei**, je nach Ladentyp:
+
+- bei einem Warenladen die **Anzahl der angebotenen Waren** (`SHOPDEAL` nimmt
+  sie als Zahl der Menüeinträge),
+- bei Ladentyp 14 („Rätsel") die **Rätselnummer** (`SHOP14` vergleicht sie
+  mit 8).
+
+Auf einem Rechner mit 64 KB war kein Byte übrig.
 
 ### Händler
 
@@ -155,12 +238,115 @@ die Eintrittstür.
 
 ---
 
-## 6. Noch eine Bestätigung der Webdaten ✅
+## 7. Was in den Personendaten wirklich steht ✅
+
+Ausgezählt über alle 40 Städte der Disketten NIPPON2A und NIPPON2B,
+640 Personenplätze, davon **565 belegt**:
+
+| Merkmal | Feld | Anzahl |
+|---|---|---|
+| Händler | `FIXPTYP` Bit 7 | 187 |
+| beweglich | `FIXPMART` Bit 7 | 199 |
+| an eine Kachel gebunden | `FIXPMART` Bit 6 | **358** |
+| Händler ohne Bild | `FIXPAANZ2` Bit 7 | 30 |
+| von Anfang an verschlossen | `FIXPTLKDT` Bit 7 | **0** |
+
+Dass Bit 7 von `FIXPTLKDT` in **keinem** der 565 Datensätze gesetzt ist,
+bestätigt die Deutung aus Abschnitt 4: Es ist kein Entwurfsmerkmal, sondern
+eine Narbe, die erst das Spiel schlägt.
+
+### Die Bewegungsfreiheit steht in den Daten
+
+Bit 6 von `FIXPMART` bindet eine Person an eine einzige Kachelart; `SECHRCHKC`
+vergleicht dann die Kachel unter ihr mit `FIXPMART & 63`. Die Verteilung
+erzählt, wer in einer Stadt wo gehört:
+
+| Kachel | Personen |
+|---|---|
+| Wasser | **160** |
+| Holzboden | 41 |
+| Steinfliesen | 36 |
+| Boden grün | 29 |
+| Land | 26 |
+| Kachelboden | 23 |
+| Teppich 1 und 2 | 19 |
+| Baum | 9 |
+| übrige (Tisch, Gold, Mauer, Feuer, Schild, Wand, Leer) | 15 |
+
+Die 160 auf dem Wasser sind Boote und Fischer; die Teppich- und
+Holzbodenbindungen halten Personen in ihrem Haus. Ohne Bit 6 gilt die
+gewöhnliche Begehbarkeitsprüfung.
+
+### Die Tonfallmasken
+
+Die zwölf häufigsten Masken von `FIXPTLKDT`:
+
+| Maske | Angenommene Tonfälle | Personen |
+|---|---|---|
+| 28 | normal + freundlich + Gold bietend | **251** |
+| 14 | fromm + normal + freundlich | 75 |
+| 20 | normal + Gold bietend | 36 |
+| 44 | normal + freundlich + überlegen | 22 |
+| 22 | fromm + normal + Gold bietend | 17 |
+| 12 | normal + freundlich | 16 |
+| 52 | normal + Gold bietend + überlegen | 16 |
+| 1 | nur untertänig | 16 |
+| 13 | untertänig + normal + freundlich | 15 |
+| 2 | nur fromm | 13 |
+| 36 | normal + überlegen | 13 |
+| 6 | fromm + normal | 10 |
+
+### Vier, die überhaupt nicht sprechen ✅
+
+Vier Personen haben die Maske 0 und nehmen damit **keinen einzigen Tonfall**
+an. Jeder Versuch verschließt sie sofort, ohne dass je ein Satz fiele:
+
+| Stadt | Name | Gestalt |
+|---|---|---|
+| KOKUSO-DO | SPIDER | 17 |
+| KOKUSO-DO | SPIDER | 17 |
+| KOKUSO-DO | SPIDER | 17 |
+| HI-DO | SHIRU | 30 |
+
+Spinnen reden nicht. Was man von ihnen will, bekommt man anders.
+
+### `FIXPSHOP` gilt nur für Händler
+
+Bei allen 378 Nicht-Händlern ist das obere Nibble von `FIXPSHOP` **0**. Ein
+paar tragen unten noch Werte (4, 7, 9, 11, 14), die der Code nie liest, weil er
+bei ihnen gar nicht dorthin kommt — Reste aus der Entwicklung.
+
+---
+
+## 8. Die Texte, die das Gespräch trägt ✅
+
+Alle aus `TEXTE.asm`, alle fest im Programm — nicht in den Stadtdaten:
+
+| Zeiger | Inhalt |
+|---|---|
+| `PRTYPTXT` | „IHR SPRECHT" / „MIT" / „" / „ EINEM" / „ EINER" |
+| `NTEXTTXT` 19 | „ NIEMANDEM" |
+| `QHEADTXT` | „WIE WIRD GESPROCHEN" |
+| `QUESTTXT` | UNTERTÄNIG, FROMM, NORMAL, FREUNDLICH, GOLD BIETEND, ÜBERLEGEN, BEDROHEND |
+| `AHEADTXT` | „TEXT NOCHMAL SEHEN" |
+| `NMENUTXT` | „    NICHTS WÄHLEN" / „ KNOPF ZUM VERLASSEN" |
+| `NOTALKTXT` | „SAYONARA." / „ES SCHWEIGT" / „ER SCHWEIGT" / „SIE SCHWEIGT" / „SIE SCHWEIGEN" |
+| `MTEXTLIST` | die Zufallssprüche des durchziehenden Volkes (geladen nach $7900) |
+
+Die vier Schweigeformen sind ein hübsches Detail: welche erscheint, bestimmen
+die unteren zwei Bit von `ENAMEDAT` je Gestalt. Das Spiel weiß von jeder
+Gestalt, ob sie ein es, ein er, eine sie oder mehrere ist — und zwar nur, um
+ihr Schweigen richtig zu beschreiben.
+
+---
+
+## 9. Noch eine Bestätigung der Webdaten ✅
 
 Zwei Strukturmerkmale aus `towns.xml` decken sich exakt mit dem Quelltext:
 
 - **Nie mehr als drei Tonfälle je Person** — genau die drei Tabellen
-  `FIXPAANZ1-3`.
+  `FIXPAANZ1-3`. Und nun wissen wir auch, warum: ein vierter liefe in das
+  nächste Datenfeld hinein (Abschnitt 5).
 - **Fragenanzahl 0 bis 3** — passt in die unteren 3 Bit.
 
 Nach den Händlerdaten ([Handel.md](Handel.md)) ist das die zweite harte
@@ -168,9 +354,14 @@ Bestätigung, dass die Aufbereitung der Webseite strukturtreu ist. Die bisher
 gefundenen Abweichungen (eine Stadt, ein Spruch, ein Rätsel) betrafen jedes Mal
 nur **fehlende einzelne Einträge**, nie falsche Strukturen.
 
+Beim Auszählen der Originaldaten in Sitzung 20 kam eine weitere Abweichung
+dieser Art hinzu: **die Fragenzahl 4 fehlt in `towns.xml`**, im Original kommt
+sie 13 Mal vor. Auch das ist kein Strukturfehler, sondern eine
+Vereinfachung — aber beim Nachbau gilt das Original.
+
 ---
 
-## 7. Was das für die Neuimplementierung bedeutet
+## 10. Was das für die Neuimplementierung bedeutet
 
 Die Gesprächsmechanik ist rekonstruiert, die Fragen A12 und A29 sind beantwortet.
 **Der Tonfall wirkt ausschließlich auf Gespräche, nicht auf Preise** — mit der
