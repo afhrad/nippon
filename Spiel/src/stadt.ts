@@ -7,6 +7,15 @@ export interface Person {
   zeile: number;
   haendler: boolean;
   laden: number;
+  /**
+   * Was dieser Händler führt: `FIXPSHOP` oben die Zahl der Waren,
+   * `FIXPAANZ3` oben die Stelle, ab der sie in der Liste seines Typs
+   * stehen. Kein Händler bietet die ganze Liste an.
+   */
+  warenzahl: number;
+  warenversatz: number;
+  /** `FIXPAANZ2` Bit 7: dieser Händler zeigt kein Bild. */
+  ohneBild: boolean;
   raetsel: number;
   /** Bitmaske der angenommenen Tonfälle, Bits 0–6. */
   toene: number;

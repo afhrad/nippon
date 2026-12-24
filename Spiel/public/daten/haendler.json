@@ -1,0 +1,547 @@
+{
+ "laeden": [
+  {
+   "typ": 0,
+   "name": "WAFFEN",
+   "kopf": "WAFFEN",
+   "kauftext": "TRAINIERT GUT FÜR\nEUER",
+   "abschied": "SAYONARA ! BEEHRT\nMICH WIEDER !",
+   "keinGold": "OHNE GELD KANN ICH\nEUCH NICHT HELFEN.",
+   "waren": [
+    {
+     "nr": 0,
+     "name": "TANTO",
+     "preis": 200
+    },
+    {
+     "nr": 1,
+     "name": "KAMA",
+     "preis": 350
+    },
+    {
+     "nr": 2,
+     "name": "SHURIKEN",
+     "preis": 400
+    },
+    {
+     "nr": 3,
+     "name": "BO-STAB",
+     "preis": 650
+    },
+    {
+     "nr": 4,
+     "name": "NUNCHAKU",
+     "preis": 700
+    },
+    {
+     "nr": 5,
+     "name": "KATANA",
+     "preis": 2000
+    },
+    {
+     "nr": 6,
+     "name": "HAN-KYU",
+     "preis": 3200
+    },
+    {
+     "nr": 7,
+     "name": "SASUMATA",
+     "preis": 3400
+    },
+    {
+     "nr": 8,
+     "name": "YARI",
+     "preis": 3450
+    },
+    {
+     "nr": 9,
+     "name": "DAI-KYU",
+     "preis": 4000
+    },
+    {
+     "nr": 10,
+     "name": "ONO",
+     "preis": 4500
+    },
+    {
+     "nr": 11,
+     "name": "NAGAMAKI",
+     "preis": 5000
+    },
+    {
+     "nr": 12,
+     "name": "NO-DACHI",
+     "preis": 5500
+    },
+    {
+     "nr": 13,
+     "name": "JIN-KATANA",
+     "preis": 6000
+    },
+    {
+     "nr": 14,
+     "name": "JIN-NO-DACHI",
+     "preis": 7000
+    },
+    {
+     "nr": 15,
+     "name": "JIN-SHURIKEN",
+     "preis": 8000
+    }
+   ]
+  },
+  {
+   "typ": 1,
+   "name": "RÜSTUNGEN",
+   "kopf": "RÜSTUNGEN",
+   "kauftext": "IHR SOLLT GUT BE-\nSCHÜTZT WERDEN VON\nMEINER",
+   "abschied": "STETS ZU EUREN\nDIENSTEN,FREMDER !",
+   "keinGold": "VERSUCHT NICHT MICH\nZU BETRÜGEN !",
+   "waren": [
+    {
+     "nr": 16,
+     "name": "BAUERNKLUFT",
+     "preis": 100
+    },
+    {
+     "nr": 17,
+     "name": "MÖNCHSROBE",
+     "preis": 550
+    },
+    {
+     "nr": 18,
+     "name": "ASHIGARU",
+     "preis": 1000
+    },
+    {
+     "nr": 19,
+     "name": "SAMURAI",
+     "preis": 2000
+    },
+    {
+     "nr": 20,
+     "name": "STAHL RÜSTUNG",
+     "preis": 3700
+    },
+    {
+     "nr": 21,
+     "name": "ROBE BUDDHAS",
+     "preis": 4500
+    },
+    {
+     "nr": 22,
+     "name": "ASHIGARU-MAHO",
+     "preis": 6000
+    },
+    {
+     "nr": 23,
+     "name": "MEISTER SAMURAI",
+     "preis": 8000
+    }
+   ]
+  },
+  {
+   "typ": 2,
+   "name": "NAHRUNG",
+   "kopf": "NAHRUNG",
+   "kauftext": "ICH HOFFE SIE MUNDEN,\nMEINE",
+   "abschied": "MÖGET IHR NIE HUNGER\nLEIDEN, FREMDER !",
+   "keinGold": "WIR GEBEN BETTLERN\nNICHTS ZU ESSEN !",
+   "waren": [
+    {
+     "nr": 24,
+     "name": "PORTIONEN REIS",
+     "preis": 1
+    },
+    {
+     "nr": 25,
+     "name": "FISCHE",
+     "preis": 5
+    },
+    {
+     "nr": 26,
+     "name": "BAMBUSSPROSSEN",
+     "preis": 10
+    },
+    {
+     "nr": 27,
+     "name": "SOJA-BOHNEN",
+     "preis": 20
+    },
+    {
+     "nr": 28,
+     "name": "FRÜCHTE",
+     "preis": 30
+    },
+    {
+     "nr": 29,
+     "name": "HONIGWABEN",
+     "preis": 100
+    }
+   ]
+  },
+  {
+   "typ": 3,
+   "name": "WAFFENSCHULE",
+   "kopf": "WAFFENSCHULE",
+   "kauftext": "ICH LEHRE EUCH DIE\nBENUTZUNG EINES\nEURER",
+   "abschied": "AUF WIEDERSEHEN.",
+   "keinGold": "ICH KANN EUCH LEIDER\nNICHT HELFEN !",
+   "waren": [
+    {
+     "nr": 30,
+     "name": "TANTO",
+     "preis": 100
+    },
+    {
+     "nr": 31,
+     "name": "KAMA",
+     "preis": 100
+    },
+    {
+     "nr": 32,
+     "name": "SHURIKEN",
+     "preis": 150
+    },
+    {
+     "nr": 33,
+     "name": "BO-STAB",
+     "preis": 200
+    },
+    {
+     "nr": 34,
+     "name": "NUNCHAKU",
+     "preis": 200
+    },
+    {
+     "nr": 35,
+     "name": "KATANA",
+     "preis": 300
+    },
+    {
+     "nr": 36,
+     "name": "HAN-KYU",
+     "preis": 500
+    },
+    {
+     "nr": 37,
+     "name": "SASUMATA",
+     "preis": 1000
+    },
+    {
+     "nr": 38,
+     "name": "YARI",
+     "preis": 2000
+    },
+    {
+     "nr": 39,
+     "name": "DAI-KYU",
+     "preis": 2500
+    },
+    {
+     "nr": 40,
+     "name": "ONO",
+     "preis": 4000
+    },
+    {
+     "nr": 41,
+     "name": "NAGAMAKI",
+     "preis": 4500
+    },
+    {
+     "nr": 42,
+     "name": "NO-DACHI",
+     "preis": 7000
+    }
+   ]
+  },
+  {
+   "typ": 4,
+   "name": "LADEN",
+   "kopf": "LADEN",
+   "kauftext": "WIE ICH SEHE, BRAUCHT\nIHR",
+   "abschied": "SAYONARA .",
+   "keinGold": "LEIDER HABT IHR NICHT\nGENUG GOLD !",
+   "waren": [
+    {
+     "nr": 43,
+     "name": "SÄCKE",
+     "preis": 10
+    },
+    {
+     "nr": 44,
+     "name": "SCHLÜSSEL",
+     "preis": 10
+    },
+    {
+     "nr": 45,
+     "name": "WEIHRAUCH",
+     "preis": 10
+    },
+    {
+     "nr": 46,
+     "name": "UHREN",
+     "preis": 100
+    },
+    {
+     "nr": 47,
+     "name": "WACHHUNDE",
+     "preis": 700
+    },
+    {
+     "nr": 48,
+     "name": "TOR-SYMBOLE",
+     "preis": 300
+    }
+   ]
+  },
+  {
+   "typ": 5,
+   "name": "BADEHAUS",
+   "kopf": "BADEHAUS",
+   "kauftext": "ICH FÜHLE MICH GEEHRT\nDOCH JETZT GENIESST\nDIE",
+   "abschied": "ALLES GUTE FÜR EUCH !",
+   "keinGold": "WIE KÖNNTE ICH EUCH\nOHNE GOLD HELFEN ?",
+   "waren": [
+    {
+     "nr": 49,
+     "name": "REINIGUNG",
+     "preis": 10
+    },
+    {
+     "nr": 50,
+     "name": "MASSAGE",
+     "preis": 20
+    },
+    {
+     "nr": 51,
+     "name": "NACHT ZU ZWEIT",
+     "preis": 100
+    },
+    {
+     "nr": 52,
+     "name": "ZEREMONIE",
+     "preis": 120
+    }
+   ]
+  },
+  {
+   "typ": 6,
+   "name": "REPARATUREN",
+   "kopf": "REPARATUREN",
+   "kauftext": "ICH REPARIERE EUCH\nEURE",
+   "abschied": "ICH HOFFE, WIR SEHEN\nUNS BALD WIEDER.",
+   "keinGold": "IHR HABT KEIN GOLD\nMEHR!",
+   "waren": [
+    {
+     "nr": 53,
+     "name": "WAFFE",
+     "preis": 100
+    },
+    {
+     "nr": 54,
+     "name": "RÜSTUNG",
+     "preis": 200
+    },
+    {
+     "nr": 55,
+     "name": "GALEERE",
+     "preis": 300
+    }
+   ]
+  },
+  {
+   "typ": 7,
+   "name": "X",
+   "kopf": "X",
+   "kauftext": "X",
+   "abschied": "X",
+   "keinGold": "X",
+   "waren": []
+  },
+  {
+   "typ": 8,
+   "name": "BESCHWÖRER",
+   "kopf": "BESCHWÖRER",
+   "kauftext": "DIESER FLUCH WIRD\nNICHT LÄNGER WIRKEN.\nIHR WERDET\nWIEDER",
+   "abschied": "VIEL GLÜCK AUF EUREN\nWEGEN...",
+   "keinGold": "OHNE GELD KANN ICH\nNICHT HELFEN.",
+   "waren": [
+    {
+     "nr": 56,
+     "name": "FREI SEIN",
+     "preis": 200
+    },
+    {
+     "nr": 57,
+     "name": "SPRECHEN",
+     "preis": 100
+    },
+    {
+     "nr": 58,
+     "name": "LESEN",
+     "preis": 300
+    },
+    {
+     "nr": 59,
+     "name": "HEILEN",
+     "preis": 250
+    }
+   ]
+  },
+  {
+   "typ": 9,
+   "name": "PFERDEHÄNDLER",
+   "kopf": "PFERDEHÄNDLER",
+   "kauftext": "IHR WERDET ZUFRIEDEN\nSEIN .ICH WERDE\nEUER",
+   "abschied": "IHR SEID STETS EIN\nWILLKOMMENER KUNDE.",
+   "keinGold": "WOLLT IHR MICH VER-\nSCHAUKELN ?",
+   "waren": [
+    {
+     "nr": 60,
+     "name": "PFERD PFLEGEN",
+     "preis": 250
+    }
+   ]
+  },
+  {
+   "typ": 10,
+   "name": "SKLAVENHÄNDLER",
+   "kopf": "SKLAVENHÄNDLER",
+   "kauftext": "IHR HABT GUT GEWÄHLT.\nER IST WIRKLICH\nEIN STARKER",
+   "abschied": "ICH DANKE EUCH FÜR\nEUREN BESUCH !",
+   "keinGold": "DIESER SKLAVE IST ZU\nTEUER FÜR EUCH !",
+   "waren": [
+    {
+     "nr": 61,
+     "name": "SKLAVE",
+     "preis": 100
+    }
+   ]
+  },
+  {
+   "typ": 11,
+   "name": "SCHIFFE",
+   "kopf": "SCHIFFE",
+   "kauftext": "SCHÖN.\nEIN GUTES SCHIFF,\nEURE",
+   "abschied": "EINE ANGENEHME REISE\nWÜNSCHE ICH EUCH !",
+   "keinGold": "ICH BEKOMME 'GOLD'\nDAFÜR !!!",
+   "waren": [
+    {
+     "nr": 62,
+     "name": "GALEERE",
+     "preis": 1500
+    }
+   ]
+  },
+  {
+   "typ": 12,
+   "name": "DER HEILER",
+   "kopf": "DER HEILER",
+   "kauftext": "WOHL DENN ! ICH WERDE\nEUCH",
+   "abschied": "ES WAR MIR EINE EHRE\nEUCH ZU HELFEN.",
+   "keinGold": "AUF DIESER WELT IST\nNICHTS UMSONST.",
+   "waren": [
+    {
+     "nr": 63,
+     "name": "HEILEN",
+     "preis": 200
+    },
+    {
+     "nr": 64,
+     "name": "KRÄFTIGEN",
+     "preis": 300
+    },
+    {
+     "nr": 65,
+     "name": "GENESEN",
+     "preis": 350
+    },
+    {
+     "nr": 66,
+     "name": "VERJÜNGEN",
+     "preis": 100
+    },
+    {
+     "nr": 67,
+     "name": "ALTERN LASSEN",
+     "preis": 100
+    }
+   ]
+  },
+  {
+   "typ": 13,
+   "name": "DIE TAVERNE",
+   "kopf": "DIE TAVERNE",
+   "kauftext": "SEID GEGRÜßT !\nICH GEBE EUCH HEUTE\nEIN",
+   "abschied": "ICH HOFFE,WIR SEHEN\nUNS WIEDER !",
+   "keinGold": "OHNE GELD MÜSST IHR\nIN DEN STÄLLEN\nSCHLAFEN.",
+   "waren": [
+    {
+     "nr": 68,
+     "name": "ZIMMER",
+     "preis": 50
+    },
+    {
+     "nr": 69,
+     "name": "ZIMMER+BAD",
+     "preis": 60
+    },
+    {
+     "nr": 70,
+     "name": "ZIMMER+FRÜHST.",
+     "preis": 60
+    },
+    {
+     "nr": 71,
+     "name": "ZIMMER+WEIB",
+     "preis": 200
+    }
+   ]
+  },
+  {
+   "typ": 14,
+   "name": "DAS RÄTSEL",
+   "kopf": "DAS RÄTSEL",
+   "kauftext": "X",
+   "abschied": "X",
+   "keinGold": "X",
+   "waren": []
+  },
+  {
+   "typ": 15,
+   "name": "DER SENSEI",
+   "kopf": "DER SENSEI",
+   "kauftext": "IHR SEID MIR EIN\nGUTER SCHÜLER GEWESEN\nIN",
+   "abschied": "SAYONARA.",
+   "keinGold": "MEINE DIENSTE SIND\nMEHR WERT,ALS IHR\nGOLD BESITZT !",
+   "waren": [
+    {
+     "nr": 72,
+     "name": "AUSDAUER",
+     "preis": 1000
+    },
+    {
+     "nr": 73,
+     "name": "SCHWIMMEN",
+     "preis": 2000
+    },
+    {
+     "nr": 74,
+     "name": "VERSTECKEN",
+     "preis": 2500
+    },
+    {
+     "nr": 75,
+     "name": "INFRAVISION",
+     "preis": 4000
+    },
+    {
+     "nr": 76,
+     "name": "ZAUBERN",
+     "preis": 5000
+    }
+   ]
+  }
+ ]
+}

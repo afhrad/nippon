@@ -293,11 +293,10 @@ export class Anzeige {
       while (zeilen.length < ROLLE_ZEILEN) zeilen.push("");
       this.status.zeichneText(c, zeilen, STATUS_OBEN, undefined, s.rolle.hervor);
     } else {
+      // Die Rolle gehört ganz der Meldung. Uhrzeit, Datum und Gold standen
+      // im Original nicht ständig da — sie kommen auf Verlangen (Symbol 15
+      // und 5) und im Testmenü.
       const zeilen = s.meldung ? umbrechen(s.meldung, d.textSpalten) : [];
-      while (zeilen.length < d.textZeilen - 1) zeilen.push("");
-      zeilen.length = d.textZeilen - 1;
-      zeilen.push(`${z(s.held.stunde)}:${z(s.held.minute)} ${s.held.tag}.`
-        + `${s.held.monat}.${s.held.jahr} ${s.held.gold}G`);
       this.status.zeichneText(c, zeilen, STATUS_OBEN);
     }
 
@@ -412,7 +411,8 @@ export class Anzeige {
    */
   private zeichneTestfenster(e: { titel: string; zeilen: string[] }): void {
     const c = this.ctx;
-    const hoehe = Math.min(FENSTER_HOEHE - 8, 16 + e.zeilen.length * 10);
+    // Zehn Zeilen zu acht Punkten passen gerade in das Kartenfenster.
+    const hoehe = Math.min(FENSTER_HOEHE - 8, 12 + e.zeilen.length * 8 + 4);
     const oben = Math.floor((FENSTER_HOEHE - hoehe) / 2);
     c.fillStyle = "rgba(8,10,20,.92)";
     c.fillRect(8, oben, BILD_BREITE - 16, hoehe);
@@ -426,8 +426,8 @@ export class Anzeige {
     c.fillText(e.titel.slice(0, 44), 14, oben + 4);
     c.fillStyle = "#e4e4f4";
     e.zeilen.forEach((zeile, i) => {
-      if (oben + 15 + i * 10 < oben + hoehe - 6) {
-        c.fillText(zeile.slice(0, 44), 14, oben + 15 + i * 10);
+      if (12 + i * 8 < hoehe - 4) {
+        c.fillText(zeile.slice(0, 44), 14, oben + 12 + i * 8);
       }
     });
   }
@@ -468,10 +468,6 @@ export class Anzeige {
     }
     return null;
   }
-}
-
-function z(n: number): string {
-  return String(n).padStart(2, "0");
 }
 
 /** Bricht einen Text auf eine Breite von `spalten` Zeichen um. */

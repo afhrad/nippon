@@ -52,6 +52,10 @@ import {
 } from "./admin";
 
 import { Rolle, ROLLE_SPALTEN, type Rollentaste } from "./rolle";
+import {
+  EINZELSTUECK, kaufen, Laeden, RAETSEL,
+  type Haendlerdaten, type Ware,
+} from "./laden";
 
 /**
  * Welche Taste die Rolle bekommt. Hoch/runter blättert, links/rechts bricht
@@ -70,7 +74,7 @@ async function start(): Promise<void> {
   const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
     kacheln, stadtkacheln, animationsbilderWelt, animationsbilderStadt,
     figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung,
-    statusfelddaten, statuszeichenbild, schriftrollebild] =
+    statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
@@ -90,7 +94,9 @@ async function start(): Promise<void> {
       fetch("daten/statusfeld.json").then((a) => a.json() as Promise<Statusfelddaten>),
       bildLaden("daten/statuszeichen.png"),
       bildLaden("daten/schriftrolle.png"),
+      fetch("daten/haendler.json").then((a) => a.json() as Promise<Haendlerdaten>),
     ]);
+  const laeden = new Laeden(haendlerdaten);
 
   const weltkarte = new Bytekarte(
     new Uint8Array(weltbytes), weltdaten.breite, weltdaten.hoehe,
@@ -274,8 +280,90 @@ async function start(): Promise<void> {
       }
       const antwort = person.antworten[f.nr];
       if (antwort) await rolle.text(rollentext(antwort));
-      if (person.haendler) return;          // danach ginge es in den Laden
+      if (person.haendler) {
+        await ladenBetreten(person);
+        return;
+      }
     }
+  }
+
+  /**
+   * Der Laden — `SHOPEXE`. Die Warenliste steht mit ihren Preisen in der
+   * Rolle, die Zahl rechtsbündig ab Spalte 16, wie `NMPRNTSTR` sie setzt.
+   * Danach die Menge über die Zahleneingabe; bei Waffen und Rüstungen
+   * entfällt sie, weil man von jeder nur eine besitzen kann (`SHOP0`).
+   */
+  async function ladenBetreten(person: Person): Promise<void> {
+    const l = laeden.laden(person.laden);
+    if (!l || person.laden === RAETSEL) {
+      meldung = "HIER GIBT ES NICHTS ZU KAUFEN.";
+      return;
+    }
+    const ware = laeden.sortiment(person);
+    if (!ware.length) {
+      meldung = l.abschied.replace(/\n/g, " ");
+      return;
+    }
+    const einzeln = EINZELSTUECK.includes(person.laden);
+
+    for (;;) {
+      const wahl = await rolle.menue({
+        kopf: l.kopf,
+        eintraege: ware.map((w) => w.name),
+        zahlen: ware.map((w) => w.preis),
+      });
+      if (wahl.art !== "gewaehlt") {
+        await rolle.text(rollentext(l.abschied));
+        return;
+      }
+      const w = ware[wahl.nr];
+      if (!w) return;
+      if (!await kaufvorgang(l.keinGold, w, einzeln)) return;
+    }
+  }
+
+  /** Ein Kauf. Gibt zurück, ob der Laden offen bleibt. */
+  async function kaufvorgang(keinGold: string, w: Ware,
+                             einzeln: boolean): Promise<boolean> {
+    let menge = 1;
+    if (!einzeln) {
+      // Höchstens so viele, wie das Gold hergibt — `NINPUT` läßt mehr gar
+      // nicht erst eingeben.
+      const hoechst = Math.min(99, Math.floor(held.gold / Math.max(1, w.preis)));
+      if (hoechst < 1) {
+        await rolle.text(rollentext(keinGold));
+        return true;
+      }
+      const n = await rolle.zahl(`${w.name.slice(0, 13)}:`, hoechst);
+      if (n === null || n === 0) return true;
+      menge = n;
+    }
+    const aus = kaufen(held, w, menge, einzeln);
+    switch (aus.art) {
+      case "gekauft":
+        await rolle.text(rollentext(
+          `IHR HABT GEKAUFT: ${aus.anzahl} ${aus.ware.name}`));
+        return true;
+      case "schon-da":
+        await rolle.text(["DAS BESITZT IHR", "BEREITS."]);
+        return true;
+      case "voll":
+        await rolle.text(["MEHR KÖNNT IHR", "DAVON NICHT TRAGEN."]);
+        return true;
+      case "kein-gold":
+        await rolle.text(rollentext(keinGold));
+        return true;
+    }
+  }
+
+  /**
+   * Uhrzeit, Datum und Gold für das Testmenü. Im Original steht das nicht
+   * ständig auf der Rolle: die Zeit holt Symbol 15, das Gold Symbol 5.
+   */
+  function stand(): string {
+    const z = (n: number): string => String(n).padStart(2, "0");
+    return `${z(held.stunde)}:${z(held.minute)}  ${held.tag}.${held.monat}.`
+      + `${held.jahr}  ${held.gold} GOLD`;
   }
 
   /** Wo wir gerade stehen — für das Menü und zum Merken. */
@@ -619,7 +707,7 @@ async function start(): Promise<void> {
     if (admin.offen) {
       szene.testfenster = {
         titel: admin.eingabe ? "ADMIN" : "ADMIN — TASTE C",
-        zeilen: admin.zeilen(hierJetzt(), startplatzLesen()),
+        zeilen: admin.zeilen(hierJetzt(), startplatzLesen(), stand()),
       };
     } else if (rolle.offen) {
       szene.rolle = rolle.bild();

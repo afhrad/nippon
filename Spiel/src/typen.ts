@@ -95,6 +95,11 @@ export interface Charakter {
   waffe: number; ruestung: number;
   /** Waffenkenntnis je Waffe, 0–3 (entspricht 25 % bis 100 %). */
   kenntnisse: number[];
+  /**
+   * Der Besitz: ein Zähler je Platz in `WAREN`, über alle 16 Ladentypen
+   * durchgezählt (77 Plätze). Siehe laden.ts.
+   */
+  waren: number[];
   /** Abnutzungszähler je Platz in WAREN. */
   schaeden: number[];
   erfahrung: number; stufe: number;

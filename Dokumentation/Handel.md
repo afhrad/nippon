@@ -1,10 +1,13 @@
 # Handel, Wirtschaft und Dienstleistungen
 
-Rekonstruiert aus `SourceA/ICONS.asm` und `PROCS.asm`, Preise aus
-`Referenzen/Daten/haendler.xml`.
+Rekonstruiert aus `SourceA/ICONS.asm` und `PROCS.asm`. Die Preise standen
+zuerst aus `Referenzen/Daten/haendler.xml` hier; seit Sitzung 20 kommen sie
+**aus den Disketten selbst** (siehe Abschnitt 3a), und beide Quellen stimmen
+bei allen 77 Waren überein.
 Ergänzt [Kampfsystem.md](Kampfsystem.md) und [Magiesystem.md](Magiesystem.md).
 
-Stand: Sitzung 4, 2026-11-16
+Stand: Sitzung 4, 2026-11-16 — Datenherkunft, Blockaufbau und die
+Händlersortimente nachgetragen in Sitzung 20, 2026-12-24
 
 ---
 
@@ -95,6 +98,74 @@ Die drei „Jin"-Waffen sind die im Kampfsystem als `+Katana`, `+No-Dachi` und
 | **Der Heiler** | heilen 200 · kräftigen 300 · genesen 350 · verjüngen 100 · altern lassen 100 |
 | **Die Taverne** | Zimmer 50 · Zimmer+Bad 60 · Zimmer+Frühstück 60 · Zimmer+Weib 200 |
 | **Der Sensei** | Ausdauer 1.000 · Schwimmen 2.000 · Verstecken 2.500 · Infravision 4.000 · Zaubern 5.000 |
+
+---
+
+## 3a. Woher die Preise wirklich kommen ✅
+
+*Sitzung 20.* `SHOPLOAD` in `ICONS.asm` lädt beim Betreten eines Ladens drei
+Blöcke ab **600 + Ladentyp × 3** von der Stadtdiskette nach `SHOPRAM`
+($C000). Damit liegen alle 16 Läden in den Blöcken 600 bis 647, hinter den
+20 Städten der Diskette (je 30 Blöcke, also 0 bis 599).
+
+Die 768 Byte eines Ladens sind so aufgeteilt:
+
+| Versatz | Inhalt |
+|---|---|
+| $000–$23F | das Händlerbild |
+| $240–$24F | die Überschrift, etwa „WAFFEN" (endet am Byte mit Bit 7) |
+| $250–$26F | **`SHOPPRICE`** — 16 Preise zu je zwei Byte, niederwertiges zuerst |
+| $280–… | drei Texte: Kauf, Abschied, „ohne Gold" |
+
+Gegengeprüft an Ladentyp 0: die 16 Werte sind 200, 350, 400, 650, 700, 2000,
+3200, 3400, 3450, 4000, 4500, 5000, 5500, 6000, 7000, 8000 — Zahl für Zahl
+die Tabelle aus Abschnitt 3.
+
+**Die Warennamen stehen dort nicht.** Sie kommen aus `EQUIPTEXT` ($7610), und
+das ist auf keiner Spieldiskette im Klartext zu finden; eine Suche über alle
+256 Schlüssel und beide Kodierungen auf allen vier Disketten blieb ohne
+Treffer. Sie stammen darum aus `Referenzen/C64/Editor1a/trade.seq_d`, der
+Arbeitsdatei der Autoren — einer Datei mit 833 Feldern: 16 Läden zu je vier
+Texten, dann 16 × 16 Waren zu je Name, Preis und einer Null.
+
+Daß beide zusammengehören, prüft `export.py` bei jedem Lauf: **jeder der 77
+Preise** aus `trade.seq_d` muß dem Wort im Diskettenblock gleichen, und jede
+der 16 Überschriften dem Namen in der Datei. Siehe
+[E-016](Entscheidungen.md).
+
+---
+
+## 3b. Kein Händler führt die ganze Liste ✅
+
+Das war bis Sitzung 20 übersehen. `SHOPDEAL` liest **zwei** Werte aus den
+Personendaten:
+
+```
+FIXPSHOP  oberes Nibble →  wie viele Waren dieser Händler führt
+FIXPAANZ3 oberes Nibble →  ab welcher Stelle seiner Typliste
+```
+
+Ein Waffenhändler verkauft also nicht alle sechzehn Klingen, sondern einen
+**Ausschnitt**. In Akuji etwa:
+
+| Händler | ab | Stück | also |
+|---|---|---|---|
+| SLAI-ER-SAN | 0 | 5 | Tanto bis Nunchaku |
+| HIKKI-HAKKI | 0 | 10 | bis Dai-Kyu |
+| BUKI-SAN | 4 | 4 | Nunchaku bis Han-Kyu |
+| ANIWOJI | 7 | 6 | Sasumata bis Nagamaki |
+
+Über alle 187 Händler reicht der Versatz von 0 bis 14 und die Warenzahl von 1
+bis 15. Damit ist der Fortschritt im Spiel auch eine Frage der Reise: Die
+guten Waffen gibt es nicht überall, und wer die teuren sucht, muß die Händler
+finden, die sie führen.
+
+### Von Waffen und Rüstungen nur je ein Stück ✅
+
+`SHOP0` (Ladentyp 0 und 1) prüft vor dem Kauf, ob `WAREN` an dieser Stelle
+schon besetzt ist, und weist sonst ab. Außerdem zählt es die Summe aller
+Waffen und vergleicht sie mit `SLAVE` — das ist die Tragfähigkeit aus
+Abschnitt 5. Bei allen übrigen Läden fragt `NINPUT` nach einer Menge.
 
 ---
 

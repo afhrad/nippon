@@ -3676,3 +3676,99 @@ alle 187 Händler genau eine Ladenoption führen.
 
 Die Doku hat `Bedienung.md` um die Rolle als Menü, um eine Tabelle aller
 zwanzig Symbolwirkungen und um den Cheatzugang erweitert.
+
+---
+
+## Teil 21 — der Laden, und wo die Preise wirklich stehen
+
+TS: erst der Laden. Und die Statuszeile mit Uhrzeit und Gold gab es im Spiel
+nicht — sie kann ins Testmenü.
+
+### Die Statuszeile war unsere Erfindung
+
+Stimmt. Die Rolle hatte bei uns vier Zeilen Meldung und eine fünfte mit
+Uhrzeit, Datum und Gold. Im Original steht dort nichts dergleichen: Die Zeit
+holt Symbol 15, das Gold Symbol 5 — beides auf Verlangen. Die fünfte Zeile
+gehört jetzt der Meldung, der Stand steht im Testmenü.
+
+### Die Preise standen die ganze Zeit auf den Disketten
+
+Das war der eigentliche Fund des Tages. Unsere Preise kamen bisher aus
+`haendler.xml`, also aus der Webaufbereitung — eine Interpretation. Im Code
+stand aber der Weg zum Original: `SHOPLOAD` lädt drei Blöcke ab
+`600 + Ladentyp * 3` von der Stadtdiskette, und `SHOPPRICE` liegt bei $250.
+
+Nachgesehen bei Ladentyp 0: 200, 350, 400, 650, 700, 2000, 3200, 3400, 3450,
+4000, 4500, 5000, 5500, 6000, 7000, 8000. Zahl für Zahl unsere Tabelle. Die
+Blöcke 600 bis 647 liegen hinter den zwanzig Städten — man muß nur wissen,
+wo man nachschaut.
+
+Die **Warennamen** stehen dort allerdings nicht. Ich habe alle vier
+Spieldisketten mit allen 256 XOR-Schlüsseln in beiden Kodierungen
+durchsucht — „KATANA" findet sich nur als Stichwortfrage in einem
+Stadttext, nie als Warenname. `EQUIPTEXT` liegt offenbar gepackt im
+Hauptprogramm.
+
+Gefunden habe ich die Namen dann in `Editor1a/trade.seq_d`, der Arbeitsdatei
+der Autoren: 833 Felder, erst 16 Läden zu je vier Texten, dann 16 × 16 Waren
+zu Name, Preis und einer Null. Und weil ihre Überschriften, Texte **und
+Preise** Zeichen für Zeichen in den Diskettenblöcken wiederkehren, ist sie
+nachweislich die Datei, aus der die Blöcke erzeugt wurden.
+
+Darum prüft `export.py` jetzt bei jedem Lauf beide Quellen gegeneinander und
+bricht ab, wenn auch nur ein Preis abweicht. Bei allen 77 Waren und allen 16
+Überschriften stimmt es (E-016).
+
+### Kein Händler führt die ganze Liste
+
+Das hatten wir übersehen. `SHOPDEAL` liest zwei Werte: `FIXPSHOP` oben sagt,
+**wie viele** Waren der Händler führt, `FIXPAANZ3` oben, **ab welcher
+Stelle**. Ein Waffenhändler verkauft also nicht alle sechzehn Klingen.
+
+In Akuji: SLAI-ER-SAN führt die Waren 0 bis 4, HIKKI-HAKKI 0 bis 9,
+BUKI-SAN 4 bis 7, ANIWOJI 7 bis 12. Über alle 187 Händler reicht der Versatz
+bis 14.
+
+Das ändert den Charakter des Spiels mehr, als es klingt: Die guten Waffen
+gibt es nicht überall. Wer das Jin-Shuriken für 8000 will, muß erst den
+Händler finden, der es überhaupt im Regal hat.
+
+### Gebaut und durchgespielt
+
+`laden.ts` bildet `SHOPEXE`, `SHOPDEAL` und `SHOPDEAL1` nach, der Charakter
+bekam das Besitzfeld `WAREN` mit seinen 77 Plätzen. Bei SLAI-ER-SAN in Akuji:
+
+- „WAFFEN", darunter TANTO 200, KAMA 350, SHURIKEN 400, BO-STAB 650 — die
+  Preise rechtsbündig, wie `NMPRNTSTR` sie ab Spalte 16 setzt, und nur die
+  fünf Waren seines Sortiments
+- Tanto gekauft: „IHR HABT GEKAUFT: 1 TANTO"
+- nochmal versucht: „DAS BESITZT IHR BEREITS." — die `SHOP0`-Regel, von
+  Waffen und Rüstungen gibt es nur je ein Stück
+- dann die Kama für 350: „OHNE GELD KANN ICH EUCH NICHT HELFEN." Das ist
+  nicht unser Text, sondern der dieses Händlers aus seinem Diskettenblock
+- im Testmenü nachgesehen: **100 Gold**, von 300 minus 200
+
+Ein Kauf von mehreren Stück geht über die Zahleneingabe der Rolle, die damit
+ihren richtigen Ort hat und nicht mehr nur am Testmenü hängt. Das Höchstmaß
+ist, was das Gold hergibt — mehr läßt `NINPUT` gar nicht erst eingeben.
+
+Zwei Typen sind keine Läden: 7 ist unbenutzt, 14 ist das Rätsel. Beide tragen
+in `trade.seq_d` nur ein „X" und haben keine Waren. Ein Test hält das fest,
+damit es nicht später als Fehler gelesen wird.
+
+### Geprüft
+
+174 Tests, davon 12 neue für den Laden: die 16 Typen mit zusammen 77 Waren
+und lückenloser Nummernfolge (das ist `EQUIPLIST`), die Warenzahlen je Typ
+gegen Handel.md, die Preise gegen das Original, daß jeder der 187 Händler
+einen gültigen Ausschnitt führt, der Goldabzug, der Teilkauf bei knappem
+Geld, die Einzelstückregel und die Grenze bei 255.
+
+### Was noch fehlt
+
+Der Besitz liegt jetzt in `WAREN`, aber **wirken** tut er noch nicht: Eine
+gekaufte Waffe muß über Symbol 4 angelegt werden, und das ist noch nicht
+gebaut. Ebensowenig wirken die Dienstleistungen — Heiler, Sensei, Badehaus
+und Taverne nehmen Gold und tragen den Besitz ein, aber die Werte des
+Charakters rühren sie nicht an. Auch die Tragfähigkeit (`SLAVE`) prüft der
+Laden noch nicht.

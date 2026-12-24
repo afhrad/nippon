@@ -870,6 +870,12 @@ def staedte():
                     "haendler": p["haendler"],
                     "laden": p["laden"],
                     "raetsel": p["raetsel"],
+                    # FIXPSHOP oben: wie viele Waren dieser Händler führt.
+                    # FIXPAANZ3 oben: ab welcher Stelle seiner Typliste.
+                    # Jeder Händler bietet nur einen Ausschnitt an (SHOPDEAL).
+                    "warenzahl": p["warenzahl"],
+                    "warenversatz": p["warenversatz"],
+                    "ohneBild": p["ohneBild"],
                     "toene": p["toene"],
                     "gestalt": p["typ"] & 15,
                     "beweglich": p["beweglich"],
@@ -886,6 +892,91 @@ def staedte():
                 } for p in s["personen"]],
             })
     return alle, bytes(karten)
+
+
+# --- Händler -----------------------------------------------------------
+#
+# Zwei Quellen, die einander bestätigen:
+#
+# * Die **Preise** stehen im ausgelieferten Spiel. `SHOPLOAD` in ICONS.asm
+#   lädt drei Blöcke ab `600 + Ladentyp * 3` von der Stadtdiskette nach
+#   `SHOPRAM` ($C000). Darin liegt bei $240 die Überschrift, bei $250 das
+#   Preisfeld (`SHOPPRICE`, 16 Werte zu zwei Byte) und ab $280 die drei
+#   Texte des Händlers.
+# * Die **Warennamen** stehen dort nicht — sie kommen aus `EQUIPTEXT`, das
+#   auf keiner Spieldiskette im Klartext zu finden ist. Sie stammen darum aus
+#   `Referenzen/C64/Editor1a/trade.seq_d`, der Arbeitsdatei der Autoren.
+#
+# Daß beides zusammengehört, zeigt die Datei selbst: ihre Überschriften,
+# Texte und Preise kehren Zeichen für Zeichen in den Diskettenblöcken
+# wieder. `haendler()` prüft das bei jedem Lauf.
+
+HAENDLERBLOCK = 600
+HAENDLERBLOECKE = 3
+WAREN_JE_HAENDLER = 16
+PREISE_VERSATZ = 0x250
+UEBERSCHRIFT_VERSATZ = 0x240
+
+
+def haendler():
+    import stadttexte
+    from texte import entschluessle, umlaute
+
+    quelle = os.path.join(WURZEL, "Referenzen", "C64", "Editor1a", "trade.seq_d")
+    felder = [f.strip() for f in
+              open(quelle, "rb").read().decode("latin1").split("\r")]
+    disk = lies_roh("NIPPON2A.D64")
+
+    laeden, versatz = [], 0
+    for typ in range(16):
+        roh = b"".join(stadttexte.lies_block(disk, HAENDLERBLOCK + typ * HAENDLERBLOECKE + i)
+                       for i in range(HAENDLERBLOECKE))
+        preise = [roh[PREISE_VERSATZ + i * 2] | roh[PREISE_VERSATZ + i * 2 + 1] << 8
+                  for i in range(WAREN_JE_HAENDLER)]
+        # Auch die Überschrift endet am Byte mit gesetztem Bit 7.
+        kopf = entschluessle(roh[UEBERSCHRIFT_VERSATZ:PREISE_VERSATZ], True).strip()
+
+        # Die drei Texte ab $280, jeder endet am Byte mit gesetztem Bit 7.
+        texte, pos = [], 0x280
+        for _ in range(3):
+            ende = pos
+            while ende < len(roh) and not roh[ende] & 128:
+                ende += 1
+            texte.append(entschluessle(roh[pos:ende + 1]).strip())
+            pos = ende + 1
+
+        waren = []
+        for i in range(WAREN_JE_HAENDLER):
+            f = 64 + (typ * WAREN_JE_HAENDLER + i) * 3
+            name = umlaute(felder[f])
+            if name == "0" or not name:
+                continue
+            if felder[f + 2] != "0":
+                raise SystemExit(f"Händler {typ}, Ware {i}: drittes Feld "
+                                 f"ist {felder[f + 2]!r}, erwartet war 0")
+            preis = int(felder[f + 1])
+            if preis != preise[i]:
+                raise SystemExit(
+                    f"Händler {typ}, Ware {i}: trade.seq_d sagt {preis}, "
+                    f"die Diskette {preise[i]}")
+            waren.append({"nr": versatz + len(waren), "name": name, "preis": preis})
+        versatz += len(waren)
+
+        laeden.append({
+            "typ": typ,
+            "name": umlaute(felder[typ * 4]),
+            "kopf": kopf,                      # Überschrift aus dem Spiel
+            "kauftext": texte[0].replace("⟦Bildschirm löschen⟧", "").strip(),
+            "abschied": texte[1].replace("⟦Bildschirm löschen⟧", "").strip(),
+            "keinGold": texte[2].replace("⟦Bildschirm löschen⟧", "").strip(),
+            "waren": waren,
+        })
+    return laeden
+
+
+def lies_roh(name):
+    with open(os.path.join(WURZEL, "Referenzen", "C64", name), "rb") as f:
+        return f.read()
 
 
 if __name__ == "__main__":
@@ -1037,3 +1128,9 @@ if __name__ == "__main__":
                             "Hund", "Keiler"],
         }, f, ensure_ascii=False, indent=1)
     print("welt.json")
+
+    laeden = haendler()
+    with open(os.path.join(ZIEL, "haendler.json"), "w", encoding="utf-8") as f:
+        json.dump({"laeden": laeden}, f, ensure_ascii=False, indent=1)
+    print(f"haendler.json   16 Laeden, "
+          f"{sum(len(l['waren']) for l in laeden)} Waren")

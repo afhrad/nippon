@@ -349,3 +349,39 @@ im Iconmodus.
 Belege und Einzelheiten: [Bedienung.md](Bedienung.md), Abschnitt „Die
 Schriftrolle als Menü und Eingabefeld", und
 [Gespraeche.md](Gespraeche.md).
+
+---
+
+## E-016 — Preise aus dem Spiel, Namen aus der Arbeitsdatei
+
+**Sitzung 20, 2026-12-24**
+
+Die Händlerdaten in `haendler.json` kommen aus **zwei** Quellen, und das
+widerspricht nur scheinbar [E-002](#e-002) („das Original ist die Wahrheit"):
+
+- **Preise, Überschriften und die drei Händlertexte** stammen aus dem
+  ausgelieferten Spiel — den Diskettenblöcken ab 600 auf `NIPPON2A.D64`, die
+  `SHOPLOAD` zur Laufzeit lädt.
+- **Die Warennamen** stammen aus `Referenzen/C64/Editor1a/trade.seq_d`, der
+  Arbeitsdatei der Autoren.
+
+**Warum nicht alles aus dem Spiel.** Die Namen liegen dort in `EQUIPTEXT`
+($7610), und diese Tabelle ist auf keiner der vier Spieldisketten im
+Klartext zu finden. Gesucht wurde mit allen 256 XOR-Schlüsseln, in PETSCII
+und in Zeichensatzindizes, auf `NIPPON1A (V2)`, `1B`, `2A` und `2B` — ohne
+Treffer. Vermutlich liegt sie gepackt im Hauptprogramm.
+
+**Warum das trotzdem belastbar ist.** `trade.seq_d` ist nicht irgendeine
+Quelle, sondern die Datei, **aus der die Diskettenblöcke erzeugt wurden**:
+ihre Überschriften, ihre drei Texte je Händler und ihre Preise kehren Zeichen
+für Zeichen in den Blöcken wieder. `export.py` prüft das bei jedem Lauf und
+bricht ab, wenn auch nur ein Preis abweicht oder eine Überschrift nicht zum
+Namen paßt. Bei allen 77 Waren und allen 16 Läden stimmt es.
+
+Damit ist die Rangfolge gewahrt: Wo das Spiel spricht, gilt das Spiel. Die
+Arbeitsdatei füllt nur die eine Lücke, die es offenläßt — und sie tut es
+nachweislich mit denselben Daten.
+
+**Was daraus folgt.** `Referenzen/Daten/haendler.xml` wird für die Preise
+nicht mehr gebraucht. Es bleibt als dritte, unabhängige Bestätigung
+stehen — alle drei Quellen nennen dieselben Zahlen.

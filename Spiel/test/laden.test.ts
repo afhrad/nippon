@@ -1,0 +1,141 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  EINZELSTUECK, HOECHSTER_BESITZ, kaufen, Laeden, RAETSEL,
+  type Haendlerdaten,
+} from "../src/laden";
+import { neuerHeld, WARENPLAETZE } from "../src/held";
+import type { Stadtdaten } from "../src/stadt";
+import type { Weltdaten } from "../src/typen";
+
+const lies = <T,>(name: string): T =>
+  JSON.parse(readFileSync(new URL(`../public/daten/${name}`, import.meta.url), "utf8")) as T;
+
+const haendler = lies<Haendlerdaten>("haendler.json");
+const staedte = lies<{ staedte: Stadtdaten[] }>("staedte.json");
+const welt = lies<Weltdaten>("welt.json");
+const held = (): ReturnType<typeof neuerHeld> => neuerHeld(welt.start);
+const laeden = new Laeden(haendler);
+
+test("Es gibt 16 Ladentypen mit zusammen 77 Waren", () => {
+  assert.equal(haendler.laeden.length, 16);
+  const summe = haendler.laeden.reduce((n, l) => n + l.waren.length, 0);
+  assert.equal(summe, WARENPLAETZE);
+  // Die Plaetze sind luecklos durchgezaehlt — das ist EQUIPLIST.
+  const nummern = haendler.laeden.flatMap((l) => l.waren.map((w) => w.nr));
+  assert.deepEqual(nummern, [...Array(WARENPLAETZE).keys()]);
+});
+
+test("Die Warenzahlen je Typ stimmen mit Handel.md ueberein", () => {
+  assert.deepEqual(haendler.laeden.map((l) => l.waren.length),
+    [16, 8, 6, 13, 6, 4, 3, 0, 4, 1, 1, 1, 5, 4, 0, 5]);
+});
+
+test("Die Preise sind die des Originals", () => {
+  const waffen = haendler.laeden[0]!.waren.map((w) => w.preis);
+  assert.deepEqual(waffen,
+    [200, 350, 400, 650, 700, 2000, 3200, 3400, 3450, 4000, 4500, 5000,
+     5500, 6000, 7000, 8000]);
+  assert.deepEqual(haendler.laeden[2]!.waren.map((w) => w.preis),
+    [1, 5, 10, 20, 30, 100], "Nahrung");
+  assert.deepEqual(haendler.laeden[15]!.waren.map((w) => w.preis),
+    [1000, 2000, 2500, 4000, 5000], "der Sensei");
+});
+
+test("Jeder Haendler fuehrt nur einen Ausschnitt seiner Liste", () => {
+  let geprueft = 0;
+  for (const s of staedte.staedte) {
+    for (const p of s.personen) {
+      if (!p.haendler || p.laden === RAETSEL) continue;
+      const l = laeden.laden(p.laden);
+      if (!l || !l.waren.length) continue;
+      geprueft++;
+      const ware = laeden.sortiment(p);
+      assert.equal(ware.length, p.warenzahl,
+        `${s.name}/${p.name}: ${ware.length} statt ${p.warenzahl} Waren`);
+      assert.ok(p.warenversatz + p.warenzahl <= l.waren.length,
+        `${s.name}/${p.name} greift ueber seine Liste hinaus`);
+    }
+  }
+  assert.ok(geprueft > 150, `nur ${geprueft} Haendler geprueft`);
+});
+
+test("Die Waffenhaendler haben unterschiedliche Sortimente", () => {
+  const waffen = staedte.staedte
+    .flatMap((s) => s.personen)
+    .filter((p) => p.haendler && p.laden === 0);
+  const auschnitte = new Set(waffen.map((p) => `${p.warenversatz}+${p.warenzahl}`));
+  assert.ok(auschnitte.size > 5,
+    `nur ${auschnitte.size} verschiedene Sortimente bei ${waffen.length} Waffenhaendlern`);
+});
+
+test("Kaufen zieht das Gold ab und zaehlt den Besitz hoch", () => {
+  const h = held();
+  const reis = haendler.laeden[2]!.waren[0]!;      // 1 Gold
+  const vorher = h.gold;
+  const aus = kaufen(h, reis, 5, false);
+  assert.deepEqual(aus, { art: "gekauft", anzahl: 5, ware: reis });
+  assert.equal(h.gold, vorher - 5);
+  assert.equal(h.waren[reis.nr], 5);
+});
+
+test("Reicht das Gold nur fuer einen Teil, bekommt man diesen Teil", () => {
+  const h = held();
+  h.gold = 7;
+  const fisch = haendler.laeden[2]!.waren[1]!;     // 5 Gold
+  const aus = kaufen(h, fisch, 3, false);
+  assert.deepEqual(aus, { art: "gekauft", anzahl: 1, ware: fisch });
+  assert.equal(h.gold, 2);
+});
+
+test("Ohne Gold kommt kein Kauf zustande", () => {
+  const h = held();
+  h.gold = 0;
+  const aus = kaufen(h, haendler.laeden[2]!.waren[0]!, 1, false);
+  assert.equal(aus.art, "kein-gold");
+  assert.equal(h.gold, 0);
+});
+
+test("Von Waffen und Ruestungen gibt es nur je ein Stueck — SHOP0", () => {
+  assert.deepEqual(EINZELSTUECK, [0, 1]);
+  const h = held();
+  const tanto = haendler.laeden[0]!.waren[0]!;
+  assert.equal(kaufen(h, tanto, 1, true).art, "gekauft");
+  assert.equal(h.waren[tanto.nr], 1);
+  const nochmal = kaufen(h, tanto, 1, true);
+  assert.equal(nochmal.art, "schon-da");
+  assert.equal(h.waren[tanto.nr], 1, "und es bleibt bei einem");
+});
+
+test("Mehr als 255 Stueck gehen nicht", () => {
+  const h = held();
+  h.gold = 65535;
+  const reis = haendler.laeden[2]!.waren[0]!;
+  h.waren[reis.nr] = HOECHSTER_BESITZ;
+  assert.equal(kaufen(h, reis, 1, false).art, "voll");
+  assert.equal(h.gold, 65535, "nichts bezahlt");
+});
+
+test("Jeder echte Laden hat seine drei Texte", () => {
+  // Zwei Typen sind keine Laeden und tragen nur ein "X" als Platzhalter:
+  // 7 ist unbenutzt (ICON3 leitet ihn auf den Sklavenhaendler), 14 ist das
+  // Raetsel. Genau diese beiden haben auch keine Waren.
+  const ohne = haendler.laeden.filter((l) => l.kauftext === "X");
+  assert.deepEqual(ohne.map((l) => l.typ), [7, RAETSEL]);
+  for (const l of ohne) assert.equal(l.waren.length, 0);
+
+  for (const l of haendler.laeden) {
+    if (l.kauftext === "X") continue;
+    assert.ok(l.kauftext.length > 3, `${l.name}: Kauftext fehlt`);
+    assert.ok(l.abschied.length > 3, `${l.name}: Abschied fehlt`);
+    assert.ok(l.keinGold.length > 3, `${l.name}: Kein-Gold-Text fehlt`);
+  }
+});
+
+test("Ueberschrift aus dem Spiel und Name der Autoren stimmen ueberein", () => {
+  for (const l of haendler.laeden) {
+    assert.equal(l.kopf, l.name,
+      `Typ ${l.typ}: Diskette sagt "${l.kopf}", trade.seq_d "${l.name}"`);
+  }
+});

@@ -192,7 +192,7 @@ export class Admin {
    * `platz` ist der gemerkte Startplatz, damit das Menü zeigt, was beim
    * nächsten Neuladen geschieht.
    */
-  zeilen(hier: Startplatz, platz: Startplatz | null): string[] {
+  zeilen(hier: Startplatz, platz: Startplatz | null, stand: string): string[] {
     if (this.eingabe) {
       const e = this.eingabe;
       return [
@@ -216,12 +216,12 @@ export class Admin {
       `1  KOLLISIONEN    ${an(this.kollisionen)}`,
       `2  SCHATTIERUNG   ${an(this.schattierung)}`,
       `3  TAG/NACHT      ${zeit}`,
-      "",
       `4  POSITION SETZEN   (JETZT ${wo} ${hier.spalte}/${hier.zeile})`,
       `5  START HIER MERKEN`,
       `6  START VERGESSEN   (${gemerkt})`,
-      "",
       "7  ZAHLENEINGABE DER ROLLE PROBEN",
+      "",
+      stand,
       "",
       "C ODER ESC SCHLIESST",
     ];
