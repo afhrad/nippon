@@ -634,6 +634,50 @@ def animationsbild(bilder, farben, plaetze):
     return zeilen, breite, hoehe
 
 
+# Die Schriftrolle im Statusfeld dreht sich, wenn Text erscheint.
+# Vier Phasen zu je 16 Zeichen liegen bei SCROLLRAM; `NPRINT23` kopiert bei
+# jedem Zeilenvorschub eine davon nach ZSRAM2+512, also auf die Zeichen 64-79.
+SCROLLRAM_ADRESSE = 0xA200
+ROLLE_PHASEN = 4
+ROLLE_ZEICHEN = 16          # Zeichen 64-79: Papierrolle und Rand
+ROLLE_ERSTES = 64
+
+
+def rollenphasen():
+    """Die vier Drehphasen der Schriftrolle, je 16 Zeichen zu 8 Byte.
+
+    `NPRINT2` schiebt die vier Textzeilen und ruft dann `NPRINT23`, das die
+    nächste Phase in den Zeichensatz kopiert; `NPCTR` zählt zyklisch 0-3,
+    die Richtung hängt an `NPFLG` (Text läuft hoch oder herunter). Ein
+    `LTIMER 1` bremst danach, sonst sähe man die Drehung nicht.
+
+    Die Daten liegen wie der Animationsvorrat im Hauptprogramm, nicht auf
+    einer Datendiskette — `SCROLLRAM` schließt unmittelbar an `ZSRAMANI` an.
+    """
+    from d64 import directory, read_chain
+    d = open(os.path.join(REF, "NIPPON1A (V2).D64"), "rb").read()
+    datei = next(f for f in directory(d)[3] if f["name"] == "A")
+    roh = read_chain(d, datei["t"], datei["s"])
+    lade = roh[0] | roh[1] << 8
+    ab = 2 + SCROLLRAM_ADRESSE - lade
+    return roh[ab:ab + ROLLE_PHASEN * ROLLE_ZEICHEN * 8]
+
+
+def rollenbild(daten, farbe):
+    """Die vier Phasen als Punktzeilen: 16 Zeichen breit, 4 Phasen hoch."""
+    breite, hoehe = ROLLE_ZEICHEN * 8, ROLLE_PHASEN * 8
+    vorn = C64[farbe] + (255,)
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    for phase in range(ROLLE_PHASEN):
+        for z in range(ROLLE_ZEICHEN):
+            for y in range(8):
+                byte = daten[phase * 128 + z * 8 + y]
+                for x in range(8):
+                    if byte >> (7 - x) & 1:
+                        zeilen[phase * 8 + y][z * 8 + x] = vorn
+    return zeilen, breite, hoehe
+
+
 def staedte():
     """Liest alle 40 Städte von den beiden Stadtdisketten."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -710,6 +754,12 @@ if __name__ == "__main__":
         print(f"animationsbilder-{name}.png {b} × {h}  "
               f"({ANI_BILDER} Einzelbilder, Farben der Zielkacheln)")
 
+    rolle = rollenphasen()
+    zeilen, b, h = rollenbild(rolle, 9)          # 9 = braun, Holzfarbe
+    png(os.path.join(ZIEL, "schriftrolle.png"), b, h, zeilen)
+    print(f"schriftrolle.png {b} × {h}  ({ROLLE_PHASEN} Drehphasen "
+          f"zu {ROLLE_ZEICHEN} Zeichen)")
+
     with open(os.path.join(ZIEL, "animation.json"), "w", encoding="utf-8") as f:
         json.dump({
             "bilder": ANI_BILDER,
@@ -718,6 +768,13 @@ if __name__ == "__main__":
             "plaetzeJeUmlauf": 16,
             "gelaende": gelaendeplaetze,
             "stadt": stadtplaetze,
+            # Die Schriftrolle dreht sich bei jedem Zeilenvorschub um eine
+            # Phase weiter (NPRINT23); NPCTR zaehlt zyklisch 0-3.
+            "schriftrolle": {
+                "phasen": ROLLE_PHASEN,
+                "zeichen": ROLLE_ZEICHEN,
+                "erstesZeichen": ROLLE_ERSTES,
+            },
         }, f, ensure_ascii=False, indent=1)
     print("animation.json")
 

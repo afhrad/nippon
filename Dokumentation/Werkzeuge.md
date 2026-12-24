@@ -176,6 +176,7 @@ python3 Werkzeuge/export.py          # oder: cd Spiel && npm run daten
 | `animation.json` | die 16 Animationsplätze je Zeichensatz |
 | `animationsbilder-welt.png` | die 24 Einzelbilder in Geländefarben |
 | `animationsbilder-stadt.png` | dieselben Bilder in Stadtfarben |
+| `schriftrolle.png` | die vier Drehphasen der Schriftrolle (16 Zeichen je Phase) |
 
 Die erzeugten Dateien sind eingecheckt, damit der Bau des Spiels nicht von den
 Disketten abhängt.

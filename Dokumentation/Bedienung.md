@@ -293,11 +293,19 @@ Hüfte 26–32, Beine 33–47.
 Die fünf Gruppen zeigen nacheinander vier Rüstungen und die unbekleidete
 Figur. `test/aufbau.test.ts` hält die Maße fest.
 
-🟡 **Der Kopf fehlt noch.** Die Datei `Editor1b/armors` enthält nur
-Kopfbedeckung, Rumpf, Hüfte und Beine; das Gesicht, das auf dem Foto klar zu
-sehen ist, steht nicht darin. Sprite 3 ist es nicht — das ist laut
-`MEQUIPIRQ` die flackernde magische Waffe. Vermutlich liegt der Kopf in
-`Playerspr` (`$F000`, „Ram Spielershapes“). Noch nicht verfolgt.
+✅ **Der Kopf ist kein Sprite** (damit ist Frage D9 beantwortet). Er steht
+im Statusbereich-Zeichensatz als **Zeichen 91 und 92** — zwei Hälften eines
+runden Kopfes, der über eine Zeichengrenze läuft. Ebenso sind Hände (93/94)
+und Füße (95–98) Zeichengrafik, nicht Sprites.
+
+Das erklärt, warum `Editor1b/armors` nur Kopfbedeckung, Rumpf, Hüfte und
+Beine enthält: Die Sprites tragen die **Rüstung**, der Zeichensatz trägt den
+**Körper**. Deshalb mußte die Rüstung nicht für jede Haltung neu gezeichnet
+werden. Sprite 3 ist übrigens die flackernde magische Waffe (`MEQUIPIRQ`).
+
+🟡 In unserer Umsetzung fehlt der Kopf daher noch — wir zeichnen nur die
+Sprites aus `armors`. Der Zeichensatz ist jetzt erschlossen, aber nicht
+eingebaut.
 
 Zwei Stufen sind auf den Fotos zu sehen: der Anfangszustand mit bloßem
 Lendenschurz (`Nippon_akuji.png`) und eine gekleidete Stufe mit Gewand,

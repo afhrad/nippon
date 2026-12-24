@@ -146,6 +146,48 @@ man läuft nicht über die Schrift.
 
 ---
 
+## Die Schriftrolle dreht sich ✅
+
+**Gefunden in Sitzung 20**, auf den Hinweis des Autors hin: Wenn Text
+erscheint, ist die Rolle animiert.
+
+Die Textausgabe läuft über `NPRINT` (`PROCS.asm`). Zeichen unter 4 sind
+Steuerzeichen, ab Spalte 21 bricht sie selbst um; beides war bekannt. Neu ist,
+was beim **Zeilenvorschub** `NPRINT2` geschieht:
+
+1. `NPRINT21` oder `NPRINT22` schiebt die **vier Textzeilen** um eine Zeile
+   — je nach `NPFLG` nach oben oder nach unten — und leert die freiwerdende.
+   Dabei zählt `NPCTR` mit, hoch oder herunter.
+2. **`NPRINT23`** kopiert **128 Byte** aus `SCROLLRAM` nach `ZSRAM2+512`.
+3. `LTIMER 1` bremst danach kurz — ohne das sähe man die Drehung nicht.
+
+`ZSRAM2+512` ist Zeichen **64**, und 128 Byte sind **16 Zeichen**: genau
+64–79, die Papierrolle samt Rand. Welche der vier Quellen kopiert wird,
+sagt `NPCTR`, auf 0–3 begrenzt:
+
+```
+NP23DAT  DAT SCROLLRAM, SCROLLRAM+$80, SCROLLRAM+$100, SCROLLRAM+$180
+```
+
+**Die Rolle hat also vier Drehphasen, und sie dreht sich um eine Phase je
+ausgegebener Zeile** — vorwärts oder rückwärts, je nachdem ob der Text
+hoch- oder herunterläuft. Nicht der Text wird animiert, sondern der
+**Zeichensatz**: dieselbe Bauart wie die Geländeanimation weiter oben, nur
+von Hand getaktet statt im Interrupt.
+
+In den Phasen wandern helle Maserungsstriche über das Holz — das ist alles,
+was die Drehung ausmacht.
+
+### Wo die Phasen liegen
+
+`SCROLLRAM` ist `$A200` und schließt **unmittelbar an `ZSRAMANI`** an
+(`$9F00` + 768). Die 512 Byte kommen wie der Animationsvorrat mit der Datei
+`A` des Hauptprogramms, nicht von einer Datendiskette.
+
+`Werkzeuge/export.py` legt sie als `schriftrolle.png` ab (128 × 32: sechzehn
+Zeichen breit, vier Phasen hoch); `animation.json` nennt die Kennzahlen unter
+`schriftrolle`.
+
 ## Der Statusbereich-Zeichensatz ✅
 
 Aus `Technische Doku/Zeichensatz.TIF` („ZS Lower"), dem Zeichensatz des unteren
@@ -157,7 +199,7 @@ Bildschirmdrittels:
 | 64–71 | Papierrolle links und rechts |
 | 72–79 | Rand der Rolle links und rechts |
 | 80–90 | **Iconkasten** (die drei Fenster) |
-| 91/92 | **Kopf** der Statusfigur |
+| 91/92 | **Kopf** der Statusfigur — zwei Hälften eines runden Kopfes, der über eine Zeichengrenze läuft (Frage D9) |
 | 93/94 | **Hände** |
 | 95/96 | **Fuß links** |
 | 97/98 | **Fuß rechts** |

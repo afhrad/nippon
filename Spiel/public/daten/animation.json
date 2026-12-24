@@ -189,5 +189,10 @@
    "erstesBild": 22,
    "bilder": 2
   }
- ]
+ ],
+ "schriftrolle": {
+  "phasen": 4,
+  "zeichen": 16,
+  "erstesZeichen": 64
+ }
 }

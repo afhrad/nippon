@@ -195,3 +195,21 @@ test("Die Einzelbilder tragen die Farbe ihrer Zielkachel", () => {
     }
   }
 });
+
+test("Die Schriftrolle hat vier Drehphasen zu sechzehn Zeichen", () => {
+  // NPRINT23 kopiert bei jedem Zeilenvorschub 128 Byte nach ZSRAM2+512.
+  // Das sind 16 Zeichen zu 8 Byte, beginnend bei Zeichen 64.
+  const rolle = (daten as unknown as {
+    schriftrolle?: { phasen: number; zeichen: number; erstesZeichen: number };
+  }).schriftrolle;
+  assert.ok(rolle, "animation.json nennt die Schriftrolle");
+  assert.equal(rolle.phasen, 4, "NPCTR zählt zyklisch 0–3");
+  assert.equal(rolle.zeichen, 16, "128 Byte zu 8 Byte je Zeichen");
+  assert.equal(rolle.zeichen * 8, 128);
+  // ZSRAM2+512: 512 / 8 = Zeichen 64.
+  assert.equal(rolle.erstesZeichen, 512 / 8);
+
+  const png = readFileSync(join(hier, "..", "public", "daten", "schriftrolle.png"));
+  assert.equal(png.readUInt32BE(16), rolle.zeichen * 8, "16 Zeichen breit");
+  assert.equal(png.readUInt32BE(20), rolle.phasen * 8, "4 Phasen hoch");
+});

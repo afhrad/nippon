@@ -2752,3 +2752,73 @@ Hüfte und Beine. Das Gesicht steht nicht darin, und Sprite 3 ist es auch
 nicht — das ist laut `MEQUIPIRQ` die flackernde Magiewaffe. Als D9 notiert.
 
 108 Tests, alle grün.
+
+---
+
+## Sitzung 20, siebenter Teil — die Schriftrolle dreht sich
+
+TS: „Es muß noch für die unten stehende Schriftrolle Zeichensatz-Definitionen
+gegeben haben. Wenn Text erscheint, ist die Rolle auch animiert.“
+
+Beides stimmt, und beides stand da.
+
+### Der Weg
+
+`PRSTRING` entschlüsselt mit `EOR #38 / EOR #105` — das ist XOR 79, bekannt —
+und ruft `NPRINT` je Zeichen. Bis dahin kannte ich die Routine. Was ich nie
+weiterverfolgt hatte, ist der **Zeilenvorschub** `NPRINT2`. Der schiebt die
+vier Textzeilen, und ruft dann `NPRINT23`.
+
+`NPRINT23` kopiert **128 Byte** aus einer von vier Quellen nach `ZSRAM2+512`.
+512 durch 8 ist Zeichen **64**, und 128 Byte sind **16 Zeichen** — genau die
+Zeichen 64–79, die in unserer eigenen Dokumentation seit Sitzung 19 als
+„Papierrolle links und rechts“ und „Rand der Rolle“ stehen. Die Tabelle:
+
+```
+NP23DAT  DAT SCROLLRAM, SCROLLRAM+$80, SCROLLRAM+$100, SCROLLRAM+$180
+```
+
+`NPCTR` zählt zyklisch 0–3 und wird von `NPRINT21`/`NPRINT22` hoch- oder
+heruntergezählt, je nachdem ob der Text hoch- oder herunterläuft. Danach
+`LTIMER 1` — eine Bremse, ohne die man die Drehung nicht sähe.
+
+**Die Rolle dreht sich also um eine von vier Phasen je ausgegebener Zeile,
+und in der Richtung, in der der Text läuft.** In den Phasen wandern helle
+Maserungsstriche über das Holz; mehr ist es nicht.
+
+Dieselbe Bauart wie die Geländeanimation von heute früh — nicht das Bild
+wird bewegt, sondern der **Zeichensatz** —, nur hier von Hand getaktet statt
+im Interrupt.
+
+### Und `SCROLLRAM` kannte ich schon
+
+`SCROLLRAM` ist `$A200`. Das ist genau die Adresse, an der heute früh der
+Animationsvorrat `ZSRAMANI` endete — `$9F00` plus 768. Ich hatte die Grenze
+benutzt, um die 24 Einzelbilder zu zählen, und nie gefragt, was dahinter
+liegt. Dahinter lagen die vier Rollenphasen.
+
+### Nebenher: D9 gelöst
+
+Auf der Suche nach dem Zeichensatz fiel die Antwort auf die Frage ab, die ich
+vor einer Stunde erst gestellt hatte. Der **Kopf der Statusfigur ist kein
+Sprite**: Er steht als **Zeichen 91 und 92** im Statusbereich-Zeichensatz,
+zwei Hälften eines runden Kopfes über einer Zeichengrenze. Hände (93/94) und
+Füße (95–98) ebenso.
+
+Das erklärt `armors` vollständig: Die **Sprites tragen die Rüstung**, der
+**Zeichensatz trägt den Körper**. Deshalb mußte die Rüstung nicht für jede
+Haltung neu gezeichnet werden — eine sparsame Aufteilung, die ich für einen
+fehlenden Datensatz gehalten hatte.
+
+Und es stand die ganze Zeit in unserer eigenen `Datenformate.md`, Tabelle
+„Der Statusbereich-Zeichensatz“, Zeile „91/92 Kopf der Statusfigur“. Ich
+hatte sie in Sitzung 19 selbst eingetragen.
+
+### Was bleibt
+
+Exportiert ist `schriftrolle.png` mit den vier Phasen. **Eingebaut ist es
+nicht**: Unsere Rolle ist gezeichnet (`zeichnePapierrolle`), nicht aus
+Zeichen zusammengesetzt, und der Kopf fehlt der Statusfigur weiterhin. Beides
+wäre ein eigener Umbau des Statusfelds.
+
+110 Tests, alle grün.
