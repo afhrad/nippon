@@ -66,6 +66,10 @@ const ICON_OBEN = 173;
 export const LADEN_BILD_X = 16 * 8;
 export const LADEN_BILD_Y = 4 * 8;
 export const LADEN_TYPEN = 16;
+// Zeile 13 der Vorlage trägt den Namen des Ladens auf einem Balken. Sie
+// liegt knapp unter dem Kartenfenster, in dem sonst leeren Streifen
+// zwischen Karte und Rolle (E-014).
+export const LADEN_KOPF_Y = 13 * 8;
 
 
 
@@ -132,6 +136,7 @@ export class Anzeige {
     private readonly ausruestung: HTMLImageElement,
     private readonly ladeninneres: HTMLImageElement,
     private readonly ladenbilder: readonly HTMLImageElement[],
+    private readonly ladenkoepfe: readonly HTMLImageElement[],
     private readonly status: Statuszeichner,
     private readonly staedte: Staedte,
     private readonly kampf: Kampfdaten,
@@ -199,6 +204,8 @@ export class Anzeige {
     this.ctx.drawImage(this.ladeninneres, 0, 0);
     const motiv = this.ladenbilder[typ];
     if (motiv) this.ctx.drawImage(motiv, LADEN_BILD_X, LADEN_BILD_Y);
+    const kopf = this.ladenkoepfe[typ];
+    if (kopf) this.ctx.drawImage(kopf, 0, LADEN_KOPF_Y);
   }
 
   private zeichneKarte(s: Szene, verdeckt: readonly boolean[]): void {

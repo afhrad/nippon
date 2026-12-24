@@ -28,7 +28,7 @@ export type Zeitlage = "uhr" | "tag" | "nacht";
 
 /** Die laufende Zifferneingabe beim Setzen einer Position. */
 export interface Eingabe {
-  feld: "spalte" | "zeile";
+  feld: "spalte" | "zeile" | "gold";
   text: string;
   /** Die schon bestätigte Spalte, während die Zeile getippt wird. */
   spalte: number;
@@ -42,7 +42,8 @@ export type Wirkung =
   | { art: "startVergessen" }
   | { art: "zeit"; lage: Zeitlage }
   | { art: "meldung"; text: string }
-| { art: "zahlprobe" };
+  | { art: "gold"; betrag: number }
+  | { art: "zahlprobe" };
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -87,6 +88,8 @@ export function startplatzVergessen(): void {
 
 /** Höchste sinnvolle Koordinate — die Weltkarte ist 256 × 256 Kacheln. */
 const GRENZE = 9999;
+/** Das Gold des Originals ist ein 16-Bit-Wert (`GOLD`, zwei Byte). */
+const GOLD_GRENZE = 65535;
 
 export class Admin {
   offen = false;
@@ -141,6 +144,9 @@ export class Admin {
       case "6":
         return { art: "startVergessen" };
       case "7":
+        this.eingabe = { feld: "gold", text: "", spalte: 0 };
+        return { art: "nichts" };
+      case "8":
         this.offen = false;
         return { art: "zahlprobe" };
       case "c":
@@ -166,16 +172,23 @@ export class Admin {
       e.text = e.text.slice(0, -1);
       return { art: "nichts" };
     }
+    const stellen = e.feld === "gold" ? 5 : 4;
     if (key >= "0" && key <= "9") {
-      if (e.text.length < 4) e.text += key;
+      if (e.text.length < stellen) e.text += key;
       return { art: "nichts" };
     }
     if (key !== "Enter") return { art: "nichts" };
 
+    const grenze = e.feld === "gold" ? GOLD_GRENZE : GRENZE;
     const wert = e.text === "" ? -1 : Number(e.text);
-    if (wert < 0 || wert > GRENZE) {
+    if (wert < 0 || wert > grenze) {
       this.eingabe = null;
       return { art: "meldung", text: "KEINE ZAHL." };
+    }
+    if (e.feld === "gold") {
+      this.eingabe = null;
+      this.offen = false;
+      return { art: "gold", betrag: wert };
     }
     if (e.feld === "spalte") {
       this.eingabe = { feld: "zeile", text: "", spalte: wert };
@@ -195,6 +208,18 @@ export class Admin {
   zeilen(hier: Startplatz, platz: Startplatz | null, stand: string): string[] {
     if (this.eingabe) {
       const e = this.eingabe;
+      if (e.feld === "gold") {
+        return [
+          "GOLD SETZEN",
+          "",
+          `GOLD:    ${e.text}_`,
+          "",
+          `HÖCHSTENS ${GOLD_GRENZE} — IM ORIGINAL`,
+          "SIND ES ZWEI BYTE",
+          "",
+          "ZIFFERN, ENTER — ESC BRICHT AB",
+        ];
+      }
       return [
         "POSITION SETZEN",
         "",
@@ -219,7 +244,8 @@ export class Admin {
       `4  POSITION SETZEN   (JETZT ${wo} ${hier.spalte}/${hier.zeile})`,
       `5  START HIER MERKEN`,
       `6  START VERGESSEN   (${gemerkt})`,
-      "7  ZAHLENEINGABE DER ROLLE PROBEN",
+      "7  GOLD SETZEN",
+      "8  ZAHLENEINGABE DER ROLLE PROBEN",
       "",
       stand,
       "",

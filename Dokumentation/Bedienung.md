@@ -811,3 +811,20 @@ Speicherstellen (`CHEAT1` bis `CHEAT5`), das `NINPUT` benutzt.
 Unser eigenes Testmenü auf Taste C ([E-010](Entscheidungen.md)) ist damit
 nicht bloß ein Zugeständnis an die Entwicklung, sondern hat im Original ein
 Vorbild — das wir beim Bauen noch nicht kannten.
+
+Was darin steht (Stand Sitzung 20):
+
+| Taste | wirkt |
+|---|---|
+| 1 | Kollisionen an/aus |
+| 2 | Schattierung an/aus |
+| 3 | Tag, Nacht oder nach der Uhr |
+| 4 | Position setzen (Spalte, dann Zeile) |
+| 5 | diesen Platz als Startplatz merken |
+| 6 | gemerkten Startplatz vergessen |
+| 7 | **Gold setzen**, bis 65535 — im Original ist `GOLD` zwei Byte |
+| 8 | die Zahleneingabe der Rolle vorführen |
+
+Darunter steht der Stand: Uhrzeit, Datum und Gold. Im Spiel selbst erscheint
+der nirgends dauerhaft — die Zeit holt Symbol 15, das Gold Symbol 5, und im
+Laden steht es in der Kopfzeile der Warenliste.

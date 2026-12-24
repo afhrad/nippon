@@ -90,3 +90,13 @@ export function kaufen(held: Charakter, ware: Ware, anzahl: number,
   if (gekauft === 0) return { art: "kein-gold" };
   return { art: "gekauft", anzahl: gekauft, ware };
 }
+
+/**
+ * Die Kopfzeile über jeder Warenliste — `DEALHEAD`. Sie nennt nicht den
+ * Laden, sondern den Goldstand: fünf Stellen rechtsbündig, dann der Text
+ * aus `GOLDTXT` ("      GOLDSTÜCKE", dessen erste fünf Zeichen die Zahl
+ * überschreibt).
+ */
+export function goldkopf(gold: number): string {
+  return `${String(gold).padStart(5, " ")} GOLDSTÜCKE`;
+}

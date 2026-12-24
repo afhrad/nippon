@@ -55,7 +55,7 @@ import {
 
 import { Rolle, ROLLE_SPALTEN, type Rollentaste } from "./rolle";
 import {
-  EINZELSTUECK, kaufen, Laeden, RAETSEL,
+  EINZELSTUECK, goldkopf, kaufen, Laeden, RAETSEL,
   type Haendlerdaten, type Ware,
 } from "./laden";
 
@@ -102,10 +102,12 @@ async function start(): Promise<void> {
     ]);
   const laeden = new Laeden(haendlerdaten);
   // Je Ladentyp ein Bild — im Original die 64 getauschten Zeichen.
-  const ladenbilder = await Promise.all(
-    Array.from({ length: LADEN_TYPEN }, (_, i) =>
-      bildLaden(`daten/laeden/${String(i).padStart(2, "0")}.png`)),
-  );
+  const [ladenbilder, ladenkoepfe] = await Promise.all([
+    Promise.all(Array.from({ length: LADEN_TYPEN }, (_, i) =>
+      bildLaden(`daten/laeden/${String(i).padStart(2, "0")}.png`))),
+    Promise.all(Array.from({ length: LADEN_TYPEN }, (_, i) =>
+      bildLaden(`daten/laeden/${String(i).padStart(2, "0")}-kopf.png`))),
+  ]);
 
   const weltkarte = new Bytekarte(
     new Uint8Array(weltbytes), weltdaten.breite, weltdaten.hoehe,
@@ -127,7 +129,7 @@ async function start(): Promise<void> {
 
   const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
     gestalten, gestaltenEigen, ausruestung, ladeninneres, ladenbilder,
-    status, staedte, kampfdaten);
+    ladenkoepfe, status, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
   const gegnerwelt = new Gegnerwelt(kampfdaten, zufall);
 
@@ -338,7 +340,7 @@ async function start(): Promise<void> {
 
     for (;;) {
       const wahl = await rolle.menue({
-        kopf: l.kopf,
+        kopf: goldkopf(held.gold),
         eintraege: ware.map((w) => w.name),
         zahlen: ware.map((w) => w.preis),
       });
@@ -422,6 +424,10 @@ async function start(): Promise<void> {
           : "KONNTE NICHT MERKEN.";
         break;
       }
+      case "gold":
+        held.gold = w.betrag;
+        meldung = `GOLD: ${w.betrag}.`;
+        break;
       case "zahlprobe":
         // Das Original setzt die Position in `CHEAT1` über `NINPUT` in der
         // Rolle. Hier dient derselbe Weg zum Vorführen der Zahleneingabe.

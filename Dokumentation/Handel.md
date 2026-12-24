@@ -213,6 +213,36 @@ Alle sechzehn Bilder lassen sich so aus den Disketten holen, auch die der
 beiden Nicht-Läden: Typ 7 zeigt eine Symbolreihe, Typ 14 den **Buddha** —
 dieselbe Gestalt, unter deren Namen 16 der 18 Rätselsteller auftreten.
 
+### Die Überschriftzeile ✅
+
+Unter dem Bild, in **Zeile 13** der Vorlage, steht der Name des Ladens.
+`SHOPPIC1` füllt die Zeile zuerst über die ganze Breite mit dem Zeichen 32,
+einem vollen Block; dann schreibt `SHOPPICON` die sechzehn Zeichen aus
+$240 des Händlerblocks ab **Spalte 12** darüber.
+
+Daß dabei dunkle Schrift auf hellem Grund erscheint, liegt am Zeichensatz:
+Die Buchstaben 0 bis 31 sind in ZSRAM2 **invertiert** gezeichnet, also
+voller Block mit ausgespartem Buchstaben. Das Spiel braucht so keine zweite
+Farbe je Position.
+
+Die Farbe des Balkens ist dieselbe wie die der Schriftrolle (9, Holzbraun),
+belegt an `Referenzen/Bilder/nipendurance1.PNG` — siehe
+[D11](Offene-Fragen.md).
+
+### Was in der Kopfzeile des Menüs steht ✅
+
+Nicht der Name des Ladens — der steht ja schon über der Rolle. `DEALHEAD`
+setzt stattdessen den **Goldstand** als Kopfzeile: es wandelt `GOLD` (zwei
+Byte) in fünf Ziffern und schreibt sie über die ersten fünf Zeichen von
+
+```
+GOLDTXT  DAT '      GOLDST]CK' 197      ; sechs Leerzeichen, dann der Text
+```
+
+Heraus kommt „  656 GOLDSTÜCKE", wie im Screenshot beim Sensei zu sehen.
+Der Spieler hat den Betrag also beim Aussuchen immer vor Augen, und nach
+jedem Kauf steht die neue Zahl da.
+
 ---
 
 ## 4. Die eigentliche Währung ist Lebenszeit ✅

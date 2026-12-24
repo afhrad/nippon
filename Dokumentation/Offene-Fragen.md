@@ -249,22 +249,27 @@ auch in den Spriteregistern `V2+2`, `+10`, `+12`, `+14`, `+16` — die liegen
 im RAM bei $0423 und werden von keiner Diskettendatei dorthin geladen.
 ---
 
-## D11 — Welche Farbe hat die Überschriftzeile im Laden?
+## D11 — Welche Farbe hat die Überschriftzeile im Laden? ✅ beantwortet
 
-**Sitzung 20, 2026-12-24**
+**Gefragt in Sitzung 20, beantwortet in Sitzung 20 (2026-12-24)**
 
-`SHOPPIC1` füllt Zeile 13 der Bildschirmvorlage mit dem Zeichen 32 — dem
-vollen Block — und `SHOPPICON` schreibt die Überschrift des Ladens ab
-Spalte 12 darüber. Welche Farben beide bekommen, steht in `ZS2FARBDT` an
-den Stellen 32 und 0 bis 31, und genau die sind nicht belegt
-([E-017](Entscheidungen.md)): die vierzehn Autoren-Screenshots in
-`Referenzen/Händler/` sind alle nach dreizehn Zeilen abgeschnitten.
+`SHOPPIC1` füllt Zeile 13 der Bildschirmvorlage mit dem Zeichen 32 — einem
+vollen Block —, und `SHOPPICON` schreibt den Namen des Ladens ab Spalte 12
+darüber. Welche Farbe beide bekommen, steht in `ZS2FARBDT`, und die unteren
+Einträge dieser Tabelle sind nirgends überliefert ([E-017](Entscheidungen.md)).
+Die vierzehn Händlerbilder in `Referenzen/Händler/` sind nach dreizehn
+Zeilen abgeschnitten und halfen darum nicht weiter.
 
-**Warum es wenig drängt.** Bei uns steht die Überschrift ohnehin nicht dort,
-sondern als Kopfzeile des Warenmenüs in der Schriftrolle, wo sie neben den
-Preisen steht und besser lesbar ist. Die Zeile fehlt also nicht, sie ist
-umgezogen.
+**Die Antwort steht in `Referenzen/Bilder/nipendurance1.PNG`** — einem
+Screenshot beim Sensei, der den ganzen Bildschirm zeigt. Dort trägt die
+Zeile den Balken mit „DER SENSEI", und er hat **exakt dieselbe Farbe wie
+die Schriftrolle darunter**: im Bild Punkt für Punkt (185, 140, 86), in der
+Balkenzeile wie in der Rollenfläche. Also Farbnummer 9, das Holzbraun.
 
-**Woran es sich klären ließe:** an einem Screenshot oder Foto, das den
-Laden **mitsamt** der Überschriftzeile zeigt — etwa aus dem Rest der
-Galerie auf nippon-museum.de, der noch nicht geholt ist.
+Dazu die zweite Hälfte der Antwort, aus dem Zeichensatz selbst: Die
+Buchstaben 0 bis 31 sind in ZSRAM2 **invertiert** gezeichnet — voller Block
+mit ausgespartem Buchstaben. Darum erscheint dunkle Schrift auf hellem
+Grund, ohne daß das Spiel zwei Farben je Position bräuchte.
+
+Beides ist in `export.py` umgesetzt (`haendlerkopf`), und das Ergebnis
+deckt sich mit dem Screenshot.

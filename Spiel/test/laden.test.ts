@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  EINZELSTUECK, HOECHSTER_BESITZ, kaufen, Laeden, RAETSEL,
+  EINZELSTUECK, goldkopf, HOECHSTER_BESITZ, kaufen, Laeden, RAETSEL,
   type Haendlerdaten,
 } from "../src/laden";
 import { neuerHeld, WARENPLAETZE } from "../src/held";
@@ -165,6 +165,28 @@ test("Jeder der 16 Ladentypen hat sein Bild, 64 x 64 Punkte", () => {
     const name = String(typ).padStart(2, "0");
     assert.deepEqual(pngmasse(`../public/daten/laeden/${name}.png`),
       { breite: 64, hoehe: 64 }, `Laden ${typ}`);
+  }
+});
+
+test("Jeder Laden hat seine Überschriftzeile, 320 x 8 Punkte", () => {
+  // Zeile 13 der Vorlage: ein Balken über die ganze Breite, darauf der Name
+  // des Ladens ab Spalte 12 (`SHOPPIC1` und `SHOPPICON`).
+  for (let typ = 0; typ < 16; typ++) {
+    const name = String(typ).padStart(2, "0");
+    assert.deepEqual(pngmasse(`../public/daten/laeden/${name}-kopf.png`),
+      { breite: 320, hoehe: 8 }, `Laden ${typ}`);
+  }
+});
+
+test("Die Kopfzeile nennt den Goldstand, nicht den Laden — DEALHEAD", () => {
+  // `GOLDTXT` ist "      GOLDSTÜCKE"; DEALHEAD schreibt fünf Ziffern über
+  // die ersten fünf Zeichen, ein Leerzeichen bleibt stehen.
+  assert.equal(goldkopf(656), "  656 GOLDSTÜCKE");
+  assert.equal(goldkopf(12345), "12345 GOLDSTÜCKE");
+  assert.equal(goldkopf(0), "    0 GOLDSTÜCKE");
+  // und es paßt in die Rolle
+  for (const g of [0, 656, 65535]) {
+    assert.ok(goldkopf(g).length <= 21, `${g} sprengt die Zeile`);
   }
 });
 

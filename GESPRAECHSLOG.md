@@ -3866,3 +3866,70 @@ zusammen und bestätigt nebenbei, daß Typ 14 nie ein Laden war.
 178 Tests, davon vier neue: das Ladeninnere mißt 320 × 104, alle sechzehn
 Bilder messen 64 × 64, keines ist leer, keine zwei sind gleich, und jeder
 Händler verweist auf einen Ladentyp, für den es ein Bild gibt.
+
+---
+
+## Teil 23 — ein Screenshot beantwortet die Frage vom Vormittag
+
+TS: Du siehst einen typischen Händler in `Referenzen/Bilder/nipendurance1.PNG`.
+Und bau im Cheatmenü ein, daß man das Gold eingeben kann.
+
+### Das Bild schließt D11
+
+Keine zwei Stunden alt war die offene Frage, welche Farbe die
+Überschriftzeile im Laden hat — alle vierzehn Händlerbilder sind nach
+dreizehn Zeilen abgeschnitten. Dieser Screenshot zeigt den ganzen
+Bildschirm beim Sensei, Überschriftzeile inbegriffen.
+
+Erst hatte ich mich verlesen: Ich maß Hellgrau in der Zeile und hielt den
+Balken für grau. Vergrößert stellte sich heraus, daß das die **Säulenfüße**
+waren. Der Balken selbst ist braun — und zwar Punkt für Punkt dieselbe
+Farbe wie die Schriftrolle darunter, (185, 140, 86) hier wie dort. Also
+Farbe 9, das Holzbraun.
+
+Die zweite Hälfte der Antwort stand im Zeichensatz: Die Buchstaben 0 bis 31
+sind in ZSRAM2 **invertiert** gezeichnet, voller Block mit ausgespartem
+Buchstaben. Darum dunkle Schrift auf hellem Grund, ohne daß das Spiel zwei
+Farben je Position bräuchte. Zeichen 32 ist der volle Block, mit dem
+`SHOPPIC1` die Zeile zuerst füllt.
+
+Die Zeile liegt bei y = 104, also genau in dem Streifen zwischen
+Kartenfenster und Rolle, den wir nach E-014 leer gelassen hatten. Er war
+nie leer — dort stand der Name des Ladens.
+
+### Und noch ein Fund im selben Bild
+
+In der Rolle steht beim Sensei nicht „DER SENSEI" als Kopfzeile, sondern
+**„656 GOLDSTÜCKE"**. Nachgesehen: `DEALHEAD` wandelt `GOLD` in fünf Ziffern
+und schreibt sie über die ersten fünf Zeichen von
+
+```
+GOLDTXT  DAT '      GOLDST]CK' 197
+```
+
+Der Spieler hat den Betrag also beim Aussuchen immer vor Augen, und nach
+jedem Kauf steht die neue Zahl da. Bei uns stand dort bisher der Name des
+Ladens — der ist jetzt dahin umgezogen, wo er hingehört, auf den Balken
+über der Rolle.
+
+Beides zusammen macht den Laden erst stimmig: oben das Bild, darunter der
+Name auf dem Balken, darunter der Goldstand und die Waren.
+
+### Gold im Testmenü
+
+Punkt 7 setzt jetzt das Gold, bis 65535 — im Original ist `GOLD` zwei Byte,
+also ist das die echte Grenze, keine ausgedachte. Die Zahleneingabe der
+Rolle ist auf Punkt 8 gerückt.
+
+Beim Waffenhändler in Akuji mit 12345 Gold ausprobiert: Der Kopf zeigt
+„12345 GOLDSTÜCKE", nach dem Tanto für 200 steht da „12145 GOLDSTÜCKE".
+
+### Geprüft
+
+180 Tests, davon zwei neue: jeder Laden hat seine Überschriftzeile mit
+320 × 8 Punkten, und `goldkopf` liefert fünf Stellen rechtsbündig, auch bei
+0 und 65535, und sprengt die 21 Zeichen der Rolle nicht.
+
+Nebenbei umgezogen: `goldkopf` saß erst in `main.ts`, aber dessen Import
+startet das ganze Spiel — im Test fiel prompt `document is not defined` an.
+Die Funktion gehört ohnehin zu `laden.ts`.

@@ -944,6 +944,15 @@ KULISSENFARBE[188] = 14                                  # Troddel unten
 # Originaldaten deckt (100 % Übereinstimmung) — nur sie taugen als Beleg.
 GENAUE_BILDER = (("waffen", 0, 4, 3), ("ruestungen", 1, 3, 2),
                  ("nahrung", 2, 2, 2))
+# Die Überschriftzeile (Zeile 13 der Vorlage): `SHOPPIC1` füllt sie mit dem
+# Zeichen 32 — einem vollen Block —, dann schreibt `SHOPPICON` den Namen des
+# Ladens ab Spalte 12 darüber. Die Buchstaben 0 bis 31 sind im
+# Statuszeichensatz **invertiert** gezeichnet, also voller Block mit
+# ausgespartem Buchstaben; so erscheint dunkle Schrift auf hellem Grund.
+# Die Farbe ist in `nipendurance1.PNG` dieselbe wie die der Schriftrolle.
+KOPF_ZEILE = 13
+KOPF_SPALTE = 12
+KOPF_FARBE = 9                   # wie die Schriftrolle (Holz)
 
 
 def statuszeichensatz256():
@@ -982,6 +991,23 @@ def haendlerbild(roh):
             for x in range(8):
                 if roh[n * 8 + y] >> (7 - x) & 1:
                     zeilen[zy * 8 + y][zx * 8 + x] = (r, g, b, 255)
+    return zeilen
+
+
+def haendlerkopf(roh):
+    """Die Überschriftzeile eines Ladens: 320 x 8 Punkte, heller Balken."""
+    satz = statuszeichensatz256()
+    r, g, b = C64[KOPF_FARBE]
+    zeilen = [[(r, g, b, 255)] * 320 for _ in range(8)]   # Zeichen 32: voll
+    for i in range(16):
+        zeichen = (roh[UEBERSCHRIFT_VERSATZ + i] ^ 38 ^ 105)
+        for y in range(8):
+            muster = satz[(zeichen & 63) * 8 + y]
+            for x in range(8):
+                if not (muster >> (7 - x) & 1):
+                    zeilen[y][(KOPF_SPALTE + i) * 8 + x] = (0, 0, 0, 0)
+        if zeichen & 128:
+            break
     return zeilen
 
 
@@ -1280,6 +1306,8 @@ if __name__ == "__main__":
         roh = b"".join(_st.lies_block(disk, HAENDLERBLOCK + typ * HAENDLERBLOECKE + i)
                        for i in range(HAENDLERBLOECKE))
         png(os.path.join(ZIEL, "laeden", f"{typ:02d}.png"), 64, 64, haendlerbild(roh))
+        png(os.path.join(ZIEL, "laeden", f"{typ:02d}-kopf.png"), 320, 8,
+            haendlerkopf(roh))
         gemalt += 1
     print(f"laeden/*.png     {gemalt} Händlerbilder, je 64 × 64, "
           f"Bildfeld Zeile {BILD_ZEILE} Spalte {BILD_SPALTE}")
