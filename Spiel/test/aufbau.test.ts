@@ -65,14 +65,57 @@ test("Die Schriftrolle sitzt auf dem Zeichenraster des Originals", () => {
   assert.equal(BILD_HOEHE - (STATUS_OBEN + STATUS_HOEHE), 8);
 });
 
-test("Die Symbolleiste steht im leeren Streifen ueber der Rolle", () => {
+test("Der Streifen ueber der Rolle bleibt leer, wie in der Vorlage", () => {
   // Vorlagenzeilen 13 und 14 sind leer: 16 Punkte zwischen Karte und Rolle.
+  // Dort stand bis E-014 unsere Symbolleiste; jetzt ist er wieder frei, und
+  // die Befehle werden ueber die drei Fenster IN der Rolle gewaehlt.
   assert.equal(STATUS_OBEN - FENSTER_HOEHE, 16, "zwei leere Zeichenzeilen");
   assert.equal(LEISTE_OBEN, FENSTER_HOEHE, "direkt unter der Karte");
   assert.equal(LEISTE_HOEHE, 16);
   assert.equal(LEISTE_OBEN + LEISTE_HOEHE, STATUS_OBEN, "keine Lücke");
-  // Zwanzig Symbole nebeneinander füllen die Breite genau (E-009).
-  assert.equal(BILD_BREITE / 20, 16);
+});
+
+test("Der blinkende Kasten des Iconmodus ist der mittlere", async () => {
+  // ICONIRQ (INTERRUPTS.asm) faerbt CRAM+858 und die beiden Zeilen darunter,
+  // je fuenf Zeichen. 858 = 21 * 40 + 18, also Zeichenzeile 21, Spalte 18.
+  const spalte = 858 % 40;
+  const zeile = (858 - spalte) / 40;
+  assert.equal(spalte, 18, "Spalte 18");
+  assert.equal(zeile, 21, "Zeichenzeile 21");
+
+  // Das mittlere Fenster ist drei Zeichen weit ab Spalte 19 (bild.ts,
+  // ICONFENSTER). Die fuenf Zeichen sind also das Fenster und sein Rahmen.
+  assert.equal(spalte + 1, 19, "eine Spalte Rahmen links");
+  assert.equal(spalte + 5 - 1, 19 + 3, "und eine rechts");
+
+  // Gegenprobe an der Vorlage selbst: Die fuenf Spalten tragen in allen
+  // drei Zeilen den Rahmen, und nur im Inneren der mittleren Zeile steht
+  // das leere Zeichen 36 - dort, wo das Symbol hingehoert.
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { dirname, join } = await import("node:path");
+  const hier = dirname(fileURLToPath(import.meta.url));
+  const f = JSON.parse(readFileSync(
+    join(hier, "..", "public", "daten", "statusfeld.json"), "utf8"),
+  ) as { zeile0: number; spalten: number; vorlage: number[] };
+  const bei = (z: number, sp: number) =>
+    f.vorlage[(z - f.zeile0) * f.spalten + sp];
+
+  for (let z = 0; z < 3; z++) {
+    assert.notEqual(bei(zeile + z, spalte), 36, "senkrechter Rahmen links");
+    assert.notEqual(bei(zeile + z, spalte + 4), 36, "senkrechter Rahmen rechts");
+  }
+  for (let sp = 1; sp < 4; sp++) {
+    assert.notEqual(bei(zeile, spalte + sp), 36, "waagerechter Rahmen oben");
+    assert.notEqual(bei(zeile + 2, spalte + sp), 36, "waagerechter Rahmen unten");
+    assert.equal(bei(zeile + 1, spalte + sp), 36, "innen leer: Platz fuers Symbol");
+  }
+
+  // Und links wie rechts daneben steht je ein weiterer Kasten, schmaler:
+  // die Spalten 14-17 und 23-26. Das sind die drei des Originals.
+  assert.notEqual(bei(zeile, 14), 36, "linker Kasten");
+  assert.notEqual(bei(zeile, 26), 36, "rechter Kasten");
+  assert.equal(bei(zeile, 27), 32, "und dahinter wieder die Rolle");
 });
 
 test("Die Ausrüstungsfigur ist 24 × 48 wie im Original", async () => {

@@ -90,3 +90,26 @@ test("Die drei Kaesten zeigen Vorgaenger, Gewaehltes und Nachfolger", () => {
     assert.ok(verfuegbar(nr, START), `${nr} ist verfügbar`);
   }
 });
+
+test("Blaettern kommt nach einem Umlauf wieder an", () => {
+  // So blaettert der Iconmodus (E-014): d und a rufen NEXTICON1 in die eine
+  // oder andere Richtung. Nach so vielen Schritten, wie Symbole verfuegbar
+  // sind, muss man wieder beim Ausgangssymbol stehen.
+  const lage: Symbollage = { inStadt: false };
+  const wieviele = verfuegbare(lage).length;
+  assert.equal(wieviele, 8, "beim Start sind es acht");
+
+  let nr = 2;                       // Gehen, das Startsymbol
+  const gesehen: number[] = [];
+  for (let i = 0; i < wieviele; i++) {
+    nr = naechstes(nr, 1, lage);
+    gesehen.push(nr);
+  }
+  assert.equal(nr, 2, "nach einem Umlauf wieder am Anfang");
+  assert.deepEqual([...new Set(gesehen)].sort((a, b) => a - b),
+    verfuegbare(lage), "und jedes verfuegbare Symbol genau einmal gesehen");
+
+  // Rueckwaerts dasselbe.
+  for (let i = 0; i < wieviele; i++) nr = naechstes(nr, -1, lage);
+  assert.equal(nr, 2, "auch rueckwaerts");
+});

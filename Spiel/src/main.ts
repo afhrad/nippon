@@ -8,6 +8,7 @@ import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
+import { naechstes, verfuegbar, type Symbollage } from "./symbole";
 import { schrittAnimieren, stehen } from "./animation";
 import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
@@ -122,6 +123,11 @@ async function start(): Promise<void> {
   const gemerkt = startplatzLesen();
   let einblendung: Einblendung = { art: "keine" };
   let gewaehlt = 1;
+  /**
+   * Der Iconmodus (`ICONFLG`): Das mittlere Fenster blinkt, a und d
+   * blättern, Enter und Leertaste führen aus, Esc bricht ab. Siehe E-014.
+   */
+  let iconmodus = false;
   let meldung = "NIPPON";
   /** Im Kampf? Entspricht ATTACKFLG im Original. */
   let imKampf = false;
@@ -248,24 +254,78 @@ async function start(): Promise<void> {
       e.preventDefault();
       return;
     }
+    // Der Iconmodus zieht die Tasten an sich, wie `ICONMAINA` im Original:
+    // links und rechts blättern, oben und unten brechen ab, der Feuerknopf
+    // führt aus. Bei uns kommt Esc als Abbruch dazu (E-014).
+    if (iconmodus) {
+      e.preventDefault();
+      switch (e.key) {
+        case "a": case "ArrowLeft":  blaettern(-1); return;
+        case "d": case "ArrowRight": blaettern(1); return;
+        case "Enter": case " ":
+          iconmodus = false;
+          ausloesen();
+          return;
+        case "Escape": case "w": case "s": case "ArrowUp": case "ArrowDown":
+          iconmodus = false;
+          return;
+        default: return;      // sonst nichts; der Modus bleibt an
+      }
+    }
     const r = TASTEN[e.key];
     if (r) { gedrueckt.add(r); e.preventDefault(); return; }
-    if (e.key === "Enter" || e.key === " ") { ausloesen(); e.preventDefault(); return; }
-    if (e.key >= "1" && e.key <= "9") {
-      gewaehlt = Number(e.key) - 1;
-      meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
-    }
+    if (e.key === "Enter" || e.key === " ") { iconmodusAn(); e.preventDefault(); }
   });
   addEventListener("keyup", (e) => {
     const r = TASTEN[e.key];
     if (r) gedrueckt.delete(r);
   });
+  // Dieselben drei Möglichkeiten mit der Maus: die äußeren Kästen blättern,
+  // der mittlere führt aus.
   leinwand.addEventListener("pointerdown", (e) => {
-    const nr = anzeige.symbolAnPunkt(e.clientX, e.clientY);
-    if (nr < 0) { if (einblendung.art === "text") einblendung = { art: "keine" }; return; }
-    gewaehlt = nr;
-    ausloesen();
+    const was = anzeige.kastenAnPunkt(e.clientX, e.clientY);
+    if (!was) { if (einblendung.art === "text") einblendung = { art: "keine" }; return; }
+    if (was === "aus") {
+      iconmodus = false;
+      ausloesen();
+      return;
+    }
+    if (!iconmodus) iconmodusAn();
+    blaettern(was === "vor" ? 1 : -1);
   });
+
+  /**
+   * Was `ICONCHK` prüft. Was wir noch nicht führen — Weihrauch, Artefakte,
+   * Uhr, Schlüssel, Verstecken — bleibt vorerst aus; die zugehörigen
+   * Symbole sind dann gesperrt, wie beim neuen Charakter.
+   */
+  function symbollage(): Symbollage {
+    return {
+      inStadt: ort.art !== "welt",
+      magieGelernt: held.maxWit > 0,
+      schwimmfaehig: false,
+      imWasser: karte().kachelname(held.spalte, held.zeile) === "Wasser",
+    };
+  }
+
+  /**
+   * Ein Symbol weiter, in eine Richtung — `NEXTICON`. Gesperrte werden
+   * übersprungen. Der Name erscheint in der Rolle: Ohne ihn müßte man die
+   * zwanzig Bildchen auswendig können.
+   */
+  function blaettern(richtung: 1 | -1): void {
+    gewaehlt = naechstes(gewaehlt + 1, richtung, symbollage()) - 1;
+    meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
+  }
+
+  /** In den Iconmodus — `ICONIN`. */
+  function iconmodusAn(): void {
+    iconmodus = true;
+    gedrueckt.clear();
+    // Steht das zuletzt Gewählte nicht mehr zur Verfügung, weiterrücken.
+    if (!verfuegbar(gewaehlt + 1, symbollage())) blaettern(1);
+    else meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
+  }
 
   /** Das gewählte Symbol anwenden. */
   function ausloesen(): void {
@@ -432,7 +492,7 @@ async function start(): Promise<void> {
     gegnerwelt.nachtErzwungen = admin.nachtErzwungen();
     const nacht = gegnerwelt.istNachtJetzt(held);
     const richtung = [...gedrueckt].at(-1);
-    const ruht = einblendung.art !== "keine" || admin.offen;
+    const ruht = einblendung.art !== "keine" || admin.offen || iconmodus;
     if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
       letzterSchritt = jetzt;
       gehen(richtung);
@@ -451,15 +511,8 @@ async function start(): Promise<void> {
       ohneSchatten: !admin.schattierung,
       magieGelernt: held.maxWit > 0,
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
-      // Was `ICONCHK` prüft. Was wir noch nicht führen — Weihrauch,
-      // Artefakte, Uhr, Schlüssel, Verstecken — bleibt vorerst aus; die
-      // zugehörigen Symbole sind dann gesperrt, wie beim neuen Charakter.
-      lage: {
-        inStadt: ort.art !== "welt",
-        magieGelernt: held.maxWit > 0,
-        schwimmfaehig: false,
-        imWasser: karte().kachelname(held.spalte, held.zeile) === "Wasser",
-      },
+      lage: symbollage(),
+      iconmodus,
     };
     if (admin.offen) {
       szene.einblendung = {

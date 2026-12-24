@@ -1,13 +1,13 @@
 import {
   BILD_BREITE, BILD_HOEHE, FENSTER_HOEHE, FENSTER_SPALTEN, FENSTER_ZEILEN,
-  BALKEN_UNTEN, FIGUR_SPALTE, FIGUR_X, FIGUR_ZEILE, KACHEL, LEISTE_HOEHE,
-  LEISTE_OBEN, STATUS_HOEHE, STATUS_OBEN, type Charakter,
+  BALKEN_UNTEN, FIGUR_SPALTE, FIGUR_X, FIGUR_ZEILE, KACHEL,
+  STATUS_HOEHE, STATUS_OBEN, type Charakter,
 } from "./typen";
 import { schattenwurf } from "./schatten";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import { zeichneBalken } from "./statusfeld";
 import { kleineZiffern, Statuszeichner, ZEICHEN } from "./statuszeichen";
-import { dreierfenster, verfuegbare, type Symbollage } from "./symbole";
+import { dreierfenster, type Symbollage } from "./symbole";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
 import type { Gegner, Kampfdaten } from "./kampf";
@@ -28,8 +28,20 @@ const ROLLE_MS = 70;
  */
 const FIGUR_HOCH = 2;
 
-/** Breite eines Symbols in der Leiste — 24 × 21 auf 16 × 14 verkleinert. */
-const LEISTE_SYMBOL = 16;
+/**
+ * Das Blinken des mittleren Kastens im Iconmodus — `ICONIRQ` in
+ * `INTERRUPTS.asm`. Es färbt dessen fünfzehn Zeichen (`CRAM+858`, drei
+ * Zeilen zu fünf) abwechselnd schwarz und `ICONGCOL` = 8, also orange.
+ * Der Zähler steht auf 30, und die Routine hängt im Rasterinterrupt `IRQB`,
+ * der einmal je Rahmen läuft — bei 50 Hz sind das 600 ms je Halbphase.
+ */
+const BLINK_MS = 600;
+const BLINK_FARBE = 8;
+/** Der Rahmen des mittleren Kastens: Spalten 18-22, Zeichenzeilen 21-23. */
+const BLINK_SPALTE = 18;
+const BLINK_ZEILE = 21;
+const BLINK_BREITE = 5;
+const BLINK_ZEILEN = 3;
 
 /**
  * Die drei Kästen unten in der Schriftrolle, aus der Bildschirmvorlage:
@@ -66,6 +78,8 @@ export interface Szene {
   /** Die Figur steht im Wasser und schwimmt. */
   schwimmt?: boolean;
   gewaehlt: number;
+  /** Iconmodus (ICONFLG): das mittlere Fenster blinkt, a/d blättert. */
+  iconmodus?: boolean;
   /** Was gerade verfügbar ist — entscheidet über die Symbole (ICONCHK). */
   lage: Symbollage;
   meldung: string;
@@ -87,8 +101,6 @@ export class Anzeige {
   private letzteMeldung = "";
   private drehungen = 0;
   private letzteDrehung = 0;
-  /** Die Symbole, die zuletzt in der Leiste standen (für Mausklicks). */
-  private sichtbar: number[] = [];
   /** Zwischenbilder der eingefärbten Gestalten. */
   private readonly eingefaerbt = new Map<string, HTMLCanvasElement>();
 
@@ -145,10 +157,9 @@ export class Anzeige {
     this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false);
     c.restore();
 
-    // Erst die Leiste, dann der Statusbereich: Die Statusfigur ragt mit dem
-    // Haar zwei Punkte in den Streifen darüber hinein (im Original in die
-    // leeren Vorlagenzeilen 13/14), und Sprites liegen dort über allem.
-    this.zeichneSymbolleiste(s.gewaehlt, s.lage);
+    // Der Streifen zwischen Karte und Rolle bleibt leer, wie in der
+    // Bildschirmvorlage (E-014). Nur die Statusfigur ragt mit dem Haar zwei
+    // Punkte hinein, und sie wird als Sprite darüber gezeichnet.
     this.zeichneStatus(s);
     if (s.einblendung) this.zeichneEinblendung(s.einblendung);
   }
@@ -287,7 +298,7 @@ export class Anzeige {
     // Balken links; ihre Beschriftung STR/BEW/GES/TRE steht in der Vorlage.
     zeichneBalken(c, s.held, s.magieGelernt ?? false, 0, BALKEN_UNTEN);
 
-    this.zeichneIconfenster(s.gewaehlt, s.lage);
+    this.zeichneIconfenster(s.gewaehlt, s.lage, s.iconmodus ?? false);
 
     // Waffenkenntnis unten rechts, in den kleinen Ziffern des Originals.
     const kenntnis = s.held.waffe >= 16 ? 3 : (s.held.kenntnisse[s.held.waffe] ?? 0);
@@ -319,40 +330,6 @@ export class Anzeige {
   }
 
   /**
-   * Die Symbolleiste im leeren Streifen zwischen Karte und Schriftrolle:
-   * alle **gerade verfügbaren** Symbole nebeneinander (E-009), verkleinert.
-   *
-   * Welche verfügbar sind, entscheidet `ICONCHK` — siehe symbole.ts. Das
-   * Original zeigt immer nur drei auf einmal; wir zeigen alle, aber keines,
-   * das dort gesperrt wäre.
-   */
-  private zeichneSymbolleiste(gewaehlt: number, lage: Symbollage): void {
-    const c = this.ctx;
-    this.sichtbar = verfuegbare(lage);
-    const anzahl = this.sichtbar.length;
-    c.fillStyle = "#000";
-    c.fillRect(0, LEISTE_OBEN, BILD_BREITE, LEISTE_HOEHE);
-    if (anzahl === 0) return;
-
-    // Feste Größe, mittig: die Leiste wird nicht breiter, wenn im Lauf des
-    // Spiels Symbole hinzukommen, und nicht lückig, wenn es wenige sind.
-    const breite = Math.min(LEISTE_SYMBOL, BILD_BREITE / anzahl);
-    const hoehe = Math.round(SPRITE_HOEHE * breite / SPRITE_BREITE);
-    const oben = LEISTE_OBEN + Math.floor((LEISTE_HOEHE - hoehe) / 2);
-    const links = Math.floor((BILD_BREITE - anzahl * breite) / 2);
-    this.sichtbar.forEach((nr, i) => {
-      const x = links + i * breite;
-      if (nr - 1 === gewaehlt) {
-        c.fillStyle = "#3a4a6a";
-        c.fillRect(x, LEISTE_OBEN, breite, LEISTE_HOEHE);
-      }
-      // Nicht abblenden: Jedes Symbol trägt seine Farbe aus ICONDAT.
-      c.drawImage(this.symbole, (nr - 1) * SPRITE_BREITE, 0,
-        SPRITE_BREITE, SPRITE_HOEHE, x, oben, breite, hoehe);
-    });
-  }
-
-  /**
    * Die drei Kästen unten in der Schriftrolle — so wie im Original.
    *
    * In der Mitte steht das **gewählte** Symbol, links und rechts das
@@ -362,8 +339,11 @@ export class Anzeige {
    * zwei Zeichen weit, dort wird das Symbol beschnitten — im Original, weil
    * es gerade hereingleitet.
    */
-  private zeichneIconfenster(gewaehlt: number, lage: Symbollage): void {
+  private zeichneIconfenster(
+    gewaehlt: number, lage: Symbollage, iconmodus: boolean,
+  ): void {
     const c = this.ctx;
+    if (iconmodus) this.blinke();
     const drei = dreierfenster(gewaehlt + 1, lage);
     drei.forEach((nr, k) => {
       const [spalte, zeichen] = ICONFENSTER[k]!;
@@ -384,6 +364,31 @@ export class Anzeige {
         SPRITE_BREITE, SPRITE_HOEHE);
       c.restore();
     });
+  }
+
+  /**
+   * Der mittlere Kasten blinkt, solange der Iconmodus an ist — `ICONIRQ`.
+   *
+   * Das Original färbt dessen fünfzehn Zeichen um, es malt nichts Neues.
+   * Genau das geschieht hier: dieselben Zeichen der Vorlage, nur in
+   * `ICONGCOL` statt in ihrer eigenen Farbe. In der dunklen Halbphase
+   * stehen sie in Schwarz, sind also unsichtbar.
+   */
+  private blinke(): void {
+    const an = Math.floor(performance.now() / BLINK_MS) % 2 === 0;
+    const farbe = an ? BLINK_FARBE : 0;
+    for (let z = 0; z < BLINK_ZEILEN; z++) {
+      const zeile = BLINK_ZEILE + z;
+      for (let sp = 0; sp < BLINK_BREITE; sp++) {
+        const spalte = BLINK_SPALTE + sp;
+        const nr = this.status.zeichenBei(zeile, spalte);
+        const x = spalte * ZEICHEN;
+        const y = STATUS_OBEN + (zeile - this.status.daten.zeile0) * ZEICHEN;
+        this.ctx.fillStyle = "#000";
+        this.ctx.fillRect(x, y, ZEICHEN, ZEICHEN);
+        this.status.male(this.ctx, nr, farbe, x, y);
+      }
+    }
   }
 
   private zeichneEinblendung(e: { titel: string; zeilen: string[] }): void {
@@ -408,19 +413,23 @@ export class Anzeige {
     });
   }
 
-  /** Bildpunkt in der Leiste → Nummer des Symbols (0-basiert), oder -1. */
-  symbolAnPunkt(klientX: number, klientY: number): number {
+  /**
+   * Auf welchen der drei Kästen zeigt ein Mausklick?
+   *
+   * Links und rechts blättern, die Mitte führt aus — das ist dasselbe, was
+   * `ICONMAINA` mit links, rechts und Feuerknopf tut. Außerhalb: `null`.
+   */
+  kastenAnPunkt(klientX: number, klientY: number): "zurueck" | "vor" | "aus" | null {
     const r = this.leinwand.getBoundingClientRect();
     const x = (klientX - r.left) / this.zoom;
     const y = (klientY - r.top) / this.zoom;
-    if (y < LEISTE_OBEN || y >= LEISTE_OBEN + LEISTE_HOEHE) return -1;
-    const anzahl = this.sichtbar.length;
-    if (anzahl === 0) return -1;
-    const breite = Math.min(LEISTE_SYMBOL, BILD_BREITE / anzahl);
-    const i = Math.floor(
-      (x - Math.floor((BILD_BREITE - anzahl * breite) / 2)) / breite);
-    const nr = this.sichtbar[i];
-    return nr === undefined ? -1 : nr - 1;
+    if (y < ICON_INNEN_OBEN || y >= ICON_INNEN_OBEN + ICON_INNEN_HOEHE) return null;
+    const was = ["zurueck", "aus", "vor"] as const;
+    for (let k = 0; k < ICONFENSTER.length; k++) {
+      const [spalte, zeichen] = ICONFENSTER[k]!;
+      if (x >= spalte * ZEICHEN && x < (spalte + zeichen) * ZEICHEN) return was[k]!;
+    }
+    return null;
   }
 }
 

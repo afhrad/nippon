@@ -30,9 +30,11 @@ export const FENSTER_HOEHE = 104;
  * Bildpunkte 120 bis 191.
  *
  * Zwischen Karte und Rolle läßt das Original die Zeilen 13 und 14 leer —
- * sechzehn Punkte, in denen bei uns die Symbolleiste steht. Im Original
- * sitzen statt ihrer drei Fenster **in** der Rolle; wir zeigen alle zwanzig
- * Symbole (E-009) und brauchen die ganze Breite dafür.
+ * sechzehn Punkte. Bei uns stand dort eine Weile eine Symbolleiste; seit
+ * [E-014] ist der Streifen wieder leer, und die Befehle werden über die
+ * drei Fenster **in** der Rolle gewählt, wie im Original. Die beiden
+ * Konstanten beschreiben weiterhin den Streifen: Die Statusfigur ragt mit
+ * dem Haar zwei Punkte hinein.
  */
 export const STATUS_OBEN = 120;
 export const STATUS_HOEHE = 72;

@@ -355,15 +355,22 @@ Bezeichnungen für dieselben (Frage A15).
 
 ## Überlegungen zur Modernisierung
 
-Noch nicht entschieden, nur Gedanken für die spätere Diskussion:
+**Entschieden, siehe [E-014](Entscheidungen.md).** Der Gedanke stand hier
+lange so:
 
-Die Symbolleiste mit drei Fenstern und seitlichem Durchschieben war eine Lösung für
-das Fehlen einer Maus. Zwanzig Befehle durchzuschieben, um an den richtigen zu
-kommen, kostet Zeit und ist der offensichtlichste Kandidat für eine Überarbeitung —
-etwa als Leiste aller Symbole mit direktem Anklicken und zusätzlichen Tastenkürzeln.
+> Die Symbolleiste mit drei Fenstern und seitlichem Durchschieben war eine Lösung für
+> das Fehlen einer Maus. Zwanzig Befehle durchzuschieben, um an den richtigen zu
+> kommen, kostet Zeit und ist der offensichtlichste Kandidat für eine Überarbeitung —
+> etwa als Leiste aller Symbole mit direktem Anklicken und zusätzlichen Tastenkürzeln.
+>
+> Zugleich ist diese Leiste ein Stück Gestaltungsidentität des Spiels. Mein Vorschlag
+> wäre deshalb, die Symbole beizubehalten und nur den Zugriff darauf zu ändern.
 
-Zugleich ist diese Leiste ein Stück Gestaltungsidentität des Spiels. Mein Vorschlag
-wäre deshalb, die Symbole beizubehalten und nur den Zugriff darauf zu ändern.
+Eine Weile lang war genau das umgesetzt: alle zwanzig Symbole in einer
+eigenen Leiste, direkt anklickbar. Es blieb dabei, daß der Satz oben recht
+behielt — die drei Fenster **sind** Gestaltungsidentität, und zwei Anzeigen
+derselben Sache nebeneinander waren eine zu viel. Geblieben ist der Zugriff:
+Maus und Tastatur statt Joystick, mit dem Namen des Befehls in der Rolle.
 
 Der lange Knopfdruck im Kampf (2–3 Sekunden) ist ein Behelf, weil nur ein Knopf zur
 Verfügung stand. Heute kann das eine eigene Taste sein.
@@ -508,8 +515,8 @@ bis 107. Maßgeblich ist seither nicht mehr das Foto, sondern die
 | 120–191 | 15–23 | die Schriftrolle, mit dem Iconkasten darin |
 | 192–199 | 24 | leer |
 
-Bei uns steht die Symbolleiste in den leeren Zeilen 13/14, weil wir alle
-zwanzig Symbole zeigen ([E-011](Entscheidungen.md)).
+Bei uns sind die Zeilen 13/14 ebenfalls leer: Dort stand eine Weile eine
+eigene Symbolleiste, seit [E-014](Entscheidungen.md) nicht mehr.
 `test/aufbau.test.ts` hält diese Zahlen an ihre Belege gebunden.
 
 Die Figur steht richtig: `ATTACKSPA` 18 und `ATTACKZEI` 6 sind halbe Felder,
@@ -551,9 +558,28 @@ Das Handbuch (Abschnitt 2.3) erklärt warum:
 5. Ein **Knopfdruck** löst das Symbol im Mittelfenster aus.
 6. **Oben oder unten** verläßt den Iconmodus, **ohne** auszulösen.
 
-Unsere Umsetzung zeigt stattdessen alle zwanzig Symbole nebeneinander und
-wählt mit Zifferntasten. Das ist eine bewußte Modernisierung im Sinne von
-[Projektziele.md](Projektziele.md) — hier steht, wogegen sie sich abhebt.
+**So ist es jetzt auch bei uns** ([E-014](Entscheidungen.md)). Nur die
+Eingabegeräte sind andere:
+
+| Original | bei uns |
+|---|---|
+| Feuerknopf | **Leertaste** oder **Enter** |
+| Joystick links / rechts | **a** / **d** (auch ← und →) |
+| Feuerknopf im Modus | **Enter** oder **Leertaste** |
+| Joystick oben / unten | **Esc**, **w**, **s** (auch ↑ und ↓) |
+
+Dazu kommt die Maus: Ein Klick auf einen der äußeren Kästen blättert
+dorthin, ein Klick auf den mittleren führt aus.
+
+Zwei Zutaten sind neu, und beide helfen, ohne das Spiel zu verändern. Der
+**Name des Symbols** erscheint beim Blättern in der Rolle — ohne ihn müßte
+man zwanzig Bildchen auswendig können. Und **gesperrte Symbole kommen gar
+nicht erst ins Fenster**: Das Original ließe sie zu und meldete erst beim
+Auslösen, daß nichts geht (`ICONDAT` Bit 7 → `NORMTEXT`).
+
+Eine Kleinigkeit aus `ICONMAINA` fehlt bisher: Das Original **beschleunigt**,
+wenn man den Joystick hält — `ICONSPD` geht in Dreierschritten von 35 auf
+20. Bei uns zählt jeder Tastendruck einzeln.
 
 ### Was `W:` bedeutet
 
@@ -601,8 +627,8 @@ ragt die Figur in die leeren Vorlagenzeilen 13 und 14 hinein — im Original
 kein Problem, weil Sprites über dem Zeichenbild liegen.
 
 Liegen die Sprites zu tief, verdeckt das Haar das Gesicht, und der ganze Kopf
-wirkt abgesackt. Deshalb wird der Statusbereich **nach** der Symbolleiste
-gezeichnet: Die Figur gehört oben darüber.
+wirkt abgesackt. Der Statusbereich wird deshalb zuletzt gezeichnet: Die Figur
+gehört über alles, was in dem Streifen darüber liegt.
 
 ### Die fünf Teile der Figur ✅
 

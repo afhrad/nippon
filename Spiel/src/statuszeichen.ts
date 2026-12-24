@@ -181,6 +181,12 @@ export class Statuszeichner {
     return this.daten.farben[i] ?? 1;
   }
 
+  /** Das Zeichen, das die Vorlage an einer Stelle hat. 36 ist leer. */
+  zeichenBei(zeile: number, spalte: number): number {
+    const i = (zeile - this.daten.zeile0) * this.daten.spalten + spalte;
+    return this.daten.vorlage[i] ?? 36;
+  }
+
   /**
    * Die ganze Vorlage: Rolle, Iconkasten, Kopf, Hände, Füße.
    *

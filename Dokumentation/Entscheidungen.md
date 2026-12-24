@@ -256,3 +256,47 @@ wechselt: Die Animation springt beim Tagesanbruch nicht.
 **Was die Nacht nicht betrifft:** Sprites. `LIGHT1` faßt nur `ZS1FARBDT` an,
 also die Kacheln. Spielfigur, Personen, Gegner und das Statusfeld behalten
 nachts ihre Farben.
+
+## E-014 — Der Iconmodus des Originals, ohne Leiste darüber
+
+**Datum:** 2026-12-24 · **Status:** gültig · **nimmt E-009 zurück, ändert E-012**
+
+Die **Symbolleiste zwischen Karte und Schriftrolle entfällt**. Befehle werden
+allein über die drei Kästen in der Rolle gewählt, wie im Original. Der
+Streifen darüber bleibt leer, wie in der Bildschirmvorlage.
+
+| Taste | |
+|---|---|
+| **Leertaste** (oder Enter) | in den Iconmodus |
+| **a** / **d** | ein Symbol zurück / vor — nur verfügbare, zyklisch |
+| **Enter** oder **Leertaste** | das mittlere Symbol ausführen |
+| **Esc**, **w**, **s** | abbrechen |
+
+**Begründung:** E-009 wollte den Umweg über das Blättern sparen und zeigte
+deshalb alle Symbole zugleich in einer eigenen Leiste. Das war ein Notbehelf,
+solange die Kästen der Vorlage leer standen. Sie stehen nicht mehr leer
+([E-012](#e-012--nur-verfügbare-symbole-und-die-drei-kästen-des-originals)),
+und zwei Anzeigen derselben Sache nebeneinander sind eine zu viel. Die
+Leiste nahm außerdem Platz, den das Original frei läßt.
+(Entscheidung TS, Sitzung 20.)
+
+**Woher die Tasten kommen.** `ICONIN` in `ICONS.asm`, die Schleife
+`ICONMAINA`: Der Joystick liefert eine Richtung; links und rechts blättern
+über `NEXTICON` (und beschleunigen beim Halten, `ICONSPD` von 35 auf 20),
+**oben und unten brechen ab** (`CPX #2 / BCC ICONJMPX`), der Feuerknopf
+führt aus (`ICONJMP`). Darum brechen bei uns außer **Esc** auch **w** und
+**s** ab: Wer laufen will, ist aus dem Modus heraus. Ein gesperrtes Symbol
+führt das Original nicht aus, sondern meldet (`ICONDAT` Bit 7 → `NORMTEXT`);
+bei uns kommen gesperrte gar nicht erst ins Fenster.
+
+**Das Blinken.** `ICONIRQ` in `INTERRUPTS.asm` färbt die fünfzehn Zeichen
+des mittleren Kastens (`CRAM+858`, drei Zeilen zu fünf) abwechselnd schwarz
+und `ICONGCOL` = 8, also orange. Der Zähler steht auf 30, und die Routine
+hängt im Rasterinterrupt `IRQB`, der einmal je Rahmen läuft: **600 ms** je
+Halbphase. Das Blinken ist das einzige Zeichen dafür, daß der Modus an ist —
+deshalb gehört es dazu.
+
+**Was entfällt:** Die Zifferntasten 1–9 wählten bisher unmittelbar ein
+Symbol. Ohne Leiste sieht man die Zuordnung nicht mehr, und sie wählten auch
+gesperrte. Der Mausklick bleibt, wandert aber auf die Kästen: links und
+rechts blättern, die Mitte führt aus.

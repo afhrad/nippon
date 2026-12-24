@@ -3310,3 +3310,80 @@ wird jedes der 256 Farbbytes gegen die beiden exportierten Tabellen gehalten,
 und geprüft, daß die Streifen zwei Kachelzeilen hoch sind.
 
 143 Tests.
+
+## Teil 17 — Der Iconmodus, und die Leiste darüber fällt weg
+
+**Auftrag TS:** „wir sollten die icons unten verwenden. leertaste wählt
+iconmode aus, dann kann man mit a/d links/rechts scrollen, Enter/Space
+aktiviert und Esc bricht ab. Die Iconleiste oben über der Scroll brauchen
+wir nicht“.
+
+Damit nimmt TS die eigene Entscheidung E-009 zurück, und zwar zu Recht: Die
+Leiste war ein Notbehelf, solange die drei Kästen der Vorlage leer standen.
+Seit Teil 13 stehen sie nicht mehr leer — und zwei Anzeigen derselben Sache
+nebeneinander sind eine zu viel. Festgehalten als
+[E-014](Dokumentation/Entscheidungen.md).
+
+### Was der Quelltext zur Bedienung sagt
+
+Vor dem Umbau nachgesehen, und es war ein Glücksfall: `ICONIN` in
+`ICONS.asm` steht vollständig da. Die Schleife `ICONMAINA` liest den
+Joystick, und was sie damit tut, deckt sich fast eins zu eins mit dem, was
+TS beschrieben hat.
+
+- links und rechts blättern über `NEXTICON` — und **beschleunigen beim
+  Halten**: `ICONSPD` geht in Dreierschritten von 35 auf 20 herunter;
+- **oben und unten brechen ab** (`CPX #2 / BCC ICONJMPX`), ohne auszulösen;
+- der Feuerknopf führt aus (`ICONJMP`).
+
+Darum brechen bei uns außer **Esc** auch **w** und **s** ab. Wer laufen
+will, ist damit aus dem Modus heraus — das ist die Geste des Originals, nur
+auf der Tastatur. Das Beschleunigen beim Halten fehlt noch; es steht als
+einzige bekannte Lücke in der Bedienung vermerkt.
+
+Noch ein Fund: Ein gesperrtes Symbol **läßt** das Original zu und meldet
+erst beim Auslösen, daß nichts geht (`ICONDAT` Bit 7 → `NORMTEXT`). Bei uns
+kommen gesperrte gar nicht erst ins Fenster. Das ist die freundlichere
+Variante und bleibt so.
+
+### Das Blinken, nachgerechnet
+
+`ICONIRQ` in `INTERRUPTS.asm` färbt fünfzehn Zeichen ab `CRAM+858`
+abwechselnd schwarz und `ICONGCOL` = 8, also orange. Zwei Zahlen daran waren
+zu klären.
+
+**Welche fünfzehn Zeichen?** 858 = 21 × 40 + 18, also Zeichenzeile 21,
+Spalte 18, drei Zeilen zu fünf. Ein Blick in die Vorlage bestätigt es
+genau: Der mittlere Kasten steht in den Spalten 18 bis 22, die Rahmenzeichen
+außen, innen das leere Zeichen 36, wo das Symbol hingehört. Es blinkt also
+der Rahmen des mittleren Kastens — und nur dieser.
+
+**Wie schnell?** Der Zähler steht auf 30, und `ICONIRQ` hängt im
+Rasterinterrupt `IRQB`, der einmal je Rahmen läuft. Bei 50 Hz sind das
+**600 ms** je Halbphase. Im Browser nachgemessen: genau drei Meßpunkte à
+200 ms je Phase, und die Rahmenecke wechselt zwischen Schwarz und
+`139, 84, 41` — der C64-Farbe 8.
+
+### Was neu dazukommt, und warum
+
+Zwei Zutaten, die das Original nicht hat und die das Spiel nicht verändern.
+Der **Name des Befehls** erscheint beim Blättern in der Rolle; ohne ihn
+müßte man zwanzig Bildchen auswendig können, und die Zifferntasten, die das
+bisher leisteten, fallen mit der Leiste weg. Und der **Mausklick** wandert
+von der Leiste auf die Kästen: außen blättern, Mitte ausführen — dieselben
+drei Möglichkeiten, die `ICONMAINA` dem Joystick gibt.
+
+### Beim Prüfen gestolpert
+
+Das Blinken schien zu stehen: zehn Messungen, immer derselbe Wert. Die
+Ursache stand in der Browserkonsole — die Seite hatte zwischendurch neu
+geladen (Vite), und damit war der Iconmodus aus. Nach einem sauberen
+Durchgang kam die erwartete Rechteckkurve heraus.
+
+Außerdem sah im vergrößerten Bildschirmfoto das Kasteninnere in der dunklen
+Phase braun aus, als läge die Rolle darunter frei. Am Bildpunkt gemessen war
+es durchweg schwarz — ein Artefakt der Bildkompression im hochskalierten
+Foto, kein Fehler. Eine Erinnerung daran, daß man Farben nicht aus einem
+JPEG abliest.
+
+144 Tests.
