@@ -3090,3 +3090,48 @@ an seinem Platz und das Fenster beschneidet es. Zum Scrollen ist dann nur
 noch `x` zu verschieben.
 
 123 Tests, im Browser gesehen.
+
+---
+
+## Sitzung 20, dreizehnter Teil — der Kopf saß zu tief
+
+TS: die Figur sitzt noch nicht richtig, Haare und Gesicht müssen drei Punkte
+nach oben.
+
+Diesmal habe ich **vor** dem Ändern gemessen, und zwar nicht nur am Foto,
+sondern auch an unserem eigenen Bild — die Zeichenfläche läßt sich ja
+auslesen. Der Vergleich Zeile für Zeile:
+
+| | Original | bei uns |
+|---|---|---|
+| Haar, oberste Zeile | 118 | 120 |
+| Augen | 123 | 125 |
+| Schultern | 129 | 131 |
+| **Gesicht** | **122–127** | **122–127** |
+
+Das Gesicht stand also schon richtig; zu tief lagen allein die
+**Rüstungssprites**, und zwar um **zwei** Punkte. Da die Haare über dem
+Gesicht liegen, verdeckten sie es — der ganze Kopf wirkte dadurch abgesackt.
+Das ist wohl, was TS gesehen hat.
+
+### Ein Umweg
+
+Zuerst hatte ich TS wörtlich genommen und den Kopf aus der Vorlage
+herausgelöst, um ihn mitsamt den Haaren drei Punkte zu heben. Das Ergebnis
+war schlechter: Der Kopf schwebte über dem Hals, zwischen beiden klaffte eine
+Lücke. Erst die Messung zeigte, warum — das Gesicht war nie das Problem.
+Also zurück in die Vorlage damit und nur die Sprites verschoben.
+
+### Und eine Reihenfolge
+
+Nach dem Verschieben fehlte die oberste Haarzeile. Sie liegt auf 118, also
+**über** dem Statusfeld, und die Symbolleiste füllt genau diesen Streifen —
+sie wurde nach dem Statusfeld gezeichnet und übermalte das Haar. Im Original
+ragt die Figur ebenso in die leeren Vorlagenzeilen 13 und 14, dort liegen
+Sprites aber immer obenauf. Also zeichnen wir jetzt erst die Leiste, dann das
+Statusfeld.
+
+Den Rumpf konnte ich nicht gegen das Foto prüfen: Akuji trägt dort eine
+andere Rüstung, der Held fängt in Bauernkluft an.
+
+124 Tests, im Browser nachgemessen.

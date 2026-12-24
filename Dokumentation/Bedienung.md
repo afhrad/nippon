@@ -577,3 +577,29 @@ steht dort `A:`.
 - Die Schriftrolle ist als **Rolle mit zwei Holzspulen** gezeichnet, und die
   drei Symbolfenster sitzen in der **unteren Spule**. Das Handbuch nennt sie
   ausdrücklich „die unteren der beiden Holzspulen“.
+
+
+## Wo die Statusfigur sitzt ✅
+
+Die Figur rechts im Statusfeld ist **zweierlei**: Kopf, Hände und Füße stehen
+als Zeichen in der Bildschirmvorlage, die Kleidung kommt aus den
+Rüstungssprites. Beide liegen übereinander, und ihre Höhen stimmen nicht
+überein — am Foto `Nippon_akuji.png` ausgemessen:
+
+| Teil | Woher | Punktzeilen |
+|---|---|---|
+| Haar | Sprite, Zeile 0 | 118 |
+| | Sprite, Zeilen 2–3 | 120–121 |
+| Gesicht | Zeichen 91/92 | 122–127 |
+| Augen | Sprite, Zeile 5 | 123 |
+| Schultern | Sprite, Zeile 11 | 129 |
+
+Das Gesicht steht in Vorlagenzeile 15 (Punkt 120) und füllt sie ab der
+dritten Zeichenzeile, also ab 122. Die **Sprites sitzen zwei Punkte höher**
+als diese Zeile: Ihre oberste Zeile gehört auf 118, nicht auf 120. Damit
+ragt die Figur in die leeren Vorlagenzeilen 13 und 14 hinein — im Original
+kein Problem, weil Sprites über dem Zeichenbild liegen.
+
+Liegen die Sprites zu tief, verdeckt das Haar das Gesicht, und der ganze Kopf
+wirkt abgesackt. Deshalb wird der Statusbereich **nach** der Symbolleiste
+gezeichnet: Die Figur gehört oben darüber.

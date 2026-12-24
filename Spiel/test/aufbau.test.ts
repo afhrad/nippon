@@ -226,3 +226,23 @@ test("Die Symbole sitzen mittig in den drei Kaesten", () => {
   // Original sichtbar sind. Die Sprite-Oberkante liegt also auf 173.
   assert.equal(ICON_UNTEN - ICON_OBEN + 1, 15);
 });
+
+test("Die Statusfigur sitzt auf der Hoehe des Originals", () => {
+  // Am Foto ausgemessen (Nippon_akuji.png): Das Haar der Ruestungssprites
+  // beginnt auf Punkt 118, die Augenzeile liegt auf 123, die Schultern auf
+  // 129. Das Gesicht aus dem Zeichensatz (91/92) fuellt 122 bis 127.
+  const FIGUR_HOCH = 2;            // so viel hoeher als Vorlagenzeile 15
+  const sprite0 = STATUS_OBEN - FIGUR_HOCH;
+  assert.equal(sprite0, 118, "oberste Spritezeile auf 118");
+  assert.equal(sprite0 + 5, 123, "Augenzeile auf 123");
+  assert.equal(sprite0 + 11, 129, "Schultern auf 129");
+
+  // Das Gesicht steht in Vorlagenzeile 15; die Zeichen 91/92 sind dort ab
+  // ihrer Zeile 2 gefuellt, also ab Punkt 122.
+  assert.equal(STATUS_OBEN + 2, 122, "Gesicht beginnt auf 122");
+
+  // Deshalb ragt die Figur zwei Punkte in den Streifen ueber dem Statusfeld
+  // hinein - im Original in die leeren Vorlagenzeilen 13 und 14.
+  assert.ok(sprite0 < STATUS_OBEN, "Figur ragt ueber das Statusfeld hinaus");
+  assert.ok(sprite0 >= LEISTE_OBEN, "aber nicht ueber den Streifen hinaus");
+});

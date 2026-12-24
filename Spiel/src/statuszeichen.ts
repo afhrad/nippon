@@ -56,6 +56,10 @@ export function alsZeichen(text: string): number[] {
   return [...text].map(zeichenNummer);
 }
 
+/** Die beiden Hälften des Figurkopfes im Statusbereich-Zeichensatz. */
+export const KOPF_LINKS = 91;
+export const KOPF_RECHTS = 92;
+
 /** Farbe des Rollenpapiers (C64 8 = orange), Farbe der Spulen (9 = braun). */
 export const PAPIER = 8;
 export const SPULE = 9;
@@ -177,7 +181,13 @@ export class Statuszeichner {
     return this.daten.farben[i] ?? 1;
   }
 
-  /** Die ganze Vorlage: Rolle, Iconkasten, Kopf, Hände, Füße. */
+  /**
+   * Die ganze Vorlage: Rolle, Iconkasten, Kopf, Hände, Füße.
+   *
+   * Der Kopf (Zeichen 91/92) steht dabei richtig: am Original gemessen
+   * füllt er die Punkte 122–127, und dort liegt er auch im Foto. Zu tief
+   * sassen allein die Rüstungssprites — siehe `FIGUR_HOCH` in bild.ts.
+   */
   zeichneVorlage(c: CanvasRenderingContext2D, oben: number): void {
     const { zeilen, spalten, vorlage, farben } = this.daten;
     for (let z = 0; z < zeilen; z++) {

@@ -16,6 +16,18 @@ const SPRITE_BREITE = 24;
 const SPRITE_HOEHE = 21;
 /** Abstand zweier Drehphasen der Schriftrolle — das `LTIMER 1` des Originals. */
 const ROLLE_MS = 70;
+/**
+ * Um so viele Punkte sitzen die Rüstungssprites höher als die Vorlagenzeile 15.
+ *
+ * Am Originalfoto ausgemessen: Die oberste Spritezeile (das Haar) gehört auf
+ * Punkt **118**, die Augenzeile auf **123**, die Schultern auf **129** — bei
+ * uns lagen sie auf 120, 125 und 131. Das **Gesicht** dagegen stimmt: Die
+ * Zeichen 91/92 füllen 122–127, genau wie im Foto. Weil die Haare zwei
+ * Punkte zu tief lagen, überdeckten sie das Gesicht und ließen den ganzen
+ * Kopf zu tief wirken.
+ */
+const FIGUR_HOCH = 2;
+
 /** Breite eines Symbols in der Leiste — 24 × 21 auf 16 × 14 verkleinert. */
 const LEISTE_SYMBOL = 16;
 
@@ -133,8 +145,11 @@ export class Anzeige {
     this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false);
     c.restore();
 
-    this.zeichneStatus(s);
+    // Erst die Leiste, dann der Statusbereich: Die Statusfigur ragt mit dem
+    // Haar zwei Punkte in den Streifen darüber hinein (im Original in die
+    // leeren Vorlagenzeilen 13/14), und Sprites liegen dort über allem.
     this.zeichneSymbolleiste(s.gewaehlt, s.lage);
+    this.zeichneStatus(s);
     if (s.einblendung) this.zeichneEinblendung(s.einblendung);
   }
 
@@ -267,7 +282,7 @@ export class Anzeige {
     // Vorlagenspalte 35/36, die Figur ist 24 breit und beginnt daher bei 276.
     const gruppe = s.held.ruestung >= 8 ? 4 : (s.held.ruestung & 3);
     c.drawImage(this.ausruestung, gruppe * 24, 0, 24, this.ausruestung.height,
-      FIGUR_X, STATUS_OBEN, 24, this.ausruestung.height);
+      FIGUR_X, STATUS_OBEN - FIGUR_HOCH, 24, this.ausruestung.height);
 
     // Balken links; ihre Beschriftung STR/BEW/GES/TRE steht in der Vorlage.
     zeichneBalken(c, s.held, s.magieGelernt ?? false, 0, BALKEN_UNTEN);
