@@ -31,11 +31,25 @@ export interface Stadtdaten {
   startZeile: number;
   weltSpalte?: number;
   weltZeile?: number;
+  /**
+   * `CLANDCHR`: die Geländekachel, die in dieser Stadt die Kachel 61
+   * ersetzt — die Landschaft ringsum. `null`, wenn die Stadt keine hat;
+   * dann bleibt die Kachel das, was sie im Zeichensatz ist: ein Tisch.
+   */
+  wechselkachel: number | null;
+  /**
+   * `CFILLCHR`: was jenseits der 64 × 64 Felder zu sehen ist. Die
+   * Stadtkarte rollt **nicht** um, anders als die Weltkarte; am Rand
+   * füllt diese Kachel den Blick (`MAPOUTFLG` in PROCS.asm).
+   */
+  fuellkachel: number;
   personen: Person[];
 }
 
 interface Beschreibung {
   kante: number;
+  /** Welche Kachel des Stadtzeichensatzes das Wechselzeichen ist: 61. */
+  wechselzeichen: number;
   kacheln: { nr: number; name: string }[];
   staedte: Stadtdaten[];
   tore: { x: number; y: number }[];
@@ -63,6 +77,7 @@ export class Staedte {
   }
 
   get kante(): number { return this.beschreibung.kante; }
+  get wechselzeichen(): number { return this.beschreibung.wechselzeichen; }
   get lagenJeGestalt(): number { return this.beschreibung.lagenJeGestalt; }
   get alle(): readonly Stadtdaten[] { return this.beschreibung.staedte; }
 
@@ -81,10 +96,13 @@ export class Staedte {
   karteVon(nr: number): Bytekarte {
     const kante = this.kante;
     const anfang = nr * kante * kante;
+    // Außerhalb steht das Füllzeichen der Stadt (CFILLCHR), nicht gesperrt:
+    // Wer hinausläuft, verläßt die Stadt (siehe `draussenAn`).
+    const stadt = this.beschreibung.staedte[nr];
     return new Bytekarte(
       this.karten.subarray(anfang, anfang + kante * kante),
       kante, kante, this.kachelnamen,
-      63,                       // außerhalb: „Leer", nicht gesperrt — man geht hinaus
+      stadt?.fuellkachel ?? 63,
     );
   }
 

@@ -1,5 +1,6 @@
 {
  "kante": 64,
+ "wechselzeichen": 61,
  "kacheln": [
   {
    "nr": 0,
@@ -265,6 +266,8 @@
    "region": "BAUMALLEE",
    "startSpalte": 16,
    "startZeile": 64,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "WUSHI-SAN",
@@ -484,6 +487,8 @@
    "region": "BENTENS INSEL",
    "startSpalte": 62,
    "startZeile": 5,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "AISATSU-SAN",
@@ -664,6 +669,8 @@
    "region": "KLEINER CANYON",
    "startSpalte": 2,
    "startZeile": 28,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "TOSASAGE",
@@ -883,6 +890,8 @@
    "region": "OASE DER RUHE",
    "startSpalte": 57,
    "startZeile": 8,
+   "wechselkachel": 8,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "KORYO",
@@ -1050,6 +1059,8 @@
    "region": "SÜDKÜSTE",
    "startSpalte": 64,
    "startZeile": 8,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "ANIWOJI",
@@ -1269,6 +1280,8 @@
    "region": "SÜDHÜGEL",
    "startSpalte": 24,
    "startZeile": 61,
+   "wechselkachel": 3,
+   "fuellkachel": 61,
    "personen": [
     {
      "name": "RYOYOJO",
@@ -1410,6 +1423,8 @@
    "region": "TAL DER ERDE",
    "startSpalte": 64,
    "startZeile": 6,
+   "wechselkachel": 1,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "SUKKUU",
@@ -1590,6 +1605,8 @@
    "region": "WALD AM KAP",
    "startSpalte": 38,
    "startZeile": 28,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "KOCHI-SAN",
@@ -1809,6 +1826,8 @@
    "region": "BERGSEE",
    "startSpalte": 85,
    "startZeile": 106,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "TEKITO-NA",
@@ -2028,6 +2047,8 @@
    "region": "BENTENS WÄLDER",
    "startSpalte": 63,
    "startZeile": 102,
+   "wechselkachel": 1,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "KAJI",
@@ -2221,6 +2242,8 @@
    "region": "HEXEN INSELN",
    "startSpalte": 37,
    "startZeile": 126,
+   "wechselkachel": 5,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "SIMSALA-BIM",
@@ -2440,6 +2463,8 @@
    "region": "EISIGE INSELN",
    "startSpalte": 57,
    "startZeile": 102,
+   "wechselkachel": 3,
+   "fuellkachel": 61,
    "personen": [
     {
      "name": "TAKE-SAN",
@@ -2633,6 +2658,8 @@
    "region": "SUMPFLAND",
    "startSpalte": 69,
    "startZeile": 6,
+   "wechselkachel": 6,
+   "fuellkachel": 61,
    "personen": [
     {
      "name": "JO-ACHIM",
@@ -2852,6 +2879,8 @@
    "region": "DÄMONENTAL",
    "startSpalte": 57,
    "startZeile": 118,
+   "wechselkachel": 5,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "OKAMI-SAN",
@@ -3058,6 +3087,8 @@
    "region": "EISBUCHT",
    "startSpalte": 58,
    "startZeile": 100,
+   "wechselkachel": 4,
+   "fuellkachel": 61,
    "personen": [
     {
      "name": "SHURI-SAN",
@@ -3277,6 +3308,8 @@
    "region": "ENDLOSER WALD",
    "startSpalte": 42,
    "startZeile": 44,
+   "wechselkachel": null,
+   "fuellkachel": 15,
    "personen": [
     {
      "name": "TAY-NO-SONGO",
@@ -3444,6 +3477,8 @@
    "region": "STROMTAL",
    "startSpalte": 64,
    "startZeile": 4,
+   "wechselkachel": 1,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "DUBI-DOO",
@@ -3598,6 +3633,8 @@
    "region": "SUMPFLAND",
    "startSpalte": 64,
    "startZeile": 108,
+   "wechselkachel": 6,
+   "fuellkachel": 61,
    "personen": [
     {
      "name": "HIFUKA-I",
@@ -3817,6 +3854,8 @@
    "region": "SUMPFINSEL",
    "startSpalte": 60,
    "startZeile": 124,
+   "wechselkachel": 1,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "MANABU-SAN",
@@ -4036,6 +4075,8 @@
    "region": "DSCHUNGEL",
    "startSpalte": 58,
    "startZeile": 126,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "WAKAMONO",
@@ -4242,6 +4283,8 @@
    "region": "MAGISCHE INSEL",
    "startSpalte": 66,
    "startZeile": 127,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "BUDDHA",
@@ -4357,6 +4400,8 @@
    "region": "MAGISCHE INSEL",
    "startSpalte": 80,
    "startZeile": 124,
+   "wechselkachel": null,
+   "fuellkachel": 33,
    "personen": [
     {
      "name": "MIWAKUTEKI-NO",
@@ -4498,6 +4543,8 @@
    "region": "DSCHUNGEL",
    "startSpalte": 53,
    "startZeile": 1,
+   "wechselkachel": 6,
+   "fuellkachel": 0,
    "personen": [
     {
      "name": "URIBA",
@@ -4717,6 +4764,8 @@
    "region": "DSCHUNGEL",
    "startSpalte": 28,
    "startZeile": 54,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "KAIJKOBA",
@@ -4936,6 +4985,8 @@
    "region": "WALDLICHTUNG",
    "startSpalte": 61,
    "startZeile": 126,
+   "wechselkachel": null,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "KIREI-NA",
@@ -5155,6 +5206,8 @@
    "region": "LAVA FELDER",
    "startSpalte": 96,
    "startZeile": 120,
+   "wechselkachel": null,
+   "fuellkachel": 33,
    "personen": [
     {
      "name": "KASAI-HOCHIKI",
@@ -5270,6 +5323,8 @@
    "region": "FEUER HÜGEL",
    "startSpalte": 90,
    "startZeile": 82,
+   "wechselkachel": 3,
+   "fuellkachel": 61,
    "personen": [
     {
      "name": "YOKUJO",
@@ -5437,6 +5492,8 @@
    "region": "LICHTUNG",
    "startSpalte": 90,
    "startZeile": 120,
+   "wechselkachel": 8,
+   "fuellkachel": 61,
    "personen": [
     {
      "name": "SHOCHOTEKI",
@@ -5656,6 +5713,8 @@
    "region": "ÖDE INSEL",
    "startSpalte": 120,
    "startZeile": 64,
+   "wechselkachel": 3,
+   "fuellkachel": 0,
    "personen": [
     {
      "name": "FUKANO-NA",
@@ -5836,6 +5895,8 @@
    "region": "DSCHUNGEL",
    "startSpalte": 27,
    "startZeile": 2,
+   "wechselkachel": 8,
+   "fuellkachel": 61,
    "personen": [
     {
      "name": "UNSO",
@@ -6055,6 +6116,8 @@
    "region": "SONNENINSEL",
    "startSpalte": 11,
    "startZeile": 10,
+   "wechselkachel": 1,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "GARAKUTA",
@@ -6274,6 +6337,8 @@
    "region": "SONNENINSEL",
    "startSpalte": 64,
    "startZeile": 126,
+   "wechselkachel": null,
+   "fuellkachel": 3,
    "personen": [
     {
      "name": "KOMBO",
@@ -6493,6 +6558,8 @@
    "region": "EISFEUER TAL",
    "startSpalte": 124,
    "startZeile": 100,
+   "wechselkachel": 5,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "AKKAN",
@@ -6712,6 +6779,8 @@
    "region": "TODESSEE",
    "startSpalte": 116,
    "startZeile": 58,
+   "wechselkachel": null,
+   "fuellkachel": 0,
    "personen": [
     {
      "name": "MANIAN",
@@ -6931,6 +7000,8 @@
    "region": "FEUERWALD",
    "startSpalte": 10,
    "startZeile": 114,
+   "wechselkachel": null,
+   "fuellkachel": 15,
    "personen": [
     {
      "name": "IZAKAJA",
@@ -7150,6 +7221,8 @@
    "region": "VULKAN INSEL",
    "startSpalte": 70,
    "startZeile": 126,
+   "wechselkachel": 1,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "FURASUKO",
@@ -7343,6 +7416,8 @@
    "region": "FEUER INSEL",
    "startSpalte": 48,
    "startZeile": 12,
+   "wechselkachel": 8,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "GURU-GURU",
@@ -7562,6 +7637,8 @@
    "region": "FLAMMENINSEL",
    "startSpalte": 27,
    "startZeile": 4,
+   "wechselkachel": 1,
+   "fuellkachel": 1,
    "personen": [
     {
      "name": "BAG-WAHNI",
@@ -7729,6 +7806,8 @@
    "region": "ABGRUND",
    "startSpalte": 9,
    "startZeile": 55,
+   "wechselkachel": null,
+   "fuellkachel": 0,
    "personen": [
     {
      "name": "BUDDHA",
@@ -7831,6 +7910,8 @@
    "region": "AMBRO-INSELN",
    "startSpalte": 84,
    "startZeile": 40,
+   "wechselkachel": 1,
+   "fuellkachel": 0,
    "personen": [
     {
      "name": "MOON",

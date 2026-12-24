@@ -140,6 +140,113 @@ Fett: Kacheln mit eigener Bedeutung im Spiel. Belegt durch Konstanten in
 `LABEL.asm`: `WDOOR EQU 13`, `SDOOR EQU 14`, `KLBUDDHA EQU 20`,
 `MAP EQU 25`, `CSHIPCHR EQU 30`, `GOLDSACK EQU 31`. ✅
 
+### Kachel 61: das Wechselzeichen ✅
+
+Der Zusatz „(Wechselz.)" auf dem Blatt der Autoren ist der eigentliche
+Zweck dieser Kachel. Jede Stadt darf in `CLANDCHR` (CDATRAM+$24) eine
+Kachel des **Geländezeichensatzes** nennen, die beim Laden darübergelegt
+wird. So trägt jede Stadt die Landschaft ihrer Umgebung in sich, ohne daß
+der Stadtzeichensatz dafür Platz hergeben müßte.
+
+Das besorgt `ZSDATCOPY` in `NIPPON.asm`, nur wenn `MAPFLG` gesetzt ist (wir
+sind in einer Stadt) und Bit 7 von `CLANDCHR` frei:
+
+```asm
+                LDA CLANDCHR
+                BMI ZSDATCPYC       ; Bit 7 gesetzt = kein Wechselzeichen
+                AND #63
+                PHA
+                LDY #32
+                JSR MULT8BIT        ; Kachel * 32 Byte
+                ...                 ; + ZSRAM1, dem Geländezeichensatz
+                LDY #31
+ZSDATCPYA       LDA (ZPA),Y
+                STA TEXTRAM+2464,Y  ; 32 Byte = 4 Zeichen = eine Kachel
+                DEY
+                BPL ZSDATCPYA
+                PLA
+                TAX
+                LDA ZSKOLDAT,X      ; dazu das Kollisionsbyte
+                STA TEXTRAM+429
+                LDA ZSCASTDAT,X     ; und das „Cast“-Byte
+                STA TEXTRAM+493
+                ...                 ; und die vier Farben aus ZS1FARBDT
+```
+
+Die Zieladresse nennt die Kachel: Der Zeichensatz beginnt bei
+`TEXTRAM+512`, also ist (2464 − 512) / 8 = Zeichen 244, und 244 / 4 = **61**.
+`TEXTRAM+429` und `+493` liegen im zweiten Block, der nach `ZSANIDAT`
+($0300) kopiert wird: 429 − 256 = 173 = `ZSKOLDAT` ($0370, Versatz 112)
+plus 61, und 493 − 256 = 237 = `ZSCASTDAT` ($03B0, Versatz 176) plus 61.
+Derselbe Block trägt also **Animationsdaten, Kollisionsbytes und
+Cast-Bytes** hintereinander.
+
+**Dreiundzwanzig der vierzig Städte** haben ein Wechselzeichen, und die Wahl
+paßt jedes Mal zur Gegend:
+
+| Landkachel | Städte |
+|---|---|
+| Berge (1) | FUJOKAWA, NAMAZAKI, YAMABITO, MAWARI-MICHI, KAMI-NO-MURA, KOKORO-KAZAN, HI-DO, ULTI-TORI |
+| Hügel (3) | HAYAGAKE-DO, SAMUSA-TOSHI, MIZU-DO, HINODE TORI |
+| Winterland (4) | TSUSHO-JO (»Eisbucht«) |
+| Winterberge (5) | UBAMACHI, YUGURE, ATSAMUI |
+| Sumpf (6) | FUKO-MURA, SAWA-BYOKI (beide »Sumpfland«), CHUIBUKAI |
+| Palme (8) | TOKORO CHIAN (»Oase der Ruhe«), NIKKOYOKU, JANGURU, KOKORO-HI |
+
+Die übrigen siebzehn behalten den Tisch — nur sie können also Tische
+stellen. In ihren Karten kommt die Kachel 61 höchstens ein paar Dutzend Mal
+vor, in den anderen bis zu 2389 Mal.
+
+**Die Sperrbits stehen schon in der Karte.** Gegengeprüft: Die Kachel 61
+trägt in jeder Stadtkarte dasselbe Sperrbit wie ihre Geländekachel auf der
+Weltkarte — Berge sperren, Hügel, Sumpf, Palme und Winterland nicht. Das
+gilt für alle 23. Beim Verdeckungsbit gibt es **eine** Ausnahme: In YUGURE
+verdecken die Winterberge nicht, und zwar uneinheitlich (21 Felder ohne,
+14 mit). Das sieht nach Nachlässigkeit beim Kartenzeichnen aus.
+
+### Das Füllzeichen ✅
+
+`CFILLCHR` (CDATRAM+$23) sagt, was jenseits der 64 × 64 Felder einer Stadt
+zu sehen ist. Denn die **Stadtkarte rollt nicht um** — die Weltkarte schon.
+Genau das unterscheidet `NXTPRPTRC` in `PROCS.asm`:
+
+```asm
+NXTPRPTRC       LDA #0
+                STA MAPOUTFLG
+                LDA ZEILENCTR
+                CLC
+                ADC MAPCY128
+                BPL NXTPRPTRE       ; noch innerhalb
+                LDY MAPFLG
+                BEQ NXTPRPTRE       ; Weltkarte: rollt um
+                DEC MAPOUTFLG       ; Stadt: außerhalb
+NXTPRPTRE       AND #127
+```
+
+`MAPOUTFLG` wandert dann als Bit 7 in `CFILLCHR` selbst, und `MPEXE`
+entscheidet daran, ob es die Kachel aus der Karte holt oder das Füllzeichen
+nimmt. Waagerecht geschieht dasselbe beim Überlauf über Spalte 64.
+
+Welche Kachel gewählt ist, sagt viel über die Lage der Stadt:
+
+| Füllkachel | Städte |
+|---|---|
+| Land (1) | 19 Städte — der Normalfall |
+| **Tisch/Wechselzeichen (61)** | HAYAGAKE-DO, SAMUSA-TOSHI, FUKO-MURA, TSUSHO-JO, SAWA-BYOKI, MIZU-DO, NIKKOYOKU, JANGURU |
+| Wasser (0) | CHUIBUKAI, HINODE TORI, ARFNI-DO, MOKUTEKI, ULTI-TORI |
+| Baum (15) | HAYASHI-TORI (»Endloser Wald«), ATATAKAMI |
+| Feuer (33) | MAHO-TORI, YOGAN-HAIKYO (»Lava Felder«) |
+| Boden grün (3) | TAIYO-HOKA |
+
+Die acht Städte mit Füllzeichen 61 sind der hübscheste Fall: Dort füllt die
+Stadt ihren Rand mit **ihrer eigenen Landschaft**, und alle acht haben auch
+ein Wechselzeichen. Wer in SAWA-BYOKI an den Westrand geht, sieht den Sumpf
+ohne Bruch weitergehen.
+
+**Zu Schiff wird das Füllzeichen zu Wasser.** `SETFILCHR` in `NIPPON.asm`
+sichert `CFILLCHR` nach `CFILLSWIT` und setzt `WASSER+64` ein; beim
+Verlassen des Schiffs holt `LSHIPIN` den alten Wert zurück.
+
 **Die Buchstaben A–Z als Kacheln** (37–60) sind die Beschriftung der
 Händlerläden auf der Stadtkarte. Sie tragen Status 64, sind also unpassierbar —
 man läuft nicht über die Schrift.

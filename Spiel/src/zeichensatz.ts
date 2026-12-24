@@ -156,6 +156,32 @@ export class AnimierterZeichensatz {
     return nacht ? this.lagen[1]!.flaeche : this.lagen[0]!.flaeche;
   }
 
+  /**
+   * Eine Kachel durch die eines anderen Streifens ersetzen.
+   *
+   * Das ist das **Wechselzeichen** `CLANDCHR`: Beim Betreten einer Stadt
+   * schiebt `ZSDATCOPY` (NIPPON.asm) eine Geländekachel über die Kachel 61
+   * des Stadtzeichensatzes — 32 Byte Muster aus `ZSRAM1`, dazu die vier
+   * Farben aus `ZS1FARBDT`. So trägt jede Stadt die Landschaft ihrer
+   * Umgebung in sich. Beide Lagen werden bedient, Tag und Nacht.
+   */
+  ersetzeKachel(nr: number, quelle: CanvasImageSource, quelleNr: number): void {
+    const k = KACHELKANTE;
+    for (const lage of this.lagen) {
+      lage.ctx.clearRect(nr * k, 0, k, k);
+      lage.ctx.drawImage(quelle, quelleNr * k, lage.quelleY, k, k, nr * k, 0, k, k);
+    }
+  }
+
+  /** Eine ersetzte Kachel wieder aus der eigenen Vorlage holen. */
+  stelleKachelHer(nr: number): void {
+    const k = KACHELKANTE;
+    for (const lage of this.lagen) {
+      lage.ctx.clearRect(nr * k, 0, k, k);
+      lage.ctx.drawImage(this.vorlage, nr * k, lage.quelleY, k, k, nr * k, 0, k, k);
+    }
+  }
+
   /** Ein Interrupt: der nächste der 16 Plätze ist an der Reihe. */
   takt(): void {
     const platz = this.plaetze[this.zeiger];

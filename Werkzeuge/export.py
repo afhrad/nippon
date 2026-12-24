@@ -833,6 +833,15 @@ def symbolbild():
     return zeilen, breite, hoehe, farben
 
 
+# Kachel 61 des Stadtzeichensatzes ist nach dem Blatt der Autoren ein
+# „Tisch (Wechselz.)". Das zweite Wort ist der eigentliche Zweck: Hat eine
+# Stadt ein Wechselzeichen (`CLANDCHR`, CDATRAM+$24), so schiebt `ZSDATCOPY`
+# beim Laden die benannte **Geländekachel** darüber — Muster, Farben und
+# Kollisionsbyte. Bit 7 gesetzt heißt: kein Wechselzeichen, die Kachel bleibt
+# ein Tisch. Siehe Datenformate.md.
+WECHSELZEICHEN = 61
+
+
 def staedte():
     """Liest alle 40 Städte von den beiden Stadtdisketten."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -850,6 +859,11 @@ def staedte():
                 "region": s["region"],
                 "startSpalte": s["startSpalte"],
                 "startZeile": s["startZeile"],
+                # CLANDCHR: Geländekachel, die Kachel 61 ersetzt — oder None.
+                "wechselkachel": (None if s["landkachel"] & 128
+                                  else s["landkachel"] & 63),
+                # CFILLCHR: was außerhalb der 64 × 64 Felder zu sehen ist.
+                "fuellkachel": s["fuellkachel"],
                 "personen": [{
                     "name": p["name"],
                     "spalte": p["spalte"], "zeile": p["zeile"],
@@ -965,6 +979,7 @@ if __name__ == "__main__":
     with open(os.path.join(ZIEL, "staedte.json"), "w", encoding="utf-8") as f:
         json.dump({
             "kante": STADT_KANTE,
+            "wechselzeichen": WECHSELZEICHEN,
             "kacheln": [{"nr": i, "name": n} for i, (n, _) in enumerate(STADT_KACHELN)],
             "staedte": liste,
             "tore": tore,

@@ -154,7 +154,26 @@ async function start(): Promise<void> {
     };
     held.spalte = stadt.startSpalte >> 1;
     held.zeile = stadt.startZeile >> 1;
+    wechselzeichenSetzen(stadt);
     meldung = `IHR BETRETET ${stadt.name} — ${stadt.region}`;
+  }
+
+  /**
+   * Das Wechselzeichen der Stadt — `CLANDCHR`, siehe `ZSDATCOPY`.
+   *
+   * Jede Stadt darf eine Kachel des **Geländezeichensatzes** über die
+   * Kachel 61 ihres eigenen Satzes legen; so steht die Landschaft ringsum
+   * in der Stadt selbst. Zweiundzwanzig der vierzig tun das, und die Wahl
+   * paßt zur Gegend: die Oase bekommt die Palme, das Sumpfland den Sumpf,
+   * die Eisbucht das Winterland.
+   *
+   * Die Sperrbits brauchen keine Behandlung: Sie stehen in der Stadtkarte
+   * und stimmen dort schon mit denen der Geländekachel überein.
+   */
+  function wechselzeichenSetzen(stadt: Stadtdaten): void {
+    const nr = staedte.wechselzeichen;
+    if (stadt.wechselkachel === null) belebt.stadt.stelleKachelHer(nr);
+    else belebt.stadt.ersetzeKachel(nr, kacheln, stadt.wechselkachel);
   }
 
   function verlassen(): void {

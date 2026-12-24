@@ -3387,3 +3387,89 @@ Foto, kein Fehler. Eine Erinnerung daran, daß man Farben nicht aus einem
 JPEG abliest.
 
 144 Tests.
+
+## Teil 18 — Wechselzeichen und Füllzeichen
+
+**Auftrag TS:** „Jede Stadt hatte evtl. ein ‚Wechselzeichen‘, welches durch
+ein Element des Landzeichensatzes ersetzt wurde. Diese Info sollte sich
+finden lassen, ebenfalls gab es ein Füllzeichen, welches ausserhalb des
+sichtbaren Bereiches einer Stadt angezeigt wurde“.
+
+Die Erinnerung stimmte in jedem Punkt, und beides stand direkt nebeneinander
+in `LABEL.asm`:
+
+```asm
+CFILLCHR        EQU CDATRAM+$23
+CLANDCHR        EQU CDATRAM+$24
+```
+
+Noch schöner: `Werkzeuge/stadttexte.py` **las die beiden Felder schon** —
+`landkachel=cdat[0x24]`, `fuellkachel=cdat[0x23] & 0x3F`. Irgendwann beim
+Kartieren der Stadtdatenstruktur sind sie mitgenommen worden, aber nie
+ausgewertet. Es lag also alles bereit und wartete auf die Frage.
+
+### Das Wechselzeichen
+
+`ZSDATCOPY` in `NIPPON.asm` kopiert beim Betreten einer Stadt 32 Byte aus
+dem Geländezeichensatz nach `TEXTRAM+2464`. Die Adresse verrät die Kachel:
+Der Zeichensatz beginnt bei `TEXTRAM+512`, also ist das Zeichen 244 und
+damit Kachel **61** — in der Kacheltabelle der Autoren seit jeher als
+„Tisch (Wechselz.)" geführt. Das zweite Wort war der eigentliche Zweck.
+
+Mitgenommen werden außerdem die vier Farben aus `ZS1FARBDT`, das
+Kollisionsbyte aus `ZSKOLDAT` und ein `ZSCASTDAT`-Byte. Die letzten beiden
+Adressen lösten nebenbei eine offene Frage: `TEXTRAM+429` und `+493` liegen
+im zweiten geladenen Block, und rechnet man zurück, landet man genau bei
+`ZSKOLDAT+61` und `ZSCASTDAT+61`. Damit ist der Aufbau dieses Blocks klar —
+er trägt Animationsdaten, Kollisionsbytes und Cast-Bytes hintereinander.
+
+**Dreiundzwanzig der vierzig Städte** haben ein Wechselzeichen, und die Wahl
+paßt jedes Mal zur Gegend: Die »Oase der Ruhe« bekommt die Palme, beide
+Städte im »Sumpfland« den Sumpf, die »Eisbucht« das Winterland, die
+»Hexen Inseln« die Winterberge. Die übrigen siebzehn behalten den Tisch —
+nur sie können also Tische stellen.
+
+### Die Sperrbits brauchten keine Arbeit
+
+Eine Frage stand im Weg: Das Original überträgt auch `ZSKOLDAT`, also die
+Begehbarkeit. Müssen wir das nachbauen? Die Gegenprobe sagte nein. In jeder
+der 23 Städte trägt die Kachel 61 dasselbe Sperrbit wie ihre Geländekachel
+auf der Weltkarte — die Karteneditoren haben es beim Zeichnen mitgesetzt.
+
+Beim Verdeckungsbit gibt es eine Ausnahme, und die ist zu klein, um Absicht
+zu sein: In YUGURE verdecken die Winterberge nicht, und zwar uneinheitlich
+(21 Felder ohne, 14 mit). Im Test steht sie namentlich als bekannte
+Abweichung.
+
+### Das Füllzeichen
+
+`NXTPRPTRC` in `PROCS.asm` zeigt den Unterschied, auf den es ankommt: Läuft
+der Zeilenzähler unter null, so rollt die **Weltkarte um** (`AND #127`) —
+die Stadtkarte dagegen setzt `MAPOUTFLG`, und von da an zeichnet `MPEXE` das
+Füllzeichen. Waagerecht dasselbe beim Überlauf über Spalte 64.
+
+Acht Städte füllen mit der Kachel 61, also mit **ihrer eigenen Landschaft**,
+und alle acht haben auch ein Wechselzeichen. Wer in SAWA-BYOKI an den
+Westrand geht, sieht den Sumpf ohne Bruch weitergehen. Andere füllen mit
+Wasser (Inseln), mit Bäumen (»Endloser Wald«), mit Feuer (»Lava Felder«).
+
+Ein Nachtrag aus `SETFILCHR`: Zu Schiff wird das Füllzeichen zu Wasser, und
+`LSHIPIN` holt beim Aussteigen den alten Wert zurück.
+
+### Geprüft
+
+Im Browser zeigt SAWA-BYOKI jetzt Sumpf statt Tische. Bildpunktweise gegen
+den Geländestreifen gehalten: **alle 256 Punkte** der Kachel stimmen mit der
+Sumpfkachel überein. Für das Füllzeichen MAHO-TORI, das mit Feuer füllt —
+die linke obere Fensterecke liegt dort sicher außerhalb der Karte und trägt
+256 von 256 Punkten der Feuerkachel, vorher war es »Leer«.
+
+Ein weißes Rechteck in SAWA-BYOKI sah zunächst nach einem Fehler aus. Es war
+Kachel 11, eine Shoij-Papierwand — weiß, wie sie sein soll.
+
+Beim Testen stand ein gemerkter Startplatz (90/243) im `localStorage`, der
+den `?stadt=`-Parameter überschrieb. Er stammte nicht aus dieser Sitzung,
+also wurde er beiseitegelegt und nach dem Test wieder eingesetzt, statt ihn
+zu löschen.
+
+149 Tests.

@@ -21,8 +21,11 @@ interface Beschreibung {
     nr: number; name: string; region: string;
     startSpalte: number; startZeile: number;
     weltSpalte?: number; weltZeile?: number;
+    wechselkachel: number | null;
+    fuellkachel: number;
     personen: Person[];
   }[];
+  wechselzeichen: number;
   tore: { x: number; y: number }[];
   artfarben: number[][];
 }
@@ -210,4 +213,94 @@ test("Angenommene Tonfälle lassen sich benennen", () => {
 test("Die 13 Teleporter stehen wie in citypos", () => {
   assert.equal(b.tore.length, 13);
   assert.deepEqual(b.tore[0], { x: 135, y: 392 });
+});
+
+// --- Wechselzeichen und Füllzeichen ---------------------------------------
+//
+// Jede Stadt darf eine Kachel des Geländezeichensatzes über die Kachel 61
+// ihres eigenen Satzes legen (`CLANDCHR`, CDATRAM+$24), und sie nennt eine
+// Kachel für alles jenseits ihrer 64 × 64 Felder (`CFILLCHR`, CDATRAM+$23).
+
+test("Das Wechselzeichen ist die Kachel 61", () => {
+  // ZSDATCOPY schreibt 32 Byte nach TEXTRAM+2464. Der Zeichensatz beginnt
+  // bei TEXTRAM+512, also (2464 - 512) / 8 = Zeichen 244 = Kachel 61.
+  assert.equal((2464 - 512) / 8 / 4, 61);
+  assert.equal(b.wechselzeichen, 61);
+});
+
+test("Dreiundzwanzig Staedte tragen die Landschaft ihrer Gegend", () => {
+  const mit = b.staedte.filter((s) => s.wechselkachel !== null);
+  assert.equal(mit.length, 23, "so viele haben ein Wechselzeichen");
+  for (const s of mit) {
+    assert.ok(s.wechselkachel! >= 0 && s.wechselkachel! < 64,
+      `${s.name}: Kachelnummer ${s.wechselkachel}`);
+  }
+  // Und jede von ihnen benutzt die Kachel 61 auch wirklich in ihrer Karte.
+  const kante = b.kante;
+  for (const s of mit) {
+    const ab = s.nr * kante * kante;
+    let wieoft = 0;
+    for (let i = ab; i < ab + kante * kante; i++) {
+      if ((karten[i]! & 63) === 61) wieoft++;
+    }
+    assert.ok(wieoft > 0, `${s.name} hat keine Kachel 61 in der Karte`);
+  }
+});
+
+test("Das Sperrbit der Kachel 61 ist das der Gelaendekachel", () => {
+  // Der Grund, warum das Wechselzeichen keine eigene Kollisionsbehandlung
+  // braucht: Die Karteneditoren haben die Bits beim Zeichnen mitgesetzt.
+  // Berge sperren, Huegel, Sumpf, Palme und Winterland nicht.
+  const welt = new Uint8Array(readFileSync(join(daten, "weltkarte.bin")));
+  const kante = b.kante;
+
+  /** Welche Bits eine Kachel in einem Feld ueberwiegend traegt. */
+  const haeufigste = (felder: Uint8Array, kachel: number, maske: number) => {
+    const zaehler = new Map<number, number>();
+    for (const f of felder) {
+      if ((f & 63) !== kachel) continue;
+      zaehler.set(f & maske, (zaehler.get(f & maske) ?? 0) + 1);
+    }
+    let beste = 0, meiste = 0;
+    for (const [bits, n] of zaehler) if (n > meiste) { meiste = n; beste = bits; }
+    return meiste === 0 ? null : beste;
+  };
+
+  // YUGURE ist die eine Ausnahme: Dort verdecken die Winterberge nicht,
+  // und zwar uneinheitlich (21 Felder ohne, 14 mit). Das sieht nach
+  // Nachlaessigkeit beim Kartenzeichnen aus, nicht nach Absicht - das
+  // SPERRBIT stimmt auch dort. Siehe Datenformate.md.
+  for (const s of b.staedte) {
+    if (s.wechselkachel === null) continue;
+    const ab = s.nr * kante * kante;
+    const feld = karten.subarray(ab, ab + kante * kante);
+    for (const [maske, was] of [[64, "Sperrbit"], [128, "Verdeckungsbit"]] as const) {
+      const inStadt = haeufigste(feld, 61, maske);
+      const imLand = haeufigste(welt, s.wechselkachel, maske);
+      if (inStadt === null || imLand === null) continue;
+      if (maske === 128 && s.name === "YUGURE") {
+        assert.notEqual(inStadt, imLand, "YUGURE war die bekannte Ausnahme");
+        continue;
+      }
+      assert.equal(inStadt, imLand,
+        `${s.name}: ${was} der Kachel 61 ist ${inStadt}, im Gelaende ${imLand}`);
+    }
+  }
+});
+
+test("Jede Stadt nennt ein Fuellzeichen", () => {
+  // CFILLCHR. Die Stadtkarte rollt nicht um; am Rand fuellt diese Kachel.
+  for (const s of b.staedte) {
+    assert.ok(s.fuellkachel >= 0 && s.fuellkachel < 64,
+      `${s.name}: ${s.fuellkachel}`);
+  }
+  // Wo das Fuellzeichen die 61 ist, sieht man draussen die Landschaft der
+  // Stadt - und genau diese Staedte haben auch ein Wechselzeichen.
+  for (const s of b.staedte) {
+    if (s.fuellkachel !== 61) continue;
+    assert.notEqual(s.wechselkachel, null,
+      `${s.name} fuellt mit 61, hat aber kein Wechselzeichen`);
+  }
+  const mit61 = b.staedte.filter((s) => s.fuellkachel === 61);
+  assert.equal(mit61.length, 8, "acht Staedte fuellen mit ihrer Landschaft");
 });
