@@ -146,6 +146,60 @@ man läuft nicht über die Schrift.
 
 ---
 
+## Die Bildschirmvorlage des Statusfelds ✅
+
+**Gefunden in Sitzung 20.** Das Statusfeld ist nicht gemalt, sondern aus
+Zeichen gesetzt. Drei Teile gehören dazu, alle im Hauptprogramm (Datei `A`):
+
+| Was | Adresse | Inhalt |
+|---|---|---|
+| `VRAM3` | `$A400` | 40 × 25 Zeichennummern — die fertige Vorlage |
+| `ZSRAM2` | `$A800` | der Zeichensatz, 128 Zeichen zu 8 Byte |
+| `Farbram1` | `$9400` | eine Farbe je Position |
+
+Die Rolle belegt die Zeichenzeilen **15 bis 23**; die Zeilen 13, 14 und 24
+sind leer. Daraus ergibt sich der Bildaufbau zeichengenau, ohne Messen.
+
+### Was wo steht
+
+| Zeilen | Spalten | Inhalt |
+|---|---|---|
+| 15/16 und 22/23 | 7/8 und 32/33 | die **vier Spulen** (Zeichen 64–71) |
+| 15 | 9–31 | obere Papierkante (80) |
+| 17–21 | 9 und 31 | die **Ränder** der Rolle (72–79) |
+| 16–20 | 10–30 | das **Textfenster**, 21 Zeichen breit |
+| 21–23 | 14–26 | der **Iconkasten**, drei Fenster (81–89) |
+| 15 | 35/36 | der **Kopf** der Statusfigur (91/92) |
+| 18 | 34 und 37 | die **Hände** (93/94) |
+| 20 | 34–37 | die **Füße** (95–98) |
+| 21–23 | 0–3 | Balkenbeschriftung, senkrecht: STR BEW GES TRE |
+| 23 | 34–39 | `W:` und `%` der Waffenkenntnis |
+
+Das Textfenster deckt sich mit `UPOS` (650) und `DPOS` (810): 650 ist
+Zeile 16, Spalte 10; 810 ist Zeile 20, Spalte 10. `NPRINT` bricht ab Spalte 21
+um — genau die Fensterbreite.
+
+### Die Zeichenbelegung
+
+| Zeichen | Inhalt |
+|---|---|
+| 0, 27–29 | Ä, Ö, ß, Ü |
+| 1–26 | A–Z |
+| 32–63 | wie ASCII: Leerzeichen, Satzzeichen, Ziffern, `:` `;` `<` `=` `>` `?` |
+| 64–79 | Rolle und Ränder — die Animation tauscht genau diese aus |
+| 80–90 | Papierkante und Iconkasten |
+| 91–98 | Kopf, Hände, Füße der Statusfigur |
+| 108–117 | kleine Ziffern 0–9 |
+| 118/119 | kleines `:` und `%` |
+| 120–127 | S, T, R, B, G, E, W, W — die Balkenkürzel |
+
+⚠️ **Die Schrift ist invers.** Ein Buchstabe ist eine **Aussparung** in
+einem gefüllten Block: Das Papier der Rolle ist das Zeichen, die Schrift das
+Loch darin. Deshalb ist das Leerzeichen auf der Rolle Zeichen 32 (ein voller
+Block) und das Leerzeichen daneben Zeichen 36 (wirklich leer). Wer Text
+darüber malt, ohne die Fläche vorher zu löschen, sieht das Papier durch jede
+Buchstabenlücke scheinen.
+
 ## Die Schriftrolle dreht sich ✅
 
 **Gefunden in Sitzung 20**, auf den Hinweis des Autors hin: Wenn Text

@@ -177,3 +177,32 @@ der man durch Nippon laufen kann. Danach folgen Städte, Gespräche, Kampf und d
 **Begründung:** Früh sichtbar, ob sich das Spiel richtig anfühlt. Das Regelwerk ist
 vollständig dokumentiert und läuft nicht weg; das Spielgefühl dagegen lässt sich
 nur am laufenden Bild beurteilen.
+
+## E-011 — Statusfeld als Zeichengrafik des Originals
+
+**Datum:** 2026-12-24 · **Status:** gültig
+
+Der Statusbereich wird nicht mehr nachgemalt, sondern aus der
+**Bildschirmvorlage des Originals** zusammengesetzt: `VRAM3` ($A400) sagt,
+welches Zeichen an welcher Stelle steht, `ZSRAM2` ($A800) liefert die 128
+Zeichen, `Farbram1` ($9400) eine Farbe je Position. Damit kommen Schriftrolle,
+Iconkasten sowie Kopf, Hände und Füße der Statusfigur zeichengenau aus dem
+Original; die Sprites aus `armors` tragen nur die Rüstung darüber.
+
+**Begründung:** Das nachgemalte Textfeld war eine Vermutung darüber, wie die
+Rolle aussah. Die Vorlage ist keine Vermutung. Sie bringt außerdem die
+Drehanimation mit (die Zeichen 64–79 werden getauscht, siehe
+[Datenformate.md](Datenformate.md)) und die Beschriftung der Balken, die wir
+bis dahin selbst gesetzt hatten.
+
+**Folge für die Symbolleiste:** Die Rolle belegt im Original die
+Zeichenzeilen 15 bis 23, und die drei Befehlsfenster sitzen **in** ihr. Da wir
+nach [E-009](#e-009--befehlsleiste-alle-symbole-sichtbar) alle zwanzig Symbole
+zeigen, brauchen sie die ganze Bildbreite. Sie stehen nun in den Zeilen 13 und
+14, die das Original leer läßt, also zwischen Karte und Rolle — sechzehn
+Punkte, in die wir die Symbole von 24 × 21 auf 16 × 14 verkleinern. Der
+Iconkasten der Vorlage bleibt sichtbar, aber leer.
+
+**Nicht übernommen:** Die Magiebalken-Beschriftung. Der Zeichensatz kennt nur
+die Buchstaben S, T, R, B, E, W und G — genug für STR, BEW, GES und TRE, aber
+nicht für den fünften Balken. Offenbar war er auch im Original unbeschriftet.

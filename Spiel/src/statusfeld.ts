@@ -1,4 +1,4 @@
-import { BILD_BREITE, type Charakter } from "./typen";
+import { type Charakter } from "./typen";
 
 /**
  * Der Statusbereich, nachgebaut nach `ABALKEN` und `SETBALKEN` in NIPPON.asm.
@@ -19,7 +19,12 @@ export const BALKEN_SEGMENTE = 6;
 export const SEGMENT_EINHEITEN = 8;
 
 export const BALKEN_NAMEN = ["STR", "BEW", "GES", "TRE", "MAG"] as const;
-/** Ein Buchstabe je Balken — mehr passt zwischen die Balken nicht. */
+/**
+ * Die Beschriftung STR/BEW/GES/TRE steht senkrecht in der Bildschirmvorlage
+ * des Originals (Zeichen 120–126, Vorlagenzeilen 21–23) und wird daher mit
+ * ihr gezeichnet, nicht hier. Für den fünften Balken, die Magie, hat der
+ * Zeichensatz keine Buchstaben — sie fehlt im Original offenbar.
+ */
 
 const ROT = "#8b3932";
 const GRUEN = "#55a049";
@@ -69,67 +74,3 @@ export function zeichneBalken(
     }
   });
 }
-
-/**
- * Das Textfeld des Originals: eine braune Schriftrolle mit Messingknäufen
- * an den Ecken und ausgefransten Rändern.
- */
-export function zeichnePapierrolle(
-  c: CanvasRenderingContext2D, zeilen: string[], x: number, y: number,
-  breite: number, hoehe: number,
-): void {
-  const PERGAMENT = "#8b6a2f";
-  const RAND = "#5c4420";
-  const MESSING = "#b08a3a";
-
-  c.fillStyle = RAND;
-  c.fillRect(x, y, breite, hoehe);
-  c.fillStyle = PERGAMENT;
-  c.fillRect(x + 4, y + 2, breite - 8, hoehe - 4);
-
-  // ausgefranste Ränder links und rechts
-  c.fillStyle = RAND;
-  for (let i = 0; i < hoehe - 4; i += 3) {
-    const tief = 2 + ((i * 7) % 3);
-    c.fillRect(x + 4, y + 2 + i, tief, 2);
-    c.fillRect(x + breite - 4 - tief, y + 2 + i, tief, 2);
-  }
-
-  // Messingknäufe an den vier Ecken
-  c.fillStyle = MESSING;
-  for (const kx of [x, x + breite - 5]) {
-    for (const ky of [y - 1, y + hoehe - 4]) {
-      c.fillRect(kx, ky, 5, 5);
-      c.fillStyle = "#d8b45e";
-      c.fillRect(kx + 1, ky + 1, 2, 2);
-      c.fillStyle = MESSING;
-    }
-  }
-
-  c.font = "8px monospace";
-  c.textBaseline = "top";
-  c.fillStyle = "#2a1d08";
-  zeilen.slice(0, Math.floor((hoehe - 6) / 9)).forEach((zeile, i) => {
-    c.fillText(zeile.slice(0, Math.floor((breite - 18) / 5)), x + 9, y + 4 + i * 9);
-  });
-}
-
-/** Die Beschriftung steht senkrecht unter den Balken: S/T/R, B/E/W, … */
-export function zeichneBeschriftung(
-  c: CanvasRenderingContext2D, anzahl: number, x0: number, oben: number,
-): void {
-  c.font = "6px monospace";
-  c.textBaseline = "top";
-  c.fillStyle = "#9aa4bd";
-  for (let i = 0; i < anzahl; i++) {
-    const x = x0 + BALKEN_SPALTEN[i]! * BALKEN_ABSTAND + 1;
-    [...BALKEN_NAMEN[i]!].forEach((buchstabe, z) => {
-      c.fillText(buchstabe, x, oben + z * 6);
-    });
-  }
-}
-
-export const TEXTFELD_X = 46;
-/** Rechts bleibt Platz für die Ausrüstungsansicht. */
-export const ANSICHT_BREITE = 26;
-export const TEXTFELD_BREITE = BILD_BREITE - TEXTFELD_X - ANSICHT_BREITE - 4;

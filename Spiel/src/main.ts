@@ -5,6 +5,7 @@ import { Bytekarte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
 import { neuerHeld } from "./held";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
+import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import { schrittAnimieren, stehen } from "./animation";
@@ -55,7 +56,8 @@ async function start(): Promise<void> {
 
   const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
     kacheln, stadtkacheln, animationsbilderWelt, animationsbilderStadt,
-    figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung] =
+    figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung,
+    statusfelddaten, statuszeichenbild, schriftrollebild] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
@@ -72,6 +74,9 @@ async function start(): Promise<void> {
       bildLaden("daten/gestalten.png"),
       bildLaden("daten/gestalten-eigen.png"),
       bildLaden("daten/ausruestung.png"),
+      fetch("daten/statusfeld.json").then((a) => a.json() as Promise<Statusfelddaten>),
+      bildLaden("daten/statuszeichen.png"),
+      bildLaden("daten/schriftrolle.png"),
     ]);
 
   const weltkarte = new Bytekarte(
@@ -88,8 +93,12 @@ async function start(): Promise<void> {
       animationsdaten.stadt, stadtkacheln.width, stadtkacheln.height),
   };
 
+  // Das Statusfeld ist Zeichengrafik aus der Vorlage des Originals.
+  const status = new Statuszeichner(statuszeichenbild, schriftrollebild,
+    statusfelddaten);
+
   const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
-    gestalten, gestaltenEigen, ausruestung, staedte, kampfdaten);
+    gestalten, gestaltenEigen, ausruestung, status, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
   const gegnerwelt = new Gegnerwelt(kampfdaten, zufall);
 

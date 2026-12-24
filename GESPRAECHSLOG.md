@@ -2822,3 +2822,88 @@ Zeichen zusammengesetzt, und der Kopf fehlt der Statusfigur weiterhin. Beides
 wäre ein eigener Umbau des Statusfelds.
 
 110 Tests, alle grün.
+
+---
+
+## Sitzung 20, achter Teil — das Statusfeld kommt aus dem Original
+
+TS: „ja“ — das Statusfeld auf die echte Zeichengrafik umbauen.
+
+### Die Vorlage lag fertig im Programm
+
+Erst wollte ich das Layout aus dem Foto ableiten: für jede Zeichenposition
+den 8 × 8-Block mit dem Zeichensatz vergleichen. Das funktionierte und
+förderte nebenbei einen Fehler zutage (siehe unten), war aber unnötig. `VRAM3`
+steht laut Speicherkarte bei `$A400` — und dort liegt die **fertige
+Bildschirmvorlage**, 40 × 25 Zeichennummern, vollständig, ohne die Lücken, die
+im Foto von darüberliegenden Sprites stammen.
+
+Dazu `ZSRAM2` ($A800) mit 128 Zeichen und `Farbram1` ($9400) mit einer Farbe
+je Position. Drei Tabellen, und das ganze Statusfeld ist zeichengenau da.
+
+Damit bestätigte sich auch die Rollenanimation von vorhin: Die vier Spulen
+(Zeichen 64–71) stehen in den vier Ecken, die Ränder (72–79) dazwischen —
+zusammen genau die sechzehn Zeichen, die `NPRINT23` austauscht.
+
+### Ein Meßfehler von heute früh, um vier Punkte
+
+Der Blockabgleich gegen den Zeichensatz traf bei Bildursprung **(32, 39)**
+174 von 189 Blöcken, bei jedem Nachbarwert höchstens 133. Mein heute früh
+angenommener Ursprung (32, 35) war also um vier Punkte daneben, und damit
+alle daraus gelesenen Zahlen.
+
+Die Kartenhöhe wird dadurch nicht falsch, sondern **schärfer**: Der
+Karteninhalt reicht von Punkt 0 bis 103, nicht von 4 bis 107. Genau die 104,
+die ich aus der Rasterzeile gerechnet hatte — vorhin stimmte das Ergebnis
+trotz schiefer Messung. Die Rolle sitzt bei 120–191, nicht 124–171.
+
+Lehre: Eine Messung an einem Foto hängt an einer Annahme, die man mitmessen
+muß. Der Abgleich gegen den Zeichensatz tut das; das bloße Abzählen heller
+Zeilen nicht.
+
+### Die Schrift ist invers
+
+Beim Rendern des Zeichensatzes fiel auf, daß ein „A“ kein Buchstabe ist,
+sondern ein **gefüllter Block mit einer Aussparung in Form eines A**. Das
+Papier der Rolle ist das Zeichen, die Schrift das Loch darin. Deshalb gibt es
+zwei Leerzeichen: 32 (voller Block, auf dem Papier) und 36 (wirklich leer,
+daneben).
+
+Das hat eine praktische Folge, über die ich beim ersten Entwurf gestolpert
+wäre: Wer Text über die Vorlage malt, ohne die Fläche vorher zu löschen,
+sieht das Papier durch jede Buchstabenlücke scheinen. `zeichneText` leert das
+Fenster daher zuerst.
+
+### Was jetzt aus dem Original kommt
+
+Schriftrolle samt Drehung, Iconkasten, **Kopf, Hände und Füße** der
+Statusfigur, die Balkenbeschriftung (senkrecht STR/BEW/GES/TRE, Zeichen
+120–126) und das `W:`/`%` der Waffenkenntnis mit den kleinen Ziffern
+(108–119). Die Sprites aus `armors` tragen nur noch die Rüstung darüber —
+so war es gemeint.
+
+Rund siebzig Zeilen gemalter Ersatz sind dafür entfallen.
+
+### Zwei Dinge paßen nicht und bleiben anders
+
+**Die Symbolleiste.** Im Original sitzen die drei Befehlsfenster *in* der
+Rolle. Wir zeigen alle zwanzig Symbole (E-009) und brauchen die ganze Breite.
+Sie stehen jetzt in den Zeilen 13/14, die das Original leer läßt, verkleinert
+von 24 × 21 auf 16 × 14. Als [E-011](Dokumentation/Entscheidungen.md)
+festgehalten.
+
+**Die Magiebalken-Beschriftung.** Der Zeichensatz kennt nur S, T, R, B, E, W
+und G — genug für die vier Grundwerte, nicht für einen fünften. Offenbar war
+er auch im Original unbeschriftet.
+
+### Geprüft
+
+112 Tests grün, `tsc` sauber, Produktionsbau läuft. Das Statusfeld habe ich
+zusätzlich in Python aus genau den Dateien gerendert, die das Spiel lädt
+(`statusfeld.json`, `statuszeichen.png`, `schriftrolle.png`): Rolle, Text,
+Iconkasten, Balkenkürzel, Kopf und Gliedmaßen stehen richtig, und die Ränder
+wandern zwischen den vier Phasen sichtbar.
+
+⚠️ **Im Browser gesehen habe ich es nicht** — die Chrome-Erweiterung ist den
+ganzen Tag nicht verbunden. Die Probe zeigt, daß die Daten stimmen, nicht daß
+der TypeScript-Code sie richtig zeichnet. Das muß TS prüfen.

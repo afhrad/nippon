@@ -1,20 +1,20 @@
 import {
   BILD_BREITE, BILD_HOEHE, FENSTER_HOEHE, FENSTER_SPALTEN, FENSTER_ZEILEN,
-  FIGUR_SPALTE, FIGUR_ZEILE, KACHEL, LEISTE_OBEN, STATUS_HOEHE, STATUS_OBEN,
-  type Charakter,
+  BALKEN_UNTEN, FIGUR_SPALTE, FIGUR_X, FIGUR_ZEILE, KACHEL, LEISTE_HOEHE,
+  LEISTE_OBEN, STATUS_HOEHE, STATUS_OBEN, type Charakter,
 } from "./typen";
 import { schattenwurf } from "./schatten";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
-import {
-  ANSICHT_BREITE, TEXTFELD_BREITE, TEXTFELD_X, zeichneBalken,
-  zeichneBeschriftung, zeichnePapierrolle,
-} from "./statusfeld";
+import { zeichneBalken } from "./statusfeld";
+import { kleineZiffern, Statuszeichner } from "./statuszeichen";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
 import type { Gegner, Kampfdaten } from "./kampf";
 
 const SPRITE_BREITE = 24;
 const SPRITE_HOEHE = 21;
+/** Abstand zweier Drehphasen der Schriftrolle — das `LTIMER 1` des Originals. */
+const ROLLE_MS = 70;
 
 
 
@@ -49,6 +49,10 @@ export async function bildLaden(pfad: string): Promise<HTMLImageElement> {
 export class Anzeige {
   private readonly ctx: CanvasRenderingContext2D;
   private zoom = 1;
+  /** Zustand der Rollendrehung — siehe `dreheRolle`. */
+  private letzteMeldung = "";
+  private drehungen = 0;
+  private letzteDrehung = 0;
   /** Zwischenbilder der eingefärbten Gestalten. */
   private readonly eingefaerbt = new Map<string, HTMLCanvasElement>();
 
@@ -60,6 +64,7 @@ export class Anzeige {
     private readonly gestalten: HTMLImageElement,
     private readonly gestaltenEigen: HTMLImageElement,
     private readonly ausruestung: HTMLImageElement,
+    private readonly status: Statuszeichner,
     private readonly staedte: Staedte,
     private readonly kampf: Kampfdaten,
   ) {
@@ -212,60 +217,88 @@ export class Anzeige {
   }
 
   /**
-   * Statusbereich nach dem Vorbild des Originals: links die senkrechten
-   * Balken der Charakterwerte, rechts das Textfeld als Papierrolle.
+   * Der Statusbereich — **Zeichengrafik aus der Vorlage des Originals**
+   * (`VRAM3`, $A400), nicht mehr gemalt. Daraus kommen Schriftrolle,
+   * Iconkasten sowie Kopf, Hände und Füße der Statusfigur; die Sprites aus
+   * `armors` tragen nur die Rüstung darüber.
    */
   private zeichneStatus(s: Szene): void {
     const c = this.ctx;
-    c.fillStyle = "#0c1018";
+    this.dreheRolle(s.meldung);
+    c.fillStyle = "#000";
     c.fillRect(0, STATUS_OBEN, BILD_BREITE, STATUS_HOEHE);
+    this.status.zeichneVorlage(c, STATUS_OBEN);
 
-    const anzahl = (s.magieGelernt ?? false) ? 5 : 4;
-    zeichneBalken(c, s.held, s.magieGelernt ?? false, 4, STATUS_OBEN + 22);
-    zeichneBeschriftung(c, anzahl, 4, STATUS_OBEN + 24);
+    // Vier Zeilen Meldung, die fünfte trägt Zeit, Datum und Gold. Unten in
+    // der Rolle sitzt im Original der Iconkasten — dort ist kein Platz dafür.
+    const d = this.status.daten;
+    const zeilen = s.meldung ? umbrechen(s.meldung, d.textSpalten) : [];
+    while (zeilen.length < d.textZeilen - 1) zeilen.push("");
+    zeilen.length = d.textZeilen - 1;
+    zeilen.push(`${z(s.held.stunde)}:${z(s.held.minute)} ${s.held.tag}.`
+      + `${s.held.monat}.${s.held.jahr} ${s.held.gold}G`);
+    this.status.zeichneText(c, zeilen, STATUS_OBEN);
 
-    // Ausrüstungsansicht rechts: (Rüstung & 3), ohne Rüstung die fünfte Gruppe
+    // Die Rüstungssprites sitzen über dem Zeichenkörper: der Kopf steht in
+    // Vorlagenspalte 35/36, die Figur ist 24 breit und beginnt daher bei 276.
     const gruppe = s.held.ruestung >= 8 ? 4 : (s.held.ruestung & 3);
     c.drawImage(this.ausruestung, gruppe * 24, 0, 24, this.ausruestung.height,
-      BILD_BREITE - ANSICHT_BREITE, LEISTE_OBEN - this.ausruestung.height,
-      24, this.ausruestung.height);
+      FIGUR_X, STATUS_OBEN, 24, this.ausruestung.height);
 
-    const zeilen = s.meldung ? umbrechen(s.meldung, 52) : [];
-    zeichnePapierrolle(c, zeilen, TEXTFELD_X, STATUS_OBEN + 2,
-      TEXTFELD_BREITE, STATUS_HOEHE - 14);
+    // Balken links; ihre Beschriftung STR/BEW/GES/TRE steht in der Vorlage.
+    zeichneBalken(c, s.held, s.magieGelernt ?? false, 0, BALKEN_UNTEN);
 
-    // Zeile mit Zeit, Gold und getragener Waffe
-    c.font = "7px monospace";
-    c.textBaseline = "top";
-    c.fillStyle = "#8a93ad";
-    const waffe = (this.kampf.waffen[s.held.waffe]?.name ?? "?").toUpperCase();
-    const ruestung = (this.kampf.ruestungen[s.held.ruestung]?.name ?? "?").toUpperCase();
-    c.fillText(
-      `${z(s.held.stunde)}:${z(s.held.minute)}  ${s.held.tag}.${s.held.monat}.`
-      + ` ${s.held.jahr}   ${s.held.gold} GOLD   ${waffe} / ${ruestung}`,
-      TEXTFELD_X, STATUS_OBEN + STATUS_HOEHE - 9);
-
-    // Waffenkenntnis in Prozent, wie im Original unten rechts
+    // Waffenkenntnis unten rechts, in den kleinen Ziffern des Originals.
     const kenntnis = s.held.waffe >= 16 ? 3 : (s.held.kenntnisse[s.held.waffe] ?? 0);
-    c.fillStyle = "#c8d0e4";
-    c.fillText(`W:${(kenntnis + 1) * 25}%`, BILD_BREITE - ANSICHT_BREITE - 32,
-      STATUS_OBEN + STATUS_HOEHE - 9);
+    this.status.schreibe(c, kleineZiffern(`${(kenntnis + 1) * 25}%`),
+      36, 23, 1, STATUS_OBEN);
+
   }
 
-  /** Alle 20 Symbole gleichzeitig (E-009). */
+  /**
+   * Die Schriftrolle dreht sich, wenn Text erscheint.
+   *
+   * Im Original dreht `NPRINT23` sie um **eine Phase je ausgegebener Zeile**
+   * und `LTIMER 1` bremst dazwischen. Wir geben den Text auf einmal aus und
+   * holen die Drehungen nach: eine je Zeile, im Abstand von ROLLE_MS.
+   */
+  private dreheRolle(meldung: string): void {
+    if (meldung !== this.letzteMeldung) {
+      this.letzteMeldung = meldung;
+      this.drehungen = meldung
+        ? umbrechen(meldung, this.status.daten.textSpalten).length
+        : 0;
+    }
+    if (this.drehungen <= 0) return;
+    const jetzt = performance.now();
+    if (jetzt - this.letzteDrehung < ROLLE_MS) return;
+    this.letzteDrehung = jetzt;
+    this.drehungen--;
+    this.status.setzePhase(this.status.drehphase + 1);
+  }
+
+  /**
+   * Alle 20 Symbole gleichzeitig (E-009), im leeren Streifen zwischen Karte
+   * und Schriftrolle. Das Original hat dort nichts und zeigt statt dessen
+   * drei Fenster **in** der Rolle; zwanzig Symbole brauchen die ganze Breite.
+   * Sie werden dafür von 24 × 21 auf 16 × 14 verkleinert.
+   */
   private zeichneSymbolleiste(gewaehlt: number): void {
     const c = this.ctx;
-    const oben = LEISTE_OBEN + 1;
     const breite = BILD_BREITE / 20;
+    const hoehe = Math.round(SPRITE_HOEHE * breite / SPRITE_BREITE);
+    const oben = LEISTE_OBEN + Math.floor((LEISTE_HOEHE - hoehe) / 2);
+    c.fillStyle = "#000";
+    c.fillRect(0, LEISTE_OBEN, BILD_BREITE, LEISTE_HOEHE);
     for (let i = 0; i < 20; i++) {
-      const x = Math.floor(i * breite);
+      const x = i * breite;
       if (i === gewaehlt) {
         c.fillStyle = "#3a4a6a";
-        c.fillRect(x, oben - 1, Math.ceil(breite), SPRITE_HOEHE + 2);
+        c.fillRect(x, LEISTE_OBEN, breite, LEISTE_HOEHE);
       }
       c.globalAlpha = i === gewaehlt ? 1 : 0.6;
       c.drawImage(this.symbole, i * SPRITE_BREITE, 0, SPRITE_BREITE, SPRITE_HOEHE,
-        x + Math.floor((breite - SPRITE_BREITE) / 2), oben, SPRITE_BREITE, SPRITE_HOEHE);
+        x, oben, breite, hoehe);
       c.globalAlpha = 1;
     }
   }
@@ -297,7 +330,7 @@ export class Anzeige {
     const r = this.leinwand.getBoundingClientRect();
     const x = (klientX - r.left) / this.zoom;
     const y = (klientY - r.top) / this.zoom;
-    if (y < LEISTE_OBEN) return -1;
+    if (y < LEISTE_OBEN || y >= LEISTE_OBEN + LEISTE_HOEHE) return -1;
     const nr = Math.floor(x / (BILD_BREITE / 20));
     return nr >= 0 && nr < 20 ? nr : -1;
   }

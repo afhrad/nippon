@@ -1,9 +1,11 @@
 /**
  * Prüft den Bildschirmaufbau gegen das Original.
  *
- * Die Zahlen stammen aus drei Quellen, die sich decken: den Rasterzeilen in
- * `INTERRUPTS.asm`, dem Blatt `Datenverteilung PseudoVICS.TIF` und der
- * Ausmessung von `Referenzen/Bilder/Nippon_akuji.png`.
+ * Maßgeblich ist die **Bildschirmvorlage des Originals** (`VRAM3`, $A400):
+ * Sie sagt zeichengenau, was wo steht. Rasterzeilen aus `INTERRUPTS.asm`,
+ * das Blatt `Datenverteilung PseudoVICS.TIF` und die Ausmessung von
+ * `Referenzen/Bilder/Nippon_akuji.png` decken sich damit — am Foto liegt
+ * der Bildursprung bei (32, 39), nicht bei (32, 35), wie zuerst angenommen.
  * Siehe Dokumentation/Bedienung.md, „Der Bildschirmaufbau, vermessen".
  */
 import assert from "node:assert/strict";
@@ -12,6 +14,7 @@ import test from "node:test";
 import {
   BILD_BREITE, BILD_HOEHE, FENSTER_HOEHE, FENSTER_SPALTEN, FENSTER_ZEILEN,
   FIGUR_SPALTE, FIGUR_ZEILE, KACHEL, LEISTE_OBEN, STATUS_HOEHE, STATUS_OBEN,
+  LEISTE_HOEHE,
 } from "../src/typen";
 
 /** Die erste sichtbare Bildzeile des C64 bei 25 Textzeilen. */
@@ -51,21 +54,25 @@ test("Die Figur steht, wo ATTACKSPA und ATTACKZEI sie hinsetzen", () => {
   assert.ok(FIGUR_SPALTE < FENSTER_SPALTEN);
 });
 
-test("Statusbereich und Symbolleiste schliessen bündig an", () => {
-  // Ausgemessen: Schriftrolle 124..171, Symbole ab 172.
-  assert.equal(STATUS_OBEN, 124);
-  assert.equal(STATUS_OBEN + STATUS_HOEHE, LEISTE_OBEN, "keine Lücke, kein Überlapp");
-  assert.equal(LEISTE_OBEN, 172);
-  // Die dritte Rasterzeile ist 221, also Bildzeile 170 — dort schaltet der
-  // Iconbereich an; die Symbole selbst beginnen zwei Punkte darunter.
-  assert.equal(221 - ERSTE_RASTERZEILE, 170);
-  assert.ok(LEISTE_OBEN >= 170 && LEISTE_OBEN < 176);
-  assert.ok(LEISTE_OBEN < BILD_HOEHE);
+test("Die Schriftrolle sitzt auf dem Zeichenraster des Originals", () => {
+  // Nicht mehr am Foto gemessen, sondern aus der Bildschirmvorlage `VRAM3`
+  // ($A400): Die Rolle belegt die Zeichenzeilen 15 bis 23.
+  assert.equal(STATUS_OBEN, 15 * 8, "Zeichenzeile 15");
+  assert.equal(STATUS_HOEHE, 9 * 8, "neun Zeilen, 15 bis 23");
+  assert.equal(STATUS_OBEN + STATUS_HOEHE, 24 * 8);
+  assert.ok(STATUS_OBEN + STATUS_HOEHE <= BILD_HOEHE, "passt ins Bild");
+  // Zeile 24 bleibt leer, wie in der Vorlage.
+  assert.equal(BILD_HOEHE - (STATUS_OBEN + STATUS_HOEHE), 8);
 });
 
-test("Zwischen Karte und Schriftrolle bleibt ein schwarzer Streifen", () => {
-  // Im Original sind das 20 Punkte — die Karte hört vor dem Textfeld auf.
-  assert.equal(STATUS_OBEN - FENSTER_HOEHE, 20);
+test("Die Symbolleiste steht im leeren Streifen ueber der Rolle", () => {
+  // Vorlagenzeilen 13 und 14 sind leer: 16 Punkte zwischen Karte und Rolle.
+  assert.equal(STATUS_OBEN - FENSTER_HOEHE, 16, "zwei leere Zeichenzeilen");
+  assert.equal(LEISTE_OBEN, FENSTER_HOEHE, "direkt unter der Karte");
+  assert.equal(LEISTE_HOEHE, 16);
+  assert.equal(LEISTE_OBEN + LEISTE_HOEHE, STATUS_OBEN, "keine Lücke");
+  // Zwanzig Symbole nebeneinander füllen die Breite genau (E-009).
+  assert.equal(BILD_BREITE / 20, 16);
 });
 
 test("Die Ausrüstungsfigur ist 24 × 48 wie im Original", async () => {
@@ -91,7 +98,75 @@ test("Die Ausrüstungsfigur ist 24 × 48 wie im Original", async () => {
   assert.equal(welt.ansichtBreite, 24, "ein Sprite breit");
   assert.equal(breite, 5 * welt.ansichtBreite, "fünf Ausrüstungsgruppen");
 
-  // Sie muss zwischen Kartenfenster und Symbolleiste passen.
-  assert.ok(LEISTE_OBEN - hoehe >= FENSTER_HOEHE - 12,
-    "die Figur ragt höchstens wenig in den schwarzen Streifen");
+  // Sie steht in den Vorlagenzeilen 15 bis 20: Kopf oben, Füße in Zeile 20.
+  assert.equal(hoehe, (21 - 15) * 8, "sechs Zeichenzeilen hoch");
+  assert.equal(STATUS_OBEN + hoehe, 21 * 8, "die Füße enden mit Zeile 20");
+  assert.ok(STATUS_OBEN + hoehe <= STATUS_OBEN + STATUS_HOEHE,
+    "die Figur bleibt im Statusbereich");
+});
+
+test("Die Statusfeld-Vorlage stimmt mit dem Original überein", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { dirname, join } = await import("node:path");
+  const hier = dirname(fileURLToPath(import.meta.url));
+  const daten = join(hier, "..", "public", "daten");
+  const f = JSON.parse(readFileSync(join(daten, "statusfeld.json"), "utf8")) as {
+    zeile0: number; zeilen: number; spalten: number; zeichen: number;
+    textZeile0: number; textZeilen: number; textSpalte0: number;
+    textSpalten: number; vorlage: number[]; farben: number[];
+    palette: number[][];
+  };
+
+  assert.equal(f.zeile0, 15);
+  assert.equal(f.spalten, 40);
+  assert.equal(f.vorlage.length, f.zeilen * f.spalten);
+  assert.equal(f.farben.length, f.vorlage.length);
+  assert.equal(f.palette.length, 16);
+
+  // UPOS 650 und DPOS 810 sind Zeile 16 bzw. 20, Spalte 10 — 650 = 16*40+10.
+  assert.equal(f.textZeile0 * 40 + f.textSpalte0, 650);
+  assert.equal((f.textZeile0 + f.textZeilen - 1) * 40 + f.textSpalte0, 810);
+  // NPRINT bricht ab Spalte 21 um.
+  assert.equal(f.textSpalten, 21);
+
+  const bei = (zeile: number, spalte: number) =>
+    f.vorlage[(zeile - f.zeile0) * f.spalten + spalte];
+
+  // Die vier Spulen der Rolle stehen in den Ecken: 64–67 links, 68–71 rechts.
+  assert.equal(bei(15, 7), 64);
+  assert.equal(bei(15, 32), 68);
+  assert.equal(bei(23, 7), 66);
+  assert.equal(bei(23, 32), 70);
+  // Die Ränder dazwischen sind 72–79 — zusammen genau die 16 Zeichen,
+  // die NPRINT23 gegen eine Drehphase tauscht.
+  for (const z of [17, 18, 19, 20, 21]) {
+    assert.ok(bei(z, 9)! >= 72 && bei(z, 9)! <= 79, `linker Rand Zeile ${z}`);
+    assert.ok(bei(z, 31)! >= 72 && bei(z, 31)! <= 79, `rechter Rand Zeile ${z}`);
+  }
+
+  // Die Statusfigur ist Zeichengrafik, kein Sprite (Frage D9).
+  assert.equal(bei(15, 35), 91, "Kopf, linke Hälfte");
+  assert.equal(bei(15, 36), 92, "Kopf, rechte Hälfte");
+  assert.equal(bei(18, 34), 93, "linke Hand");
+  assert.equal(bei(18, 37), 94, "rechte Hand");
+  assert.deepEqual([34, 35, 36, 37].map((s) => bei(20, s)), [95, 96, 97, 98]);
+
+  // Unten rechts steht „W:100%" aus den kleinen Ziffern 108–119.
+  assert.deepEqual([34, 35, 36, 37, 38, 39].map((s) => bei(23, s)),
+    [127, 118, 36, 36, 36, 119]);
+
+  // Die Balkenbeschriftung steht senkrecht: Spalte 0 ergibt S-T-R.
+  assert.deepEqual([21, 22, 23].map((z) => bei(z, 0)), [120, 121, 122]);
+});
+
+test("Der Statuszeichensatz traegt 128 Zeichen", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { dirname, join } = await import("node:path");
+  const hier = dirname(fileURLToPath(import.meta.url));
+  const png = readFileSync(
+    join(hier, "..", "public", "daten", "statuszeichen.png"));
+  assert.equal(png.readUInt32BE(16), 128 * 8, "128 Zeichen nebeneinander");
+  assert.equal(png.readUInt32BE(20), 8, "ein Zeichen hoch");
 });

@@ -24,13 +24,28 @@ export const FENSTER_ZEILEN = 7;
 export const FENSTER_HOEHE = 104;
 
 /**
- * Darunter der Statusbereich, darunter die Symbolleiste — ausgemessen an
- * `Referenzen/Bilder/Nippon_akuji.png`. Zwischen Karte und Schriftrolle
- * läßt das Original einen schwarzen Streifen.
+ * Darunter der Statusbereich. Die Zahlen stammen jetzt aus der
+ * Bildschirmvorlage des Originals (`VRAM3`, $A400) und nicht mehr aus dem
+ * Foto: Die Schriftrolle belegt die Zeichenzeilen 15 bis 23, also die
+ * Bildpunkte 120 bis 191.
+ *
+ * Zwischen Karte und Rolle läßt das Original die Zeilen 13 und 14 leer —
+ * sechzehn Punkte, in denen bei uns die Symbolleiste steht. Im Original
+ * sitzen statt ihrer drei Fenster **in** der Rolle; wir zeigen alle zwanzig
+ * Symbole (E-009) und brauchen die ganze Breite dafür.
  */
-export const STATUS_OBEN = 124;
-export const STATUS_HOEHE = 48;
-export const LEISTE_OBEN = 172;
+export const STATUS_OBEN = 120;
+export const STATUS_HOEHE = 72;
+export const LEISTE_OBEN = 104;
+export const LEISTE_HOEHE = 16;
+
+/**
+ * Die Ausrüstungsfigur: Ihr Kopf steht in Vorlagenspalte 35/36, die Mitte
+ * also bei Punkt 288; die Sprites sind 24 breit und beginnen daher bei 276.
+ */
+export const FIGUR_X = 276;
+/** Die Balken enden über ihrer Beschriftung, die in Vorlagenzeile 21 steht. */
+export const BALKEN_UNTEN = STATUS_OBEN + 6 * 8;
 
 /** Die Figur steht fest in der Mitte des Fensters (ATTACKSPA 18 / ATTACKZEI 6). */
 export const FIGUR_SPALTE = 9;

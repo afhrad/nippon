@@ -272,7 +272,7 @@ Quelle, die der Frage fehlte.
 ### Die Statusfigur
 
 Sie steht **rechts unten** und ist **24 × 48 Punkte** groß — ein Sprite
-breit, und im Foto von Bildzeile 122 bis 169. Sie besteht aus **fünf
+breit, und von Bildzeile 120 bis 167. Sie besteht aus **fünf
 hires-Sprites**, die `SETASHP` auf die Plätze 0 und 4–7 legt; die Waffe
 kommt getrennt dazu, auf den Multicolor-Plätzen 1 und 2 (`SETWSHP`, mit
 eigenen Positionstabellen `WPNXPSDT` / `WPNYPSDT`).
@@ -378,26 +378,46 @@ damit anderthalb Reihen zu viel. **Seit Sitzung 20 ist das berichtigt:**
 wird an der Unterkante beschnitten. Das ist kein Schönheitsfehler — wie weit
 man vorausschaut, entscheidet mit, wann man einen Gegner bemerkt.
 
-Daraus folgt der ganze untere Aufbau, und er deckt sich jetzt mit der
-Ausmessung: zwischen Karte und Schriftrolle ein schwarzer Streifen von
-**20 Punkten** (104–123), die Schriftrolle **124–171**, die Symbolleiste ab
-**172**. `test/aufbau.test.ts` hält diese Zahlen an ihre Belege gebunden.
+Daraus folgt der ganze untere Aufbau. ⚠️ **Noch in Sitzung 20 um vier
+Punkte berichtigt:** Die Ausmessung am Foto hatte den Bildursprung bei
+(32, 35) angenommen; richtig ist **(32, 39)**. Belegt hat das der Abgleich
+der 8 × 8-Blöcke des Fotos gegen den Zeichensatz — bei (32, 39) werden 174
+von 189 Blöcken wiedererkannt, bei jedem Nachbarwert höchstens 133.
+
+Damit sitzt alles auf dem Zeichenraster, und die Kartenhöhe bestätigt sich
+noch schärfer: Der Karteninhalt reicht von Punkt **0 bis 103**, nicht von 4
+bis 107. Maßgeblich ist seither nicht mehr das Foto, sondern die
+**Bildschirmvorlage** `VRAM3` ($A400), die zeichengenau sagt, was wo steht
+(siehe [Datenformate.md](Datenformate.md)):
+
+| Bildpunkte | Zeichenzeilen | Inhalt |
+|---|---|---|
+| 0–103 | 0–12 | Kartenfenster (6½ Kacheln) |
+| 104–119 | 13, 14 | im Original **leer** |
+| 120–191 | 15–23 | die Schriftrolle, mit dem Iconkasten darin |
+| 192–199 | 24 | leer |
+
+Bei uns steht die Symbolleiste in den leeren Zeilen 13/14, weil wir alle
+zwanzig Symbole zeigen ([E-011](Entscheidungen.md)).
+`test/aufbau.test.ts` hält diese Zahlen an ihre Belege gebunden.
 
 Die Figur steht richtig: `ATTACKSPA` 18 und `ATTACKZEI` 6 sind halbe Felder,
 also Feld **9 / 3** — bei 20 Spalten und 6½ Zeilen knapp über der Mitte.
 
 ### Die Aufteilung des unteren Bereichs
 
-Ausgemessen an `Nippon_akuji.png`, in C64-Koordinaten:
+Aus der Vorlage, in C64-Koordinaten (die früheren Zahlen lagen vier Punkte
+tiefer, siehe oben):
 
 | Teil | x | y |
 |---|---|---|
-| Statusbalken | 1–30 | unten bei 171 verankert, wachsen nach oben |
-| Balkenbeschriftung | 0–30 | 173–195 (drei Zeichenzeilen) |
-| Schriftrolle | 56–263 (208 breit) | 124–171 (48 hoch) |
-| die drei Symbole | 100–229 | 172–195 |
-| Statusfigur | 260–300 | 122–169 (48 hoch) |
-| `W: 100%` | 265–318 | 186–195 |
+| Statusbalken | 0–30 | unten bei 167 verankert, wachsen nach oben |
+| Balkenbeschriftung | 0–31 | 168–191 (drei Zeichenzeilen) |
+| Schriftrolle | 56–271 | 120–191 |
+| Textfenster darin | 80–247 (21 Zeichen) | 128–167 (5 Zeilen) |
+| der Iconkasten | 112–215 | 168–191 |
+| Statusfigur | 272–303 | 120–167 (48 hoch) |
+| `W: 100%` | 272–319 | 184–191 |
 
 Die **Beschriftung der Balken steht senkrecht**: vier Spalten zu drei
 Buchstaben, von oben nach unten zu lesen — `STR`, `BEW`, `GES`, `TRE`. Auf

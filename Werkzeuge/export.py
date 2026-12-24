@@ -678,6 +678,59 @@ def rollenbild(daten, farbe):
     return zeilen, breite, hoehe
 
 
+# Das Statusfeld des Originals ist **Zeichengrafik**, keine gezeichnete
+# Flaeche: eine Bildschirmvorlage bei VRAM3, ein eigener Zeichensatz bei
+# ZSRAM2 und ein Farbwert je Position bei Farbram1. Siehe Bedienung.md.
+VRAM3_ADRESSE = 0xA400          # Bildschirmvorlage, 40 x 25 Zeichen
+ZSRAM2_ADRESSE = 0xA800         # Statusbereich-Zeichensatz
+FARBRAM_ADRESSE = 0x9400        # eine Farbe je Zeichenposition
+STATUS_ZEICHEN = 128            # so viele Zeichen traegt der Satz
+STATUS_ZEILE0 = 15              # ab hier beginnt das Statusfeld
+STATUS_ZEILEN = 10              # Zeile 15-24, also Bildzeile 120-199
+# Textfenster: UPOS 650 und DPOS 810 sind Zeile 16 und 20, Spalte 10.
+TEXT_ZEILE0, TEXT_ZEILEN = 16, 5
+TEXT_SPALTE0, TEXT_SPALTEN = 10, 21
+
+
+def hauptprogramm():
+    """Die Datei `A` der Hauptdiskette, ab ihrer Ladeadresse."""
+    from d64 import directory, read_chain
+    d = open(os.path.join(REF, "NIPPON1A (V2).D64"), "rb").read()
+    datei = next(f for f in directory(d)[3] if f["name"] == "A")
+    roh = read_chain(d, datei["t"], datei["s"])
+    return roh[2:], roh[0] | roh[1] << 8
+
+
+def statusvorlage():
+    """Bildschirmvorlage und Farben des Statusfelds, Zeile 15 bis 24."""
+    rumpf, lade = hauptprogramm()
+    vram = rumpf[VRAM3_ADRESSE - lade:][:1000]
+    farb = rumpf[FARBRAM_ADRESSE - lade:][:1000]
+    ab = STATUS_ZEILE0 * 40
+    bis = ab + STATUS_ZEILEN * 40
+    return list(vram[ab:bis]), [b & 15 for b in farb[ab:bis]]
+
+
+def statuszeichensatz():
+    """Die 128 Zeichen des Statusbereichs (ZSRAM2), je 8 Byte."""
+    rumpf, lade = hauptprogramm()
+    return rumpf[ZSRAM2_ADRESSE - lade:][:STATUS_ZEICHEN * 8]
+
+
+def zeichenbild(satz, anzahl):
+    """Einen Zeichensatz als weiße Maske nebeneinander — die Farbe setzt
+    das Spiel je Position aus der Farbtabelle."""
+    breite, hoehe = anzahl * 8, 8
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    for n in range(anzahl):
+        for y in range(8):
+            byte = satz[n * 8 + y]
+            for x in range(8):
+                if byte >> (7 - x) & 1:
+                    zeilen[y][n * 8 + x] = (255, 255, 255, 255)
+    return zeilen, breite, hoehe
+
+
 def staedte():
     """Liest alle 40 Städte von den beiden Stadtdisketten."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -753,6 +806,24 @@ if __name__ == "__main__":
         png(os.path.join(ZIEL, f"animationsbilder-{name}.png"), b, h, zeilen)
         print(f"animationsbilder-{name}.png {b} × {h}  "
               f"({ANI_BILDER} Einzelbilder, Farben der Zielkacheln)")
+
+    satz = statuszeichensatz()
+    zeilen, b, h = zeichenbild(satz, STATUS_ZEICHEN)
+    png(os.path.join(ZIEL, "statuszeichen.png"), b, h, zeilen)
+    print(f"statuszeichen.png {b} × {h}  ({STATUS_ZEICHEN} Zeichen, weiße Maske)")
+
+    vorlage, farben = statusvorlage()
+    with open(os.path.join(ZIEL, "statusfeld.json"), "w", encoding="utf-8") as f:
+        json.dump({
+            "zeile0": STATUS_ZEILE0, "zeilen": STATUS_ZEILEN, "spalten": 40,
+            "zeichen": STATUS_ZEICHEN,
+            "textZeile0": TEXT_ZEILE0, "textZeilen": TEXT_ZEILEN,
+            "textSpalte0": TEXT_SPALTE0, "textSpalten": TEXT_SPALTEN,
+            "vorlage": vorlage,
+            "farben": farben,
+            "palette": [list(C64[i]) for i in range(16)],
+        }, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"statusfeld.json  Vorlage {STATUS_ZEILEN} × 40 ab Zeile {STATUS_ZEILE0}")
 
     rolle = rollenphasen()
     zeilen, b, h = rollenbild(rolle, 9)          # 9 = braun, Holzfarbe
