@@ -19,6 +19,17 @@ export interface Person {
   bild?: 0 | 1;
   wartet?: number;
   text: string;
+  /** FIXPMART Bit 6: an eine einzige Kachelart gebunden, sonst `null`. */
+  kachel: number | null;
+  /**
+   * Die Stichwortfragen aus `FIXPQST` und ihre Antworten aus `FIXPANS`.
+   * Bei Händlern ist die eine Frage die Ladenoption und Antwort 1 der
+   * Abschied (`ICON3FC`).
+   */
+  fragen: string[];
+  antworten: string[];
+  /** Fragenzahl je Rang des Tonfalls — `FIXPAANZ1` bis `3`, untere 3 Bit. */
+  fragenzahl: [number, number, number];
   /** Wurde die Person durch einen falschen Ton verschlossen? */
   verschlossen?: boolean;
 }

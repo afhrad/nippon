@@ -874,7 +874,15 @@ def staedte():
                     "gestalt": p["typ"] & 15,
                     "beweglich": p["beweglich"],
                     "art": p["typ"] & 31,
+                    # FIXPMART Bit 6: an eine einzige Kachelart gebunden.
+                    "kachel": p["kachel"] if p["kachelgebunden"] else None,
                     "text": p["haupttext"],
+                    # FIXPQST / FIXPANS: die Stichwortfragen und ihre
+                    # Antworten. Bei Händlern ist die eine "Frage" die
+                    # Ladenoption, Antwort 1 der Abschied (ICON3FC).
+                    "fragen": p["fragen"],
+                    "antworten": p["antworten"],
+                    "fragenzahl": p["fragenzahl"],
                 } for p in s["personen"]],
             })
     return alle, bytes(karten)

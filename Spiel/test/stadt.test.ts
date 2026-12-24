@@ -145,6 +145,7 @@ test("Der richtige Ton bringt den Text", () => {
   const p: Person = {
     name: "WUSHI-SAN", spalte: 8, zeile: 10, haendler: true, laden: 3,
     raetsel: 5, beweglich: false, toene: 0b0010100, gestalt: 12, art: 12, text: "WOLLT IHR TRAINIEREN ?",
+    kachel: null, fragen: [], antworten: [], fragenzahl: [1, 1, 1],
   };
   const h = held();
   const a = ansprechen(p, h, 2);          // NORMAL
@@ -157,6 +158,7 @@ test("Der falsche Ton verschließt die Person für immer", () => {
   const p: Person = {
     name: "KASUMAJI", spalte: 1, zeile: 1, haendler: false, laden: 0, raetsel: 0, beweglich: false,
     toene: 0b0001110, gestalt: 14, art: 30, text: "ES IST BALD ZEIT ZU ESSEN.",
+    kachel: null, fragen: [], antworten: [], fragenzahl: [1, 1, 1],
   };
   const h = held();
   const erst = ansprechen(p, h, 6);       // BEDROHEND, nicht angenommen
@@ -171,6 +173,7 @@ test("Bestechen kostet zehn Gold, auch bei Erfolg", () => {
   const p: Person = {
     name: "HAENDLER", spalte: 0, zeile: 0, haendler: true, laden: 2, raetsel: 0, beweglich: false,
     toene: 0b0010100, gestalt: 15, art: 15, text: "FRISCHER REIS !",
+    kachel: null, fragen: [], antworten: [], fragenzahl: [1, 1, 1],
   };
   const h = held();
   const vorher = h.gold;
@@ -183,6 +186,7 @@ test("Ohne Gold kommt kein Gespräch zustande", () => {
   const p: Person = {
     name: "HAENDLER", spalte: 0, zeile: 0, haendler: true, laden: 2, raetsel: 0, beweglich: false,
     toene: 0b0010000, gestalt: 15, art: 15, text: "...",
+    kachel: null, fragen: [], antworten: [], fragenzahl: [1, 1, 1],
   };
   const h = held();
   h.gold = 5;
@@ -196,6 +200,7 @@ test("Gesprochen wird nur mit Nachbarn", () => {
   const p: Person = {
     name: "X", spalte: 10, zeile: 10, haendler: false, laden: 0, raetsel: 0, beweglich: false,
     toene: 0b0000100, gestalt: 0, art: 0, text: "",
+    kachel: null, fragen: [], antworten: [], fragenzahl: [1, 1, 1],
   };
   assert.ok(inReichweite(p, 10, 11));
   assert.ok(inReichweite(p, 9, 9));
@@ -206,6 +211,7 @@ test("Angenommene Tonfälle lassen sich benennen", () => {
   const p: Person = {
     name: "X", spalte: 0, zeile: 0, haendler: false, laden: 0, raetsel: 0, beweglich: false,
     toene: 0b0011100, gestalt: 0, art: 0, text: "",
+    kachel: null, fragen: [], antworten: [], fragenzahl: [1, 1, 1],
   };
   assert.deepEqual(angenommeneToene(p), ["NORMAL", "FREUNDLICH", "GOLD BIETEND"]);
 });

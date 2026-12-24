@@ -704,9 +704,10 @@ Zwei Bits von `NMENUFLG` entscheiden über ihr Verhalten:
   Gesprächs setzt es — dort heißt die Kopfzeile „TEXT NOCHMAL SEHEN".
   Ohne Bit 6 überspringt `NMSELON` die Zeile 0, die Kopfzeile ist dann bloße
   Überschrift („WIE WIRD GESPROCHEN").
-- **Bit 2 und 4/5**: rechts neben dem Eintrag steht eine Zahl aus
-  `NMENUNPTR` — ein Byte oder zwei, ab Spalte 16. So zeigen die Läden ihre
-  Preise.
+- **Bit 4 und 5**: rechts neben dem Eintrag steht eine Zahl aus
+  `NMENUNPTR` — Bit 4 ein Byte, Bit 5 zwei, ab Spalte 16. So zeigen die Läden
+  ihre Preise. Das deckt sich mit dem Autorenzettel
+  `Technische Doku/Icons, Menuflag.TIF` (siehe oben).
 - **Bit 3**: keine Hervorhebung, und statt „NICHTS WÄHLEN" steht „KNOPF ZUM
   VERLASSEN" in der letzten Zeile.
 
@@ -756,3 +757,57 @@ unbedachter Stoß in dieselbe Richtung zwei Dinge zugleich tut.
 | abbrechen | W, S oder ↑, ↓ | A, D oder ←, → |
 | bestätigen | Enter, Leertaste | Enter, Leertaste |
 | abbrechen (zusätzlich) | Esc | Esc |
+
+
+---
+
+## Was jedes Symbol auslöst ✅
+
+*Sitzung 20, aus den Einstiegspunkten `ICON1` bis `ICON20` in `ICONS.asm`.*
+
+**Wann** ein Symbol verfügbar ist, steht weiter oben (`ICONCHK`). Hier geht es
+darum, **was** es tut. Die Sprungtabelle heißt `ICNJMPDAT` und hat genau
+zwanzig Einträge.
+
+| Nr. | Symbol | Was die Routine tut |
+|---|---|---|
+| 1 | Angreifen | setzt `ATTACKFLG`, zählt die Gegner durch und meldet sie mit `PRTYPIN` |
+| 2 | Gehen | löscht `ATTACKFLG` — beendet den Angriffsmodus |
+| 3 | Sprechen | das Gespräch, siehe [Gespraeche.md](Gespraeche.md) |
+| 4 | Ausrüstung | Menü mit vier Punkten, dann die Warenliste aus `EQUIPLIST`; setzt `MOMWEAPON`/`MOMARMOR` und ruft `SETWPNSHP`/`SETARMSHP` |
+| 5 | Status | Menü mit vier Punkten und Kopfzeile (Gold, Stand, Gesundheit, Werkzeuge) |
+| 6 | Meditieren | `DEC INCENSE`; in der Stadt der Buddha, draußen die Zeitberge |
+| 7 | Programm | Menü mit drei Punkten — **oder neun**, siehe unten |
+| 8 | Spruch lernen | Menü mit Kopfzeile aus `ICON8TXT` |
+| 9 | Zaubern | wirkt `MOMSPELL` über die Tabelle `ICON9DAT` |
+| 10 | Schwimmen | `FREECHR` = Wasser, `FREECTR` = 255: so viele Schritte trägt das Wasser |
+| 11 | Teleport | verbraucht Artefakt 7 (`ARTEFCTR+7`); ohne es kommt nur eine Meldung |
+| 12 | Essen | Menge über `NINPUT`, höchstens der Vorrat und höchstens 9 |
+| 13 | Infravision | `INFRAFLG`; setzt acht Spritefarben und den Rahmen auf Schwarz |
+| 14 | Gold sammeln | `RIGHTPOS` prüft das Feld, dann wandert der Haufen ins Gold |
+| 15 | Zeit | gibt Stunde, Tag und Monat aus |
+| 16 | Benutzen | Menü mit Kopfzeile über die mitgeführten Gegenstände |
+| 17 | Suchen | `SEARCHEXE`; an einer Statue führt es ins Opfern („DIE STATUE ERWACHT") |
+| 18 | Schlafen | prüft `SLEEPCTR` — unter 8 schläft die Figur nicht ein |
+| 19 | Verstecken | `HIDEFLG` auf einen Zufallswert, Sprite aus, dann `WAITSTICK`: versteckt, bis man sich bewegt |
+| 20 | Öffnen | prüft die Kachel vor der Figur auf `SDOOR`/`WDOOR`, `DEC KEY`, Tür auf |
+
+### Der Cheatzugang des Originals ✅
+
+Symbol 7 (Programm) hat drei Menüpunkte — außer `CHEATCTR` steht auf 3, dann
+sind es **neun**. Hochgezählt wird der Zähler in `CHEATTST`, und zwar nur,
+wenn man die Symbole in genau dieser Reihenfolge auslöst:
+
+```
+CHTDAT   DAT 11, 1, 17
+         ; ESSEN,LAUFEN,SCHLAFEN,PROGRAMM
+```
+
+Also **Essen (12), Gehen (2), Schlafen (18), dann Programm (7)** — die Zahlen
+im Quelltext sind nullbasiert. Ein Fehlgriff setzt den Zähler zurück. Danach
+öffnet Programm das Testmenü mit Positionseingabe, Stadtwechsel und
+Speicherstellen (`CHEAT1` bis `CHEAT5`), das `NINPUT` benutzt.
+
+Unser eigenes Testmenü auf Taste C ([E-010](Entscheidungen.md)) ist damit
+nicht bloß ein Zugeständnis an die Entwicklung, sondern hat im Original ein
+Vorbild — das wir beim Bauen noch nicht kannten.

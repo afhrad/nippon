@@ -48,6 +48,25 @@ def text(bs, bis_ende=True):
     return entschluessle(bs, bis_ende).rstrip()
 
 
+def liste(txt, zeiger, anzahl):
+    """`GETSTRING`: die ersten `anzahl` Zeichenketten ab einem Zeiger.
+
+    Jede endet an dem Byte, dessen Bit 7 gesetzt ist — daran zählt
+    `GETSTRING` im Original die Einträge ab.
+    """
+    if not (0x9000 <= zeiger < 0x9C00) or anzahl <= 0:
+        return []
+    aus, pos = [], zeiger - 0x9000
+    for _ in range(anzahl):
+        if pos >= len(txt):
+            break
+        aus.append(text(txt[pos:]))
+        while pos < len(txt) and not txt[pos] & 128:
+            pos += 1
+        pos += 1
+    return aus
+
+
 def lies_stadt(d, nr):
     basis = nr * BLOECKE_JE_STADT
     karte = b"".join(lies_block(d, basis + i) for i in range(16))
@@ -63,13 +82,27 @@ def lies_stadt(d, nr):
         name = text(roh)
         zeiger = cdat[0x170 + i] << 8 | cdat[0x160 + i]
         haupttext = text(txt[zeiger - 0x9000:]) if 0x9000 <= zeiger < 0x9C00 else ""
+
+        # Fragen und Antworten. Wie viele es sind, sagt die größte der drei
+        # Fragenzahlen: mehr kann kein Tonfall je freischalten (ICON3EA).
+        # Bei Händlern steht an Stelle der Fragen die eine Ladenoption, und
+        # die zweite Antwort ist der Abschied (ICON3FC).
+        anzahl = max(cdat[0x1C0 + i] & 7, cdat[0x1D0 + i] & 7, cdat[0x1E0 + i] & 7)
+        fragen = anzahl if not typ & 128 else 1
+        antworten = anzahl if not typ & 128 else 2
         personen.append(dict(
             nr=i, name=name, typ=typ, haendler=bool(typ & 128),
             spalte=cdat[0x30 + i], zeile=cdat[0x40 + i],
             mart=cdat[0x60 + i], beweglich=bool(cdat[0x60 + i] & 128),
+            kachelgebunden=bool(cdat[0x60 + i] & 64), kachel=cdat[0x60 + i] & 63,
             toene=cdat[0x70 + i] & 0x7F,
             verschlossen=bool(cdat[0x70 + i] & 128),
             laden=cdat[0x1F0 + i] & 15, raetsel=cdat[0x1F0 + i] >> 4,
+            warenzahl=cdat[0x1F0 + i] >> 4, warenversatz=cdat[0x1E0 + i] >> 4,
+            ohneBild=bool(cdat[0x1D0 + i] & 128),
+            fragenzahl=[cdat[0x1C0 + i] & 7, cdat[0x1D0 + i] & 7, cdat[0x1E0 + i] & 7],
+            fragen=liste(txt, cdat[0x190 + i] << 8 | cdat[0x180 + i], fragen),
+            antworten=liste(txt, cdat[0x1B0 + i] << 8 | cdat[0x1A0 + i], antworten),
             haupttext=haupttext))
     return dict(name=text(cdat[0x00:0x0C]), region=text(cdat[0x0C:0x1A]),
                 karte=karte, personen=personen,

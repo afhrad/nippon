@@ -3584,3 +3584,95 @@ je Person gesetzt sind — ein vierter liefe über `FIXPAANZ3` hinaus in
 und die Texttabellen erweitert, `Dokumentation/Bedienung.md` um die
 Schriftrolle als Menü und Eingabefeld. Noch kein Code — der kommt als
 Nächstes, und jetzt mit einer Vorlage, die bis auf die Farbbytes feststeht.
+
+---
+
+## Teil 20 — das Gespräch zieht in die Schriftrolle
+
+Nach der Analyse der Bau. Vier Stücke, in dieser Reihenfolge.
+
+### Erst fehlten die Fragen
+
+Beim Schreiben der Gesprächskette fiel auf, dass wir die Fragen und Antworten
+nie aus den Disketten geholt hatten — nur die Haupttexte. `FIXPQSTL/H` und
+`FIXPANSL/H` lagen brach.
+
+Wie viele Zeichenketten je Person zu lesen sind, sagt die größte der drei
+Fragenzahlen: mehr kann kein Tonfall freischalten. Bei Händlern ist es eine
+Frage und zwei Antworten. Mit dieser Regel liest `stadttexte.py` sie jetzt
+sauber heraus.
+
+Und dabei wurde sichtbar, **wie das Gespräch eigentlich gedacht ist**. Taro
+der Weise sagt: „NIPPON IST WIRKLICH EIN SCHÖNES LAND: BREITE FLÜSSE, HOHE
+GEBIRGE UND TIEFE MEERE FINDET MAN!" Seine drei Fragen lauten `NIPPON`,
+`MEERE`, `GEBIRGE`.
+
+Die Fragen sind **Stichwörter aus dem Gesagten**. Man greift ein Wort auf und
+bekommt einen Absatz zurück. Über alle Städte sind die Fragen im Mittel unter
+zwölf Zeichen lang, die Antworten über vierzig. Das hatte ich aus dem Code
+allein nicht sehen können — erst die Daten haben es gezeigt.
+
+### Die Rolle als Bedienelement
+
+`rolle.ts` bildet `NMENU` und `NINPUT` nach. Weil beide im Original warten,
+bis gewählt ist, geben die Methoden hier Promises zurück; damit ließ sich die
+Gesprächskette fast Zeile für Zeile so schreiben wie `ICON3`:
+
+Gestalt melden, Name nennen, Tonfall wählen, prüfen, Haupttext, Fragenmenü
+mit der wählbaren Kopfzeile, Antwort, zurück zum Fragenmenü. Das
+Einblendungsfenster für Gespräche ist weg.
+
+Ein Fehler beim ersten Durchlauf: Ohne Kopfzeile hatte meine Liste trotzdem
+einen Platz 0, und der war leer. Im Original gibt es diesen Platz nur, wenn
+Bit 7 gesetzt ist. Zwei Tests fielen darüber — die erste Menüzeile blieb leer
+und die Liste rollte eine Zeile zu spät. Mit einem Versatzfeld behoben.
+
+### Im Browser durchgespielt
+
+Taro der Weise in Akuji, Feld 27/61, drei Fragen. Der ganze Weg:
+
+- „IHR SPRECHT MIT / TARO DER WEISE"
+- „WIE WIRD GESPROCHEN" mit den sieben Tonfällen, der gewählte dunkler
+- Haupttext über vier Zeilen
+- „TEXT NOCHMAL SEHEN / NIPPON / MEERE / GEBIRGE / NICHTS WÄHLEN"
+- auf GEBIRGE: „DIE GEBIRGE SIND URALT UND WURDEN VON DEN GÖTTERN
+  AUFGETÜRMT. JEDOCH HABEN SIE PÄSSE."
+- die Kopfzeile wiederholt den Haupttext, `a` beendet mit „SAYONARA."
+
+Die Zahleneingabe hat noch keinen Ort im Spiel — es gibt weder Laden noch
+Essen. Damit sie nicht ungeprüft herumliegt, hängt sie am Testmenü als Punkt
+7. Fünf Ziffern, `w`/`s` ändert, `a`/`d` wechselt die Stelle: „ZAHL: 00023",
+bestätigt „EINGEGEBEN: 23". Sobald der erste Laden steht, zieht sie dorthin.
+
+### Zwei Funde am Rande
+
+**Der Autorenzettel hatte recht.** Die `NMENUFLG`-Bits, die ich aus
+`NMPRNTSTR` und `NMSELON` erschlossen hatte, stehen Bit für Bit genauso auf
+`Technische Doku/Icons, Menuflag.TIF`. Besonders Bit 6, „Kopfzeile anwählbar
+(nur zusammen mit Bit 7)" — das ist im ganzen Spiel genau ein Menü.
+
+**Der Cheatzugang des Originals.** Symbol 7 (Programm) hat drei Menüpunkte —
+außer `CHEATCTR` steht auf 3, dann sind es neun. Der Zähler wächst nur bei
+dieser Folge:
+
+```
+CHTDAT   DAT 11, 1, 17
+         ; ESSEN,LAUFEN,SCHLAFEN,PROGRAMM
+```
+
+Essen, Gehen, Schlafen, dann Programm. Dahinter liegt ein Testmenü mit
+Positionseingabe und Stadtwechsel — also genau das, was wir in Teil 15 auf
+Taste C gebaut haben, ohne davon zu wissen. Die Höchstwerte dort, 639 und
+1023, bestätigen nebenbei die Kartengröße ein weiteres Mal.
+
+### Geprüft
+
+162 Tests, davon 13 neue für die Rolle: Blättern und Anschlag, das Rollen der
+Liste, die Kopfzeile mit und ohne Bit 6, die Zahl rechtsbündig ab Spalte 16,
+der Höchstwert der Zahleneingabe, die fünf Stellen, das seitenweise Blättern
+langer Texte. Dazu drei Datentests: dass jede Person mit Fragen auch
+Antworten hat, dass die Fragen kurz und die Antworten lang sind, und dass
+alle 187 Händler genau eine Ladenoption führen.
+
+Die Doku hat `Bedienung.md` um die Rolle als Menü, um eine Tabelle aller
+zwanzig Symbolwirkungen und um den Cheatzugang erweitert.

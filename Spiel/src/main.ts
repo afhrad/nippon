@@ -1,6 +1,6 @@
 import { Anzeige, bildLaden, umbrechen, type Szene } from "./bild";
 import { schritt } from "./bewegung";
-import { ansprechen, inReichweite, TONFAELLE } from "./gespraech";
+import { ansprechen, BESTECHUNG, inReichweite, TONFAELLE } from "./gespraech";
 import { Bytekarte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
 import { neuerHeld } from "./held";
@@ -51,10 +51,17 @@ import {
   type Startplatz,
 } from "./admin";
 
-type Einblendung =
-  | { art: "keine" }
-  | { art: "tonwahl"; person: Person }
-  | { art: "text"; titel: string; zeilen: string[] };
+import { Rolle, ROLLE_SPALTEN, type Rollentaste } from "./rolle";
+
+/**
+ * Welche Taste die Rolle bekommt. Hoch/runter blättert, links/rechts bricht
+ * ab — genau andersherum als im Iconmodus, wie im Original (E-015).
+ */
+const ROLLENTASTEN: Record<string, Rollentaste> = {
+  ArrowUp: "hoch", ArrowDown: "runter", ArrowLeft: "links", ArrowRight: "rechts",
+  w: "hoch", s: "runter", a: "links", d: "rechts",
+  Enter: "feuer", " ": "feuer", Escape: "esc",
+};
 
 async function start(): Promise<void> {
   const leinwand = document.querySelector<HTMLCanvasElement>("#bild");
@@ -121,7 +128,7 @@ async function start(): Promise<void> {
   /** Das Testmenü, Taste C. Siehe admin.ts. */
   const admin = new Admin();
   const gemerkt = startplatzLesen();
-  let einblendung: Einblendung = { art: "keine" };
+  const rolle = new Rolle();
   let gewaehlt = 1;
   /**
    * Der Iconmodus (`ICONFLG`): Das mittlere Fenster blinkt, a und d
@@ -195,19 +202,80 @@ async function start(): Promise<void> {
       meldung = "HIER IST NIEMAND.";
       return;
     }
-    einblendung = { art: "tonwahl", person: gegenueber };
+    void gespraech(gegenueber);
   }
 
-  function tonWaehlen(ton: number): void {
-    if (einblendung.art !== "tonwahl") return;
-    const person = einblendung.person;
-    const ausgang = ansprechen(person, held, ton);
-    einblendung = {
-      art: "text",
-      titel: `${person.name} — ${TONFAELLE[ton]}`,
-      zeilen: umbrechen(ausgang.text),
-    };
-    meldung = ausgang.art === "text" ? person.name : ausgang.text.slice(0, 48);
+  /** Text auf die Breite der Rolle umbrechen, Absätze erhalten. */
+  function rollentext(text: string): string[] {
+    return text.split("\n").flatMap((absatz) =>
+      absatz.trim() ? umbrechen(absatz, ROLLE_SPALTEN) : [""]);
+  }
+
+  /**
+   * Ein Gespräch führen — die Kette aus `ICON3`.
+   *
+   * Gestalt melden, Name nennen, Tonfall wählen, prüfen, Haupttext, dann das
+   * Fragenmenü mit der wählbaren Kopfzeile „TEXT NOCHMAL SEHEN". Weil jeder
+   * Schritt im Original auf den Knopf wartet, steht hier ein `await`.
+   */
+  async function gespraech(person: Person): Promise<void> {
+    await rolle.text([`IHR SPRECHT MIT`, person.name]);
+
+    const wahl = await rolle.menue({
+      kopf: "WIE WIRD GESPROCHEN",
+      eintraege: TONFAELLE.map((ton, i) =>
+        i === 4 ? `${ton} ${BESTECHUNG}G` : ton),
+    });
+    if (wahl.art !== "gewaehlt") {
+      meldung = "SAYONARA.";
+      return;
+    }
+
+    const ausgang = ansprechen(person, held, wahl.nr);
+    if (ausgang.art !== "text") {
+      await rolle.text(rollentext(ausgang.text));
+      meldung = ausgang.text.slice(0, ROLLE_SPALTEN * 4);
+      return;
+    }
+
+    await rolle.text(rollentext(person.text));
+    await fragenstellen(person, wahl.nr);
+    meldung = "SAYONARA.";
+  }
+
+  /**
+   * Das Fragenmenü. Wie viele Fragen zur Verfügung stehen, hängt davon ab,
+   * **der wievielte angenommene** Tonfall der gewählte ist (`ICON3EA`) —
+   * nicht davon, welcher es ist.
+   */
+  async function fragenstellen(person: Person, ton: number): Promise<void> {
+    const rang = zaehleBits(person.toene & ((2 << ton) - 1));
+    const anzahl = person.haendler
+      ? person.fragen.length
+      : Math.min(person.fragen.length, person.fragenzahl[rang - 1] ?? 0);
+    if (anzahl <= 0) return;
+
+    for (;;) {
+      const f = await rolle.menue({
+        kopf: "TEXT NOCHMAL SEHEN",
+        kopfWaehlbar: true,
+        eintraege: person.fragen.slice(0, anzahl),
+      });
+      if (f.art === "abbruch") {
+        // Bei Händlern ist der Abschied die zweite Antwort (`ICON3FC`).
+        if (person.haendler && person.antworten[1]) {
+          await rolle.text(rollentext(person.antworten[1]));
+        }
+        return;
+      }
+      if (f.art === "kopf") {
+        await rolle.text(rollentext(person.text));
+        continue;
+      }
+      const antwort = person.antworten[f.nr];
+      if (antwort) await rolle.text(rollentext(antwort));
+      if (person.haendler) return;          // danach ginge es in den Laden
+    }
   }
 
   /** Wo wir gerade stehen — für das Menü und zum Merken. */
@@ -236,6 +304,14 @@ async function start(): Promise<void> {
           : "KONNTE NICHT MERKEN.";
         break;
       }
+      case "zahlprobe":
+        // Das Original setzt die Position in `CHEAT1` über `NINPUT` in der
+        // Rolle. Hier dient derselbe Weg zum Vorführen der Zahleneingabe.
+        void (async () => {
+          const n = await rolle.zahl("ZAHL:", 9999);
+          meldung = n === null ? "ABGEBROCHEN." : `EINGEGEBEN: ${n}`;
+        })();
+        break;
       case "startVergessen":
         startplatzVergessen();
         meldung = "START VERGESSEN.";
@@ -263,14 +339,13 @@ async function start(): Promise<void> {
       adminWirkung(w);
       return;
     }
-    if (einblendung.art === "tonwahl") {
-      if (e.key >= "1" && e.key <= "7") { tonWaehlen(Number(e.key) - 1); e.preventDefault(); }
-      else if (e.key === "Escape") einblendung = { art: "keine" };
-      return;
-    }
-    if (einblendung.art === "text") {
-      einblendung = { art: "keine" };
+    // Danach die Schriftrolle: solange sie bedient wird, gehört ihr jede
+    // Taste. W/S blättert, A/D bricht ab, Enter oder Leertaste bestätigt.
+    if (rolle.offen) {
       e.preventDefault();
+      gedrueckt.clear();
+      const rt = ROLLENTASTEN[e.key];
+      if (rt) rolle.taste(rt);
       return;
     }
     // Der Iconmodus zieht die Tasten an sich, wie `ICONMAINA` im Original:
@@ -302,8 +377,18 @@ async function start(): Promise<void> {
   // Dieselben drei Möglichkeiten mit der Maus: die äußeren Kästen blättern,
   // der mittlere führt aus.
   leinwand.addEventListener("pointerdown", (e) => {
+    if (rolle.offen) {
+      const zeile = anzeige.rollenzeileAnPunkt(e.clientX, e.clientY);
+      if (zeile === null) return;
+      // Auf die hervorgehobene Zeile klicken heisst bestätigen, sonst erst
+      // dorthin blättern.
+      const hervor = rolle.bild().hervor;
+      if (!hervor || hervor.zeile === zeile) rolle.taste("feuer");
+      else rolle.taste(zeile < hervor.zeile ? "hoch" : "runter");
+      return;
+    }
     const was = anzeige.kastenAnPunkt(e.clientX, e.clientY);
-    if (!was) { if (einblendung.art === "text") einblendung = { art: "keine" }; return; }
+    if (!was) return;
     if (was === "aus") {
       iconmodus = false;
       ausloesen();
@@ -441,10 +526,8 @@ async function start(): Promise<void> {
       const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall);
       if (hieb.getroffen || hieb.meldung !== "VERFEHLT.") meldung = hieb.meldung;
       if (hieb.getoetet) {
-        einblendung = {
-          art: "text", titel: "VERSTORBEN",
-          zeilen: ["IM KAMPF.", "", "VERSUCHT ES ERNEUT..."],
-        };
+        void rolle.text(["IHR SEID IM KAMPF", "GEFALLEN.", "",
+          "VERSUCHT ES ERNEUT..."]);
         return;
       }
     }
@@ -511,7 +594,7 @@ async function start(): Promise<void> {
     gegnerwelt.nachtErzwungen = admin.nachtErzwungen();
     const nacht = gegnerwelt.istNachtJetzt(held);
     const richtung = [...gedrueckt].at(-1);
-    const ruht = einblendung.art !== "keine" || admin.offen || iconmodus;
+    const ruht = rolle.offen || admin.offen || iconmodus;
     if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
       letzterSchritt = jetzt;
       gehen(richtung);
@@ -534,17 +617,12 @@ async function start(): Promise<void> {
       iconmodus,
     };
     if (admin.offen) {
-      szene.einblendung = {
+      szene.testfenster = {
         titel: admin.eingabe ? "ADMIN" : "ADMIN — TASTE C",
         zeilen: admin.zeilen(hierJetzt(), startplatzLesen()),
       };
-    } else if (einblendung.art === "tonwahl") {
-      szene.einblendung = {
-        titel: `${einblendung.person.name} ANSPRECHEN`,
-        zeilen: TONFAELLE.map((t, i) => `${i + 1}  ${t}${i === 4 ? "  (10 GOLD)" : ""}`),
-      };
-    } else if (einblendung.art === "text") {
-      szene.einblendung = { titel: einblendung.titel, zeilen: einblendung.zeilen };
+    } else if (rolle.offen) {
+      szene.rolle = rolle.bild();
     }
     // Das Original ruft ZSANI aus zwei Rasterinterrupts, also rund zweimal je
     // Rahmen; ein Platz kommt damit etwa alle 160 ms an die Reihe.
@@ -566,3 +644,10 @@ function farbeAus(f: readonly number[] | undefined): string {
 start().catch((fehler: unknown) => {
   document.body.textContent = `Fehler beim Start: ${String(fehler)}`;
 });
+
+/** Wie viele Bits sind gesetzt? Für den Rang des Tonfalls (`ICON3EA`). */
+function zaehleBits(n: number): number {
+  let anzahl = 0;
+  for (let b = n; b; b >>= 1) anzahl += b & 1;
+  return anzahl;
+}

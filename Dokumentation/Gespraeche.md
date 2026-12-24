@@ -318,7 +318,38 @@ bei ihnen gar nicht dorthin kommt — Reste aus der Entwicklung.
 
 ---
 
-## 8. Die Texte, die das Gespräch trägt ✅
+## 8. Die Fragen sind Stichwörter aus dem Haupttext ✅
+
+Erst beim Auslesen von `FIXPQST` und `FIXPANS` in Sitzung 20 wurde sichtbar,
+wie das Gespräch eigentlich gedacht ist. Die Fragen sind **keine Sätze**,
+sondern einzelne Wörter — und zwar Wörter, die im Haupttext vorkommen. Taro
+der Weise in Akuji sagt:
+
+> NIPPON IST WIRKLICH EIN SCHÖNES LAND: BREITE FLÜSSE, HOHE GEBIRGE UND TIEFE
+> MEERE FINDET MAN!
+
+Seine drei Fragen lauten `NIPPON`, `MEERE`, `GEBIRGE`. Man greift ein Wort aus
+dem Gesagten auf, und darauf gibt es einen ganzen Absatz zurück. Über alle 40
+Städte gemessen sind die Fragen im Mittel **unter 12 Zeichen** lang, die
+Antworten über 40.
+
+Bei Händlern steht an der Stelle der Frage nur ein `JA`, und die zweite
+Antwort ist der Abschied:
+
+| | Chang-Wen-Poh (Akuji, Reishändler) |
+|---|---|
+| Haupttext | ICH VERKAUFE FRISCHEN REIS. SEID IHR HUNGRIG, FREMDER ? |
+| Frage | JA |
+| Antwort 0 | MEIN REIS MACHT EUCH SATT. |
+| Antwort 1 | EINEN SCHÖNEN TAG WÜNSCHE ICH EUCH ! |
+
+Antwort 0 führt in den Laden, Antwort 1 kommt beim Verlassen (`ICON3FC`).
+Damit ist belegt, was Abschnitt 2 aus dem Code schloss: Bei Händlern ist das
+Gespräch nur die Eintrittstür.
+
+---
+
+## 9. Die Texte, die das Gespräch trägt ✅
 
 Alle aus `TEXTE.asm`, alle fest im Programm — nicht in den Stadtdaten:
 
@@ -340,7 +371,7 @@ ihr Schweigen richtig zu beschreiben.
 
 ---
 
-## 9. Noch eine Bestätigung der Webdaten ✅
+## 10. Noch eine Bestätigung der Webdaten ✅
 
 Zwei Strukturmerkmale aus `towns.xml` decken sich exakt mit dem Quelltext:
 
@@ -361,7 +392,7 @@ Vereinfachung — aber beim Nachbau gilt das Original.
 
 ---
 
-## 10. Was das für die Neuimplementierung bedeutet
+## 11. Was das für die Neuimplementierung bedeutet
 
 Die Gesprächsmechanik ist rekonstruiert, die Fragen A12 und A29 sind beantwortet.
 **Der Tonfall wirkt ausschließlich auf Gespräche, nicht auf Preise** — mit der

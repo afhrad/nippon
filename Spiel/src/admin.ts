@@ -41,7 +41,8 @@ export type Wirkung =
   | { art: "startMerken" }
   | { art: "startVergessen" }
   | { art: "zeit"; lage: Zeitlage }
-  | { art: "meldung"; text: string };
+  | { art: "meldung"; text: string }
+| { art: "zahlprobe" };
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -139,6 +140,9 @@ export class Admin {
         return { art: "startMerken" };
       case "6":
         return { art: "startVergessen" };
+      case "7":
+        this.offen = false;
+        return { art: "zahlprobe" };
       case "c":
       case "C":
       case "Escape":
@@ -216,6 +220,8 @@ export class Admin {
       `4  POSITION SETZEN   (JETZT ${wo} ${hier.spalte}/${hier.zeile})`,
       `5  START HIER MERKEN`,
       `6  START VERGESSEN   (${gemerkt})`,
+      "",
+      "7  ZAHLENEINGABE DER ROLLE PROBEN",
       "",
       "C ODER ESC SCHLIESST",
     ];

@@ -7,6 +7,7 @@ import { schattenwurf } from "./schatten";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import { zeichneBalken } from "./statusfeld";
 import { kleineZiffern, Statuszeichner, ZEICHEN } from "./statuszeichen";
+import { ROLLE_ZEILEN, type Rollenbild } from "./rolle";
 import { dreierfenster, type Symbollage } from "./symbole";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
@@ -83,8 +84,13 @@ export interface Szene {
   /** Was gerade verfügbar ist — entscheidet über die Symbole (ICONCHK). */
   lage: Symbollage;
   meldung: string;
-  /** Mehrzeilige Einblendung über dem Bild, etwa ein Gespräch. */
-  einblendung?: { titel: string; zeilen: string[] };
+  /**
+   * Was die Rolle gerade zeigt, wenn sie bedient wird: Gesprächstext, Menü
+   * oder Zahleneingabe. Steht hier nichts, zeigt sie die Meldung.
+   */
+  rolle?: Rollenbild;
+  /** Das Testmenü (Taste C) — kein Teil des Spiels, darum ein Fenster. */
+  testfenster?: { titel: string; zeilen: string[] };
 }
 
 export async function bildLaden(pfad: string): Promise<HTMLImageElement> {
@@ -161,7 +167,7 @@ export class Anzeige {
     // Bildschirmvorlage (E-014). Nur die Statusfigur ragt mit dem Haar zwei
     // Punkte hinein, und sie wird als Sprite darüber gezeichnet.
     this.zeichneStatus(s);
-    if (s.einblendung) this.zeichneEinblendung(s.einblendung);
+    if (s.testfenster) this.zeichneTestfenster(s.testfenster);
   }
 
   private zeichneKarte(s: Szene, verdeckt: readonly boolean[]): void {
@@ -274,7 +280,7 @@ export class Anzeige {
    */
   private zeichneStatus(s: Szene): void {
     const c = this.ctx;
-    this.dreheRolle(s.meldung);
+    this.dreheRolle(s.rolle?.zeilen.join("\n") || s.meldung);
     c.fillStyle = "#000";
     c.fillRect(0, STATUS_OBEN, BILD_BREITE, STATUS_HOEHE);
     this.status.zeichneVorlage(c, STATUS_OBEN);
@@ -282,12 +288,18 @@ export class Anzeige {
     // Vier Zeilen Meldung, die fünfte trägt Zeit, Datum und Gold. Unten in
     // der Rolle sitzt im Original der Iconkasten — dort ist kein Platz dafür.
     const d = this.status.daten;
-    const zeilen = s.meldung ? umbrechen(s.meldung, d.textSpalten) : [];
-    while (zeilen.length < d.textZeilen - 1) zeilen.push("");
-    zeilen.length = d.textZeilen - 1;
-    zeilen.push(`${z(s.held.stunde)}:${z(s.held.minute)} ${s.held.tag}.`
-      + `${s.held.monat}.${s.held.jahr} ${s.held.gold}G`);
-    this.status.zeichneText(c, zeilen, STATUS_OBEN);
+    if (s.rolle && s.rolle.zeilen.length) {
+      const zeilen = s.rolle.zeilen.slice(0, ROLLE_ZEILEN);
+      while (zeilen.length < ROLLE_ZEILEN) zeilen.push("");
+      this.status.zeichneText(c, zeilen, STATUS_OBEN, undefined, s.rolle.hervor);
+    } else {
+      const zeilen = s.meldung ? umbrechen(s.meldung, d.textSpalten) : [];
+      while (zeilen.length < d.textZeilen - 1) zeilen.push("");
+      zeilen.length = d.textZeilen - 1;
+      zeilen.push(`${z(s.held.stunde)}:${z(s.held.minute)} ${s.held.tag}.`
+        + `${s.held.monat}.${s.held.jahr} ${s.held.gold}G`);
+      this.status.zeichneText(c, zeilen, STATUS_OBEN);
+    }
 
     // Die Rüstungssprites sitzen über dem Zeichenkörper: der Kopf steht in
     // Vorlagenspalte 35/36, die Figur ist 24 breit und beginnt daher bei 276.
@@ -391,7 +403,14 @@ export class Anzeige {
     }
   }
 
-  private zeichneEinblendung(e: { titel: string; zeilen: string[] }): void {
+  /**
+   * Das Testmenü als Fenster über dem Bild.
+   *
+   * Das ist bewusst **kein** Teil des Originals: Das Spiel selbst spricht
+   * durch die Schriftrolle (E-015), aber die fünf Zeilen zu 21 Zeichen
+   * fassen das Testmenü nicht.
+   */
+  private zeichneTestfenster(e: { titel: string; zeilen: string[] }): void {
     const c = this.ctx;
     const hoehe = Math.min(FENSTER_HOEHE - 8, 16 + e.zeilen.length * 10);
     const oben = Math.floor((FENSTER_HOEHE - hoehe) / 2);
@@ -411,6 +430,24 @@ export class Anzeige {
         c.fillText(zeile.slice(0, 44), 14, oben + 15 + i * 10);
       }
     });
+  }
+
+  /**
+   * Auf welche Zeile der Rolle zeigt ein Mausklick? `null` außerhalb.
+   *
+   * Im Original gibt es keine Maus; das ist die Entsprechung zum Klick auf
+   * die Iconkästen (E-015).
+   */
+  rollenzeileAnPunkt(klientX: number, klientY: number): number | null {
+    const d = this.status.daten;
+    const r = this.leinwand.getBoundingClientRect();
+    const x = (klientX - r.left) / this.zoom;
+    const y = (klientY - r.top) / this.zoom;
+    const links = d.textSpalte0 * ZEICHEN;
+    if (x < links || x >= links + d.textSpalten * ZEICHEN) return null;
+    const oben = STATUS_OBEN + (d.textZeile0 - d.zeile0) * ZEICHEN;
+    const zeile = Math.floor((y - oben) / ZEICHEN);
+    return zeile >= 0 && zeile < d.textZeilen ? zeile : null;
   }
 
   /**

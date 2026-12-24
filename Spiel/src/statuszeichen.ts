@@ -63,6 +63,8 @@ export const KOPF_RECHTS = 92;
 /** Farbe des Rollenpapiers (C64 8 = orange), Farbe der Spulen (9 = braun). */
 export const PAPIER = 8;
 export const SPULE = 9;
+/** `NMENUCOL` = 9: in dieser Farbe steht der gewählte Eintrag eines Menüs. */
+export const AUSWAHL = 9;
 
 /** Die kleinen Ziffern am Fuß der Rolle: 108–117 sind 0–9. */
 export const KLEINE_ZIFFER0 = 108;
@@ -214,7 +216,8 @@ export class Statuszeichner {
    * malen, schiene es durch jede Lücke und der Text bliebe unlesbar.
    */
   zeichneText(c: CanvasRenderingContext2D, zeilen: string[],
-              oben: number, farbe = PAPIER): void {
+              oben: number, farbe = PAPIER,
+              hervor?: { zeile: number; spalte: number; laenge: number }): void {
     const d = this.daten;
     const x = d.textSpalte0 * ZEICHEN;
     const y = oben + (d.textZeile0 - d.zeile0) * ZEICHEN;
@@ -228,6 +231,15 @@ export class Statuszeichner {
       // Auf volle Breite mit Papier auffüllen, sonst klafft die Rolle.
       const nummern = alsZeichen(zeile.padEnd(d.textSpalten, " "));
       this.schreibe(c, nummern, d.textSpalte0, d.textZeile0 + i, farbe, oben);
+      // `NMSELON`: die gewählte Stelle bekommt NMENUCOL statt NPCOL.
+      if (hervor && hervor.zeile === i) {
+        const von = Math.max(0, hervor.spalte);
+        const bis = Math.min(d.textSpalten, hervor.spalte + hervor.laenge);
+        if (bis > von) {
+          this.schreibe(c, nummern.slice(von, bis), d.textSpalte0 + von,
+            d.textZeile0 + i, AUSWAHL, oben);
+        }
+      }
     }
   }
 }
