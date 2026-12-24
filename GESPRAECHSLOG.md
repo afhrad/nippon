@@ -2623,3 +2623,66 @@ genau den Kacheln, deren Animation ich heute früh gefunden hatte.
 
 Die Bilder selbst habe ich **nicht mit eingecheckt**: Es ist Material von TS,
 und ob es ins Repository gehört, ist seine Entscheidung.
+
+---
+
+## Sitzung 20, sechster Teil — der Bildschirm, ausgemessen
+
+TS ließ die Bildschirmfotos einchecken und bat, mir den Aufbau anzusehen und
+aus der Bedienung mehr herauszuholen — die Startsequenz ausgenommen.
+
+### Drei Quellen, die sich decken
+
+Ich habe nicht nur hingesehen, sondern **gemessen**: einen kleinen PNG-Leser
+ins Scratchpad geschrieben und `Nippon_akuji.png` Punkt für Punkt
+durchgezählt. Dazu die Rasterzeilen aus `INTERRUPTS.asm` und das Blatt
+PseudoVICS, das ich gestern noch als „C64-Interna“ abgetan hatte.
+
+Alle drei sagen dasselbe. `IRQSET` setzt die Rasterzeilen 0, **157** und
+**221**; die erste sichtbare Zeile des C64 ist Raster 51, also liegen die
+Grenzen bei Bildzeile **106** und **170**. PseudoVICS nennt für das
+Scrollfeld **„13 Zeilen“**, und 13 Textzeilen sind 104 Punkte. Im Foto
+nachgemessen: Karteninhalt von Zeile 4 bis 107 — **104 Punkte**.
+
+### Der Befund, der weh tut
+
+Eine Kachel ist 16 Punkte hoch. 104 Punkte sind **6½ Kacheln**, nicht 8.
+
+Unsere Umsetzung zeichnet acht volle Reihen. **Der Spieler sieht anderthalb
+Kachelreihen mehr als im Original.** Das ist keine Kosmetik — wie weit man
+vorausschaut, entscheidet mit, wann man einen Gegner bemerkt. Ich habe es
+dokumentiert und lege den Umbau TS vor, weil er das Aussehen spürbar ändert.
+
+Erfreulicher: Die Figurposition stimmt. `ATTACKSPA` 18 / `ATTACKZEI` 6 sind
+halbe Felder, also Feld 9 / 3 — genau unsere Werte. Und die Breite stimmt
+auch: 320 Punkte sind 20 Kacheln.
+
+### Die drei Symbolfenster
+
+Die Fotos zeigen stets **drei** Symbole, und in jedem Foto andere. Das war der
+Hinweis, im Handbuch nachzuschlagen — Abschnitt 2.3 beschreibt den
+Mechanismus vollständig und ich hatte ihn bisher überlesen: Knopfdruck
+öffnet den Iconmodus mit einem **Gong**, das **mittlere Fenster blinkt**,
+links und rechts schieben die Reihe wie einen Film weiter, sie **überdreht**,
+ein Knopfdruck löst aus, oben oder unten verläßt ohne auszulösen.
+
+Unsere Umsetzung zeigt alle zwanzig nebeneinander und wählt mit Ziffern. Das
+bleibt so — die Bedienung darf modernisiert werden —, aber jetzt steht in
+`Bedienung.md`, wogegen sich das abhebt.
+
+### Nebenbei aufgelöst
+
+Das **`W:`** unter der Figur ist die **Waffenkenntnis** in Prozent, 25 %
+ungelernt bis 100 % — steht im Handbuch, in der englischen Fassung `A:`.
+Die Balkenbeschriftung läuft **senkrecht**, vier Spalten zu drei Buchstaben.
+Läden tragen **Schilder** in der Stadtkarte (`HERBALIST`, `WEAPON`, `SAGE`).
+Das Händlermenü endet stets mit `LEAVE WITHOUT CHOICE` — ein Menü hat immer
+einen Ausgang. Und die Zeitausgabe nennt den **Monat der Ratte**, den ersten
+der zwölf Tierkreismonate: die Monatsnamen aus `ICN15BTXT` stimmen.
+
+### Was ich mitnehme
+
+Gestern hatte ich PseudoVICS nach dem Dateinamen als entbehrlich eingestuft.
+Heute war es eine der drei Quellen, die das Kartenfenster klärten. Und den
+Iconmodus hat das Handbuch die ganze Zeit vollständig beschrieben — ich bin
+erst hingegangen, als fünf Fotos mir dieselbe Frage stellten.

@@ -303,3 +303,109 @@ Frage A33). Das ist noch nicht am Quelltext geprüft.
   einen Ausschnitt, nicht alle zwanzig.
 - Der große Buddha sitzt zwischen **zwei Opferschalen** — genau den Kacheln,
   die laut [Datenformate.md](Datenformate.md) animiert sind.
+
+
+---
+
+## Der Bildschirmaufbau, vermessen ✅
+
+**Sitzung 20.** Aus drei Quellen, die sich gegenseitig stützen: den
+Rasterzeilen in `INTERRUPTS.asm`, dem Blatt
+`Technische Doku/Datenverteilung PseudoVICS.TIF` und der Ausmessung von
+`Referenzen/Bilder/Nippon_akuji.png` Punkt für Punkt.
+
+### Die drei Bereiche
+
+Das Spiel schaltet den Bildschirm zweimal je Bild um. `IRQSET` setzt die
+Rasterzeilen **0**, **157** (`IRQWERT`) und **221**. Die erste sichtbare
+Bildzeile des C64 ist Raster 51, also liegen die Grenzen bei Bildzeile
+**106** und **170**:
+
+| Bereich | Bildzeilen | PseudoVICS |
+|---|---|---|
+| **Scrollfeld** (Karte) | 0–105 | `V1`, 13 Zeilen, 8 Multicolorsprites |
+| **Displaybereich** (Text, Figur, Balken) | 106–169 | `V2`, 40 Spalten, 8 Sprites |
+| **Iconbereich** (Symbole) | 170–199 | `V3`, 40 Spalten, 6 Hiressprites |
+
+Jeder Bereich hat **seinen eigenen Satz Sprites** — daher die drei Tabellen
+`V1`, `V2`, `V3` im Speicher. Was im Kartenfeld ein Gegner ist, ist im
+Displaybereich ein Stück der Statusfigur.
+
+### ⚠️ Das Kartenfenster ist 6½ Kacheln hoch, nicht 8
+
+Das ist der Befund, der unsere Umsetzung betrifft. PseudoVICS nennt
+**„13 Zeilen Softscrollhauptfeld“**; 13 Textzeilen sind **104 Punkte**. Eine
+Kachel ist 16 Punkte hoch, also zeigt das Original **sechs volle Kachelzeilen
+und eine angeschnittene**.
+
+Im Bildschirmfoto nachgemessen: Karteninhalt von Bildzeile 4 bis 107, also
+genau 104 Punkte. Die Breite stimmt dagegen — 320 Punkte sind 20 Kacheln.
+
+Unsere Neuimplementierung zeichnet `FENSTER_ZEILEN = 8`, also 128 Punkte.
+**Der Spieler sieht dadurch anderthalb Kachelreihen mehr als im Original.**
+Das ist kein Schönheitsfehler: Wie weit man vorausschaut, entscheidet
+mit, wann man einen Gegner bemerkt.
+
+Die Figur steht richtig: `ATTACKSPA` 18 und `ATTACKZEI` 6 sind halbe Felder,
+also Feld **9 / 3** — bei 20 Spalten und 6½ Zeilen knapp über der Mitte.
+
+### Die Aufteilung des unteren Bereichs
+
+Ausgemessen an `Nippon_akuji.png`, in C64-Koordinaten:
+
+| Teil | x | y |
+|---|---|---|
+| Statusbalken | 1–30 | unten bei 171 verankert, wachsen nach oben |
+| Balkenbeschriftung | 0–30 | 173–195 (drei Zeichenzeilen) |
+| Schriftrolle | 56–263 (208 breit) | 124–171 (48 hoch) |
+| die drei Symbole | 100–229 | 172–195 |
+| Statusfigur | 260–300 | 122–169 (48 hoch) |
+| `W: 100%` | 265–318 | 186–195 |
+
+Die **Beschriftung der Balken steht senkrecht**: vier Spalten zu drei
+Buchstaben, von oben nach unten zu lesen — `STR`, `BEW`, `GES`, `TRE`. Auf
+dem Foto der englischen Fassung sind es **sieben** Balken. Die Zahl ist also
+nicht fest; vermutlich kommen Werte hinzu, sobald sie freigeschaltet sind.
+
+## Der Iconmodus, wie das Handbuch ihn beschreibt ✅
+
+Die Bildschirmfotos zeigen stets **drei** Symbole, und in jedem Foto andere.
+Das Handbuch (Abschnitt 2.3) erklärt warum:
+
+1. Der **Joystickknopf** schaltet aus fast jeder Lage in den Iconmodus. Ein
+   **Gong** ertönt, und das **mittlere der drei Fenster beginnt zu blinken**.
+2. Das blinkende Fenster ist das gewählte Symbol; die beiden Nachbarn dienen
+   nur der Orientierung.
+3. Die Figur bleibt stehen und ist nicht mehr steuerbar.
+4. **Links und rechts** schieben die Reihe um eine Position weiter. Sie ist
+   wie ein Film aufgereiht und **überdreht**: nach dem letzten folgt wieder
+   das erste.
+5. Ein **Knopfdruck** löst das Symbol im Mittelfenster aus.
+6. **Oben oder unten** verläßt den Iconmodus, **ohne** auszulösen.
+
+Unsere Umsetzung zeigt stattdessen alle zwanzig Symbole nebeneinander und
+wählt mit Zifferntasten. Das ist eine bewußte Modernisierung im Sinne von
+[Projektziele.md](Projektziele.md) — hier steht, wogegen sie sich abhebt.
+
+### Was `W:` bedeutet
+
+Das Handbuch löst die Anzeige unter der Figur auf: **`W` ist die
+Waffenkenntnis** der gerade geführten Waffe, in Prozent. Ungelernt sind es
+**25 %**, steigerbar auf 100 %. Siehe
+[Kampfsystem.md](Kampfsystem.md), Abschnitt 6. In der englischen Fassung
+steht dort `A:`.
+
+### Was die Fotos sonst noch zeigen
+
+- **Läden tragen Schilder** in der Stadt, als Schriftzug in die Karte
+  gesetzt: `HERBALIST`, `WEAPON`, `SAGE`, `SCHULE DES KAMPFES`.
+- Das **Händlermenü** ist eine Liste in der Schriftrolle: `YOUR INTEREST ?`
+  mit `GOLD`, `EQUIPMENT`, `ITEMS`, `LEAVE WITHOUT CHOICE`. Die letzte Zeile
+  ist der Abbruch — ein Menü hat immer einen Ausgang.
+- Die **Zeitausgabe** lautet im Satzbau: „THE HOUR 16 / THE MONTH OF THE RAT
+  / HAS SEEN 8 DAYS / IN THE YEAR OF 1681“. Der Monat der **Ratte** ist der
+  erste der zwölf Tierkreismonate — das bestätigt die Monatsnamen aus
+  `ICN15BTXT`.
+- Die Schriftrolle ist als **Rolle mit zwei Holzspulen** gezeichnet, und die
+  drei Symbolfenster sitzen in der **unteren Spule**. Das Handbuch nennt sie
+  ausdrücklich „die unteren der beiden Holzspulen“.
