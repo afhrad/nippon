@@ -20,7 +20,8 @@ const SPRITE_HOEHE = 21;
 
 export interface Szene {
   karte: Karte;
-  kacheln: HTMLImageElement;
+  /** Der Kachelstreifen — ein Bild oder die belebte Flaeche aus zeichensatz.ts. */
+  kacheln: CanvasImageSource;
   held: Charakter;
   personen: readonly Person[];
   gegner: readonly Gegner[];

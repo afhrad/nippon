@@ -2376,3 +2376,102 @@ Welche Kachel es ist, spielt für die Mechanik übrigens keine Rolle: `ICON6C`
 prüft nur die Position, nicht den Untergrund.
 
 91 Tests, alle grün, Typprüfung sauber.
+
+
+---
+
+## Sitzung 20, dritter Teil — die Zeichensatzanimation
+
+**Auftrag:** TS erinnerte sich, daß es im Spiel Zeichensatzanimationen gab —
+„zumindest das Wasser war animiert, Lava floß in alle Richtungen, Laternen
+flackerten". Ich sollte nachsehen, ob sich dazu etwas findet.
+
+### Es findet sich alles
+
+In `INTERRUPTS.asm` steht ein eigener Abschnitt unter der Überschrift
+`;--- 16/16 ZEICHENSATZANIMATION`. Und das Gedächtnis des Autors war in allen
+drei Punkten genau: Wasser läuft als Schleife über vier Bilder, die acht
+Feuerkacheln schieben ihr Muster in alle Richtungen, und die Stadtlampe
+wechselt durch vier Bilder.
+
+Der Kniff ist, daß **nicht die Karte** animiert wird, sondern der
+**Zeichensatz selbst**. Eine Wasserkachel bleibt dieselbe Kachelnummer; was
+sich bewegt, sind die Bits dahinter. Auf einem C64 ist das die einzig
+bezahlbare Art, eine ganze Karte zu beleben: Ein einziges geändertes Zeichen
+ändert jedes Feld, das es benutzt.
+
+Der Name der Überschrift sagt die Bauart: **16 Plätze, einer je Interrupt.**
+
+### Die schönste Stelle: ANIART ist eine Maske
+
+`ANIART` ist keine Nummer, sondern eine **Bitmaske** über sechs Routinen —
+Schleife, Vor/Zurück und vier Schieberichtungen. `ZSANID` schiebt die Maske
+bitweise durch und ruft jede gesetzte Routine auf. Mehrere dürfen also
+zugleich wirken.
+
+Genau davon leben die acht Feuerkacheln: Die vier geraden Ränder setzen ein
+Bit, die vier **Ecken setzen zwei** und fließen dadurch diagonal. „Lava in
+alle Richtungen" ist nicht acht Routinen, sondern vier Bits und eine
+Schleife, die sie mischt.
+
+### Zwei Irrwege
+
+**Ich hielt `AUFCHR` für einen Zeichenindex.** Damit kam Unsinn heraus:
+„Hügel schiebt nach oben", „Winterland schiebt nach links". Die Rettung stand
+in `CHRADR`: `AND #63`, dann fünfmal `ASL`, also mal 32 — das sind
+**Kachelnummern**, und eine Kachel ist vier Zeichen zu acht Bytes. Mit der
+richtigen Lesart stand sofort Wasser, Feuer und Lampe da.
+
+Das Verdächtige war der Unsinn selbst. Hätte die falsche Lesart plausible
+Namen ergeben, hätte ich sie vermutlich stehen lassen.
+
+**Und ich hatte die Reihenfolge falsch.** Mein erster Entwurf zählte den
+Bildzähler hoch und malte dann. Das Original macht es umgekehrt: `ZSANI1` und
+`ZSANI2` **kopieren zuerst** das Bild, auf das `ANZAHLCTR` zeigt, und zählen
+erst danach weiter. Aufgefallen ist es durch einen Test, dessen erwartete
+Folge nicht stimmte — ich hatte die erwartete Folge aus meinem eigenen Code
+abgeleitet statt aus dem Assembler. Beim Nachrechnen am Quelltext zeigte sich,
+daß der Code falsch lag, nicht der Test.
+
+### Woher die Einzelbilder kommen
+
+`VONCHR` zeigt in einen Vorrat bei `ZSRAMANI` (`$9F00`), der bis `SCROLLRAM`
+(`$A200`) reicht: **768 Byte = 24 Kacheln**. Genau so viele Einzelbilder
+sprechen die beiden Tabellen zusammen an — eine Zahl, die aufgeht und damit
+die Lesart bestätigt.
+
+Dieser Vorrat wird **nirgends nachgeladen**; im ganzen Quelltext steht kein
+Ladebefehl für `ZSRAMANI`. Er kommt mit der Datei `A` der Hauptdiskette, die
+ab `$0800` über 51.200 Byte lädt. Anders als bei der Gegnertabelle (A38) ist
+hier also das Programm die richtige Quelle — ich habe das eigens geprüft,
+weil die Lehre aus A38 noch frisch war.
+
+Deshalb teilen sich Gelände und Stadt **einen** Vorrat, überschneidungsfrei
+aufgeteilt: Bilder 0–3 Wasser, 4–5 Feuer (beide Seiten), dann 6–9 Burg,
+10–13 Magisches Feld, 14–17 Lampe, 18–21 Opferschale, 22–23 Gold.
+
+### Im Browser
+
+Die Animation läuft jetzt im Spiel. `src/zeichensatz.ts` führt die 16 Plätze
+und erneuert einen Kachelstreifen, der an die Stelle von `kacheln.png` tritt.
+
+Das Schieben habe ich nicht bitweise nachgebaut, sondern als zyklischen
+Versatz: Ich habe `ZSANI6` in Python nachgebaut und geprüft, daß es nach
+**16 Zügen** wieder beim Ausgangsbild steht und Zeile 0 über 15, 14, 13
+wandert — es ist also ein sauberes Rollen der ganzen Kachel um einen Punkt.
+Damit genügen vier überlappende Zeichenbefehle.
+
+Zum Tempo: `ZSANI` wird aus zwei Rasterinterrupts gerufen, also rund zweimal
+je Rahmen. Bei 50 Hz kommt ein Platz etwa alle 10 ms dran, ein voller Umlauf
+dauert 160 ms. 🟡 Ob wirklich beide Interrupts in jedem Rahmen laufen,
+habe ich nicht bis zum Ende verfolgt; der Wert steht als `TAKT_MS` an einer
+Stelle und läßt sich leicht ändern.
+
+### Eine Beobachtung, die ich nicht deuten kann
+
+Im Gelände ist eine Kachel animiert, die ich nicht erwartet hätte: **Kachel
+45, die linke obere Ecke der Burg**, mit Vor/Zurück über vier Bilder. Im Bild
+sind es grüne Punkte über den Zinnen, die ihre Lage ändern. Fahnen? Vögel?
+Rauch? Der Quelltext sagt dazu nichts — eine Frage an den Autor.
+
+99 Tests, alle grün, Typprüfung sauber.

@@ -1,0 +1,193 @@
+{
+ "bilder": 24,
+ "kachelPunkte": 16,
+ "plaetzeJeUmlauf": 16,
+ "gelaende": [
+  {
+   "kachel": 0,
+   "takt": 2,
+   "arten": [
+    "schleife"
+   ],
+   "erstesBild": 0,
+   "bilder": 4
+  },
+  {
+   "kachel": 15,
+   "takt": 1,
+   "arten": [
+    "oben"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 16,
+   "takt": 1,
+   "arten": [
+    "links"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 17,
+   "takt": 1,
+   "arten": [
+    "rechts"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 18,
+   "takt": 1,
+   "arten": [
+    "schleife"
+   ],
+   "erstesBild": 4,
+   "bilder": 2
+  },
+  {
+   "kachel": 19,
+   "takt": 2,
+   "arten": [
+    "oben"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 20,
+   "takt": 2,
+   "arten": [
+    "unten"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 21,
+   "takt": 2,
+   "arten": [
+    "links"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 22,
+   "takt": 2,
+   "arten": [
+    "rechts"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 23,
+   "takt": 2,
+   "arten": [
+    "links",
+    "oben"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 24,
+   "takt": 2,
+   "arten": [
+    "oben",
+    "rechts"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 25,
+   "takt": 2,
+   "arten": [
+    "unten",
+    "links"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 26,
+   "takt": 2,
+   "arten": [
+    "unten",
+    "rechts"
+   ],
+   "erstesBild": null,
+   "bilder": null
+  },
+  {
+   "kachel": 45,
+   "takt": 2,
+   "arten": [
+    "pendel"
+   ],
+   "erstesBild": 6,
+   "bilder": 4
+  }
+ ],
+ "stadt": [
+  {
+   "kachel": 0,
+   "takt": 2,
+   "arten": [
+    "schleife"
+   ],
+   "erstesBild": 0,
+   "bilder": 4
+  },
+  {
+   "kachel": 17,
+   "takt": 2,
+   "arten": [
+    "schleife"
+   ],
+   "erstesBild": 14,
+   "bilder": 4
+  },
+  {
+   "kachel": 29,
+   "takt": 1,
+   "arten": [
+    "pendel"
+   ],
+   "erstesBild": 10,
+   "bilder": 4
+  },
+  {
+   "kachel": 32,
+   "takt": 1,
+   "arten": [
+    "pendel"
+   ],
+   "erstesBild": 18,
+   "bilder": 4
+  },
+  {
+   "kachel": 33,
+   "takt": 2,
+   "arten": [
+    "schleife"
+   ],
+   "erstesBild": 4,
+   "bilder": 2
+  },
+  {
+   "kachel": 31,
+   "takt": 1,
+   "arten": [
+    "schleife"
+   ],
+   "erstesBild": 22,
+   "bilder": 2
+  }
+ ]
+}

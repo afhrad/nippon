@@ -437,6 +437,114 @@ Zwei Sonderfälle:
 (`MESJOBA`). Das trifft auf **199 der 565 Personen** zu; die übrigen stehen
 fest an ihrem Platz.
 
+### Die Zeichensatzanimation ✅
+
+**Gefunden in Sitzung 20**, auf den Hinweis des Autors hin. Das Spiel
+animiert Kacheln, indem es zur Laufzeit den **Zeichensatz selbst**
+verändert — nicht einzelne Felder der Karte. Wer eine Wasserkachel sieht,
+sieht immer dieselbe Kachelnummer; was sich bewegt, sind die Bits dahinter.
+
+Die Routine steht in `INTERRUPTS.asm` unter der Überschrift
+`;--- 16/16 ZEICHENSATZANIMATION`. Sie führt **16 Plätze** und arbeitet je
+Interrupt **einen** davon ab — daher der Name: einer von sechzehn, und nach
+sechzehn Durchläufen ist die Runde zu Ende.
+
+#### Die sieben Felder je Platz
+
+`ZSANIDAT` (`$0300`) ist spaltenweise abgelegt, sieben Spalten zu je 16 Bytes:
+
+| Feld | Versatz | Bedeutung |
+|---|---|---|
+| `AUFCHR` | 0 | Die **Zielkachel** (0–63). Bit 7 gesetzt beendet die Liste. |
+| `VONCHR` | 16 | Das erste **Einzelbild** im Vorrat |
+| `ANZAHL` | 32 | Wie viele Einzelbilder |
+| `SPEED` | 48 | Takt: erst nach so vielen Durchläufen geschieht etwas |
+| `ANIART` | 64 | **Bitmaske** der Animationsarten |
+| `ANZAHLCTR` | 80 | laufender Bildzähler |
+| `SPEEDCTR` | 96 | laufender Taktzähler |
+
+`CHRADR` maskiert mit `AND #63` und multipliziert mit 32 — eine Kachel sind
+vier Zeichen zu acht Bytes. Die Animation arbeitet also immer auf einer
+**ganzen Kachel**, nie auf einem einzelnen Zeichen.
+
+#### Sechs Arten, und sie lassen sich mischen
+
+`ANIART` ist keine Nummer, sondern eine Maske: `ZSANID` schiebt sie bitweise
+durch und ruft jede gesetzte Routine auf. Mehrere Arten dürfen zugleich
+wirken.
+
+| Bit | Routine | Kommentar im Quelltext | Wirkung |
+|---|---|---|---|
+| 0 | `ZSANI1` | `;SCHLEIFE` | Einzelbilder der Reihe nach, dann von vorn |
+| 1 | `ZSANI2` | `;VOR/RUCK` | hin und zurück (Bit 7 merkt die Richtung) |
+| 2 | `ZSANI4` | `;SCHIEB  U` | das Bitmuster rollt nach **unten** |
+| 3 | `ZSANI5` | `;SCHIEB LI` | nach **links** |
+| 4 | `ZSANI6` | `;SCHIEB  O` | nach **oben** |
+| 5 | `ZSANI7` | `;SCHIEB RE` | nach **rechts** |
+
+Die vier Schieberoutinen rollen die Bits zyklisch, mit Übertrag über die
+Zeichengrenzen hinweg — `ZSANI5` und `ZSANI7` rotieren je zwei nebeneinander
+liegende Zeichen als eine 16 Bit breite Reihe. Darum wirkt die Bewegung
+über die ganze Kachel hinweg zusammenhängend, obwohl vier Zeichen beteiligt
+sind.
+
+#### Wer sich bewegt
+
+| Kachel | Takt | Art |
+|---|---|---|
+| **Wasser** | 2 | Schleife über 4 Bilder |
+| Wasser oben / links / rechts | 1 | schiebt nach oben / links / rechts |
+| **Feuer** | 1 | Schleife über 2 Bilder |
+| Feuer o / u / l / r | 2 | schiebt in die jeweilige Richtung |
+| Feuer lo / ro / lu / ru | 2 | **zwei Richtungen zugleich**, also diagonal |
+| Burg links oben | 2 | Vor/Zurück über 4 Bilder |
+
+In den Städten:
+
+| Kachel | Takt | Art |
+|---|---|---|
+| **Wasser** | 2 | Schleife über 4 Bilder |
+| **Lampe** | 2 | Schleife über 4 Bilder |
+| Magisches Feld | 1 | Vor/Zurück über 4 Bilder |
+| Opferschale | 1 | Vor/Zurück über 4 Bilder |
+| Feuer | 2 | Schleife über 2 Bilder |
+| Gold | 1 | Schleife über 2 Bilder |
+
+Die acht Feuerkacheln sind der schönste Fall: Die geraden Richtungen schieben
+einfach, die vier Ecken setzen **zwei Bits zugleich** und fließen dadurch
+diagonal. Lava, die in alle Richtungen läuft, aus einer Bitmaske.
+
+#### Der Bildvorrat liegt im Programm, nicht auf der Datendiskette
+
+`VONCHR` zeigt in einen Vorrat bei `ZSRAMANI` (`$9F00`). Der reicht bis
+`SCROLLRAM` (`$A200`), also **768 Byte = 24 Kacheln** — genau so viele
+Einzelbilder, wie die beiden Tabellen zusammen ansprechen.
+
+⚠️ Dieser Vorrat wird **nirgends nachgeladen**: Im ganzen Quelltext steht
+kein Ladebefehl für `ZSRAMANI`. Er kommt mit der Datei `A` der Hauptdiskette,
+die ab `$0800` über 51.200 Byte lädt und `$9F00` einschließt. Anders als bei
+der Gegnertabelle (Frage A38) ist hier das Programm also die richtige Quelle.
+
+Deshalb teilen sich Gelände und Stadt **einen** Vorrat, und die Belegung
+überschneidet sich sauber:
+
+| Bilder | Wofür |
+|---|---|
+| 0–3 | Wasser (beide) |
+| 4–5 | Feuer (beide) |
+| 6–9 | Burg links oben (Gelände) |
+| 10–13 | Magisches Feld (Stadt) |
+| 14–17 | Lampe (Stadt) |
+| 18–21 | Opferschale (Stadt) |
+| 22–23 | Gold (Stadt) |
+
+Nur die ersten sechs Bilder werden von beiden Seiten benutzt; die übrigen
+gehören je einer. Deshalb kommt der gemeinsame Vorrat ohne Dopplung aus.
+
+`Werkzeuge/export.py` legt beides nach `Spiel/public/daten/`:
+`animation.json` mit den Plätzen beider Zeichensätze und
+`animationsbilder.png` mit den 24 Einzelbildern.
+
 ### Die Farben der Karte ✅
 
 **Gefunden in Sitzung 18** (vorher Frage B20). `ZSLOAD` in `NIPPON.asm` lädt
@@ -446,7 +554,7 @@ gliedert sich so (`ZSDATCPY`):
 | Versatz | Länge | Inhalt | Ziel |
 |---|---|---|---|
 | 0 | 256 | **eine Farbe je Zeichen** | `ZS1FARBDT` |
-| 256 | 256 | Animationsdaten | `ZSANIDAT` |
+| 256 | 256 | **Animationsdaten** (siehe unten) | `ZSANIDAT` |
 | 512 | 2.048 | Zeichensatz | `ZSRAM1` |
 
 Jede Datendiskette trägt ihren eigenen Satz: `NIPPON1B` den der Landkarte,

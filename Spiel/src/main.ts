@@ -4,6 +4,7 @@ import { ansprechen, inReichweite, TONFAELLE } from "./gespraech";
 import { Bytekarte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
 import { neuerHeld } from "./held";
+import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import { schrittAnimieren, stehen } from "./animation";
@@ -25,6 +26,14 @@ const KAMPF_AKTIV = false;
 const SCHRITT_MS = 140;
 /** Takt der Gegner, etwas langsamer als der Spieler. */
 const ZUG_MS = 220;
+/**
+ * Abstand zwischen zwei Zuegen der Zeichensatzanimation.
+ *
+ * Das Original ruft `ZSANI` aus zwei Rasterinterrupts, also rund zweimal je
+ * Rahmen — bei 50 Hz etwa alle 10 ms ein Platz. Ein Umlauf ueber alle 16
+ * Plaetze dauert damit rund 160 ms.
+ */
+const TAKT_MS = 10;
 
 const TASTEN: Record<string, Richtung> = {
   ArrowUp: "oben", ArrowDown: "unten", ArrowLeft: "links", ArrowRight: "rechts",
@@ -44,15 +53,18 @@ async function start(): Promise<void> {
   const leinwand = document.querySelector<HTMLCanvasElement>("#bild");
   if (!leinwand) throw new Error("Zeichenfläche fehlt");
 
-  const [weltdaten, weltbytes, kampfdaten, staedte, kacheln, stadtkacheln,
+  const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
+    kacheln, stadtkacheln, animationsbilder,
     figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
       fetch("daten/kampf.json").then((a) => a.json() as Promise<Kampfdaten>),
+      fetch("daten/animation.json").then((a) => a.json() as Promise<Animationsdaten>),
       Staedte.laden(),
       bildLaden("daten/kacheln.png"),
       bildLaden("daten/stadtkacheln.png"),
+      bildLaden("daten/animationsbilder.png"),
       bildLaden("daten/figur.png"),
       bildLaden("daten/figur-eigen.png"),
       bildLaden("daten/symbole.png"),
@@ -65,6 +77,14 @@ async function start(): Promise<void> {
     new Uint8Array(weltbytes), weltdaten.breite, weltdaten.hoehe,
     weltdaten.kacheln.map((k) => k.name),
   );
+  // Die beiden Zeichensaetze animieren sich selbst (siehe zeichensatz.ts).
+  const belebt = {
+    welt: new AnimierterZeichensatz(kacheln, animationsbilder,
+      animationsdaten.gelaende, kacheln.width, kacheln.height),
+    stadt: new AnimierterZeichensatz(stadtkacheln, animationsbilder,
+      animationsdaten.stadt, stadtkacheln.width, stadtkacheln.height),
+  };
+
   const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
     gestalten, gestaltenEigen, ausruestung, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
@@ -86,6 +106,7 @@ async function start(): Promise<void> {
   /** Im Kampf? Entspricht ATTACKFLG im Original. */
   let imKampf = false;
   let seitLetztemZug = 0;
+  let seitLetztemTakt = 0;
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
 
@@ -337,7 +358,7 @@ async function start(): Promise<void> {
     if (!richtung) stehen(held);
     const szene: Szene = {
       karte: karte(),
-      kacheln: ort.art === "welt" ? kacheln : stadtkacheln,
+      kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche,
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       magieGelernt: held.maxWit > 0,
@@ -350,6 +371,13 @@ async function start(): Promise<void> {
       };
     } else if (einblendung.art === "text") {
       szene.einblendung = { titel: einblendung.titel, zeilen: einblendung.zeilen };
+    }
+    // Das Original ruft ZSANI aus zwei Rasterinterrupts, also rund zweimal je
+    // Rahmen; ein Platz kommt damit etwa alle 160 ms an die Reihe.
+    while (jetzt - seitLetztemTakt >= TAKT_MS) {
+      seitLetztemTakt += TAKT_MS;
+      belebt.welt.takt();
+      belebt.stadt.takt();
     }
     anzeige.zeichne(szene);
     requestAnimationFrame(bild);

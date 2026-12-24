@@ -520,6 +520,87 @@ def ortspositionen():
     return paare(gruppen.get("CP", b""), 41), paare(gruppen.get("GP", b""), 13)
 
 
+# --- Zeichensatzanimation (INTERRUPTS.asm, Abschnitt "16/16 ZEICHENSATZANIMATION")
+#
+# `ZSANI` arbeitet 16 Plätze ab, einen je Interrupt. Jeder Platz nennt eine
+# Kachel und eine Bitmaske `ANIART`; die sechs Bits wählen die Unterroutinen
+# ZSANI1, 2, 4, 5, 6 und 7, und mehrere dürfen zugleich gesetzt sein.
+ANI_ARTEN = ["schleife", "pendel", "unten", "links", "oben", "rechts"]
+
+# Der Vorrat an Einzelbildern liegt bei ZSRAMANI ($9F00) im Hauptprogramm
+# und reicht bis SCROLLRAM ($A200): 768 Byte = 24 Kacheln à 32 Byte.
+ANI_ADRESSE, ANI_BILDER = 0x9F00, 24
+
+
+def animationsdaten(diskette):
+    """Die 16 Animationsplätze einer Datendiskette (Spur 35, Sektor 7).
+
+    `ZSLOAD` holt zehn Blöcke ab 35/6 nach `TEXTRAM`; `ZSDATCPY` verteilt sie:
+    256 Byte Farben, dann **256 Byte Animationsdaten**, dann 2048 Byte
+    Zeichensatz. Die sieben Felder stehen als sieben Spalten zu je 16 Bytes
+    (`AUFCHR`, `VONCHR`, `ANZAHL`, `SPEED`, `ANIART`, und zwei Zähler).
+
+    Ein gesetztes Bit 7 in `AUFCHR` beendet die Liste (`BMI ZSANIAA`).
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from d64 import off
+
+    d = open(os.path.join(REF, diskette), "rb").read()
+    b = d[off(ZS_SPUR, ZS_SEKTOR + 1):off(ZS_SPUR, ZS_SEKTOR + 1) + 256]
+    auf, von, anzahl, speed, art = b[0:16], b[16:32], b[32:48], b[48:64], b[64:80]
+
+    plaetze = []
+    for i in range(16):
+        if auf[i] & 128:                      # Bit 7 beendet die Liste
+            break
+        plaetze.append({
+            "kachel": auf[i] & 63,
+            "takt": speed[i],
+            "arten": [n for k, n in enumerate(ANI_ARTEN) if art[i] >> k & 1],
+            # Nur Schleife und Pendel benutzen einen Bildvorrat.
+            "erstesBild": (von[i] & 63) if anzahl[i] else None,
+            "bilder": anzahl[i] or None,
+        })
+    return plaetze
+
+
+def animationsbilder():
+    """Die 24 Einzelbilder aus dem Hauptprogramm, als Kacheln à 32 Byte.
+
+    Sie werden **nicht** von Diskette nachgeladen — im Quelltext steht kein
+    einziger Ladebefehl für `ZSRAMANI`. Der Vorrat kommt mit der Datei `A`
+    der Hauptdiskette, die ab $0800 über 51.200 Byte lädt und $9F00
+    einschließt. Deshalb teilen sich Gelände und Stadt denselben Vorrat.
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from d64 import directory, read_chain
+
+    d = open(os.path.join(REF, "NIPPON1A (V2).D64"), "rb").read()
+    datei = next(f for f in directory(d)[3] if f["name"] == "A")
+    roh = read_chain(d, datei["t"], datei["s"])
+    lade = roh[0] | roh[1] << 8
+    ab = ANI_ADRESSE - lade
+    return roh[2 + ab:2 + ab + ANI_BILDER * 32]
+
+
+def animationsbild(bilder, farben):
+    """Die 24 Bilder nebeneinander als Punktzeilen, wie `kachelbild_echt`."""
+    breite, hoehe = ANI_BILDER * KACHEL_PUNKTE, KACHEL_PUNKTE
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    for nr in range(ANI_BILDER):
+        for viertel in range(4):              # 0 lo, 1 ro, 2 lu, 3 ru
+            ox = nr * KACHEL_PUNKTE + (viertel & 1) * 8
+            oy = (viertel >> 1) * 8
+            vorn = C64[farben[nr * 4 + viertel] if nr * 4 + viertel < len(farben)
+                       else 1] + (255,)
+            for y in range(8):
+                byte = bilder[nr * 32 + viertel * 8 + y]
+                for x in range(8):
+                    if byte >> (7 - x) & 1:
+                        zeilen[oy + y][ox + x] = vorn
+    return zeilen, breite, hoehe
+
+
 def staedte():
     """Liest alle 40 Städte von den beiden Stadtdisketten."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -583,6 +664,22 @@ if __name__ == "__main__":
     zeilen, b, h, stadtfarben = kachelbild_echt("NIPPON2A.D64")
     png(os.path.join(ZIEL, "stadtkacheln.png"), b, h, zeilen)
     print(f"stadtkacheln.png {b} × {h}  (Originalfarben von der Stadtdiskette)")
+
+    bilder = animationsbilder()
+    zeilen, b, h = animationsbild(bilder, landfarben)
+    png(os.path.join(ZIEL, "animationsbilder.png"), b, h, zeilen)
+    print(f"animationsbilder.png {b} × {h}  ({ANI_BILDER} Einzelbilder)")
+
+    with open(os.path.join(ZIEL, "animation.json"), "w", encoding="utf-8") as f:
+        json.dump({
+            "bilder": ANI_BILDER,
+            "kachelPunkte": KACHEL_PUNKTE,
+            # Ein Platz je Interrupt, 16 Plaetze - ein Umlauf dauert 16 Bilder.
+            "plaetzeJeUmlauf": 16,
+            "gelaende": animationsdaten("NIPPON1B.D64"),
+            "stadt": animationsdaten("NIPPON2A.D64"),
+        }, f, ensure_ascii=False, indent=1)
+    print("animation.json")
 
     orte, tore = ortspositionen()
     liste, karten = staedte()

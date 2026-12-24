@@ -172,7 +172,9 @@ python3 Werkzeuge/export.py          # oder: cd Spiel && npm run daten
 | `staedte.json` | Städte, Weltpositionen, 565 Personen mit Texten, Teleporter |
 | `figur.png`, `gestalten.png`, `symbole.png` | Sprites |
 | `kampf.json` | 20 Waffen, 9 Rüstungen, 32 Gegner mit allen Werten |
-| `welt.json` | Kennzahlen, Kacheltabelle, Startwerte |
+| `welt.json` | Kennzahlen, Kacheltabelle, Startwerte, Monatsnamen |
+| `animation.json` | die 16 Animationsplätze je Zeichensatz |
+| `animationsbilder.png` | die 24 Einzelbilder der Zeichensatzanimation |
 
 Die erzeugten Dateien sind eingecheckt, damit der Bau des Spiels nicht von den
 Disketten abhängt.
