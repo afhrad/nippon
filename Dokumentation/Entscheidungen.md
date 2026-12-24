@@ -231,3 +231,28 @@ leer. (Entscheidung TS, Sitzung 20.)
 Feuerknopf ein, und das mittlere Fenster blinkt dabei; dahinter liegen
 Textmenüs (Ausrüstung, Status, Programm, Essen, Tonfall beim Sprechen).
 Bei uns wählt man unmittelbar.
+
+## E-013 — Tag und Nacht als zwei Zeilen in einem Bild
+
+**Datum:** 2026-12-24 · **Status:** gültig
+
+Die Kachelstreifen `kacheln.png` und `stadtkacheln.png` und die beiden
+Streifen der Animationseinzelbilder tragen **zwei Zeilen übereinander**: oben
+die Tagfarben, unten die der Nacht. Nicht zwei Dateien je Satz.
+
+**Begründung:** Mit zwei Dateien gäbe es einen Augenblick, in dem die eine
+geladen ist und die andere nicht — ausgerechnet beim Umschalten um 22 Uhr.
+Mit einer Datei gibt es diesen Zustand nicht. Dazu kommt, daß beide Fassungen
+denselben Zeichensatz zeigen und sich nur in der Farbe unterscheiden; sie
+gehören zusammen wie die beiden Nibbles des Farbbytes, aus denen sie stammen
+(siehe [Datenformate.md](Datenformate.md)).
+
+**Folge:** `AnimierterZeichensatz` hält beide Lagen und bemalt sie bei jedem
+Takt zugleich. Sie teilen sich einen Zustand — welches Einzelbild gerade
+dran ist, wie weit eine Kachel geschoben wurde. Das entspricht dem Original,
+wo `ZSANI` den Zeichensatz bewegt und `LIGHT1` allein die Farbtabelle
+wechselt: Die Animation springt beim Tagesanbruch nicht.
+
+**Was die Nacht nicht betrifft:** Sprites. `LIGHT1` faßt nur `ZS1FARBDT` an,
+also die Kacheln. Spielfigur, Personen, Gegner und das Statusfeld behalten
+nachts ihre Farben.

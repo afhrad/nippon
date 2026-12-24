@@ -238,9 +238,15 @@ Charakters. Nach **F5** beginnt das Spiel dort — in der Stadt, wenn man in
 einer stand. Die drei Schalter sind bewußt **nicht** dauerhaft; sie beginnen
 jedes Mal wie im Spiel.
 
-### Was Tag/Nacht bisher tut
+### Was Tag/Nacht tut
 
 Die Umschaltung erzwingt den Zustand für das Erscheinen der Gegner
-(`nurNachts`) und stellt die Uhr mit — auf 12 oder 23 Uhr —, damit Anzeige
-und Zustand zusammenpassen. **Sichtbar** ist die Nacht noch nicht; was dazu
-fehlt, steht in [Datenformate.md](Datenformate.md) unter „Die Nachtfarben“.
+(`nurNachts`), stellt die Uhr mit — auf 12 oder 23 Uhr —, damit Anzeige und
+Zustand zusammenpassen, und **färbt die Karte um**: Nachts gelten die
+Nachtfarben aus dem oberen Nibble der Farbtabelle, siehe
+[Datenformate.md](Datenformate.md) unter „Die Nachtfarben“.
+
+Auf *nach der Uhr* zurückgestellt, entscheidet wieder die Stunde — nachts ist
+es von 22 bis 4 (`LIGHTCHK`). Wer den Schalter also auf *Nacht* und dann
+zurück auf *nach der Uhr* stellt, bleibt im Dunkeln, denn die Uhr steht dann
+auf 23.

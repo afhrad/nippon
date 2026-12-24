@@ -139,34 +139,54 @@ SPT = [21] * 17 + [19] * 7 + [18] * 6 + [17] * 5
 
 
 def zs_block(image):
-    """Farbtabelle und Zeichensatz von einer Datendiskette."""
+    """Farbtabelle und Zeichensatz von einer Datendiskette.
+
+    Jedes der 256 Farbbytes traegt **zwei** Farben: unten die des Tages,
+    oben die der Nacht. `LIGHT1` (PROCS.asm) vertauscht die beiden Nibbles
+    jedes Bytes; derselbe Aufruf schaltet also hin und zurueck, und
+    `LIGHTCHK` ruft ihn um 22 Uhr und um 4 Uhr auf.
+
+    Auf der Diskette steht die Tagfarbe immer unten. Das sichert
+    `ZSDATCOPY` (NIPPON.asm): beim Zeichensatzwechsel dreht es ueber
+    `LIGHTCEXE` die alte Tabelle erst auf Tag zurueck und loescht
+    `LIGHTFLG`, ehe die frisch geladene einzieht. Steht die Sonne noch
+    unten, faerbt `LIGHTCHK` sie beim naechsten Durchgang wieder ein.
+    """
     d = open(os.path.join(REF, image), "rb").read()
     roh = b""
     for i in range(ZS_SEKTOREN):
         pos = (sum(SPT[:ZS_SPUR - 1]) + ZS_SEKTOR + i) * 256
         roh += d[pos:pos + 256]
-    # low nibble ist die Farbe; der Hintergrund ist schwarz ($D021 = 0),
-    # der Zeichenmodus hires (ZSMCFLG = 0 in INIT).
-    return [b & 15 for b in roh[:256]], roh[512:512 + 2048]
+    # Der Hintergrund ist schwarz ($D021 = 0), der Zeichenmodus hires
+    # (ZSMCFLG = 0 in INIT).
+    tag = [b & 15 for b in roh[:256]]
+    nacht = [b >> 4 for b in roh[:256]]
+    return tag, nacht, roh[512:512 + 2048]
 
 
 def kachelbild_echt(image):
-    """64 Kacheln aus Zeichensatz und Farbtabelle der Originaldiskette."""
-    farben, zs = zs_block(image)
-    breite, hoehe = 64 * KACHEL_PUNKTE, KACHEL_PUNKTE
+    """64 Kacheln aus Zeichensatz und Farbtabelle der Originaldiskette.
+
+    Zwei Zeilen uebereinander: oben der Tag, unten die Nacht. Der
+    Zeichensatz ist in beiden derselbe, denn `LIGHT1` ruehrt allein die
+    Farbtabelle an und laesst die Zeichen unberuehrt.
+    """
+    tagfarben, nachtfarben, zs = zs_block(image)
+    breite, hoehe = 64 * KACHEL_PUNKTE, 2 * KACHEL_PUNKTE
     zeilen = [[(0, 0, 0, 255)] * breite for _ in range(hoehe)]
-    for nr in range(64):
-        for viertel in range(4):            # 0 lo, 1 ro, 2 lu, 3 ru
-            zeichen = nr * 4 + viertel
-            vorn = C64[farben[zeichen]] + (255,)
-            ox = nr * KACHEL_PUNKTE + (viertel & 1) * 8
-            oy = (viertel >> 1) * 8
-            for y in range(8):
-                byte = zs[zeichen * 8 + y]
-                for x in range(8):
-                    if byte >> (7 - x) & 1:
-                        zeilen[oy + y][ox + x] = vorn
-    return zeilen, breite, hoehe, farben
+    for lage, farben in enumerate((tagfarben, nachtfarben)):
+        for nr in range(64):
+            for viertel in range(4):        # 0 lo, 1 ro, 2 lu, 3 ru
+                zeichen = nr * 4 + viertel
+                vorn = C64[farben[zeichen]] + (255,)
+                ox = nr * KACHEL_PUNKTE + (viertel & 1) * 8
+                oy = lage * KACHEL_PUNKTE + (viertel >> 1) * 8
+                for y in range(8):
+                    byte = zs[zeichen * 8 + y]
+                    for x in range(8):
+                        if byte >> (7 - x) & 1:
+                            zeilen[oy + y][ox + x] = vorn
+    return zeilen, breite, hoehe, (tagfarben, nachtfarben)
 
 
 def kachelbild():
@@ -614,7 +634,7 @@ def animationsbilder():
     return roh[2 + ab:2 + ab + ANI_BILDER * 32]
 
 
-def animationsbild(bilder, farben, plaetze):
+def animationsbild(bilder, farbpaar, plaetze):
     """Die 24 Bilder nebeneinander als Punktzeilen, wie `kachelbild_echt`.
 
     Die Farbe nimmt jedes Bild von **seiner Zielkachel**, nicht von seiner
@@ -625,6 +645,10 @@ def animationsbild(bilder, farben, plaetze):
     Darum braucht jeder Zeichensatz seinen eigenen Streifen: Gelände und
     Stadt teilen sich zwar die Bilder 0–5, färben sie aber verschieden
     (Feuer im Gelände 8 = orange, in der Stadt 2 = rot).
+
+    Und darum hat auch dieser Streifen zwei Zeilen wie das Kachelbild: die
+    Zielkachel wechselt nachts ihre Farbe, also wechselt sie das Einzelbild
+    mit. Oben der Tag, unten die Nacht.
     """
     # Welches Bild gehoert zu welcher Zielkachel?
     ziel = {}
@@ -634,21 +658,22 @@ def animationsbild(bilder, farben, plaetze):
         for b in range(p["erstesBild"], p["erstesBild"] + p["bilder"]):
             ziel[b] = p["kachel"]
 
-    breite, hoehe = ANI_BILDER * KACHEL_PUNKTE, KACHEL_PUNKTE
+    breite, hoehe = ANI_BILDER * KACHEL_PUNKTE, 2 * KACHEL_PUNKTE
     zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
-    for nr in range(ANI_BILDER):
-        kachel = ziel.get(nr)
-        for viertel in range(4):              # 0 lo, 1 ro, 2 lu, 3 ru
-            ox = nr * KACHEL_PUNKTE + (viertel & 1) * 8
-            oy = (viertel >> 1) * 8
-            # Bilder, die dieser Zeichensatz nie zeigt, bleiben weiss.
-            f = 1 if kachel is None else farben[kachel * 4 + viertel]
-            vorn = C64[f] + (255,)
-            for y in range(8):
-                byte = bilder[nr * 32 + viertel * 8 + y]
-                for x in range(8):
-                    if byte >> (7 - x) & 1:
-                        zeilen[oy + y][ox + x] = vorn
+    for lage, farben in enumerate(farbpaar):
+        for nr in range(ANI_BILDER):
+            kachel = ziel.get(nr)
+            for viertel in range(4):          # 0 lo, 1 ro, 2 lu, 3 ru
+                ox = nr * KACHEL_PUNKTE + (viertel & 1) * 8
+                oy = lage * KACHEL_PUNKTE + (viertel >> 1) * 8
+                # Bilder, die dieser Zeichensatz nie zeigt, bleiben weiss.
+                f = 1 if kachel is None else farben[kachel * 4 + viertel]
+                vorn = C64[f] + (255,)
+                for y in range(8):
+                    byte = bilder[nr * 32 + viertel * 8 + y]
+                    for x in range(8):
+                        if byte >> (7 - x) & 1:
+                            zeilen[oy + y][ox + x] = vorn
     return zeilen, breite, hoehe
 
 
@@ -850,8 +875,9 @@ if __name__ == "__main__":
     print(f"weltkarte.bin   {kb} × {kh} Felder")
 
     zeilen, b, h, landfarben = kachelbild_echt("NIPPON1B.D64")
+    landTag, landNacht = landfarben
     png(os.path.join(ZIEL, "kacheln.png"), b, h, zeilen)
-    print(f"kacheln.png     {b} × {h}  (Originalfarben von der Kartendiskette)")
+    print(f"kacheln.png     {b} × {h}  (Kartendiskette, oben Tag, unten Nacht)")
 
     fest, eigen, b, h, anzahl = spritebild("man spr")
     png(os.path.join(ZIEL, "figur.png"), b, h, fest)
@@ -868,8 +894,9 @@ if __name__ == "__main__":
     print(f"gestalten.png   {b} × {h}  ({anzahl} Lagen, multicolor)")
 
     zeilen, b, h, stadtfarben = kachelbild_echt("NIPPON2A.D64")
+    stadtTag, stadtNacht = stadtfarben
     png(os.path.join(ZIEL, "stadtkacheln.png"), b, h, zeilen)
-    print(f"stadtkacheln.png {b} × {h}  (Originalfarben von der Stadtdiskette)")
+    print(f"stadtkacheln.png {b} × {h}  (Stadtdiskette, oben Tag, unten Nacht)")
 
     bilder = animationsbilder()
     gelaendeplaetze = animationsdaten("NIPPON1B.D64")
@@ -881,7 +908,7 @@ if __name__ == "__main__":
         zeilen, b, h = animationsbild(bilder, farben, plaetze)
         png(os.path.join(ZIEL, f"animationsbilder-{name}.png"), b, h, zeilen)
         print(f"animationsbilder-{name}.png {b} × {h}  "
-              f"({ANI_BILDER} Einzelbilder, Farben der Zielkacheln)")
+              f"({ANI_BILDER} Einzelbilder, Zielkachelfarben, Tag und Nacht)")
 
     satz = statuszeichensatz()
     zeilen, b, h = zeichenbild(satz, STATUS_ZEICHEN)
@@ -941,7 +968,8 @@ if __name__ == "__main__":
             "kacheln": [{"nr": i, "name": n} for i, (n, _) in enumerate(STADT_KACHELN)],
             "staedte": liste,
             "tore": tore,
-            "zeichenfarben": stadtfarben,
+            "zeichenfarben": stadtTag,
+            "nachtfarben": stadtNacht,
             "lagenJeGestalt": LAGEN_JE_GESTALT,
             "bilderJeRichtung": 2,
             "artfarben": [list(C64[f]) for f in gegnerfarben()],
@@ -961,7 +989,8 @@ if __name__ == "__main__":
             "breite": kb, "hoehe": kh,
             "kachelPunkte": KACHEL_PUNKTE,
             "kacheln": [{"nr": i, "name": n} for i, (n, _) in enumerate(KACHELN)],
-            "zeichenfarben": landfarben,
+            "zeichenfarben": landTag,
+            "nachtfarben": landNacht,
             "hintergrund": [0, 0, 0],
             "bitUnpassierbar": 64,
             "bitVerdeckend": 128,

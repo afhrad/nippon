@@ -213,3 +213,73 @@ test("Die Schriftrolle hat vier Drehphasen zu sechzehn Zeichen", () => {
   assert.equal(png.readUInt32BE(16), rolle.zeichen * 8, "16 Zeichen breit");
   assert.equal(png.readUInt32BE(20), rolle.phasen * 8, "4 Phasen hoch");
 });
+
+// --- Tag und Nacht -------------------------------------------------------
+//
+// `LIGHT1` (PROCS.asm) vertauscht die beiden Nibbles jedes der 256
+// Farbbytes; `LIGHTCHK` ruft es um 22 Uhr und um 4 Uhr auf, derselbe Aufruf
+// schaltet also hin und zurück. Auf der Diskette steht die Tagfarbe unten,
+// die der Nacht oben.
+
+/** Sektoren je Spur einer D64 — für den Sprung zu Spur 35, Sektor 6. */
+const SEKTOREN_JE_SPUR = [
+  ...Array<number>(17).fill(21), ...Array<number>(7).fill(19),
+  ...Array<number>(6).fill(18), ...Array<number>(5).fill(17),
+];
+
+/** Die 256 Farbbytes einer Datendiskette, wie `ZSLOAD` sie holt. */
+function farbbytes(diskette: string): Buffer {
+  const d = readFileSync(join(hier, "..", "..", "Referenzen", "C64", diskette));
+  const vorher = SEKTOREN_JE_SPUR.slice(0, 34).reduce((a, b) => a + b, 0);
+  const ab = (vorher + 6) * 256;
+  return d.subarray(ab, ab + 256);
+}
+
+/** Die Zahlen, die export.py in die JSON-Dateien geschrieben hat. */
+function farbtabellen(datei: string): { tag: number[]; nacht: number[] } {
+  const j = JSON.parse(
+    readFileSync(join(hier, "..", "public", "daten", datei), "utf8"),
+  ) as { zeichenfarben: number[]; nachtfarben: number[] };
+  return { tag: j.zeichenfarben, nacht: j.nachtfarben };
+}
+
+for (const [name, datei, diskette] of [
+  ["Gelände", "welt.json", "NIPPON1B.D64"],
+  ["Stadt", "staedte.json", "NIPPON2A.D64"],
+] as const) {
+  test(`${name}: jede Kachelfarbe trägt Tag und Nacht in je einem Nibble`, () => {
+    const roh = farbbytes(diskette);
+    const { tag, nacht } = farbtabellen(datei);
+    assert.equal(tag.length, 256, "256 Zeichen");
+    assert.equal(nacht.length, 256, "und 256 Nachtfarben");
+    for (let i = 0; i < 256; i++) {
+      const b = roh[i]!;
+      assert.equal(tag[i], b & 15, `Tagfarbe von Zeichen ${i}`);
+      assert.equal(nacht[i], b >> 4, `Nachtfarbe von Zeichen ${i}`);
+    }
+  });
+
+  test(`${name}: nachts wird das meiste dunkelblau`, () => {
+    // Farbe 6 ist das Dunkelblau der C64-Palette. Es ist nachts die bei
+    // weitem häufigste Zeichenfarbe — daran hängt der ganze Eindruck.
+    const { tag, nacht } = farbtabellen(datei);
+    const wie = (f: number[], c: number) => f.filter((x) => x === c).length;
+    assert.ok(wie(nacht, 6) > 150, `nur ${wie(nacht, 6)} Zeichen dunkelblau`);
+    assert.ok(wie(nacht, 6) > wie(tag, 6) * 10, "tagsüber kaum dunkelblau");
+    assert.notDeepEqual(nacht, tag, "Tag und Nacht sind nicht dieselbe Tabelle");
+  });
+}
+
+test("Die Kachelstreifen bringen Tag und Nacht mit", () => {
+  // Zwei Zeilen übereinander: oben der Tag, unten die Nacht. Darum weiß
+  // `AnimierterZeichensatz`, woher er jede seiner beiden Lagen schöpft,
+  // ohne daß ihm die Höhe gesagt werden müßte.
+  const daten1 = join(hier, "..", "public", "daten");
+  for (const datei of ["kacheln.png", "stadtkacheln.png",
+    "animationsbilder-welt.png", "animationsbilder-stadt.png"]) {
+    const d = readFileSync(join(daten1, datei));
+    // IHDR steht gleich hinter der 8-Byte-Signatur: Breite, dann Höhe.
+    const hoehe = d.readUInt32BE(20);
+    assert.equal(hoehe, 2 * KACHELKANTE, `${datei} hat zwei Kachelzeilen`);
+  }
+});

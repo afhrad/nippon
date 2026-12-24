@@ -1291,7 +1291,7 @@ schaltet also hin und zurück; `LIGHTFLG` merkt sich, welche Hälfte gerade
 oben liegt.
 
 Die Zahlen bestätigen es. In der Farbtabelle der Kartendiskette
-(`NIPPON1A (V2).D64`, Spur 35 Sektor 6):
+(Spur 35 Sektor 6; `NIPPON1A (V2).D64` und `NIPPON1B.D64` tragen dieselbe):
 
 | | die häufigsten Werte |
 |---|---|
@@ -1300,12 +1300,47 @@ Die Zahlen bestätigen es. In der Farbtabelle der Kartendiskette
 
 Farbe 6 ist **dunkelblau**: Zwei Drittel aller Zeichen werden nachts
 schlicht dunkelblau, während tagsüber Grün, Braun und Grau vorherrschen.
+Auf der Stadtdiskette sind es sogar 190 von 256.
 
-⚠️ **Wir werfen dieses Nibble bisher weg.** `zs_block()` in `export.py`
-nimmt nur `b & 15`. Für eine sichtbare Nacht bräuchte es ein zweites
-Kachelbild und einen zweiten Satz Animationsbilder, je Diskette. Das
-Testmenü (Taste C) schaltet Tag und Nacht bereits um, bisher aber nur für
-die Gegner.
+### Welche Seite ist welche?
+
+Auf der Diskette steht die **Tagfarbe unten**. Das sichert `ZSDATCOPY` in
+`NIPPON.asm`: Beim Zeichensatzwechsel dreht es über `LIGHTCEXE` — dasselbe
+`LIGHT1` — die alte Tabelle erst auf Tag zurück und löscht `LIGHTFLG`, ehe
+die frisch geladene einzieht. Steht die Sonne noch unten, färbt `LIGHTCHK`
+sie beim nächsten Durchgang wieder ein.
+
+### Was nachts leuchtet, behält seine Farbe
+
+Der Vergleich Kachel für Kachel zeigt, daß hier niemand pauschal abgedunkelt
+hat. Es bleiben genau die Dinge farbig, die von sich aus Licht geben oder
+drinnen liegen:
+
+| | bleibt wie am Tag |
+|---|---|
+| Gelände | alle neun Feuerkacheln, Burg, Schloß (die Fackeln), Pferd, Zeittor |
+| Stadt | Lampe, Feuer, Gold, Opferschale, Magisches Feld, Buddhagesicht |
+| Stadt, Böden | Steinfliesen, Kachelboden, die drei Teppiche, Boden grün |
+
+Die Böden sind der hübscheste Beleg: Sie liegen in Häusern, und drinnen
+ändert sich bei Nacht nichts. Draußen wird alles blau — Gras, Bäume, Berge,
+auch der grüne Teil der Stadtmauern.
+
+Eine Kachel geht den umgekehrten Weg: der **Schädel** im Gelände ist tagsüber
+schwarz und wird nachts hellgrau. Er leuchtet erst im Dunkeln auf.
+
+### Umgesetzt ✅
+
+`zs_block()` in `export.py` liest beide Nibbles; `kachelbild_echt()` und
+`animationsbild()` legen zwei Zeilen übereinander — oben der Tag, unten die
+Nacht. `kacheln.png`, `stadtkacheln.png` und die beiden Streifen der
+Einzelbilder sind deshalb 32 statt 16 Punkte hoch.
+
+Im Spiel hält `AnimierterZeichensatz` beide Lagen und bemalt sie immer
+zugleich; sie teilen sich einen Zustand, wie im Original, wo nachts allein
+die Farbtabelle wechselt und der Zeichensatz weiterläuft. `flaeche(nacht)`
+gibt die Lage heraus, die gerade gilt. Die Sprites — Figur, Personen,
+Gegner — bleiben unberührt, denn `LIGHT1` faßt nur `ZS1FARBDT` an.
 
 Nebenbei zeigt `SUNSET`, was der Sonnenaufgang sonst noch tut: Er füllt die
 Magiepunkte auf (`MAXWIT` nach `MOMWIT`) — sofern kein Fluch (`CURSES` Bit 3)

@@ -3248,3 +3248,65 @@ in denselben Rahmen fielen. Mit gehaltener Taste kam prompt
 anschließend mitten im See.
 
 138 Tests.
+## Teil 16 — Die Nacht wird sichtbar
+
+**Auftrag TS:** „ja, mach die Nachtfarben sichtbar“.
+
+Also das Vorhaben, das am Ende von Teil 15 als eigenes Stück liegengeblieben
+war. Der Weg war kurz, weil der Fund schon stand: `zs_block()` nimmt jetzt
+beide Nibbles statt nur `b & 15`, und `kachelbild_echt()` wie
+`animationsbild()` malen das Ergebnis als **zwei Zeilen übereinander** — oben
+der Tag, unten die Nacht.
+
+Vorher war noch eine Frage zu klären, die man leicht übersieht: Welche Hälfte
+ist eigentlich welche? Darauf antwortet `ZSDATCOPY` in `NIPPON.asm`. Beim
+Zeichensatzwechsel ruft es `LIGHTCEXE` — dasselbe `LIGHT1` — und löscht
+`LIGHTFLG`, dreht die alte Tabelle also erst auf Tag zurück, ehe die frisch
+geladene einzieht. Auf der Diskette steht demnach immer die **Tagfarbe
+unten**. Hätten wir es verwechselt, wäre tagsüber alles blau gewesen; so
+herum stimmt es.
+
+### Zwei Zeilen statt zwei Dateien
+
+Festgehalten als [E-013](Dokumentation/Entscheidungen.md). Mit zwei Dateien
+je Satz gäbe es einen Augenblick, in dem die eine geladen ist und die andere
+nicht — ausgerechnet beim Umschalten um 22 Uhr. Mit einer Datei gibt es
+diesen Zustand nicht.
+
+Im Spiel hält `AnimierterZeichensatz` nun beide Lagen und bemalt sie bei
+jedem Takt zugleich. Sie teilen sich einen Zustand: welches Einzelbild dran
+ist, wie weit eine Kachel geschoben wurde. Das ist nicht bloß bequem,
+sondern entspricht dem Original — dort bewegt `ZSANI` den Zeichensatz und
+`LIGHT1` wechselt allein die Farbtabelle. Die Animation springt beim
+Tagesanbruch also nicht.
+
+### Was nachts leuchtet, behält seine Farbe
+
+Die schönste Erkenntnis kam beim Gegenprüfen Kachel für Kachel. Hier hat
+niemand pauschal abgedunkelt. Farbig bleiben genau die Dinge, die von sich
+aus Licht geben: alle neun Feuerkacheln, Burg und Schloß mit ihren Fackeln,
+Pferd und Zeittor, in der Stadt Lampe, Gold, Opferschale, Magisches Feld und
+das Gesicht des Buddha.
+
+Und die Böden der Stadt — Steinfliesen, Kachelboden, die drei Teppiche —
+bleiben ebenfalls, denn sie liegen in Häusern. Drinnen ändert sich bei Nacht
+nichts. Draußen wird alles blau: Gras, Bäume, Berge, auch der grüne Teil der
+Stadtmauern.
+
+Eine Kachel geht den umgekehrten Weg. Der **Schädel** im Gelände ist tagsüber
+schwarz und wird nachts hellgrau: Er leuchtet erst im Dunkeln auf.
+
+### Geprüft
+
+Im Browser zeigt sich die Nacht sofort, und die Uhr schlägt durch: Stellt man
+den Schalter wieder auf „nach der Uhr“, während es 23:00 ist, bleibt es Nacht
+— die 22-bis-4-Regel aus `LIGHTCHK` greift. In der Stadt dasselbe Bild, mit
+den hellen Böden und den leuchtenden Laternen. Die Animation läuft nachts
+weiter; gemessen über die Zeichenfläche waren es 1364 veränderte Bildpunkte
+in zweieinhalb Sekunden.
+
+Die neuen Tests gehen an die Originaldiskette selbst: Für Gelände und Stadt
+wird jedes der 256 Farbbytes gegen die beiden exportierten Tabellen gehalten,
+und geprüft, daß die Streifen zwei Kachelzeilen hoch sind.
+
+143 Tests.

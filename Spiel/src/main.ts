@@ -93,9 +93,9 @@ async function start(): Promise<void> {
   // den Zeichensatz, nie die Farbtabelle, also behaelt jede Kachel ihre Farbe.
   const belebt = {
     welt: new AnimierterZeichensatz(kacheln, animationsbilderWelt,
-      animationsdaten.gelaende, kacheln.width, kacheln.height),
+      animationsdaten.gelaende, kacheln.width),
     stadt: new AnimierterZeichensatz(stadtkacheln, animationsbilderStadt,
-      animationsdaten.stadt, stadtkacheln.width, stadtkacheln.height),
+      animationsdaten.stadt, stadtkacheln.width),
   };
 
   // Das Statusfeld ist Zeichengrafik aus der Vorlage des Originals.
@@ -430,6 +430,7 @@ async function start(): Promise<void> {
 
   function bild(jetzt: number): void {
     gegnerwelt.nachtErzwungen = admin.nachtErzwungen();
+    const nacht = gegnerwelt.istNachtJetzt(held);
     const richtung = [...gedrueckt].at(-1);
     const ruht = einblendung.art !== "keine" || admin.offen;
     if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
@@ -444,7 +445,7 @@ async function start(): Promise<void> {
     if (!richtung) stehen(held);
     const szene: Szene = {
       karte: karte(),
-      kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche,
+      kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche(nacht),
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       ohneSchatten: !admin.schattierung,

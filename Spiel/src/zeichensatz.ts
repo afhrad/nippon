@@ -123,12 +123,19 @@ export function bildNummer(z: Platzzustand, platz: Animationsplatz): number | nu
 
 /**
  * Hält einen Kachelstreifen, in dem die bewegten Kacheln fortlaufend
- * erneuert werden. `flaeche` wird an derselben Stelle gezeichnet wie sonst
+ * erneuert werden. `flaeche()` wird an derselben Stelle gezeichnet wie sonst
  * das unveränderte `kacheln.png`.
+ *
+ * Es sind **zwei** Streifen, denn jede Kachel hat eine Tag- und eine
+ * Nachtfarbe (siehe `zs_block` in export.py und `LIGHT1` in PROCS.asm). Die
+ * Vorlage bringt beide mit: oben den Tag, unten die Nacht. Beide werden
+ * immer zugleich bemalt und teilen sich einen Zustand — im Original wechselt
+ * nachts allein die Farbtabelle, der Zeichensatz läuft weiter. So springt
+ * die Animation beim Umschalten nicht, und es gibt keinen Augenblick, in
+ * dem der eine Streifen schon weiter wäre als der andere.
  */
 export class AnimierterZeichensatz {
-  readonly flaeche: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D;
+  private readonly lagen: readonly Lage[];
   private readonly zustaende: Platzzustand[];
   private zeiger = 0;
 
@@ -137,16 +144,16 @@ export class AnimierterZeichensatz {
     private readonly einzelbilder: CanvasImageSource,
     private readonly plaetze: readonly Animationsplatz[],
     breite: number,
-    hoehe: number,
   ) {
-    this.flaeche = document.createElement("canvas");
-    this.flaeche.width = breite;
-    this.flaeche.height = hoehe;
-    const ctx = this.flaeche.getContext("2d");
-    if (!ctx) throw new Error("Kein 2D-Kontext für den Zeichensatz");
-    this.ctx = ctx;
-    this.ctx.drawImage(vorlage, 0, 0);
+    // Ein Kachelstreifen ist genau eine Kachel hoch; die Höhe der Vorlage
+    // ist das Doppelte davon und braucht deshalb nicht übergeben zu werden.
+    this.lagen = [neueLage(vorlage, breite, 0), neueLage(vorlage, breite, 1)];
     this.zustaende = plaetze.map(neuerZustand);
+  }
+
+  /** Der Streifen, der jetzt gilt. Beide sind gleich groß. */
+  flaeche(nacht = false): HTMLCanvasElement {
+    return nacht ? this.lagen[1]!.flaeche : this.lagen[0]!.flaeche;
   }
 
   /** Ein Interrupt: der nächste der 16 Plätze ist an der Reihe. */
@@ -155,32 +162,57 @@ export class AnimierterZeichensatz {
     const zustand = this.zustaende[this.zeiger];
     if (platz && zustand) {
       const ergebnis = zug(zustand, platz);
-      if (ergebnis.gezogen) this.male(platz, zustand, ergebnis.bild);
+      if (ergebnis.gezogen) {
+        for (const lage of this.lagen) this.male(lage, platz, zustand, ergebnis.bild);
+      }
     }
     // Das Original läuft immer über alle 16 Plätze, auch die leeren.
     this.zeiger = (this.zeiger + 1) % 16;
   }
 
-  private male(platz: Animationsplatz, z: Platzzustand, bild: number | null): void {
+  private male(
+    lage: Lage, platz: Animationsplatz, z: Platzzustand, bild: number | null,
+  ): void {
     const k = KACHELKANTE;
     const x0 = platz.kachel * k;
+    const qy = lage.quelleY;
 
-    this.ctx.clearRect(x0, 0, k, k);
+    lage.ctx.clearRect(x0, 0, k, k);
     if (bild !== null) {
       // Schleife und Pendel holen ein fertiges Bild aus dem Vorrat.
-      this.ctx.drawImage(this.einzelbilder, bild * k, 0, k, k, x0, 0, k, k);
+      lage.ctx.drawImage(this.einzelbilder, bild * k, qy, k, k, x0, 0, k, k);
       return;
     }
     // Schieben: dieselbe Kachel, zyklisch um dx/dy versetzt.
-    this.ctx.save();
-    this.ctx.beginPath();
-    this.ctx.rect(x0, 0, k, k);
-    this.ctx.clip();
+    lage.ctx.save();
+    lage.ctx.beginPath();
+    lage.ctx.rect(x0, 0, k, k);
+    lage.ctx.clip();
     for (const vx of [-z.dx, k - z.dx]) {
       for (const vy of [-z.dy, k - z.dy]) {
-        this.ctx.drawImage(this.vorlage, x0, 0, k, k, x0 + vx, vy, k, k);
+        lage.ctx.drawImage(this.vorlage, x0, qy, k, k, x0 + vx, vy, k, k);
       }
     }
-    this.ctx.restore();
+    lage.ctx.restore();
   }
+}
+
+/** Eine der beiden Farbfassungen desselben Zeichensatzes. */
+interface Lage {
+  flaeche: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  /** Zeile der Vorlage, aus der diese Lage schöpft: 0 Tag, 16 Nacht. */
+  quelleY: number;
+}
+
+function neueLage(vorlage: CanvasImageSource, breite: number, nr: number): Lage {
+  const flaeche = document.createElement("canvas");
+  flaeche.width = breite;
+  flaeche.height = KACHELKANTE;
+  const ctx = flaeche.getContext("2d");
+  if (!ctx) throw new Error("Kein 2D-Kontext für den Zeichensatz");
+  const quelleY = nr * KACHELKANTE;
+  ctx.drawImage(vorlage, 0, quelleY, breite, KACHELKANTE,
+    0, 0, breite, KACHELKANTE);
+  return { flaeche, ctx, quelleY };
 }
