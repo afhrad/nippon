@@ -2686,3 +2686,29 @@ Gestern hatte ich PseudoVICS nach dem Dateinamen als entbehrlich eingestuft.
 Heute war es eine der drei Quellen, die das Kartenfenster klärten. Und den
 Iconmodus hat das Handbuch die ganze Zeit vollständig beschrieben — ich bin
 erst hingegangen, als fünf Fotos mir dieselbe Frage stellten.
+
+### Nachtrag: das Kartenfenster umgebaut
+
+TS gab das Umbauen frei. `FENSTER_HOEHE` ist jetzt **104** statt 128,
+gezeichnet werden **sieben** Reihen, und ein Clip beschneidet das
+Kartenfenster an der Unterkante — Kacheln wie Sprites, sonst ragten Gegner
+unten heraus. Daraus ergibt sich der ganze untere Aufbau von selbst und
+trifft die Ausmessung genau: schwarzer Streifen 104–123, Schriftrolle
+124–171, Symbolleiste ab 172, bündig ohne Überlapp.
+
+`test/aufbau.test.ts` bindet die sieben Zahlen an ihre Belege — die
+Rasterzeile 157 wird aus `51 + 106` nachgerechnet, die 104 aus `13 × 8`, die
+Figurposition aus den halben Feldern 18 und 6. Wer eine Zahl ändert, muß am
+Test vorbei, und der nennt die Quelle.
+
+⚠️ **Visuell geprüft habe ich es nicht.** Die Browser-Erweiterung ist in
+dieser Sitzung nicht verbunden; ich konnte nur rechnerisch prüfen (alle
+Bereiche schließen bündig, nichts läuft über den Bildrand) und bestätigen,
+daß Vite die geänderten Dateien fehlerfrei ausliefert. Den Augenschein muß
+TS machen.
+
+Eine Kleinigkeit bleibt: Unsere Ausrüstungsfigur ist 57 Punkte hoch, die des
+Originals 48. Sie beginnt dadurch bei Bildzeile 115 statt 122 und ragt neun
+Punkte in den schwarzen Streifen. Nicht störend, aber notiert.
+
+108 Tests, alle grün.

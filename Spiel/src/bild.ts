@@ -92,10 +92,18 @@ export class Anzeige {
     const verdeckt = schattenwurf(
       s.karte, s.held.spalte, s.held.zeile, s.ohneSchatten,
     );
+    // Das Kartenfenster ist 6½ Kacheln hoch: die unterste Reihe und alles,
+    // was darauf steht, wird an der Unterkante beschnitten.
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, BILD_BREITE, FENSTER_HOEHE);
+    c.clip();
     this.zeichneKarte(s, verdeckt);
     this.zeichnePersonen(s, verdeckt);
     this.zeichneGegner(s, verdeckt);
     this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false);
+    c.restore();
+
     this.zeichneStatus(s);
     this.zeichneSymbolleiste(s.gewaehlt);
     if (s.einblendung) this.zeichneEinblendung(s.einblendung);

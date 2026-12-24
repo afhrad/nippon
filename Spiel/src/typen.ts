@@ -7,15 +7,30 @@ export const BILD_HOEHE = 200;
 /** Ein Kartenfeld ist ein 2 × 2-Zeichenblock, also 16 × 16 Punkte. */
 export const KACHEL = 16;
 
-/** Das Kartenfenster füllt die oberen 8 Felderzeilen: 20 × 8 Felder. */
+/**
+ * Das Kartenfenster ist **20 Felder breit und 6½ hoch**.
+ *
+ * Die Breite sind glatte 320 Punkte. Die Höhe nicht: Das Scrollfeld des
+ * Originals umfaßt **13 Textzeilen zu 8 Punkten = 104 Punkte**
+ * (`Datenverteilung PseudoVICS.TIF`), und der Rasterinterrupt schaltet bei
+ * Rasterzeile 157 um, das ist Bildzeile 106. Eine Kachel ist 16 Punkte hoch,
+ * also sieht man **sechs volle Reihen und eine angeschnittene**.
+ * Siehe Dokumentation/Bedienung.md, „Der Bildschirmaufbau, vermessen“.
+ */
 export const FENSTER_SPALTEN = 20;
-export const FENSTER_ZEILEN = 8;
-export const FENSTER_HOEHE = FENSTER_ZEILEN * KACHEL; // 128
+/** So viele Reihen werden gezeichnet; die letzte ragt über und wird beschnitten. */
+export const FENSTER_ZEILEN = 7;
+/** So viele Punkte davon sind sichtbar. */
+export const FENSTER_HOEHE = 104;
 
-/** Statusbereich darunter, darunter die Symbolleiste. */
-export const STATUS_HOEHE = 46;
-export const STATUS_OBEN = FENSTER_HOEHE;
-export const LEISTE_OBEN = STATUS_OBEN + STATUS_HOEHE;
+/**
+ * Darunter der Statusbereich, darunter die Symbolleiste — ausgemessen an
+ * `Referenzen/Bilder/Nippon_akuji.png`. Zwischen Karte und Schriftrolle
+ * läßt das Original einen schwarzen Streifen.
+ */
+export const STATUS_OBEN = 124;
+export const STATUS_HOEHE = 48;
+export const LEISTE_OBEN = 172;
 
 /** Die Figur steht fest in der Mitte des Fensters (ATTACKSPA 18 / ATTACKZEI 6). */
 export const FIGUR_SPALTE = 9;

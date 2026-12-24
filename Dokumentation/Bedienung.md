@@ -341,10 +341,16 @@ und eine angeschnittene**.
 Im Bildschirmfoto nachgemessen: Karteninhalt von Bildzeile 4 bis 107, also
 genau 104 Punkte. Die Breite stimmt dagegen — 320 Punkte sind 20 Kacheln.
 
-Unsere Neuimplementierung zeichnet `FENSTER_ZEILEN = 8`, also 128 Punkte.
-**Der Spieler sieht dadurch anderthalb Kachelreihen mehr als im Original.**
-Das ist kein Schönheitsfehler: Wie weit man vorausschaut, entscheidet
-mit, wann man einen Gegner bemerkt.
+Unsere Neuimplementierung zeichnete anfangs acht volle Reihen und zeigte
+damit anderthalb Reihen zu viel. **Seit Sitzung 20 ist das berichtigt:**
+`FENSTER_HOEHE = 104`, gezeichnet werden sieben Reihen, und das Kartenfenster
+wird an der Unterkante beschnitten. Das ist kein Schönheitsfehler — wie weit
+man vorausschaut, entscheidet mit, wann man einen Gegner bemerkt.
+
+Daraus folgt der ganze untere Aufbau, und er deckt sich jetzt mit der
+Ausmessung: zwischen Karte und Schriftrolle ein schwarzer Streifen von
+**20 Punkten** (104–123), die Schriftrolle **124–171**, die Symbolleiste ab
+**172**. `test/aufbau.test.ts` hält diese Zahlen an ihre Belege gebunden.
 
 Die Figur steht richtig: `ATTACKSPA` 18 und `ATTACKZEI` 6 sind halbe Felder,
 also Feld **9 / 3** — bei 20 Spalten und 6½ Zeilen knapp über der Mitte.
