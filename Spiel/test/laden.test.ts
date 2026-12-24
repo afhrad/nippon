@@ -139,3 +139,53 @@ test("Ueberschrift aus dem Spiel und Name der Autoren stimmen ueberein", () => {
       `Typ ${l.typ}: Diskette sagt "${l.kopf}", trade.seq_d "${l.name}"`);
   }
 });
+
+
+// --- Die Händlerbilder -------------------------------------------------
+//
+// `SHOPPICON` tauscht beim Betreten eines Ladens 64 Zeichen aus und zeigt
+// sie in einem 8 × 8 großen Feld der festen Bildschirmvorlage. Export und
+// Spiel liefern beides als fertiges Bild; hier wird geprüft, daß nichts
+// fehlt und die Maße stimmen.
+
+const pngmasse = (pfad: string): { breite: number; hoehe: number } => {
+  const d = readFileSync(new URL(pfad, import.meta.url));
+  assert.equal(d.subarray(1, 4).toString("latin1"), "PNG", `${pfad} ist kein PNG`);
+  return { breite: d.readUInt32BE(16), hoehe: d.readUInt32BE(20) };
+};
+
+test("Das Ladeninnere füllt das Kartenfenster genau", () => {
+  // 40 Zeichen breit, 13 Zeilen hoch — und das Kartenfenster ist 104 Punkte.
+  assert.deepEqual(pngmasse("../public/daten/ladeninneres.png"),
+    { breite: 320, hoehe: 104 });
+});
+
+test("Jeder der 16 Ladentypen hat sein Bild, 64 x 64 Punkte", () => {
+  for (let typ = 0; typ < 16; typ++) {
+    const name = String(typ).padStart(2, "0");
+    assert.deepEqual(pngmasse(`../public/daten/laeden/${name}.png`),
+      { breite: 64, hoehe: 64 }, `Laden ${typ}`);
+  }
+});
+
+test("Die Bilder sind verschieden und keines ist leer", () => {
+  const inhalte = new Set<string>();
+  for (let typ = 0; typ < 16; typ++) {
+    const name = String(typ).padStart(2, "0");
+    const d = readFileSync(new URL(`../public/daten/laeden/${name}.png`, import.meta.url));
+    assert.ok(d.length > 300, `Laden ${typ} ist zu klein — wohl leer`);
+    inhalte.add(d.toString("base64"));
+  }
+  assert.equal(inhalte.size, 16, "zwei Läden zeigen dasselbe Bild");
+});
+
+test("Jeder Händler verweist auf einen Ladentyp, für den es ein Bild gibt", () => {
+  const typen = new Set<number>();
+  for (const s of staedte.staedte) {
+    for (const p of s.personen) if (p.haendler) typen.add(p.laden);
+  }
+  assert.ok(typen.size > 10, `nur ${typen.size} Ladentypen kommen vor`);
+  for (const typ of typen) {
+    assert.ok(typ >= 0 && typ < 16, `Ladentyp ${typ} liegt außerhalb 0-15`);
+  }
+});

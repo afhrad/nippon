@@ -169,6 +169,52 @@ Abschnitt 5. Bei allen übrigen Läden fragt `NINPUT` nach einer Menge.
 
 ---
 
+## 3c. Das Händlerbild ✅
+
+*Sitzung 20.* Beim Betreten eines Ladens verschwindet die Karte, und das
+obere Bildfenster zeigt den Händler. Das ist **keine gezeichnete Grafik**,
+sondern Zeichengrafik mit einem Kniff.
+
+`SHOPPICON` (ICONS.asm) tut dreierlei:
+
+1. Es kopiert die 64 Farbbytes bei $200 des Händlerblocks nach
+   `ZS2FARBDT+192` — die Farbtabelle des Statuszeichensatzes, **eine Farbe
+   je Zeichen**.
+2. Es kopiert die 512 Byte am Blockanfang nach `ZSRAM2+$0600`, also auf die
+   **Zeichen 192 bis 255** des Statuszeichensatzes. Das sind 64 Zeichen zu
+   je 8 × 8 Punkten.
+3. Es setzt die Überschrift in Zeile 13 und färbt mit `SHOPPIC2` den ganzen
+   Bildschirm neu ein: jede Position bekommt die Farbe ihres Zeichens.
+
+**Wo die Zeichen stehen, steht schon fest.** Die Bildschirmvorlage `VRAM3`
+($A400) trägt in den Zeilen 0 bis 12 ein Ladeninneres: ein Dach aus den
+Zeichen 128–139, Säulen links und rechts, ein Bogen mit Troddeln. Und
+mittendrin, in **Zeile 4 bis 11, Spalte 16 bis 23**, ein 8 × 8 großes Feld
+mit genau den Zeichen 192 bis 255 — zeilenweise aufsteigend.
+
+Das Händlerbild ist also 64 × 64 Punkte groß, und der Laden wechselt es,
+indem er nur den Zeichensatz tauscht. Die Kulisse bleibt für alle sechzehn
+Läden dieselbe.
+
+| Zeichen | was |
+|---|---|
+| 128–139 | Dachziegel, Farbe 5 (grün) |
+| 140–164, 170–187 | Säulen und Bogen, Farbe 15 (hellgrau) |
+| 165–169, 188 | Troddeln am Bogen, Farbe 14 (hellblau) |
+| 192–255 | das Händlerbild, Farbe je Zeichen aus dem Block |
+
+Die Farben der **Kulisse** stehen in keiner überlieferten Quelle: `$0700`
+liegt unterhalb der Ladeadresse des Hauptprogramms, und kein auffindbarer
+Code füllt die unteren 192 Einträge. Sie sind darum aus den
+Autoren-Screenshots abgelesen — mit einem Verfahren, das sich selbst
+beweist, siehe [E-017](Entscheidungen.md).
+
+Alle sechzehn Bilder lassen sich so aus den Disketten holen, auch die der
+beiden Nicht-Läden: Typ 7 zeigt eine Symbolreihe, Typ 14 den **Buddha** —
+dieselbe Gestalt, unter deren Namen 16 der 18 Rätselsteller auftreten.
+
+---
+
 ## 4. Die eigentliche Währung ist Lebenszeit ✅
 
 Das ist der wichtigste Befund dieser Sitzung.

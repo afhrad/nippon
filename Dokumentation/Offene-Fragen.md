@@ -247,3 +247,24 @@ Figur. `niparmor.PNG` zeigt zwar den Rüstungsladen, ist aber auf 400×250
 hochgerechnet und daher zum Messen untauglich. Die richtigen Werte stünden
 auch in den Spriteregistern `V2+2`, `+10`, `+12`, `+14`, `+16` — die liegen
 im RAM bei $0423 und werden von keiner Diskettendatei dorthin geladen.
+---
+
+## D11 — Welche Farbe hat die Überschriftzeile im Laden?
+
+**Sitzung 20, 2026-12-24**
+
+`SHOPPIC1` füllt Zeile 13 der Bildschirmvorlage mit dem Zeichen 32 — dem
+vollen Block — und `SHOPPICON` schreibt die Überschrift des Ladens ab
+Spalte 12 darüber. Welche Farben beide bekommen, steht in `ZS2FARBDT` an
+den Stellen 32 und 0 bis 31, und genau die sind nicht belegt
+([E-017](Entscheidungen.md)): die vierzehn Autoren-Screenshots in
+`Referenzen/Händler/` sind alle nach dreizehn Zeilen abgeschnitten.
+
+**Warum es wenig drängt.** Bei uns steht die Überschrift ohnehin nicht dort,
+sondern als Kopfzeile des Warenmenüs in der Schriftrolle, wo sie neben den
+Preisen steht und besser lesbar ist. Die Zeile fehlt also nicht, sie ist
+umgezogen.
+
+**Woran es sich klären ließe:** an einem Screenshot oder Foto, das den
+Laden **mitsamt** der Überschriftzeile zeigt — etwa aus dem Rest der
+Galerie auf nippon-museum.de, der noch nicht geholt ist.

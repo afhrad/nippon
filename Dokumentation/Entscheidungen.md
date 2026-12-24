@@ -385,3 +385,54 @@ nachweislich mit denselben Daten.
 **Was daraus folgt.** `Referenzen/Daten/haendler.xml` wird für die Preise
 nicht mehr gebraucht. Es bleibt als dritte, unabhängige Bestätigung
 stehen — alle drei Quellen nennen dieselben Zahlen.
+
+
+---
+
+## E-017 — Die Kulissenfarben kommen aus den Autorenbildern, und beweisen sich selbst
+
+**Sitzung 20, 2026-12-24**
+
+Das Ladeninnere färbt `SHOPPIC2` aus `ZS2FARBDT` ($0700), einer Tabelle mit
+einer Farbe je Zeichen. Die **oberen 64 Einträge** (das Händlerbild) kommen
+aus dem Diskettenblock und sind damit Original. Die **unteren 192** —
+darunter Dach, Säulen und Bogen — stehen nirgends:
+
+- $0700 liegt unterhalb von $0800, der Ladeadresse des Hauptprogramms.
+- Keine Datei der vier Disketten lädt dorthin (geprüft: alle sechs Dateien
+  der Hauptdiskette).
+- Im überlieferten Quelltext kommt `ZS2FARBDT` an genau zwei Stellen vor,
+  beide in `SHOPPICON` und `SHOPPIC2` — lesend und für die oberen 64.
+
+**Die Entscheidung.** Die Farben werden aus den vierzehn Händler-Screenshots
+in `Referenzen/Händler/` abgelesen. Das sind Aufnahmen des laufenden Spiels
+von den Autoren selbst, also keine Interpretation, sondern ein Abbild des
+ausgelieferten Programms — in der Quellenordnung näher am Original als
+`Referenzen/Daten/`.
+
+**Warum das belastbar ist.** Das Verfahren prüft sich an den Daten, die wir
+schon haben:
+
+1. Das Zeichenraster jedes Bildes wird über das **Bitmuster** ausgerichtet:
+   die 64 Zeichen aus dem Diskettenblock plus die Kulissenzeichen aus
+   ZSRAM2, gegen die Punkte des Screenshots. Drei Bilder — `waffen`,
+   `ruestungen`, `nahrung` — treffen dabei zu **100 %**. Nur sie werden
+   benutzt; die übrigen elf liegen bei 82 bis 94 % und sind offenbar
+   nachträglich skaliert worden.
+2. Aus jedem dieser drei Bilder wird die Palette gewonnen, indem die
+   abgelesene Farbe jedes **Bildzeichens** (192–255) gegen `SHOPICCOL` aus
+   dem Diskettenblock gehalten wird. Ergibt das eine eindeutige Zuordnung
+   RGB → Farbnummer, so ist bewiesen, daß Raster und Ableseverfahren
+   stimmen. Es tut es: **null Widersprüche** in allen drei Bildern.
+3. Mit dieser bewiesenen Palette werden dann die Kulissenzeichen gelesen.
+   61 Zeichen, und die drei Bilder sind sich über **jedes einzelne** einig.
+
+`export.py` führt diese Prüfung bei jedem Lauf aus (`pruefe_kulissenfarben`)
+und bricht ab, sobald ein Bild widerspricht oder die Tabelle nicht mehr
+paßt.
+
+**Was offenbleibt.** Die Farbe der Überschriftzeile (Zeile 13 der Vorlage)
+ist nicht belegt — die Screenshots sind darüber abgeschnitten. Sie entfällt
+bei uns ohnehin, weil die Überschrift in der Schriftrolle als Menükopf
+steht, wo sie besser lesbar ist. Siehe
+[Offene-Fragen.md](Offene-Fragen.md).

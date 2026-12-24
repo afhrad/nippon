@@ -918,6 +918,135 @@ PREISE_VERSATZ = 0x250
 UEBERSCHRIFT_VERSATZ = 0x240
 
 
+# --- Das Händlerbild ---------------------------------------------------
+#
+# `SHOPPICON` in ICONS.asm baut kein gezeichnetes Bild auf, sondern tauscht
+# **Zeichen**: die 512 Byte am Anfang des Händlerblocks werden nach
+# ZSRAM2+$0600 kopiert, also auf die Zeichen 192 bis 255 des
+# Statuszeichensatzes. Wo diese Zeichen stehen, sagt die feste
+# Bildschirmvorlage VRAM3 — ein 8 x 8 großes Feld in Zeile 4 bis 11,
+# Spalte 16 bis 23. Rundherum steht in derselben Vorlage ein Ladeninneres
+# aus den Zeichen 128 bis 191: Dach, Säulen, ein Bogen mit Troddeln.
+#
+# Die Farbe nimmt `SHOPPIC2` je **Zeichen** aus ZS2FARBDT ($0700); die
+# oberen 64 Einträge kommen aus dem Händlerblock ($200), die unteren
+# stehen nirgends im überlieferten Quelltext. Sie sind darum aus den drei
+# pixelgenauen Autoren-Screenshots abgelesen — siehe Entscheidungen.md,
+# E-017, und die Prüfung in `pruefe_kulissenfarben()`.
+KULISSE_ZEILEN = 13             # Zeile 0 bis 12 der Vorlage
+BILD_ZEILE, BILD_SPALTE = 4, 16  # dort sitzt das 8 x 8 große Händlerfeld
+KULISSENFARBE = {n: 5 for n in range(128, 140)}          # Dach, grün
+KULISSENFARBE.update({n: 15 for n in range(140, 165)})   # Säulen und Bogen
+KULISSENFARBE.update({n: 14 for n in range(165, 170)})   # Troddeln, hellblau
+KULISSENFARBE.update({n: 15 for n in range(170, 188)})   # Bogen rechts
+KULISSENFARBE[188] = 14                                  # Troddel unten
+# Die drei Screenshots, deren Raster sich Punkt für Punkt mit den
+# Originaldaten deckt (100 % Übereinstimmung) — nur sie taugen als Beleg.
+GENAUE_BILDER = (("waffen", 0, 4, 3), ("ruestungen", 1, 3, 2),
+                 ("nahrung", 2, 2, 2))
+
+
+def statuszeichensatz256():
+    """Alle 256 Zeichen von ZSRAM2 — die Kulisse nutzt 128 bis 191."""
+    rumpf, lade = hauptprogramm()
+    return rumpf[ZSRAM2_ADRESSE - lade:][:256 * 8]
+
+
+def kulissenbild():
+    """Das feste Ladeninnere, 320 x 104 Punkte, fertig eingefärbt."""
+    rumpf, lade = hauptprogramm()
+    vram = rumpf[VRAM3_ADRESSE - lade:][:1000]
+    satz = statuszeichensatz256()
+    breite, hoehe = 320, KULISSE_ZEILEN * 8
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    for zz in range(KULISSE_ZEILEN):
+        for zs in range(40):
+            n = vram[zz * 40 + zs]
+            if n not in KULISSENFARBE:
+                continue
+            r, g, b = C64[KULISSENFARBE[n]]
+            for y in range(8):
+                for x in range(8):
+                    if satz[n * 8 + y] >> (7 - x) & 1:
+                        zeilen[zz * 8 + y][zs * 8 + x] = (r, g, b, 255)
+    return zeilen, breite, hoehe
+
+
+def haendlerbild(roh):
+    """Die 64 getauschten Zeichen eines Ladens als 64 x 64 Punkte."""
+    zeilen = [[(0, 0, 0, 0)] * 64 for _ in range(64)]
+    for n in range(64):
+        zy, zx = divmod(n, 8)
+        r, g, b = C64[roh[0x200 + n] & 15]
+        for y in range(8):
+            for x in range(8):
+                if roh[n * 8 + y] >> (7 - x) & 1:
+                    zeilen[zy * 8 + y][zx * 8 + x] = (r, g, b, 255)
+    return zeilen
+
+
+def pruefe_kulissenfarben():
+    """Belegt die Kulissenfarben an den Autoren-Screenshots.
+
+    Aus jedem der drei pixelgenauen Bilder wird die Palette gewonnen, indem
+    die abgelesene Farbe jedes Bildzeichens (192-255) gegen `SHOPICCOL` aus
+    dem Diskettenblock gehalten wird. Stimmt diese Zuordnung, dann sind auch
+    die damit abgelesenen Kulissenfarben belegt. Weicht etwas ab, bricht der
+    Export ab."""
+    import collections
+    import stadttexte
+    from pngleser import lies_rgb
+
+    rumpf, lade = hauptprogramm()
+    vram = rumpf[VRAM3_ADRESSE - lade:][:1000]
+    zs2 = statuszeichensatz256()
+    disk = lies_roh("NIPPON2A.D64")
+    gefunden = collections.defaultdict(collections.Counter)
+
+    for name, typ, x0, y0 in GENAUE_BILDER:
+        roh = b"".join(stadttexte.lies_block(disk, HAENDLERBLOCK + typ * HAENDLERBLOECKE + i)
+                       for i in range(HAENDLERBLOECKE))
+        satz = bytearray(zs2)
+        satz[192 * 8:256 * 8] = roh[:512]
+        pfad = os.path.join(WURZEL, "Referenzen", "Händler", f"{name}.png")
+        breite, hoehe, bild = lies_rgb(pfad)
+        kachelfarbe, paar = {}, collections.defaultdict(collections.Counter)
+        for zz in range(KULISSE_ZEILEN):
+            for zs in range(40):
+                n = vram[zz * 40 + zs]
+                zaehler = collections.Counter()
+                for y in range(8):
+                    for x in range(8):
+                        if not (satz[n * 8 + y] >> (7 - x) & 1):
+                            continue
+                        py, px = y0 + (zz * 8 + y) * 2, x0 + (zs * 8 + x) * 2
+                        if 0 <= py < hoehe and 0 <= px < breite and bild[py][px] != (0, 0, 0):
+                            zaehler[bild[py][px]] += 1
+                if not zaehler:
+                    continue
+                kachelfarbe[n] = zaehler.most_common(1)[0][0]
+                if n >= 192:
+                    paar[kachelfarbe[n]][roh[0x200 + n - 192] & 15] += 1
+
+        for rgb, c in paar.items():
+            if len(c) > 1:
+                raise SystemExit(f"{name}.png: Farbe {rgb} meint mal {sorted(c)} — "
+                                 "das Raster stimmt nicht")
+        palette = {rgb: c.most_common(1)[0][0] for rgb, c in paar.items()}
+        for n, rgb in kachelfarbe.items():
+            if n < 192 and rgb in palette:
+                gefunden[n][palette[rgb]] += 1
+
+    for n, c in sorted(gefunden.items()):
+        if len(c) > 1:
+            raise SystemExit(f"Kulissenzeichen {n} erscheint in {dict(c)} — uneinig")
+        if KULISSENFARBE.get(n) != c.most_common(1)[0][0]:
+            raise SystemExit(f"Kulissenzeichen {n}: Tabelle sagt "
+                             f"{KULISSENFARBE.get(n)}, die Bilder sagen "
+                             f"{c.most_common(1)[0][0]}")
+    return len(gefunden)
+
+
 def haendler():
     import stadttexte
     from texte import entschluessle, umlaute
@@ -1134,3 +1263,23 @@ if __name__ == "__main__":
         json.dump({"laeden": laeden}, f, ensure_ascii=False, indent=1)
     print(f"haendler.json   16 Laeden, "
           f"{sum(len(l['waren']) for l in laeden)} Waren")
+
+    # Die Händlerbilder: erst die Farbtabelle an den Autoren-Screenshots
+    # prüfen, dann die feste Kulisse und je Laden das 64 x 64 große Bild.
+    geprueft = pruefe_kulissenfarben()
+    zeilen, b, h = kulissenbild()
+    png(os.path.join(ZIEL, "ladeninneres.png"), b, h, zeilen)
+    print(f"ladeninneres.png {b} × {h}  ({geprueft} Kulissenzeichen "
+          "an den Autorenbildern belegt)")
+
+    import stadttexte as _st
+    disk = lies_roh("NIPPON2A.D64")
+    os.makedirs(os.path.join(ZIEL, "laeden"), exist_ok=True)
+    gemalt = 0
+    for typ in range(16):
+        roh = b"".join(_st.lies_block(disk, HAENDLERBLOCK + typ * HAENDLERBLOECKE + i)
+                       for i in range(HAENDLERBLOECKE))
+        png(os.path.join(ZIEL, "laeden", f"{typ:02d}.png"), 64, 64, haendlerbild(roh))
+        gemalt += 1
+    print(f"laeden/*.png     {gemalt} Händlerbilder, je 64 × 64, "
+          f"Bildfeld Zeile {BILD_ZEILE} Spalte {BILD_SPALTE}")

@@ -3772,3 +3772,97 @@ gebaut. Ebensowenig wirken die Dienstleistungen — Heiler, Sensei, Badehaus
 und Taverne nehmen Gold und tragen den Besitz ein, aber die Werte des
 Charakters rühren sie nicht an. Auch die Tragfähigkeit (`SLAVE`) prüft der
 Laden noch nicht.
+
+---
+
+## Teil 22 — das Händlerbild, und eine Farbe, die sich selbst beweist
+
+TS: Jeder Händler hatte beim Ansprechen ein Bild, das statt der Karte
+geladen wurde. Unter `Referenzen/Händler` liegen diese Bilder — prüfe, ob
+Du sie im Original herholen kannst. Damit funktionieren dann auch die
+Händler.
+
+### Es ist gar kein Bild
+
+`SHOPPICON` in ICONS.asm malt nichts. Es **tauscht Zeichen**: Die 512 Byte
+am Anfang des Händlerblocks gehen nach `ZSRAM2+$0600`, also auf die Zeichen
+192 bis 255 des Statuszeichensatzes. 64 Zeichen zu 8 × 8 Punkten.
+
+Wo die stehen, steht längst fest. Die Bildschirmvorlage `VRAM3` trägt in den
+Zeilen 0 bis 12 ein ganzes Ladeninneres — Dach, Säulen, ein Bogen mit
+Troddeln — und mittendrin, Zeile 4 bis 11, Spalte 16 bis 23, ein 8 × 8
+großes Feld mit genau den Zeichen 192 bis 255, zeilenweise aufsteigend.
+
+Das Händlerbild ist also 64 × 64 Punkte, und der Laden wechselt es, indem er
+nur den Zeichensatz austauscht. Eine sehr sparsame Lösung: sechzehn Bilder
+zum Preis von einem Bildschirm.
+
+Der erste Versuch, die 64 Zeichen aus Block 600 als Punkte zu malen, zeigte
+sofort einen Mann mit Bogen und Schwert. Daneben `waffen.png` gelegt:
+dieselbe Figur.
+
+### Die eine Farbe, die fehlte
+
+Die Farbe nimmt `SHOPPIC2` je **Zeichen** aus `ZS2FARBDT` ($0700). Die
+oberen 64 Einträge kommen aus dem Händlerblock — die hatte ich. Die unteren
+192, also Dach, Säulen und Bogen, stehen nirgends:
+
+$0700 liegt unterhalb der Ladeadresse des Hauptprogramms. Keine der sechs
+Dateien auf der Hauptdiskette lädt dorthin. Und im ganzen Quelltext kommt
+`ZS2FARBDT` an genau zwei Stellen vor, beide in `SHOPPICON` selbst.
+
+Bleiben die Screenshots. Die sind von den Autoren, also Abbild des
+laufenden Spiels — aber ein Screenshot ist eine wacklige Quelle, solange man
+nicht weiß, ob man ihn richtig liest.
+
+### Also soll er sich selbst beweisen
+
+Das Verfahren prüft sich an dem, was ich schon habe:
+
+Erst das Raster über das **Bitmuster** ausrichten — die 64 Zeichen aus dem
+Diskettenblock gegen die Punkte des Screenshots, alle Versätze
+durchprobiert. Drei Bilder treffen zu **100 %**: waffen, ruestungen,
+nahrung. Die anderen elf liegen bei 82 bis 94 % und sind offenbar
+nachträglich skaliert worden; sie fliegen raus.
+
+Dann aus jedem der drei die Palette gewinnen: Welche RGB-Farbe hat jedes
+Bildzeichen, und welche Nummer steht dafür in `SHOPICCOL` auf der Diskette?
+Ist diese Zuordnung eindeutig, stimmt das Verfahren. Sie ist es — **null
+Widersprüche** in allen drei Bildern.
+
+Und erst damit die Kulisse lesen. 61 Zeichen, und die drei Bilder sind sich
+über jedes einzelne einig: Dach grün (5), Säulen und Bogen hellgrau (15),
+die Troddeln hellblau (14).
+
+Das steht jetzt als E-017 fest, und `export.py` läuft die Prüfung bei jedem
+Lauf mit. Weicht ein Bild ab oder paßt die Tabelle nicht mehr, bricht der
+Export ab.
+
+### Im Spiel
+
+`ladeninneres.png` ist 320 × 104 — und das Kartenfenster ist 320 × 104. Es
+paßt auf den Punkt, ohne eine einzige Anpassung. Dazu sechzehn Bilder zu
+64 × 64, die bei Zeile 4, Spalte 16 daraufgesetzt werden.
+
+Beim Waffenhändler in Akuji: Die Karte verschwindet, der Mann mit Bogen und
+Katana steht unter dem Bogen zwischen den Säulen, und darunter in der Rolle
+die Warenliste mit den Preisen. Daneben das Autorenfoto gehalten — dasselbe
+Bild.
+
+Nur die Überschriftzeile fehlt, und zwar mit Absicht: Sie steht bei uns als
+Kopfzeile des Warenmenüs in der Rolle, wo sie neben den Preisen steht. Ihre
+Farbe wäre auch gar nicht zu belegen, weil alle vierzehn Screenshots nach
+dreizehn Zeilen abgeschnitten sind (D11).
+
+### Was die Bilder noch verraten
+
+Auch die beiden Nicht-Läden haben eins. Typ 7, der unbenutzte, zeigt eine
+Reihe Symbole. Und Typ 14, das Rätsel, zeigt einen **Buddha** — dieselbe
+Gestalt, unter deren Namen 16 der 18 Rätselsteller auftreten. Das paßt
+zusammen und bestätigt nebenbei, daß Typ 14 nie ein Laden war.
+
+### Geprüft
+
+178 Tests, davon vier neue: das Ladeninnere mißt 320 × 104, alle sechzehn
+Bilder messen 64 × 64, keines ist leer, keine zwei sind gleich, und jeder
+Händler verweist auf einen Ladentyp, für den es ein Bild gibt.

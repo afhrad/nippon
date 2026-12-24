@@ -1,4 +1,6 @@
-import { Anzeige, bildLaden, umbrechen, type Szene } from "./bild";
+import {
+  Anzeige, bildLaden, LADEN_TYPEN, umbrechen, type Szene,
+} from "./bild";
 import { schritt } from "./bewegung";
 import { ansprechen, BESTECHUNG, inReichweite, TONFAELLE } from "./gespraech";
 import { Bytekarte } from "./karte";
@@ -74,7 +76,8 @@ async function start(): Promise<void> {
   const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
     kacheln, stadtkacheln, animationsbilderWelt, animationsbilderStadt,
     figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung,
-    statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten] =
+    statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten,
+     ladeninneres] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
@@ -95,8 +98,14 @@ async function start(): Promise<void> {
       bildLaden("daten/statuszeichen.png"),
       bildLaden("daten/schriftrolle.png"),
       fetch("daten/haendler.json").then((a) => a.json() as Promise<Haendlerdaten>),
+      bildLaden("daten/ladeninneres.png"),
     ]);
   const laeden = new Laeden(haendlerdaten);
+  // Je Ladentyp ein Bild — im Original die 64 getauschten Zeichen.
+  const ladenbilder = await Promise.all(
+    Array.from({ length: LADEN_TYPEN }, (_, i) =>
+      bildLaden(`daten/laeden/${String(i).padStart(2, "0")}.png`)),
+  );
 
   const weltkarte = new Bytekarte(
     new Uint8Array(weltbytes), weltdaten.breite, weltdaten.hoehe,
@@ -117,7 +126,8 @@ async function start(): Promise<void> {
     statusfelddaten);
 
   const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
-    gestalten, gestaltenEigen, ausruestung, status, staedte, kampfdaten);
+    gestalten, gestaltenEigen, ausruestung, ladeninneres, ladenbilder,
+    status, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
   const gegnerwelt = new Gegnerwelt(kampfdaten, zufall);
 
@@ -288,6 +298,12 @@ async function start(): Promise<void> {
   }
 
   /**
+   * Welcher Laden gerade offensteht. Solange das gesetzt ist, zeigt das
+   * Kartenfenster das Ladeninnere statt der Karte (`SHOPPICON`).
+   */
+  let ladenOffen: number | undefined;
+
+  /**
    * Der Laden — `SHOPEXE`. Die Warenliste steht mit ihren Preisen in der
    * Rolle, die Zahl rechtsbündig ab Spalte 16, wie `NMPRNTSTR` sie setzt.
    * Danach die Menge über die Zahleneingabe; bei Waffen und Rüstungen
@@ -299,9 +315,23 @@ async function start(): Promise<void> {
       meldung = "HIER GIBT ES NICHTS ZU KAUFEN.";
       return;
     }
+    // Das Bild kommt auch dann, wenn nichts zu kaufen ist: `SHOPPICON`
+    // läuft vor `SHOPDEAL`. Nur Personen ohne Bild (`FIXPAANZ2` mit Bit 7)
+    // bleiben auf der Karte.
+    if (!person.ohneBild) ladenOffen = person.laden;
+    try {
+      await ladenHandeln(l, person);
+    } finally {
+      ladenOffen = undefined;
+    }
+  }
+
+  async function ladenHandeln(
+    l: NonNullable<ReturnType<typeof laeden.laden>>, person: Person,
+  ): Promise<void> {
     const ware = laeden.sortiment(person);
     if (!ware.length) {
-      meldung = l.abschied.replace(/\n/g, " ");
+      await rolle.text(rollentext(l.abschied));
       return;
     }
     const einzeln = EINZELSTUECK.includes(person.laden);
@@ -700,6 +730,7 @@ async function start(): Promise<void> {
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       ohneSchatten: !admin.schattierung,
       magieGelernt: held.maxWit > 0,
+      ladenbild: ladenOffen,
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       lage: symbollage(),
       iconmodus,

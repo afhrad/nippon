@@ -61,6 +61,12 @@ const ICON_INNEN_OBEN = 171;
 const ICON_INNEN_HOEHE = 19;
 const ICON_OBEN = 173;
 
+// Das Händlerbild sitzt in der Vorlage auf Zeile 4, Spalte 16 — also
+// 64 × 64 Punkte in der Mitte des Ladeninneren.
+export const LADEN_BILD_X = 16 * 8;
+export const LADEN_BILD_Y = 4 * 8;
+export const LADEN_TYPEN = 16;
+
 
 
 export interface Szene {
@@ -89,6 +95,12 @@ export interface Szene {
    * oder Zahleneingabe. Steht hier nichts, zeigt sie die Meldung.
    */
   rolle?: Rollenbild;
+  /**
+   * Steht der Held in einem Laden, so zeigt das Kartenfenster statt der
+   * Karte das Ladeninnere mit dem Bild dieses Händlers (`SHOPPICON`).
+   * Der Wert ist der Ladentyp 0 bis 15.
+   */
+  ladenbild?: number;
   /** Das Testmenü (Taste C) — kein Teil des Spiels, darum ein Fenster. */
   testfenster?: { titel: string; zeilen: string[] };
 }
@@ -118,6 +130,8 @@ export class Anzeige {
     private readonly gestalten: HTMLImageElement,
     private readonly gestaltenEigen: HTMLImageElement,
     private readonly ausruestung: HTMLImageElement,
+    private readonly ladeninneres: HTMLImageElement,
+    private readonly ladenbilder: readonly HTMLImageElement[],
     private readonly status: Statuszeichner,
     private readonly staedte: Staedte,
     private readonly kampf: Kampfdaten,
@@ -148,26 +162,43 @@ export class Anzeige {
     c.fillStyle = "#000";
     c.fillRect(0, 0, BILD_BREITE, BILD_HOEHE);
 
-    const verdeckt = schattenwurf(
-      s.karte, s.held.spalte, s.held.zeile, s.ohneSchatten,
-    );
-    // Das Kartenfenster ist 6½ Kacheln hoch: die unterste Reihe und alles,
-    // was darauf steht, wird an der Unterkante beschnitten.
-    c.save();
-    c.beginPath();
-    c.rect(0, 0, BILD_BREITE, FENSTER_HOEHE);
-    c.clip();
-    this.zeichneKarte(s, verdeckt);
-    this.zeichnePersonen(s, verdeckt);
-    this.zeichneGegner(s, verdeckt);
-    this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false);
-    c.restore();
+    if (s.ladenbild === undefined) {
+      const verdeckt = schattenwurf(
+        s.karte, s.held.spalte, s.held.zeile, s.ohneSchatten,
+      );
+      // Das Kartenfenster ist 6½ Kacheln hoch: die unterste Reihe und alles,
+      // was darauf steht, wird an der Unterkante beschnitten.
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, BILD_BREITE, FENSTER_HOEHE);
+      c.clip();
+      this.zeichneKarte(s, verdeckt);
+      this.zeichnePersonen(s, verdeckt);
+      this.zeichneGegner(s, verdeckt);
+      this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false);
+      c.restore();
+    } else {
+      this.zeichneLaden(s.ladenbild);
+    }
 
     // Der Streifen zwischen Karte und Rolle bleibt leer, wie in der
     // Bildschirmvorlage (E-014). Nur die Statusfigur ragt mit dem Haar zwei
     // Punkte hinein, und sie wird als Sprite darüber gezeichnet.
     this.zeichneStatus(s);
     if (s.testfenster) this.zeichneTestfenster(s.testfenster);
+  }
+
+  /**
+   * Das Ladeninnere. Im Original ist das Zeichengrafik: eine feste
+   * Bildschirmvorlage, in deren Mitte ein 8 × 8 großes Feld steht, dessen
+   * 64 Zeichen beim Betreten aus dem Händlerblock geladen werden
+   * (`SHOPPICON`). Hier sind beide Teile schon eingefärbt als Bild
+   * ausgeliefert — die Kulisse einmal, das Motiv je Laden.
+   */
+  private zeichneLaden(typ: number): void {
+    this.ctx.drawImage(this.ladeninneres, 0, 0);
+    const motiv = this.ladenbilder[typ];
+    if (motiv) this.ctx.drawImage(motiv, LADEN_BILD_X, LADEN_BILD_Y);
   }
 
   private zeichneKarte(s: Szene, verdeckt: readonly boolean[]): void {
