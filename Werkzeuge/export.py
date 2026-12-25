@@ -1277,10 +1277,14 @@ if __name__ == "__main__":
                       # TAG und MONAT zählen im Original ab null; hier wie im
                       # restlichen Spielcode ab eins (Sitzung 20).
                       "stunde": 14, "tag": 5, "monat": 11, "jahr": 682},
-            # Die zwölf Monate sind die Tierkreiszeichen (ICN15BTXT in TEXTE.asm)
-            "monatsnamen": ["Ratte", "Ochse", "Tiger", "Hase", "Drache",
-                            "Schlange", "Pferd", "Ziege", "Affe", "Hahn",
-                            "Hund", "Keiler"],
+            # Die zwoelf Monate sind die Tierkreiszeichen. `ICN15BTXT` in
+            # TEXTE.asm fuehrt sie im **Plural** und mit je ein bis zwei
+            # Leerzeichen davor — das ist die von Hand gesetzte Zentrierung
+            # der Zeile, die `ICON15` hinter "     " schreibt. Sie gehoert
+            # zum Eintrag und bleibt deshalb erhalten.
+            "monatsnamen": [" RATTEN", " OCHSEN", "  TIGER", "  HASEN",
+                            " DRACHEN", "SCHLANGEN", " PFERDE", " ZIEGEN",
+                            "  AFFEN", "  HÄHNE", "  HUNDE", " KEILER"],
         }, f, ensure_ascii=False, indent=1)
     print("welt.json")
 

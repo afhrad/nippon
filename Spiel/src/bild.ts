@@ -71,6 +71,14 @@ export const LADEN_TYPEN = 16;
 // zwischen Karte und Rolle (E-014).
 export const LADEN_KOPF_Y = 13 * 8;
 
+// `PRSKILL`: vier Zeichen ab VRAM3+955, also Zeile 23 ab Spalte 35, in
+// Farbe 13. Der Doppelpunkt davon steht schon in der Vorlage, es bleiben
+// drei Stellen für die Zahl — 25, 50, 75 oder 100 Prozent.
+const SKILL_ZEILE = 23;
+const SKILL_SPALTE = 36;
+const SKILL_STELLEN = 3;
+const SKILL_FARBE = 13;
+
 
 
 export interface Szene {
@@ -345,14 +353,19 @@ export class Anzeige {
       FIGUR_X, STATUS_OBEN - FIGUR_HOCH, 24, this.ausruestung.height);
 
     // Balken links; ihre Beschriftung STR/BEW/GES/TRE steht in der Vorlage.
-    zeichneBalken(c, s.held, s.magieGelernt ?? false, 0, BALKEN_UNTEN);
+    zeichneBalken(this.status, c, s.held, s.magieGelernt ?? false, 0,
+      BALKEN_UNTEN);
 
     this.zeichneIconfenster(s.gewaehlt, s.lage, s.iconmodus ?? false);
 
-    // Waffenkenntnis unten rechts, in den kleinen Ziffern des Originals.
+    // Waffenkenntnis unten rechts — `PRSKILL` schreibt vier Zeichen ab
+    // Vorlagenspalte 35 (Doppelpunkt, dann die Zahl rechtsbündig) in
+    // Farbe 13; das 'W' in Spalte 34 und das '%' in Spalte 39 stehen fest
+    // in der Vorlage.
     const kenntnis = s.held.waffe >= 16 ? 3 : (s.held.kenntnisse[s.held.waffe] ?? 0);
-    this.status.schreibe(c, kleineZiffern(`${(kenntnis + 1) * 25}%`),
-      36, 23, this.status.farbeBei(23, 36), STATUS_OBEN);
+    this.status.schreibe(c, kleineZiffern(
+      String((kenntnis + 1) * 25).padStart(SKILL_STELLEN, " ")),
+      SKILL_SPALTE, SKILL_ZEILE, SKILL_FARBE, STATUS_OBEN);
 
   }
 

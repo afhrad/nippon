@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  EINZELSTUECK, goldkopf, HOECHSTER_BESITZ, kaufen, Laeden, RAETSEL,
+  EINZELSTUECK, fragtNachMenge, goldkopf, HOECHSTER_BESITZ, kaufen, LADEN,
+  LADEN_MENGE_BIS, Laeden, NAHRUNG, nahrungsplatz, PLATZ_MIT_SACK,
+  PLATZ_OHNE_SACK, RAETSEL, RATIONEN_BIS, RATIONEN_VON,
   type Haendlerdaten,
 } from "../src/laden";
 import { neuerHeld, WARENPLAETZE } from "../src/held";
@@ -210,4 +212,55 @@ test("Jeder Händler verweist auf einen Ladentyp, für den es ein Bild gibt", ()
   for (const typ of typen) {
     assert.ok(typ >= 0 && typ < 16, `Ladentyp ${typ} liegt außerhalb 0-15`);
   }
+});
+
+// --- Wer fragt nach der Menge? --------------------------------------------
+
+test("Nur Nahrung und Laden fragen nach einer Menge", () => {
+  // SHOPEXE setzt KAUFANZ auf 1 und springt; nur SHOP2 und SHOP4 rufen
+  // danach NINPUT auf.
+  for (let typ = 0; typ < 16; typ++) {
+    for (let platz = 0; platz < 6; platz++) {
+      const erwartet = typ === NAHRUNG
+        || (typ === LADEN && platz < LADEN_MENGE_BIS);
+      assert.equal(fragtNachMenge(typ, platz), erwartet,
+        `Laden ${typ}, Platz ${platz}`);
+    }
+  }
+});
+
+test("Im Laden gehen Uhren, Hunde und Tor-Symbole einzeln", () => {
+  // SHOP4DAT DAT 1,1,1,0,0,0,1 — die drei letzten der sechs Waren nicht.
+  const waren = haendler.laeden[LADEN]?.waren ?? [];
+  assert.deepEqual(waren.map((w) => w.name),
+    ["SÄCKE", "SCHLÜSSEL", "WEIHRAUCH", "UHREN", "WACHHUNDE", "TOR-SYMBOLE"]);
+  const mitMenge = waren.filter((_, i) => fragtNachMenge(LADEN, i));
+  assert.deepEqual(mitMenge.map((w) => w.name),
+    ["SÄCKE", "SCHLÜSSEL", "WEIHRAUCH"]);
+});
+
+test("Der Platz für Nahrung ist 20, mit Sack 50", () => {
+  const leer = Array<number>(WARENPLAETZE).fill(0);
+  assert.equal(nahrungsplatz(leer, false), PLATZ_OHNE_SACK);
+  assert.equal(nahrungsplatz(leer, true), PLATZ_MIT_SACK);
+  // Vier Rationen Reis belegen vier Plaetze — dann bleiben 16, genau wie
+  // auf dem Bildschirmfoto nipnumbers.PNG ("PLATZ FUER 16 RATIONEN").
+  const mitReis = [...leer];
+  mitReis[RATIONEN_VON] = 4;
+  assert.equal(nahrungsplatz(mitReis, false), 16);
+  // Ueberfuellt ergibt null, nie einen negativen Platz.
+  const voll = [...leer];
+  voll[RATIONEN_VON] = 99;
+  assert.equal(nahrungsplatz(voll, false), 0);
+});
+
+test("Honigwaben zaehlen beim Platz nicht mit", () => {
+  // SHOP2B laeuft von FOOD+4 abwaerts; Platz 29 bleibt aussen vor, obwohl
+  // ICON12 beim Essen alle sechs Nahrungsarten anbietet.
+  const waren = Array<number>(WARENPLAETZE).fill(0);
+  waren[RATIONEN_BIS] = 10;                // Honigwaben, Platz 29
+  assert.equal(nahrungsplatz(waren, false), PLATZ_OHNE_SACK);
+  assert.equal(haendler.laeden[NAHRUNG]?.waren.length, 6);
+  assert.equal(haendler.laeden[NAHRUNG]?.waren[5]?.name, "HONIGWABEN");
+  assert.equal(haendler.laeden[NAHRUNG]?.waren[5]?.nr, RATIONEN_BIS);
 });

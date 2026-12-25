@@ -44,6 +44,54 @@ export const RAETSEL = 14;
 /** Höchster Besitz je Ware — `SHOPDL1Y` bricht bei 255 ab. */
 export const HOECHSTER_BESITZ = 255;
 
+/**
+ * Nach einer **Menge** fragen nur zwei der sechzehn Läden: der
+ * Nahrungshändler (`SHOP2`) und der Laden (`SHOP4`). In allen anderen setzt
+ * `SHOPEXE` vor dem Sprung `KAUFANZ` auf 1, und es wird genau ein Stück
+ * gekauft — auch beim Heiler, beim Sensei und im Badehaus.
+ */
+export const NAHRUNG = 2;
+export const LADEN = 4;
+
+/**
+ * `SHOP4DAT DAT 1,1,1,0,0,0,1`: im Laden wird nur bei den ersten drei Waren
+ * (Säcke, Schlüssel, Weihrauch) nach der Menge gefragt. Uhren, Wachhunde
+ * und Tor-Symbole gehen einzeln über den Tisch.
+ */
+export const LADEN_MENGE_BIS = 3;
+/** `SHOP4` ruft `NINPUT` mit `LDX #99` auf. */
+export const LADEN_HOECHSTMENGE = 99;
+
+/**
+ * Der Platz für Nahrung — `SHOP2`. Ohne Sack faßt man 20 Rationen, mit Sack
+ * 50 (`LDA SACK / BNE` … `LDA #20` gegen `LDA #50`). Davon abgezogen wird,
+ * was man schon trägt.
+ *
+ * Gezählt werden dabei nur **fünf** der sechs Nahrungsarten: `SHOP2B` läuft
+ * von `FOOD+4` abwärts, die Honigwaben auf Platz 29 bleiben außen vor,
+ * während `ICON12` beim Essen alle sechs anbietet. Das ist im Original so.
+ */
+export const PLATZ_OHNE_SACK = 20;
+export const PLATZ_MIT_SACK = 50;
+/** `FOOD` ist `WAREN+24`; `SHOP2B` zählt die Plätze 24 bis 28. */
+export const RATIONEN_VON = 24;
+export const RATIONEN_BIS = 29;
+
+/** Fragt dieser Laden bei dieser Ware nach einer Menge? */
+export function fragtNachMenge(typ: number, platz: number): boolean {
+  if (typ === NAHRUNG) return true;
+  if (typ === LADEN) return platz < LADEN_MENGE_BIS;
+  return false;
+}
+
+/** Wie viele Rationen noch hineingehen — der Höchstwert von `NINPUT`. */
+export function nahrungsplatz(waren: readonly number[], sack: boolean): number {
+  const voll = sack ? PLATZ_MIT_SACK : PLATZ_OHNE_SACK;
+  let frei = voll;
+  for (let i = RATIONEN_VON; i < RATIONEN_BIS; i++) frei -= waren[i] ?? 0;
+  return Math.max(0, frei);
+}
+
 export class Laeden {
   constructor(private readonly daten: Haendlerdaten) {}
 

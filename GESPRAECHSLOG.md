@@ -3933,3 +3933,142 @@ Beim Waffenhändler in Akuji mit 12345 Gold ausprobiert: Der Kopf zeigt
 Nebenbei umgezogen: `goldkopf` saß erst in `main.ts`, aber dessen Import
 startet das ganze Spiel — im Test fiel prompt `document is not defined` an.
 Die Funktion gehört ohnehin zu `laden.ts`.
+
+## Teil 24 — Die übrigen Bildschirmfotos (Sitzung 20)
+
+> „werte die restlichen Screenshots aus"
+
+In `Referenzen/Bilder/` lagen neun unausgewertete Fotos des laufenden
+Spiels, davon drei von einem Fernseher abfotografierte der englischen
+Fassung. Zusammen zeigen sie den Bildschirm in Lagen, die wir bisher nur
+aus dem Assembler kannten: im Kampf, nach dem Kampf, beim Rüstungshändler,
+beim Nahrungshändler, im Schlüsselwortmenü, beim Einschlafen, beim
+Diskettenwechsel, beim Betreten der Welt. Jedes Foto wurde gegen den
+Quelltext gehalten — nicht umgekehrt: das Foto sagt, wo man nachsehen muß,
+der Quelltext sagt, was gilt.
+
+### Was die Fotos bestätigt haben
+
+Vieles, was wir aus dem Quelltext gebaut hatten, steht genau so auf den
+Fotos. Das Schlüsselwortmenü in `nipkeyword.PNG` zeigt „TEXT NOCHMAL
+SEHEN", darunter die Fragen, darunter „NICHTS WÄHLEN", und den gewählten
+Eintrag als durchgehenden dunkleren Balken über die ganze Fensterbreite —
+Zeile für Zeile das, was `AHEADTXT`, `NMENUTXT` und `NMSELON` vorgeben und
+was bei uns schon so läuft. `niparmor.PNG` bestätigt den Laden mitsamt
+Goldkopf und Balkenzeile aus Teil 23.
+
+### Die fünf Balken am linken Rand
+
+Auf **jedem** Foto stehen links unten vier bis fünf senkrechte Balken, und
+darunter in winziger Schrift „STR BEW GES TRE", senkrecht gelesen. Das
+hatten wir gebaut, aber falsch: als gemalte Rechtecke.
+
+`SETBALKEN` in NIPPON.asm zeigt, daß auch sie **Zeichengrafik** sind, wie
+alles andere im Statusfeld. `BALKENCHR` ist 99; Zeichen 99 ist leer, 100
+bis 107 sind ein bis acht Punkte hoch gefüllt. Ein Balken ist ein Zeichen
+breit und sieben hoch — bei einem Höchstwert von 48 bleibt das oberste
+Zeichen also immer frei. Das unterste bekommt Farbe 2, rot, alle darüber
+Farbe 5, grün: wer auf den roten Sockel fällt, ist in Gefahr.
+
+Die Spalten stehen in `SETBALKDT DAT 0,1,2,3,5` — Spalte 4 bleibt leer,
+und der fünfte Balken, die Magie, erscheint erst, wenn `MSENSEI` gesetzt
+ist. Für ihn hat der Zeichensatz keine Beschriftung; die vier anderen
+tragen sie als eigene Zeichen 120 bis 126 in den Vorlagenzeilen 21 bis 23.
+
+Nachgebaut und danebengehalten: Der Spielstart zeigt bei uns jetzt dieselbe
+Figur wie `nipland.PNG` — erster Balken voll, zweiter kurz, dritter voll
+mit einem grünen Strich darüber, vierter mittel.
+
+### „W: 25%" — die Waffenkenntnis
+
+Unten rechts unter der Ausrüstungsfigur steht auf allen Fotos ein grünes
+„W:" mit einer Prozentzahl. `PRSKILL` schreibt vier Zeichen ab `VRAM3+955`,
+also Zeile 23 ab Spalte 35, und `PRSKILLDT` hat genau vier Einträge: „: 25",
+„: 50", „: 75", „:100". Es sind die vier Stufen von `MOMSKILL`, der
+Kenntnis mit der **angelegten** Waffe; `WSKILLS` wächst beim Sensei bis 3.
+
+Das „W" in Spalte 34 und das „%" in Spalte 39 stehen fest in der Vorlage.
+Wir hatten die Zahl eine Spalte zu weit links gesetzt und das Prozentzeichen
+selbst mitgeschrieben — es erschien also doppelt. Jetzt steht die Zahl
+rechtsbündig in den drei freien Spalten, in Farbe 13, wie `PRSKILL` es tut.
+
+### Symbol 15: die Zeit
+
+`…-engl2.png` zeigt etwas, das in keinem anderen Foto vorkommt: einen
+Kalender in der Schriftrolle. „THE HOUR 16 / THE MONTH OF THE RAT / HAS
+SEEN 8 DAYS, / IN THE YEAR OF 1681", und darunter drei Symbole, von denen
+das mittlere eine Sanduhr ist.
+
+Das ist Symbol 15. `ICON15` setzt den Text aus vier Stücken von `ICN15ATXT`
+und einem Monatsnamen aus `ICN15BTXT` zusammen. Die zwölf Monate sind die
+Tierkreiszeichen, und zwar im **Plural** und von Hand eingerückt: „ RATTEN",
+„ OCHSEN", „  TIGER" … Unsere Daten führten sie im Singular, aus der
+Autorentabelle; jetzt stehen sie so da, wie sie im Programm stehen.
+
+Damit ist auch die Frage aus Teil 23 beantwortet, warum Uhrzeit und Datum
+nirgends auf dem Bildschirm stehen: Sie standen nie dort. Man fragt sie ab.
+
+Und man braucht dafür eine Uhr. `UHR` ist kein Flag, sondern `WAREN+46` —
+ein Platz im Besitz, und die Uhr steht für 100 Gold im Laden. Ebenso sind
+`INCENSE` (Weihrauch, Platz 45) und `KEY` (Schlüssel, Platz 44) nur
+Warenplätze, an denen die Symbole 6 und 20 hängen. Diese drei Verbindungen
+sind jetzt gezogen: Wer eine Uhr kauft, bekommt Symbol 15 freigeschaltet.
+Im Browser durchgespielt — in Chuibukai beim Händler, dessen Text lautet
+„ICH FÜHRE UHREN UND HUNDE", was zugleich den rekonstruierten
+Sortimentsausschnitt bestätigt.
+
+### „PLATZ FÜR 16 RATIONEN"
+
+`nipnumbers.PNG` zeigt beim Nahrungshändler zwei Zeilen: „PLATZ FÜR 16
+RATIONEN" und darunter „WIEVIEL : 00006" — fünf Ziffern mit führenden
+Nullen. Unsere Zahleneingabe hatte keine Kopfzeile; jetzt hat sie eine.
+
+Der Blick in `SHOP2` brachte dann mehr, als das Foto versprochen hatte:
+
+- **Nur zwei der sechzehn Läden fragen überhaupt nach einer Menge**, der
+  Nahrungshändler und der Laden. In allen anderen setzt `SHOPEXE` vor dem
+  Sprung `KAUFANZ` auf 1. Wir hatten bei jedem Laden gefragt.
+- Im Laden gilt das zudem nur für die ersten drei Waren (`SHOP4DAT`):
+  Säcke, Schlüssel, Weihrauch. Uhren, Wachhunde und Tor-Symbole gehen
+  einzeln über den Tisch.
+- Der Höchstwert beim Nahrungshändler ist nicht das Gold, sondern der
+  **Platz**: ohne Sack 20 Rationen, mit Sack 50, abzüglich des Vorrats.
+  Damit ist ein Stück der Tragfähigkeit belegt, die bisher offen war.
+- Dabei zählt `SHOP2B` nur fünf der sechs Nahrungsarten — die Honigwaben
+  auf Platz 29 bleiben außen vor, obwohl `ICON12` sie beim Essen anbietet.
+  Das ist im Original so und bleibt so.
+
+Im Browser nachgespielt: erst „PLATZ FÜR 20 RATIONEN", nach dem Kauf von
+vier Portionen Reis „PLATZ FÜR 16 RATIONEN" — dieselbe Zahl wie auf dem
+Foto, aus derselben Rechnung.
+
+### Eine Kleinigkeit zu `BYTEASC`
+
+Für die Zeitanzeige mußte geklärt werden, warum dort „16" steht und nicht
+„00016" — `ICON15` ruft `BYTEASC` mit gelöschtem Carry auf, und bei
+gelöschtem Carry bleiben die führenden Nullen in der Zeichenkette stehen.
+Die Auflösung steht ein paar Zeilen weiter: Der Zeiger, mit dem `PRSTRING`
+schließlich gerufen wird, rückt über sie hinweg. Der Unterschied zwischen
+gesetztem und gelöschtem Carry ist allein, ob `NPSPALTE` mitrückt — und
+damit, ob die Zahl rechtsbündig in fünf Stellen steht oder linksbündig.
+Beim Goldkopf (`BYTEHEAD`, gesetztes Carry) steht sie rechtsbündig, bei
+der Zeit linksbündig. Beides stimmt jetzt.
+
+### Was aus den Fotos noch offen blieb
+
+`nipattackwhleenter.PNG` zeigt die Aufforderung, die Stadtdiskette zu
+wechseln — für uns gegenstandslos. `nipcombat.PNG`, `nipshoot.PNG` und
+`nipaftercombat.PNG` zeigen das Kampfsystem mit seinen Texten („IHR KÄMPFT
+MIT EINEM RIESEN", „IHR ERHALTET 53 GOLDSTÜCKE UND 10 ERFAHRUNGSPUNKTE");
+das sind `ICON1TXT` und `ICON2TXT` und gehören zum Kampf, der noch ruht.
+`…-engl3.png` zeigt ein Fragenmenü mit dem Kopf „YOUR INTEREST ?" statt
+„TEXT NOCHMAL SEHEN" — die englische Fassung hat dort einen anderen Text
+als `AHEADTXT`. Das ist ein Befund über die englische Fassung, kein Grund,
+die deutsche zu ändern.
+
+### Geprüft
+
+196 Tests, davon sechzehn neue: die Balkenzeichen für neun Füllstände, die
+Spalten, die Farben, die Beschriftung in der Vorlage, die Lage von „W" und
+„%", die fünf Zeilen der Zeitanzeige in jedem Monat, die Kopplung von
+Besitz und Symbol, und die Mengenregeln aller sechzehn Läden.

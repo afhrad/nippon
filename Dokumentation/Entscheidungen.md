@@ -436,3 +436,38 @@ ist nicht belegt — die Screenshots sind darüber abgeschnitten. Sie entfällt
 bei uns ohnehin, weil die Überschrift in der Schriftrolle als Menükopf
 steht, wo sie besser lesbar ist. Siehe
 [Offene-Fragen.md](Offene-Fragen.md).
+
+---
+
+## E-018 — Die Monatsnamen kommen aus dem Programm, nicht aus der Tabelle
+
+**Sitzung 20 (2026-12-25)**
+
+Die zwölf Monate von Nippon sind die Tierkreiszeichen. Unsere Spieldaten
+führten sie bisher so, wie die Autorentabelle in `Referenzen/Daten/` sie
+nennt: `Ratte`, `Ochse`, `Tiger`, `Hase`, `Drache`, `Schlange`, `Pferd`,
+`Ziege`, `Affe`, `Hahn`, `Hund`, `Keiler`.
+
+`ICN15BTXT` in TEXTE.asm nennt sie anders — im **Plural** und mit je ein
+bis zwei Leerzeichen davor:
+
+```
+' RATTEN'  ' OCHSEN'  '  TIGER'  '  HASEN'  ' DRACHEN'  'SCHLANGEN'
+' PFERDE'  ' ZIEGEN'  '  AFFEN'  '  HÄHNE'  '  HUNDE'   ' KEILER'
+```
+
+Das Foto der englischen Fassung bestätigt die Bauart der Zeile („THE MONTH
+OF THE RAT", mittig unter der Zeile darüber).
+
+**Entschieden:** Es gelten die Namen aus `ICN15BTXT`, mitsamt ihrer
+Einrückung. Nach [E-002](#) entscheidet der Quelltext; die Autorentabelle
+ist eine spätere Aufbereitung. Die Einrückung ist nicht Beiwerk, sondern
+die von Hand gesetzte Zentrierung der Zeile: `ICON15` schreibt fünf
+Leerzeichen und setzt den Eintrag unmittelbar dahinter. Nähme man sie
+heraus, müßte man sie im Spielcode wieder erfinden — und dabei raten, denn
+sie ist für jeden Namen anders und nicht aus der Länge berechenbar.
+
+**Folge:** `monatsnamen` in `welt.json` enthält die Einträge wortgetreu.
+Wer den bloßen Namen braucht, nimmt `.trim()`. Der Test in
+`bewegung.test.ts` prüft alle zwölf gegen die Tabelle, und die sechs
+Zeitberge (`ICON6BDAT`) bleiben wie bisher dagegen gegengeprüft.

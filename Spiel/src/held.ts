@@ -4,6 +4,19 @@ import type { Charakter, Weltdaten } from "./typen";
 export const WARENPLAETZE = 77;
 
 /**
+ * Vier Gegenstände haben im Original einen eigenen Namen, sind aber nur
+ * Plätze in `WAREN` (LABEL.asm 579–585). An ihnen hängen Befehlssymbole:
+ * ohne Weihrauch kein Meditieren, ohne Uhr keine Zeitanzeige, ohne
+ * Schlüssel kein Öffnen. `UHRCHK` läßt eine Uhr gelegentlich kaputtgehen.
+ */
+export const SACK = 43;
+export const SCHLUESSEL = 44;
+export const WEIHRAUCH = 45;
+export const UHR = 46;
+/** `SLAVE` — Sklaven tragen mit, sie erhöhen die Tragfähigkeit. */
+export const SKLAVEN = 61;
+
+/**
  * Ein neuer Charakter mit den Startwerten aus `Editor1a/chardat.beginner`.
  * Siehe Dokumentation/Zustaende.md, Abschnitt 6.
  */

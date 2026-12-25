@@ -134,21 +134,24 @@ test("Das Spiel beginnt am 5. Tag im Monat des Hundes, Jahr 682", () => {
     { t: h.tag, mo: h.monat, j: h.jahr, s: h.stunde, alter: h.alter },
     { t: 5, mo: 11, j: 682, s: 14, alter: 20 },
   );
-  assert.equal(beschreibung.monatsnamen[h.monat - 1], "Hund");
+  assert.equal(beschreibung.monatsnamen[h.monat - 1]?.trim(), "HUNDE");
 });
 
 test("Die zwoelf Monate sind die Tierkreiszeichen", () => {
+  // `ICN15BTXT` fuehrt sie im Plural, jeden mit seiner eigenen Einrueckung.
   assert.equal(beschreibung.monatsnamen.length, 12);
-  assert.equal(beschreibung.monatsnamen[0], "Ratte");
-  assert.equal(beschreibung.monatsnamen[11], "Keiler");
+  assert.deepEqual(beschreibung.monatsnamen, [
+    " RATTEN", " OCHSEN", "  TIGER", "  HASEN", " DRACHEN", "SCHLANGEN",
+    " PFERDE", " ZIEGEN", "  AFFEN", "  HÄHNE", "  HUNDE", " KEILER",
+  ]);
   // Die sechs Zeitberge nennen Monat 12, 7, 4, 5, 1 und 12 (ICON6BDAT);
   // die Autorentabelle nennt dazu Keiler, Pferd, Hase, Drache, Ratte, Keiler.
   const berge: [number, string][] = [
-    [12, "Keiler"], [7, "Pferd"], [4, "Hase"],
-    [5, "Drache"], [1, "Ratte"], [12, "Keiler"],
+    [12, "KEILER"], [7, "PFERDE"], [4, "HASEN"],
+    [5, "DRACHEN"], [1, "RATTEN"], [12, "KEILER"],
   ];
   for (const [monat, tier] of berge) {
-    assert.equal(beschreibung.monatsnamen[monat - 1], tier,
+    assert.equal(beschreibung.monatsnamen[monat - 1]?.trim(), tier,
       `Monat ${monat} ist der Monat des Tieres ${tier}`);
   }
 });

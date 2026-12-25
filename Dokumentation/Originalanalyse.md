@@ -709,6 +709,51 @@ stumm neu.
 
 ---
 
+## 5c. Die Bildschirmfotos als Quelle ✅
+
+**Sitzung 20.** In `Referenzen/Bilder/` liegen vierzehn Fotos des laufenden
+Spiels. Zehn sind Bildschirmabzüge der deutschen Fassung (400 × ~250, also
+skaliert), drei sind von einem Fernseher abfotografierte Bildschirme der
+**englischen** Fassung, einer ist eine vergrößerte Figur.
+
+Sie sind eine eigene Quellenart: kein Quelltext, aber auch keine spätere
+Aufbereitung, sondern das ausgelieferte Programm im Betrieb. Ihr Wert liegt
+darin, daß sie zeigen, **wo man nachsehen muß** — gelten tut dann, was dort
+steht.
+
+| Foto | Was es zeigt | Wohin es führte |
+|---|---|---|
+| `nipland.PNG` | Spielstart, „IHR BETRETET DIE WELT VON NIPPON" | `SETBALKEN` — die Balken sind Zeichengrafik |
+| `nipnumbers.PNG` | Nahrungshändler, „PLATZ FÜR 16 RATIONEN" | `SHOP2` — Mengenfrage und Nahrungsplatz |
+| `niparmor.PNG` | Rüstungshändler mit Goldkopf | bestätigt Teil 23 |
+| `nipkeyword.PNG` | Fragenmenü mit Markierung | bestätigt `AHEADTXT`, `NMENUTXT`, `NMSELON` |
+| `nipasleepbud.PNG` | „IHR SCHLAFT EIN", Buddha zwischen Opferschalen | `SLEEPTXT` |
+| `nipcombat.PNG`, `nipshoot.PNG` | „IHR KÄMPFT MIT EINEM RIESEN / KOPF" | `ICON1TXT` |
+| `nipaftercombat.PNG` | „IHR ERHALTET 53 GOLDSTÜCKE UND 10 ERFAHRUNGSPUNKTE" | `ICON2TXT` |
+| `nipattackwhleenter.PNG` | „BITTE LEGEN SIE DIE STADTDISKETTE 1 EIN" | `NTEXTTXT` |
+| `nipendurance1.PNG` | Sensei mit Überschriftzeile | D11, siehe [Offene-Fragen.md](Offene-Fragen.md) |
+| `…-engl2.png` | **Kalender in der Rolle** | `ICON15` — Symbol 15, die Zeit |
+| `…-engl3.png` | Stadt mit Ladenschildern, Fragenmenü | siehe unten |
+
+### Was die englische Fassung anders macht
+
+Zwei Abweichungen sind deutlich und betreffen nur die englische Fassung:
+
+- Der Kopf des Fragenmenüs heißt dort **„YOUR INTEREST ?"**, nicht wie
+  `AHEADTXT` in der deutschen Fassung „TEXT NOCHMAL SEHEN".
+- Die Prozentanzeige unten rechts heißt **`A: 100`** statt `W: 100%`.
+
+Die Stadtkarte in `…-engl3.png` trägt überdies die Ladennamen als
+**Schriftzug aus Stadtkacheln** — „HERBALIST", „WEAPON", „SAGE" stehen
+quer über den Häusern. Das ist keine Programmfunktion, sondern von den
+Autoren so in die Stadtkarte gezeichnet.
+
+Für die Neuimplementierung gilt die deutsche Fassung; die englischen Fotos
+dienen als Gegenprobe für das, was in beiden gleich ist — etwa der Aufbau
+des Kalenders oder die Bauart der Balkenanzeige.
+
+---
+
 ## 6. Was daraus für die Neuimplementierung folgt
 
 1. **Die Spielregeln sind vollständig rekonstruierbar.** Alle Formeln stehen in

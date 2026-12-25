@@ -270,6 +270,51 @@ Mechanismus des ganzen Spiels. Sie sollte unverändert übernommen werden.
 
 ---
 
+## 4a. Wer nach einer Menge fragt ✅
+
+**Sitzung 20, aus `Referenzen/Bilder/nipnumbers.PNG` und dem Quelltext.**
+
+Das Foto zeigt den Nahrungshändler mit zwei Zeilen in der Schriftrolle:
+
+```
+PLATZ FÜR 16 RATIONEN
+WIEVIEL : 00006
+```
+
+Der Blick in `SHOPEXE` zeigt, daß das die Ausnahme ist: Vor dem Sprung in
+den jeweiligen Laden setzt es `KAUFANZ` auf **1**. Nur zwei der sechzehn
+Läden rufen danach überhaupt `NINPUT` auf.
+
+| Laden | Menge? | Höchstwert | Zeile vor den Ziffern |
+|---|---|---|---|
+| 2 Nahrung (`SHOP2`) | ja | freier Platz | `WIEVIEL :` (`HUNGERTXT` 2) |
+| 4 Laden (`SHOP4`) | nur die ersten drei Waren | 99 | `STÜCK` (`HUNGERTXT` 5) |
+| alle übrigen | nein, genau ein Stück | — | — |
+
+Im Laden entscheidet `SHOP4DAT DAT 1,1,1,0,0,0,1`: Säcke, Schlüssel und
+Weihrauch kauft man in Mengen, Uhren, Wachhunde und Tor-Symbole einzeln.
+
+### Der Platz für Nahrung ✅
+
+Beim Nahrungshändler ist die Grenze nicht das Gold, sondern der Platz. So
+rechnet `SHOP2`:
+
+```
+Platz = (Sack vorhanden ? 50 : 20) − Summe(WAREN[24..28])
+```
+
+Damit ist ein weiteres Stück der Tragfähigkeit belegt (siehe Abschnitt 5
+für Waffen und Rüstungen): Ein **Sack** für 10 Gold hebt den Vorrat von 20
+auf 50 Rationen.
+
+⚠️ `SHOP2B` zählt dabei nur **fünf** der sechs Nahrungsarten — die
+Schleife läuft von `FOOD+4` abwärts, die **Honigwaben** auf Platz 29
+bleiben außen vor. `ICON12` bietet beim Essen alle sechs an
+(`ICON12DAT DAT 1,2,4,6,8,12`). Wer also Honigwaben hortet, umgeht die
+Platzgrenze. Das ist im ausgelieferten Programm so und bleibt so.
+
+---
+
 ## 5. Tragfähigkeit: wofür Sklaven da sind ✅
 
 Beim Kauf von Waffen und Rüstungen prüft `SHOP0`:

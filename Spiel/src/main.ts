@@ -11,6 +11,8 @@ import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import { naechstes, verfuegbar, type Symbollage } from "./symbole";
+import { SACK, SCHLUESSEL, UHR, WEIHRAUCH } from "./held";
+import { zeitzeilen } from "./zeit";
 import { schrittAnimieren, stehen } from "./animation";
 import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
@@ -55,7 +57,8 @@ import {
 
 import { Rolle, ROLLE_SPALTEN, type Rollentaste } from "./rolle";
 import {
-  EINZELSTUECK, goldkopf, kaufen, Laeden, RAETSEL,
+  EINZELSTUECK, fragtNachMenge, goldkopf, kaufen, Laeden,
+  LADEN_HOECHSTMENGE, NAHRUNG, nahrungsplatz, RAETSEL,
   type Haendlerdaten, type Ware,
 } from "./laden";
 
@@ -337,6 +340,10 @@ async function start(): Promise<void> {
       return;
     }
     const einzeln = EINZELSTUECK.includes(person.laden);
+    // `SHOPDEAL` zählt ab `FIXPAANZ3 >> 4`: der Platz im Sortiment des
+    // Händlers ist nicht der Platz in der Ladenliste, und `SHOP4DAT` meint
+    // den in der Ladenliste.
+    const versatz = person.warenversatz ?? 0;
 
     for (;;) {
       const wahl = await rolle.menue({
@@ -350,23 +357,37 @@ async function start(): Promise<void> {
       }
       const w = ware[wahl.nr];
       if (!w) return;
-      if (!await kaufvorgang(l.keinGold, w, einzeln)) return;
+      if (!await kaufvorgang(l.keinGold, w, einzeln, person.laden,
+        versatz + wahl.nr)) return;
     }
   }
 
-  /** Ein Kauf. Gibt zurück, ob der Laden offen bleibt. */
-  async function kaufvorgang(keinGold: string, w: Ware,
-                             einzeln: boolean): Promise<boolean> {
+  /**
+   * Ein Kauf. Gibt zurück, ob der Laden offen bleibt.
+   *
+   * Nach der Menge fragen nur `SHOP2` und `SHOP4` (siehe `fragtNachMenge`).
+   * Der Nahrungshändler nennt dabei den freien Platz und begrenzt darauf
+   * — „PLATZ FÜR 16 RATIONEN / WIEVIEL : 00006" in
+   * `Referenzen/Bilder/nipnumbers.PNG`. Im Laden steht statt dessen nur
+   * „STÜCK" vor den Ziffern (`ICON12PR` mit Teil 5), und die Grenze ist 99.
+   */
+  async function kaufvorgang(keinGold: string, w: Ware, einzeln: boolean,
+                             typ: number, platz: number): Promise<boolean> {
     let menge = 1;
-    if (!einzeln) {
-      // Höchstens so viele, wie das Gold hergibt — `NINPUT` läßt mehr gar
-      // nicht erst eingeben.
-      const hoechst = Math.min(99, Math.floor(held.gold / Math.max(1, w.preis)));
+    // `einzeln` (Ladentyp 0 und 1) ist etwas anderes als die Mengenfrage:
+    // dort darf man von jeder Ware nur **eine** besitzen. Beide Läden
+    // fragen ohnehin nicht nach der Menge.
+    if (fragtNachMenge(typ, platz)) {
+      const nahrung = typ === NAHRUNG;
+      const hoechst = nahrung
+        ? nahrungsplatz(held.waren, (held.waren[SACK] ?? 0) > 0)
+        : LADEN_HOECHSTMENGE;
       if (hoechst < 1) {
-        await rolle.text(rollentext(keinGold));
+        await rolle.text(["MEHR KÖNNT IHR", "DAVON NICHT TRAGEN."]);
         return true;
       }
-      const n = await rolle.zahl(`${w.name.slice(0, 13)}:`, hoechst);
+      const n = await rolle.zahl(nahrung ? "WIEVIEL :" : "STÜCK", hoechst,
+        nahrung ? `PLATZ FÜR ${hoechst} RATIONEN` : "");
       if (n === null || n === 0) return true;
       menge = n;
     }
@@ -533,6 +554,12 @@ async function start(): Promise<void> {
       magieGelernt: held.maxWit > 0,
       schwimmfaehig: false,
       imWasser: karte().kachelname(held.spalte, held.zeile) === "Wasser",
+      // Drei Symbole hängen am gekauften Besitz: `INCENSE`, `UHR` und `KEY`
+      // sind Plätze in `WAREN` (45, 46 und 44 — LABEL.asm), keine eigenen
+      // Flags. Wer keine Uhr hat, kann die Zeit nicht abfragen.
+      weihrauch: (held.waren[WEIHRAUCH] ?? 0) > 0,
+      uhr: (held.waren[UHR] ?? 0) > 0,
+      schluessel: (held.waren[SCHLUESSEL] ?? 0) > 0,
     };
   }
 
@@ -569,6 +596,7 @@ async function start(): Promise<void> {
       case 0: angreifen(); return;
       case 1: kampfVerlassen(); return;
       case 2: sprechen(); return;
+      case 14: void rolle.text(zeitzeilen(held, weltdaten.monatsnamen)); return;
       default:
         meldung = weltdaten.symbole[was.nr]?.toUpperCase() ?? "";
     }

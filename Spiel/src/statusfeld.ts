@@ -1,50 +1,55 @@
 import { type Charakter } from "./typen";
+import { type Statuszeichner, ZEICHEN } from "./statuszeichen";
 
 /**
  * Der Statusbereich, nachgebaut nach `ABALKEN` und `SETBALKEN` in NIPPON.asm.
  *
  * Das Original zeigt die Werte **nicht als Zahlen, sondern als senkrechte
- * Balken** am linken Rand: je ein Zeichen breit, sieben hoch, jedes Zeichen
- * acht Einheiten. Das unterste Segment ist rot, die darüber grün
- * (Farbwerte 2 und 5 in `SETBALKEN`).
+ * Balken** am linken Rand — und es malt sie nicht, es **setzt sie aus
+ * Zeichen zusammen** wie alles andere im Statusfeld. `BALKENCHR` ist 99:
+ * Zeichen 99 ist leer, 100 bis 107 sind ein bis acht Punkte hoch gefüllt.
+ * Ein Balken ist ein Zeichen breit und sieben hoch, also 56 Punkte, bei
+ * einem Höchstwert von 48. Das unterste Zeichen bekommt Farbe 2 (rot), alle
+ * darüber Farbe 5 (grün) — `SETBALKEN` setzt `B` erst auf 2 und danach auf 5.
  *
- * Der Magiebalken erscheint erst, wenn man beim Sensei das Zaubern gelernt hat
- * (`MSENSEI` in `ABALKEN`) — vorher sind es nur vier Balken.
+ * Der fünfte Balken, die Magie, erscheint erst, wenn man beim Sensei das
+ * Zaubern gelernt hat (`MSENSEI` in `ABALKEN`) — vorher sind es nur vier.
  */
 
-/** Spalten der Balken aus SETBALKDT: 0, 1, 2, 3 und 5. */
+/** Spalten der Balken aus `SETBALKDT`: 0, 1, 2, 3 und 5. Spalte 4 bleibt leer. */
 export const BALKEN_SPALTEN = [0, 1, 2, 3, 5] as const;
 export const BALKEN_HOECHSTWERT = 48;
-export const BALKEN_SEGMENTE = 6;
+/** So viele Zeichen hoch ist ein Balken (`LDX #6` … `DEX / BPL`). */
+export const BALKEN_ZEICHEN = 7;
 export const SEGMENT_EINHEITEN = 8;
+/** `BALKENCHR` — 99 ist leer, 99+n ist n Punkte hoch gefüllt. */
+export const BALKEN_ZEICHEN0 = 99;
+/** Farben aus `SETBALKEN`: das unterste Zeichen rot, die darüber grün. */
+export const BALKEN_ROT = 2;
+export const BALKEN_GRUEN = 5;
 
 export const BALKEN_NAMEN = ["STR", "BEW", "GES", "TRE", "MAG"] as const;
 /**
  * Die Beschriftung STR/BEW/GES/TRE steht senkrecht in der Bildschirmvorlage
  * des Originals (Zeichen 120–126, Vorlagenzeilen 21–23) und wird daher mit
  * ihr gezeichnet, nicht hier. Für den fünften Balken, die Magie, hat der
- * Zeichensatz keine Buchstaben — sie fehlt im Original offenbar.
+ * Zeichensatz keine Buchstaben — sie fehlt im Original.
  */
-
-const ROT = "#8b3932";
-const GRUEN = "#55a049";
-/** Leere Segmente zeichnet das Original gar nicht — dort bleibt der
- *  schwarze Hintergrund stehen. */
-const LEER = "";
-const SEGMENT_HOEHE = 6;
-const SEGMENT_BREITE = 6;
-const BALKEN_ABSTAND = 8;
 
 /**
- * Füllstand eines Balkens in Segmenten: ganze Segmente und ein Rest.
- * Entspricht der Schleife in `SETBALKEN` (je Zeichen acht Einheiten).
+ * Welches Zeichen steht in welcher Reihe? Reihe 0 ist die unterste.
+ * Entspricht der Schleife in `SETBALKEN`: je Reihe werden bis zu acht
+ * Einheiten abgezogen, der Rest füllt das Zeichen teilweise.
  */
-export function balkenSegmente(wert: number): { voll: number; rest: number } {
-  const begrenzt = Math.max(0, Math.min(BALKEN_HOECHSTWERT, wert));
-  return {
-    voll: Math.floor(begrenzt / SEGMENT_EINHEITEN),
-    rest: begrenzt % SEGMENT_EINHEITEN,
-  };
+export function balkenzeichen(wert: number): number[] {
+  let rest = Math.max(0, Math.min(BALKEN_HOECHSTWERT, wert));
+  const reihen: number[] = [];
+  for (let i = 0; i < BALKEN_ZEICHEN; i++) {
+    const stufe = Math.min(SEGMENT_EINHEITEN, rest);
+    rest -= stufe;
+    reihen.push(BALKEN_ZEICHEN0 + stufe);
+  }
+  return reihen;
 }
 
 /** Welche Werte werden angezeigt? Magie erst nach dem Sensei-Kauf. */
@@ -53,27 +58,19 @@ export function sichtbareBalken(held: Charakter, magieGelernt: boolean): number[
   return magieGelernt ? werte : werte.slice(0, 4);
 }
 
+/**
+ * Die Balken zeichnen. `unten` ist die Punktzeile **unter** dem untersten
+ * Zeichen — im Original die Unterkante von Vorlagenzeile 20.
+ */
 export function zeichneBalken(
-  c: CanvasRenderingContext2D, held: Charakter, magieGelernt: boolean,
-  x0: number, unten: number,
+  zeichner: Statuszeichner, c: CanvasRenderingContext2D,
+  held: Charakter, magieGelernt: boolean, x0: number, unten: number,
 ): void {
-  const werte = sichtbareBalken(held, magieGelernt);
-  werte.forEach((wert, i) => {
-    const x = x0 + BALKEN_SPALTEN[i]! * BALKEN_ABSTAND;
-    const { voll, rest } = balkenSegmente(wert);
-    for (let s = 0; s < BALKEN_SEGMENTE; s++) {
-      const y = unten - (s + 1) * SEGMENT_HOEHE;
-      let farbe = LEER;
-      let hoehe = SEGMENT_HOEHE - 1;
-      if (s < voll) {
-        farbe = s === 0 ? ROT : GRUEN;
-      } else if (s === voll && rest > 0) {
-        farbe = s === 0 ? ROT : GRUEN;
-        hoehe = Math.max(1, Math.round((SEGMENT_HOEHE - 1) * rest / SEGMENT_EINHEITEN));
-      }
-      if (!farbe) continue;
-      c.fillStyle = farbe;
-      c.fillRect(x, y + (SEGMENT_HOEHE - 1 - hoehe), SEGMENT_BREITE, hoehe);
-    }
+  sichtbareBalken(held, magieGelernt).forEach((wert, i) => {
+    const x = x0 + BALKEN_SPALTEN[i]! * ZEICHEN;
+    balkenzeichen(wert).forEach((nr, reihe) => {
+      zeichner.male(c, nr, reihe === 0 ? BALKEN_ROT : BALKEN_GRUEN,
+        x, unten - (reihe + 1) * ZEICHEN);
+    });
   });
 }

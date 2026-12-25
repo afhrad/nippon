@@ -337,6 +337,52 @@ nächsten Joystickbewegung.
 - **Öffnen** — braucht einen **Einmal-Schlüssel**. Er bleibt im Schloss stecken, die
   Tür ist danach dauerhaft für jeden offen.
 
+### Zeit (Symbol 15) ✅
+
+**Sitzung 20.** Das Spiel zeigt Uhrzeit und Datum **nirgends ständig an** —
+man fragt sie ab, mit diesem Symbol, und die Antwort erscheint in der
+Schriftrolle. Zu sehen auf dem abfotografierten Bildschirm der englischen
+Fassung (`Referenzen/Bilder/…-engl2.png`), wo in der Mitte der drei Kästen
+eine Sanduhr steht.
+
+`ICON15` setzt fünf Zeilen zusammen, aus vier Stücken von `ICN15ATXT` und
+einem Monatsnamen aus `ICN15BTXT`:
+
+```
+    DIE STUNDE 14.
+    DER MONAT DER
+      HUNDE
+HAT 5  TAGE GESEHEN
+    IM JAHRE 682
+```
+
+Die Einrückungen und die zwei Leerzeichen vor „TAGE" stehen so im Original.
+Die zwölf Monate sind die Tierkreiszeichen, im **Plural**: RATTEN, OCHSEN,
+TIGER, HASEN, DRACHEN, SCHLANGEN, PFERDE, ZIEGEN, AFFEN, HÄHNE, HUNDE,
+KEILER. Jeder trägt in der Tabelle ein oder zwei Leerzeichen vor sich — eine
+von Hand gesetzte Zentrierung.
+
+Die Zahlen schreibt `BYTEASC` mit **gelöschtem** Carry, also linksbündig und
+ohne führende Nullen. Der Unterschied zum gesetzten Carry (`BYTEHEAD`, für
+den Goldstand) ist allein, ob `NPSPALTE` über die weggelassenen Nullen
+mitrückt; nur dann steht die Zahl rechtsbündig in fünf Stellen.
+
+### Drei Symbole hängen am Besitz ✅
+
+**Sitzung 20.** Weihrauch, Uhr und Schlüssel sind keine eigenen Flags,
+sondern Plätze in `WAREN` (LABEL.asm 579–585):
+
+| Platz | Ware | Freigeschaltetes Symbol |
+|---|---|---|
+| 43 | Säcke | — (erhöht den Nahrungsplatz, siehe [Handel.md](Handel.md)) |
+| 44 | Schlüssel | 20 — Öffnen (zusätzlich nur in der Stadt) |
+| 45 | Weihrauch | 6 — Meditieren |
+| 46 | Uhren | 15 — Zeit |
+
+Alle vier stehen im **Laden** (Ladentyp 4). Wer keine Uhr gekauft hat, kann
+die Zeit nicht abfragen. `UHRCHK` läßt zudem gelegentlich eine Uhr
+kaputtgehen (`CMP #240 / DEC UHR`) und meldet das.
+
 ---
 
 ## Charakterwerte ✅
@@ -443,21 +489,52 @@ Gürtel und Kopfband (`nipasleepbud.png`). Auf dem Foto der englischen Fassung
 hält die Figur zusätzlich ein **gezücktes Schwert** — die Waffe wird also
 mitgezeichnet.
 
-### Die Statusbalken
+### Die Statusbalken ✅
 
 Links unten stehen die Werte als **senkrechte Balken**, und die Beschriftung
 darunter läuft **senkrecht** — je ein Buchstabe pro Zeile, von oben nach
-unten gelesen. Auf dem deutschen Foto sind es vier: **STR, BEW, GES, TRE**.
+unten gelesen. Auf den deutschen Fotos sind es vier: **STR, BEW, GES, TRE**.
 
-⚠️ Auf dem Foto der englischen Fassung sind es **sieben**. Die Zahl der
-Balken ist also nicht fest; vermutlich kommen Werte hinzu, sobald sie
-freigeschaltet sind (`MAXWIT` bleibt ohne den Sensei-Kauf auf null, siehe
-Frage A33). Das ist noch nicht am Quelltext geprüft.
+**Sitzung 20, am Quelltext geklärt.** `ABALKEN` und `SETBALKEN` in
+NIPPON.asm geben alles vor:
+
+| | |
+|---|---|
+| Werte | `MOMABIL[0..4]` — STR, AGI (BEW), HLH (GES), HTP (TRE), WIT |
+| Der fünfte Balken | nur wenn `MSENSEI` gesetzt ist, also nach dem Sensei-Kauf |
+| Spalten | `SETBALKDT DAT 0,1,2,3,5` — Spalte 4 bleibt leer |
+| Zeilen | 14 bis 20 der Bildschirmvorlage, also sieben Zeichen hoch |
+| Höchstwert | 48, in `SETBALKEN` hart gekappt (`CMP #48 / BCC`) |
+| Zeichen | `BALKENCHR` = 99: 99 leer, 100–107 ein bis acht Punkte hoch |
+| Farben | das unterste Zeichen 2 (rot), alle darüber 5 (grün) |
+| Beschriftung | Zeichen 120–126 (S T R B G E W) in den Vorlagenzeilen 21–23 |
+
+Ein Balken ist also ein Zeichen breit und 56 Punkte hoch, trägt aber nur 48
+Einheiten: das oberste Zeichen bleibt immer leer. Für den fünften Balken ist
+in der Vorlage **keine** Beschriftung gesetzt — er steht unbeschriftet da.
+
+Daß der unterste Abschnitt rot ist, ist kein Zufall: Er ist genau acht
+Einheiten hoch, und wer darauf zurückfällt, steht kurz vor dem Ende.
+
+⚠️ Auf dem abfotografierten Bildschirm der englischen Fassung sind mehr
+Beschriftungen zu erkennen, darunter offenbar `WIT`. Das Foto ist zu unscharf,
+um sie sicher zu lesen; der Quelltext der deutschen Fassung gilt.
+
+### Die Waffenkenntnis unten rechts ✅
+
+Unter der Ausrüstungsfigur steht auf jedem Foto ein grünes **`W: 25%`** bis
+**`W: 100%`** (in der englischen Fassung `A: 100`). Das ist `MOMSKILL`, die
+Kenntnis mit der gerade **angelegten** Waffe.
+
+`PRSKILL` in PROCS.asm schreibt dafür vier Zeichen ab `VRAM3+955`, also
+Zeile 23 ab Spalte 35, in Farbe 13; `PRSKILLDT` hält die vier möglichen
+Zeichenfolgen bereit: `: 25`, `: 50`, `: 75`, `:100`. Das `W` in Spalte 34
+und das `%` in Spalte 39 stehen fest in der Bildschirmvorlage.
+
+Es gibt also genau **vier Stufen**. `MOMSKILL` ist `WSKILLS[MOMWEAPON]`, und
+`WSKILLS` wächst beim Sensei (`SHOP3`) bis höchstens 3 — darüber lehnt er ab.
 
 ### Weiteres auf den Fotos
-
-- Rechts unten steht ein Prozentwert: **`W: 100%`** in der deutschen,
-  **`A: 100`** in der englischen Fassung.
 - Die Textrolle ist eine gezeichnete **Schriftrolle mit eingerollten Enden**,
   nicht ein schlichtes Rechteck.
 - Es sind jeweils nur **drei Symbole** sichtbar — die Leiste zeigt also

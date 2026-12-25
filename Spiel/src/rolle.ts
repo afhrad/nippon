@@ -62,8 +62,8 @@ type Zustand =
       zeiger: number; erste: number; loesen: (w: Wahl) => void;
     }
   | {
-      art: "zahl"; frage: string; stellen: number[]; stelle: number;
-      hoechst: number; loesen: (n: number | null) => void;
+      art: "zahl"; kopf: string; frage: string; stellen: number[];
+      stelle: number; hoechst: number; loesen: (n: number | null) => void;
     };
 
 export class Rolle {
@@ -106,12 +106,18 @@ export class Rolle {
    * Eine Zahl eingeben lassen — `NINPUT`. Der Höchstwert wird bei **jedem**
    * Tastendruck geprüft: über ihn hinaus läßt sich die Ziffer nicht stellen,
    * statt daß hinterher eine Fehlermeldung käme.
+   *
+   * Über der Eingabezeile steht eine Kopfzeile, die sagt, worum es geht —
+   * beim Nahrungshändler etwa „PLATZ FÜR 16 RATIONEN" über „WIEVIEL :
+   * 00006" (`HUNGERTXT` in TEXTE.asm, zu sehen in
+   * `Referenzen/Bilder/nipnumbers.PNG`). Die fünf Ziffern behalten ihre
+   * führenden Nullen: `NINPUT` stellt Ziffern, es liest keine Zahl.
    */
-  zahl(frage: string, hoechst: number): Promise<number | null> {
+  zahl(frage: string, hoechst: number, kopf = ""): Promise<number | null> {
     this.abbrechen();
     return new Promise((loesen) => {
       this.zustand = {
-        art: "zahl", frage, stellen: new Array<number>(ZIFFERN).fill(0),
+        art: "zahl", kopf, frage, stellen: new Array<number>(ZIFFERN).fill(0),
         stelle: ZIFFERN - 1, hoechst, loesen,
       };
     });
@@ -247,7 +253,7 @@ export class Rolle {
         const zeile = (z.frage.slice(0, links) + " ".repeat(
           Math.max(0, links - z.frage.length)) + ziffern).slice(0, ROLLE_SPALTEN);
         return {
-          zeilen: ["", zeile],
+          zeilen: [z.kopf.slice(0, ROLLE_SPALTEN), zeile],
           hervor: { zeile: 1, spalte: links + z.stelle, laenge: 1 },
           wartet: false,
         };
