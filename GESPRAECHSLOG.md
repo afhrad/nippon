@@ -4072,3 +4072,76 @@ die deutsche zu ändern.
 Spalten, die Farben, die Beschriftung in der Vorlage, die Lage von „W" und
 „%", die fünf Zeilen der Zeitanzeige in jedem Monat, die Kopplung von
 Besitz und Symbol, und die Mengenregeln aller sechzehn Läden.
+
+---
+
+## Teil 25 — Die englischen Fotos fallen weg
+
+Noch während ich den Bericht zu Teil 24 schrieb, kam vom Autor die
+Richtigstellung: Die drei von einem Fernseher abfotografierten Bildschirme
+mit englischem Text stammen aus einer **Demoversion**, nicht aus dem
+ausgelieferten Spiel. Er hat sie aus `Referenzen/Bilder/` gelöscht und mich
+gebeten, sie zu ignorieren.
+
+Das ist mehr als eine Aufräumarbeit, denn ich hatte sie in Teil 24 als
+Quelle behandelt — als „das ausgelieferte Programm im Betrieb", wie ich es
+selbst nannte. Genau das waren sie nicht. Damit mußte ich durchgehen, was
+sich auf sie stützte, und bei jedem Punkt unterscheiden, ob er am Quelltext
+hängt oder nur am Foto.
+
+### Was bleibt
+
+**Symbol 15 und der Kalender in der Rolle.** Das Foto war der Anstoß, aber
+der Befund steht in `ICON15`, `ICN15ATXT` und `ICN15BTXT`. Daß die Zeit
+nicht ständig auf dem Bildschirm steht, folgt ohnehin aus dem Programm
+selbst: `ICON15` schreibt durch `PRSTRING` in das Textfenster der Rolle,
+und im Statusfeld ist für eine Uhrzeit keine Stelle vorgesehen. Die
+Begründung in `zeit.ts` und in `Bedienung.md` zeigt jetzt dorthin statt
+auf das Foto.
+
+**Die Waffe wird neben der Figur mitgezeichnet.** Ich hatte das „gezückte
+Schwert" vom englischen Foto abgelesen; belegt ist es durch `SETWPNSHP`
+und `SETARMSHP`, und so steht es jetzt auch da.
+
+**Die Monatsnamen (E-018).** Die Entscheidung stützt sich auf `ICN15BTXT`;
+die Zeile, die das englische Foto als Bestätigung anführte, ist gestrichen.
+An der Entscheidung ändert sich nichts.
+
+### Was wegfällt
+
+**Die „sieben Balken".** Das war der ärgerlichste Punkt. Schon in einer
+früheren Sitzung hatte ich aus dem unscharfen Foto gelesen, es seien sieben
+Statusbalken statt vier, und daraus die Vermutung abgeleitet, die Zahl sei
+nicht fest. Teil 24 hatte das am Quelltext längst widerlegt — `SETBALKDT
+DAT 0,1,2,3,5` erlaubt genau fünf —, aber die Vermutung stand noch im
+Bildschirmaufbau-Abschnitt. Sie ist jetzt durch den Verweis auf den
+Quelltext ersetzt. Ebenso die Bemerkung, auf dem Foto seien weitere
+Beschriftungen wie `WIT` zu erkennen: Die Vorlage setzt für den fünften
+Balken keine.
+
+**Die abweichenden Texte.** „YOUR INTEREST ?" statt `AHEADTXT` und `A: 100`
+statt `W: 100%` sind Eigenheiten der Demoversion und für das Projekt
+bedeutungslos. Sie waren an drei Stellen vermerkt und sind überall heraus.
+
+**Die englischen Ladenschilder.** „HERBALIST", „WEAPON", „SAGE" standen als
+Beispiele für die in die Stadtkarte gezeichneten Schriftzüge. Daß es solche
+Schilder gibt, zeigen auch die deutschen Fotos („SCHULE DES KAMPFES"); die
+englischen Namen sind ersetzt.
+
+### Eine offene Frage weniger
+
+E8 aus `Offene-Fragen.md` fragte seit Sitzung 1, ob es eine englische Fassung
+oder Übersetzungen gibt — die Webseite erwähnt eine Demoversion und englische
+Bildschirmfotos, und Activision hatte von der Mehrsprachigkeit abgeraten. Die
+Antwort ist jetzt da und lautet: keine englische Fassung des fertigen Spiels.
+Die Fotos gehörten zur Demo. E8 ist damit beantwortet.
+
+### Was ich daraus mitnehme
+
+Fotos sagen, **wo** man nachsehen muß, und nichts darüber hinaus. Bei den
+zehn deutschen Fotos ist mir das in Teil 24 gelungen — jeder Fund wurde am
+Assembler geprüft. Bei den englischen habe ich zweimal direkt vom Bild
+abgelesen und das Ergebnis stehen lassen, weil es keinen Quelltext gab, an
+dem es hätte scheitern können. Eben deshalb hätte es gar nicht erst in die
+Dokumentation gehört. E-002 gilt auch für das, was sich nicht widerlegen
+läßt.

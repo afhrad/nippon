@@ -193,7 +193,12 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 | E5 | Gibt es weitere Disketten, Notizen oder Unterlagen von damals? | TS |
 | E6 | Ist das Spiel in Sammlungen oder Zeitschriftenarchiven dokumentiert? | EXT |
 | E7 | Wie steht **Rüdiger Hoppe** zu dem Vorhaben? Er ist Mitinhaber der Rechte. Soll er einbezogen werden? | TS, RH |
-| E8 | Die Webseite erwähnt eine **Demoversion** und **englische Bildschirmfotos** (Mehrsprachigkeit war geplant, Activision riet ab). Gibt es eine englische Fassung oder Übersetzungen? | TS, WEB |
+
+**Beantwortet in Sitzung 20 (E8):** Eine englische Fassung des Spiels gibt es
+**nicht**. Die englischen Bildschirmfotos stammen aus einer **Demoversion**.
+Der Autor hat die drei Fotos aus `Referenzen/Bilder/` entfernt; sie sind keine
+Quelle und waren es nie. Siehe
+[Originalanalyse.md](Originalanalyse.md), Abschnitt 5c.
 
 **Beantwortet in Sitzung 1:** Herkunft der aufbereiteten Daten (Webseite
 nippon-museum.de), Identität von R. Hoppe (Rüdiger Hoppe, Mitautor), Rechtelage

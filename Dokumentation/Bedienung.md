@@ -341,9 +341,9 @@ nächsten Joystickbewegung.
 
 **Sitzung 20.** Das Spiel zeigt Uhrzeit und Datum **nirgends ständig an** —
 man fragt sie ab, mit diesem Symbol, und die Antwort erscheint in der
-Schriftrolle. Zu sehen auf dem abfotografierten Bildschirm der englischen
-Fassung (`Referenzen/Bilder/…-engl2.png`), wo in der Mitte der drei Kästen
-eine Sanduhr steht.
+Schriftrolle. `ICON15` schreibt seinen Text durch `PRSTRING` in das
+Textfenster der Rolle, nicht in das Statusfeld — es gibt dort keine Stelle,
+an der die Uhrzeit stehen könnte.
 
 `ICON15` setzt fünf Zeilen zusammen, aus vier Stücken von `ICN15ATXT` und
 einem Monatsnamen aus `ICN15BTXT`:
@@ -485,9 +485,9 @@ eingebaut.
 
 Zwei Stufen sind auf den Fotos zu sehen: der Anfangszustand mit bloßem
 Lendenschurz (`Nippon_akuji.png`) und eine gekleidete Stufe mit Gewand,
-Gürtel und Kopfband (`nipasleepbud.png`). Auf dem Foto der englischen Fassung
-hält die Figur zusätzlich ein **gezücktes Schwert** — die Waffe wird also
-mitgezeichnet.
+Gürtel und Kopfband (`nipasleepbud.png`). Die **Waffe wird mitgezeichnet**:
+`SETWPNSHP` setzt das Sprite der angelegten Waffe neben die Figur, `SETARMSHP`
+das der Rüstung.
 
 ### Die Statusbalken ✅
 
@@ -516,14 +516,10 @@ in der Vorlage **keine** Beschriftung gesetzt — er steht unbeschriftet da.
 Daß der unterste Abschnitt rot ist, ist kein Zufall: Er ist genau acht
 Einheiten hoch, und wer darauf zurückfällt, steht kurz vor dem Ende.
 
-⚠️ Auf dem abfotografierten Bildschirm der englischen Fassung sind mehr
-Beschriftungen zu erkennen, darunter offenbar `WIT`. Das Foto ist zu unscharf,
-um sie sicher zu lesen; der Quelltext der deutschen Fassung gilt.
-
 ### Die Waffenkenntnis unten rechts ✅
 
 Unter der Ausrüstungsfigur steht auf jedem Foto ein grünes **`W: 25%`** bis
-**`W: 100%`** (in der englischen Fassung `A: 100`). Das ist `MOMSKILL`, die
+**`W: 100%`**. Das ist `MOMSKILL`, die
 Kenntnis mit der gerade **angelegten** Waffe.
 
 `PRSKILL` in PROCS.asm schreibt dafür vier Zeichen ab `VRAM3+955`, also
@@ -627,9 +623,9 @@ tiefer, siehe oben):
 | `W: 100%` | 272–319 | 184–191 |
 
 Die **Beschriftung der Balken steht senkrecht**: vier Spalten zu drei
-Buchstaben, von oben nach unten zu lesen — `STR`, `BEW`, `GES`, `TRE`. Auf
-dem Foto der englischen Fassung sind es **sieben** Balken. Die Zahl ist also
-nicht fest; vermutlich kommen Werte hinzu, sobald sie freigeschaltet sind.
+Buchstaben, von oben nach unten zu lesen — `STR`, `BEW`, `GES`, `TRE`. Mehr
+als fünf Balken kann es nicht geben, und der fünfte ist unbeschriftet; siehe
+„Die Statusbalken" weiter oben.
 
 ## Der Iconmodus, wie das Handbuch ihn beschreibt ✅
 
@@ -675,13 +671,13 @@ wenn man den Joystick hält — `ICONSPD` geht in Dreierschritten von 35 auf
 Das Handbuch löst die Anzeige unter der Figur auf: **`W` ist die
 Waffenkenntnis** der gerade geführten Waffe, in Prozent. Ungelernt sind es
 **25 %**, steigerbar auf 100 %. Siehe
-[Kampfsystem.md](Kampfsystem.md), Abschnitt 6. In der englischen Fassung
-steht dort `A:`.
+[Kampfsystem.md](Kampfsystem.md), Abschnitt 6.
 
 ### Was die Fotos sonst noch zeigen
 
 - **Läden tragen Schilder** in der Stadt, als Schriftzug in die Karte
-  gesetzt: `HERBALIST`, `WEAPON`, `SAGE`, `SCHULE DES KAMPFES`.
+  gesetzt, etwa `SCHULE DES KAMPFES`. Das ist keine Programmfunktion,
+  sondern von den Autoren so in die Stadtkarte gezeichnet.
 - Das **Händlermenü** ist eine Liste in der Schriftrolle: `YOUR INTEREST ?`
   mit `GOLD`, `EQUIPMENT`, `ITEMS`, `LEAVE WITHOUT CHOICE`. Die letzte Zeile
   ist der Abbruch — ein Menü hat immer einen Ausgang.

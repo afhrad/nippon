@@ -239,7 +239,7 @@ erreichbar und enthält Material, das in `Referenzen/` **nicht** vorliegt:
 |---|---|---|
 | `/story/handbuch` | **Das vollständige Handbuch** | ✅ seit Sitzung 19 in `Referenzen/Handbuch/` |
 | `/story/version1` … `/versionfinal` | Vier Fassungen der Geschichte | teilweise (`story.xml`) |
-| `/gallery` | Englische Bildschirmfotos, Demoversion, M&T-Anzeige, **Diskettensektor-Dokumentation**, Foto der Autoren von 1986/87 | teilweise: die drei Sektorzettel seit Sitzung 19 in `Referenzen/Diskettensektoren/` |
+| `/gallery` | Bildschirmfotos der Demoversion (englisch, siehe 5c), M&T-Anzeige, **Diskettensektor-Dokumentation**, Foto der Autoren von 1986/87 | teilweise: die drei Sektorzettel seit Sitzung 19 in `Referenzen/Diskettensektoren/` |
 | `/mappings` | Weltkarte als Bild, 5120 × 8192 Pixel bei 16 × 16 Pixel je Feld | ❌ nein |
 | `/source` | Quelltexte zum Herunterladen, Hinweise zur Rekonstruktion | als Disketten |
 | `/towns`, `/personen`, `/spells`, `/merchants`, `/riddles`, `/teleporters`, `/sounds` | Spieldaten | ✅ als XML |
@@ -711,10 +711,9 @@ stumm neu.
 
 ## 5c. Die Bildschirmfotos als Quelle ✅
 
-**Sitzung 20.** In `Referenzen/Bilder/` liegen vierzehn Fotos des laufenden
-Spiels. Zehn sind Bildschirmabzüge der deutschen Fassung (400 × ~250, also
-skaliert), drei sind von einem Fernseher abfotografierte Bildschirme der
-**englischen** Fassung, einer ist eine vergrößerte Figur.
+**Sitzung 20.** In `Referenzen/Bilder/` liegen elf Fotos des laufenden
+Spiels: zehn Bildschirmabzüge (400 × ~250, also skaliert) und eine
+vergrößerte Figur.
 
 Sie sind eine eigene Quellenart: kein Quelltext, aber auch keine spätere
 Aufbereitung, sondern das ausgelieferte Programm im Betrieb. Ihr Wert liegt
@@ -732,25 +731,20 @@ steht.
 | `nipaftercombat.PNG` | „IHR ERHALTET 53 GOLDSTÜCKE UND 10 ERFAHRUNGSPUNKTE" | `ICON2TXT` |
 | `nipattackwhleenter.PNG` | „BITTE LEGEN SIE DIE STADTDISKETTE 1 EIN" | `NTEXTTXT` |
 | `nipendurance1.PNG` | Sensei mit Überschriftzeile | D11, siehe [Offene-Fragen.md](Offene-Fragen.md) |
-| `…-engl2.png` | **Kalender in der Rolle** | `ICON15` — Symbol 15, die Zeit |
-| `…-engl3.png` | Stadt mit Ladenschildern, Fragenmenü | siehe unten |
 
-### Was die englische Fassung anders macht
+### Die englischen Fotos sind keine Quelle ⛔
 
-Zwei Abweichungen sind deutlich und betreffen nur die englische Fassung:
+**Sitzung 20, vom Autor geklärt.** In diesem Ordner lagen zunächst noch drei
+von einem Fernseher abfotografierte Bildschirme mit englischem Text. Sie
+stammen aus einer **Demoversion**, nicht aus dem ausgelieferten Spiel, und
+sind deshalb gelöscht worden. Was sie zeigten, zählt nicht: weder abweichende
+Menütexte noch eine andere Zahl von Statusbalken. Damit ist zugleich die
+offene Frage E8 beantwortet — eine englische Fassung des fertigen Spiels gibt
+es nicht.
 
-- Der Kopf des Fragenmenüs heißt dort **„YOUR INTEREST ?"**, nicht wie
-  `AHEADTXT` in der deutschen Fassung „TEXT NOCHMAL SEHEN".
-- Die Prozentanzeige unten rechts heißt **`A: 100`** statt `W: 100%`.
-
-Die Stadtkarte in `…-engl3.png` trägt überdies die Ladennamen als
-**Schriftzug aus Stadtkacheln** — „HERBALIST", „WEAPON", „SAGE" stehen
-quer über den Häusern. Das ist keine Programmfunktion, sondern von den
-Autoren so in die Stadtkarte gezeichnet.
-
-Für die Neuimplementierung gilt die deutsche Fassung; die englischen Fotos
-dienen als Gegenprobe für das, was in beiden gleich ist — etwa der Aufbau
-des Kalenders oder die Bauart der Balkenanzeige.
+Die Befunde, zu denen sie den Anstoß gaben — Symbol 15 und der Kalender in
+der Rolle —, stehen unabhängig davon im Quelltext (`ICON15`, `ICN15ATXT`,
+`ICN15BTXT`) und bleiben gültig.
 
 ---
 

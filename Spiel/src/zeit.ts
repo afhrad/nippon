@@ -3,8 +3,8 @@
  *
  * Im Original steht die Zeit **nicht** ständig auf dem Bildschirm. Wer
  * wissen will, wie spät es ist, wählt das Symbol, und der Kalender erscheint
- * in der Schriftrolle. Genau das zeigt der zeitgenössische Bildschirmfoto
- * `Referenzen/Bilder/…-engl2.png`: fünf Zeilen Text, kein Statusband.
+ * in der Schriftrolle: `ICON15` schreibt seine fünf Zeilen durch `PRSTRING`
+ * in das Textfenster, nicht in das Statusfeld.
  *
  * Der Text setzt sich aus vier Stücken von `ICN15ATXT` und einem Monatsnamen
  * aus `ICN15BTXT` zusammen. Die Zahlen schreibt `BYTEASC` mit **gelöschtem**

@@ -456,9 +456,6 @@ bis zwei Leerzeichen davor:
 ' PFERDE'  ' ZIEGEN'  '  AFFEN'  '  HÄHNE'  '  HUNDE'   ' KEILER'
 ```
 
-Das Foto der englischen Fassung bestätigt die Bauart der Zeile („THE MONTH
-OF THE RAT", mittig unter der Zeile darüber).
-
 **Entschieden:** Es gelten die Namen aus `ICN15BTXT`, mitsamt ihrer
 Einrückung. Nach [E-002](#) entscheidet der Quelltext; die Autorentabelle
 ist eine spätere Aufbereitung. Die Einrückung ist nicht Beiwerk, sondern
