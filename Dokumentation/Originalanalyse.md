@@ -748,6 +748,49 @@ der Rolle —, stehen unabhängig davon im Quelltext (`ICON15`, `ICN15ATXT`,
 
 ---
 
+## 5d. Der Datenblock bei $C200 ✅
+
+**Sitzung 21.** Was im Assembler nur als `EQU` auftaucht und nirgends
+beschrieben wird, steht oft trotzdem in der Programmdatei. `INIT` in
+NIPPON.asm kopiert vor dem ersten Bild sechs Seiten:
+
+```
+LDA #$C2 / STA ZPA+1      ; Quelle $C200
+LDA #$02 / STA ZPB+1      ; Ziel   $0200
+LDX #6   / JSR PCOPY      ; sechs Seiten
+```
+
+Damit ist alles zwischen $0200 und $07FF vorbesetzt, und das ist eine ganze
+Reihe von Dingen, die man sonst für Laufzeitwerte hielte:
+
+| Ziel | was dort liegt |
+|---|---|
+| $0200 | `ZS1FARBDT` — Farben des Zeichensatzes |
+| $0300 | `ZSANIDAT` — die Zeichensatzanimation |
+| $0400 / $0423 / $0446 | **`V1`, `V2`, `V3`** — drei VIC-Schattensätze |
+| $0462 | `ICONDAT` — Farben der Befehlssymbole |
+| $0480 | `SMDAT` — die Gegnerplätze |
+| $0500 | `CHDT` — der Startcharakter |
+| $0700 | `ZS2FARBDT` |
+
+Ein Schattensatz ist 35 Byte groß und wird von `IRQB` in den VIC geschrieben:
+Enable, das neunte X-Bit, Vorrang, acht X/Y-Paare, acht Farben und acht
+Gestaltzeiger. `V2` ist der Satz des Statusfelds und sagt damit auf den
+Punkt, wo die Ausrüstungsfigur steht.
+
+**Die Umrechnung in Bildpunkte ist nicht die lehrbuchübliche.** Waagerecht
+schon — `IRQB` setzt $D016 auf %00001000, also 40 Spalten, linke Kante auf
+24. Senkrecht steht in $D011 aber %00010111: **RSEL = 0 und YSCROLL = 7**.
+Das Spiel zeigt 24 Zeichenzeilen und schiebt den Inhalt vier Rasterzeilen
+tiefer als im Normalfall, die Spritekoordinate zählt davon unbeirrt weiter.
+Der Abstand ist **54**, nicht 50. Wer das übersieht, setzt jedes Sprite vier
+Punkte zu tief.
+
+Die Lehre daraus steht in [E-019](Entscheidungen.md): erst im Datenblock
+nachsehen, dann messen.
+
+---
+
 ## 6. Was daraus für die Neuimplementierung folgt
 
 1. **Die Spielregeln sind vollständig rekonstruierbar.** Alle Formeln stehen in

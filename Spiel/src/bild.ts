@@ -1,8 +1,9 @@
 import {
   BILD_BREITE, BILD_HOEHE, FENSTER_HOEHE, FENSTER_SPALTEN, FENSTER_ZEILEN,
-  BALKEN_UNTEN, FIGUR_SPALTE, FIGUR_X, FIGUR_ZEILE, KACHEL,
-  STATUS_HOEHE, STATUS_OBEN, type Charakter,
+  BALKEN_UNTEN, FIGUR_SPALTE, FIGUR_X, FIGUR_Y, FIGUR_ZEILE, KACHEL,
+  STATUS_HOEHE, STATUS_OBEN, type Charakter, type Waffenlage,
 } from "./typen";
+import { figurgruppe, waffenkenntnis } from "./ausruestung";
 import { schattenwurf } from "./schatten";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import { zeichneBalken } from "./statusfeld";
@@ -17,18 +18,6 @@ const SPRITE_BREITE = 24;
 const SPRITE_HOEHE = 21;
 /** Abstand zweier Drehphasen der Schriftrolle — das `LTIMER 1` des Originals. */
 const ROLLE_MS = 70;
-/**
- * Um so viele Punkte sitzen die Rüstungssprites höher als die Vorlagenzeile 15.
- *
- * Am Originalfoto ausgemessen: Die oberste Spritezeile (das Haar) gehört auf
- * Punkt **118**, die Augenzeile auf **123**, die Schultern auf **129** — bei
- * uns lagen sie auf 120, 125 und 131. Das **Gesicht** dagegen stimmt: Die
- * Zeichen 91/92 füllen 122–127, genau wie im Foto. Weil die Haare zwei
- * Punkte zu tief lagen, überdeckten sie das Gesicht und ließen den ganzen
- * Kopf zu tief wirken.
- */
-const FIGUR_HOCH = 2;
-
 /**
  * Das Blinken des mittleren Kastens im Iconmodus — `ICONIRQ` in
  * `INTERRUPTS.asm`. Es färbt dessen fünfzehn Zeichen (`CRAM+858`, drei
@@ -142,6 +131,8 @@ export class Anzeige {
     private readonly gestalten: HTMLImageElement,
     private readonly gestaltenEigen: HTMLImageElement,
     private readonly ausruestung: HTMLImageElement,
+    private readonly waffenbild: HTMLImageElement,
+    private readonly waffenlage: readonly Waffenlage[],
     private readonly ladeninneres: HTMLImageElement,
     private readonly ladenbilder: readonly HTMLImageElement[],
     private readonly ladenkoepfe: readonly HTMLImageElement[],
@@ -346,11 +337,16 @@ export class Anzeige {
       this.status.zeichneText(c, zeilen, STATUS_OBEN);
     }
 
-    // Die Rüstungssprites sitzen über dem Zeichenkörper: der Kopf steht in
-    // Vorlagenspalte 35/36, die Figur ist 24 breit und beginnt daher bei 276.
-    const gruppe = s.held.ruestung >= 8 ? 4 : (s.held.ruestung & 3);
-    c.drawImage(this.ausruestung, gruppe * 24, 0, 24, this.ausruestung.height,
-      FIGUR_X, STATUS_OBEN - FIGUR_HOCH, 24, this.ausruestung.height);
+    // Die Rüstungssprites sitzen über dem Zeichenkörper. Wo genau, sagt der
+    // Schattensatz V2 der Programmdatei (E-019): Sprite 0 auf Punkt 276/122.
+    c.drawImage(this.ausruestung, figurgruppe(s.held.ruestung) * 24, 0,
+      24, this.ausruestung.height,
+      FIGUR_X, FIGUR_Y, 24, this.ausruestung.height);
+
+    // Darüber die angelegte Waffe — `SETWPNSHP`. Sie liegt auf den Sprites 1
+    // und 2 und hat eigene Koordinaten, die nicht an der Figur hängen: eine
+    // Stangenwaffe steht aufrecht neben ihr, ein Katana liegt in der Hand.
+    this.zeichneWaffe(s.held.waffe);
 
     // Balken links; ihre Beschriftung STR/BEW/GES/TRE steht in der Vorlage.
     zeichneBalken(this.status, c, s.held, s.magieGelernt ?? false, 0,
@@ -362,11 +358,29 @@ export class Anzeige {
     // Vorlagenspalte 35 (Doppelpunkt, dann die Zahl rechtsbündig) in
     // Farbe 13; das 'W' in Spalte 34 und das '%' in Spalte 39 stehen fest
     // in der Vorlage.
-    const kenntnis = s.held.waffe >= 16 ? 3 : (s.held.kenntnisse[s.held.waffe] ?? 0);
     this.status.schreibe(c, kleineZiffern(
-      String((kenntnis + 1) * 25).padStart(SKILL_STELLEN, " ")),
+      String((waffenkenntnis(s.held) + 1) * 25).padStart(SKILL_STELLEN, " ")),
       SKILL_SPALTE, SKILL_ZEILE, SKILL_FARBE, STATUS_OBEN);
 
+  }
+
+  /**
+   * Die angelegte Waffe an der Figur — `SETWPNSHP`.
+   *
+   * Ab Nummer 16 wird keine gezeichnet: `CMP #16 / BCS SETWSHPX` überspringt
+   * alles, und die bloße Hand hat kein Sprite. Sieben Waffen bringen ein
+   * zweites Stück mit, das ihren Schaft oder ihre Klinge fortsetzt; es steht
+   * in derselben Tabelle und wird hier mitgezeichnet.
+   */
+  private zeichneWaffe(waffe: number): void {
+    const w = this.waffenlage[waffe];
+    if (!w) return;
+    const male = (feld: number, x: number, y: number): void => {
+      this.ctx.drawImage(this.waffenbild, feld * SPRITE_BREITE, 0,
+        SPRITE_BREITE, SPRITE_HOEHE, x, y, SPRITE_BREITE, SPRITE_HOEHE);
+    };
+    male(w.feld, w.x, w.y);
+    if (w.weiter) male(w.weiter.feld, w.weiter.x, w.weiter.y);
   }
 
   /**

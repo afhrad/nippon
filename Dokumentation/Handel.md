@@ -324,6 +324,30 @@ Höchstzahl mitführbarer Waffen   = 1 + Anzahl Sklaven
 Höchstzahl mitführbarer Rüstungen = 1 + Anzahl Sklaven
 ```
 
+**Sitzung 21, Wortlaut nachgetragen.** `SHOP0B` zählt die Summe und
+vergleicht sie dreistufig:
+
+```
+TAX / BEQ SHOP0C        ; gar nichts getragen       -> erlaubt
+CPX SLAVE / BCC SHOP0C  ; weniger als Sklaven       -> erlaubt
+BNE SHOP0PR0            ; mehr als Sklaven          -> abgelehnt
+                        ; Gleichstand faellt durch  -> erlaubt
+```
+
+Der Gleichstand fällt also durch und ist erlaubt — daher das „1 +" oben.
+Waffen und Rüstungen zählen **getrennt**: `SHOP0` summiert `WAREN[0..15]`,
+`SHOP1` dieselbe Routine über `WAREN[16..23]`.
+
+Abgelehnt wird mit `SHOP0TXT`, und dessen zwei Stücke sagen genau, woran es
+liegt:
+
+| | |
+|---|---|
+| Stück 0 | „SOVIEL KÖNNT IHR / **ALLEIN** NICHT TRAGEN" |
+| Stück 1 | „IHR TRAGT BEREITS / EIN SOLCHES TEIL." |
+
+Das „allein" ist kein Füllwort, sondern der Hinweis auf den Sklavenhändler.
+
 **Damit ist Frage A14 beantwortet.** Der Hinweis im Handbuch, man solle sich
 umsehen, „wer Ihrer Spielfigur beim Tragen helfen kann", meint den
 **Sklavenhändler**. Jeder Sklave erlaubt eine zusätzliche Waffe und eine

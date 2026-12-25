@@ -280,16 +280,76 @@ Der ganze Ablauf, Feld für Feld, steht in
 Räucherstäbchen da — und ein Fluch (`CURSES` Bit 1) macht alle stumm bis auf
 den Magiehändler.
 
-### Ausrüstung wechseln
+### Ausrüstung wechseln (Symbol 4) ✅
 
-- Vier Menüpunkte: Waffe wechseln, Rüstung wechseln, Waffe ablegen, Rüstung ablegen.
-- **Nur je eine Waffe und eine Rüstung gleichzeitig.** Händler weisen darauf hin.
+**Sitzung 21, am Quelltext geklärt und umgesetzt.** `ICON4` zeigt vier
+Menüpunkte aus `ICON4TXT`:
+
+| | |
+|---|---|
+| WAFFE WECHSELN | die eigenen Waffen aus `WAREN[0..15]` |
+| RÜSTUNG WECHSELN | die eigenen Rüstungen aus `WAREN[16..23]` |
+| WAFFE ABLEGEN | `MOMWEAPON` auf 19 — und das Stück ist **weg** |
+| RÜSTUNG ABLEGEN | `MOMARMOR` auf 9 — ebenso |
+
+**Kauf und Anlegen sind zwei Schritte.** Wer beim Waffenhändler eine Klinge
+kauft, besitzt sie; in der Hand hat er sie erst, wenn er hierher geht. Der
+Laden rührt `MOMWEAPON` nicht an, und ohne diesen Schritt kämpft man weiter
+mit bloßer Hand — bei voller Kenntnis, aber ohne Schaden und ohne
+Trefferzuschlag.
+
+Die Liste zeigt **nur, was man besitzt**: `NMENUFLG` bekommt %10000100, und
+Bit 2 läßt `NMENU` für jeden Eintrag den Warenzeiger `NMENUWPTR` prüfen.
+
+Ablegen heißt **wegwerfen**. `ICON4C` setzt `WAREN,X` auf null, bevor es
+`MOMWEAPON` auf 19 stellt; das Stück liegt danach nicht herum, es ist aus
+dem Spiel. Darum fragt das Original vorher nach — mit `NTEXTTXT` Stück 1,
+„KNOPF DRÜCKEN", das den Joystickknopf erwartet. Unsere Bedienung hat
+keinen, also nimmt sie die Frage, die `WOLLEN` im Original für genau solche
+Rückfragen stellt: „WOLLT IHR WIRKLICH ?"
+
+Was „nichts angelegt" heißt, hängt davon ab, wie es dazu kam:
+
+| Wert | woher | Wirkung |
+|---|---|---|
+| Waffe 19 | `ICON4C` abgelegt, `WPNDAM` zerbrochen | kein Waffensprite, Kenntnis 3 |
+| Rüstung 9 | `ICON4D` abgelegt | fünfte Ansicht, Schutz 0 |
+| Rüstung 8 | `ARMDAM` zerstört | dieselbe Ansicht |
+
+- **Nur je eine Waffe und eine Rüstung gleichzeitig** — ohne Sklaven. Siehe
+  [Handel.md](Handel.md), Abschnitt 5; damit ist Frage A14 beantwortet.
 - Hände und Schurz gelten als Waffe und Rüstung. **Hände werden zu 100 %
   beherrscht**, sind aber nicht wählbar, weil jede Waffe wirksamer sein soll.
-- Abgelegte Ausrüstung **bleibt liegen und kann nicht wieder aufgenommen werden.**
-- Die Farbe der Spielfigur richtet sich nach der Rüstung.
-- 🟡 Das Handbuch deutet an, dass jemand beim Tragen helfen kann — Begleiter?
-  (Frage A14)
+- Die Farbe der Spielfigur richtet sich nach der Rüstung (`ARMCOLDTB`).
+
+### Die Waffe an der Statusfigur ✅
+
+**Sitzung 21.** `SETWPNSHP` legt die angelegte Waffe auf die Sprites 1 und
+2 — die beiden, die `IRQB` über $D01C auf **Multicolor** schaltet, während
+die fünf Rüstungssprites hires bleiben. Die beiden gemeinsamen Farben setzt
+derselbe Interrupt fest: $D025 auf 9 (braun) und $D026 auf 12 (grau). Braun
+sind damit alle Griffe und Schäfte, die dritte Farbe kommt je Waffe aus
+`WPNCOLDT`.
+
+Vier Tabellen beschreiben jede der sechzehn Waffen: `WPNSHPDT` die Gestalt,
+`WPNCOLDT` die Farbe, `WPNXPSDT` und `WPNYPSDT` die Lage. Ab Nummer 16
+unterbleibt alles — `CMP #16 / BCS SETWSHPX` —, denn die bloße Hand hat kein
+Sprite.
+
+Die Lage hängt **nicht** an der Figur, sondern steht je Waffe fest. Ein
+Katana liegt darum in der linken Hand, ein Bo-Stab steht aufrecht neben ihr.
+Sieben Waffen bringen ein zweites Sprite mit, erkennbar an Bit 7 von
+`WPNCOLDT`; die fünf Stangenwaffen hängen es genau 21 Punkte tiefer an, also
+lückenlos unter das erste, und bekommen so ihre doppelte Länge.
+
+Drei Waffen sind die magischen Fassungen dreier gewöhnlicher: 13 zu 5
+(Katana), 14 zu 12 (No-Dachi) und 15 zu 2 (Shuriken) — dieselbe Zuordnung,
+die die Waffentabelle in [Kampfsystem.md](Kampfsystem.md) unabhängig davon
+als „+Katana", „+No-Dachi" und „+Shuriken" führt. `SETWPNSHP` kopiert
+dafür die Kenntnis — `WSKILLS+5` nach `WSKILLS+13` und so fort —, und sie
+tragen dieselbe Gestalt. Wer mit dem Katana geübt hat, führt auch die
+magische Fassung sicher. Sie setzen außerdem `MEQUIPFLG`, worauf der
+Interrupt ihre Farbe hochzählt: Die magische Waffe schimmert.
 
 ### Status
 

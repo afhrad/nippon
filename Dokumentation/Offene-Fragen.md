@@ -235,23 +235,24 @@ Vorschlag für die kommenden Sitzungen, in dieser Reihenfolge:
   Zusammenhang auftauchen.
 
 
-## D10 — Wie hoch sitzt das Gewandsprite der Statusfigur?
+## D10 — Wie hoch sitzt das Gewandsprite der Statusfigur? ✅ beantwortet
 
-Die fünf Rüstungssprites der Statusfigur sind an
-`Referenzen/Bilder/Nippon_akuji.png` ausgemessen (siehe
-[Bedienung.md](Bedienung.md)). Vier davon treffen auf den Punkt. Das **fünfte,
-Teil 2 (Sprite 5, das Gewand)**, läßt sich dort nicht messen: Akuji trägt
-keine Rüstung, und bei dieser Gruppe ist das Teil leer.
+**Antwort (Sitzung 21): 12, nicht die geschätzten 11.** Es brauchte kein
+Foto. Die Frage endete seinerzeit mit der Bemerkung, die richtigen Werte
+stünden in den Spriteregistern `V2+2`, `+10`, `+12`, `+14`, `+16`, die „im
+RAM bei $0423 liegen und von keiner Diskettendatei dorthin geladen werden".
 
-Der benutzte Wert **11** stammt aus einem Abgleich der vier bekleideten
-Gruppen gegen den Oberkörper der unbekleideten und gewinnt bei zwei von
-ihnen; **12** liegt dicht dahinter.
+Das stimmt so nicht: `INIT` in NIPPON.asm kopiert sechs Seiten von **$C200
+nach $0200**, und das ist genau dieser Bereich. Der ganze Block steht damit
+in der Programmdatei `A`. Siehe [E-019](Entscheidungen.md).
 
-Zu klären ist er mit einem **unskalierten** Bildschirmfoto einer bekleideten
-Figur. `niparmor.PNG` zeigt zwar den Rüstungsladen, ist aber auf 400×250
-hochgerechnet und daher zum Messen untauglich. Die richtigen Werte stünden
-auch in den Spriteregistern `V2+2`, `+10`, `+12`, `+14`, `+16` — die liegen
-im RAM bei $0423 und werden von keiner Diskettendatei dorthin geladen.
+Die fünf Sprites stehen auf Y = 172, 180, 184, 197 und 200, also auf den
+Höhen 0, 8, **12**, 25 und 28. Vier davon bestätigen die Fotomessung, der
+fünfte berichtigt die Schätzung um einen Punkt.
+
+Zugleich ist damit die Lage der **Waffe** an der Figur bestimmbar geworden,
+die vorher nicht zu haben war — siehe [Bedienung.md](Bedienung.md), „Die
+Waffe an der Statusfigur".
 ---
 
 ## D11 — Welche Farbe hat die Überschriftzeile im Laden? ✅ beantwortet

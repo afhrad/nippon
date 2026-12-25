@@ -468,3 +468,58 @@ sie ist für jeden Namen anders und nicht aus der Länge berechenbar.
 Wer den bloßen Namen braucht, nimmt `.trim()`. Der Test in
 `bewegung.test.ts` prüft alle zwölf gegen die Tabelle, und die sechs
 Zeitberge (`ICON6BDAT`) bleiben wie bisher dagegen gegengeprüft.
+
+---
+
+## E-019 — Die Spritelagen kommen aus dem Datenblock bei $C200, nicht aus Messungen
+
+**Sitzung 20 (2026-12-25)**
+
+Für die Ausrüstungsfigur im Statusfeld wurden bisher zwei Werte **am Foto
+ausgemessen**, weil der Assembler sie nicht nennt: wo die Figur steht
+(`FIGUR_HOCH`) und wie weit ihre fünf Teile untereinander sitzen
+(`PORTRAET_VERSATZ`). Beim Teil 2 stand sogar ausdrücklich „geschätzt" im
+Werkzeug, weil der Startcharakter dort nichts trägt und es nichts zu messen
+gab (Frage D10).
+
+Beides ist jetzt gegenstandslos. `INIT` in NIPPON.asm kopiert sechs Seiten
+von **$C200 nach $0200**, und in diesem Block liegen die drei
+VIC-Schattenregistersätze `V1` ($0400), `V2` ($0423) und `V3` ($0446), die
+der Rasterinterrupt `IRQB` in den VIC schreibt. `V2` ist der Satz des
+Statusfelds. Er steht als Teil der Programmdatei `A` auf der Diskette und
+enthält für jedes der acht Sprites X, Y, Farbe und Gestalt.
+
+Die Figur steht danach so:
+
+| Sprite | Teil | X | Y | Bildpunkt |
+|---|---|---|---|---|
+| 0 | Kopf | 44+256 | 172 | 276 / 118 |
+| 4 | Rumpf | 44+256 | 180 | 276 / 126 |
+| 5 | Oberkörper | 44+256 | 184 | 276 / 130 |
+| 6 | Hüfte | 44+256 | 197 | 276 / 143 |
+| 7 | Beine | 44+256 | 200 | 276 / 146 |
+
+**Die Umrechnung ist nicht die übliche.** Waagerecht schon: `IRQB` setzt
+$D016 auf %00001000, also 40 Spalten, und die linke Bildkante liegt auf
+Spritekoordinate 24. Senkrecht steht in $D011 aber %00010111 — **RSEL = 0
+und YSCROLL = 7**. Das Spiel zeigt 24 Zeichenzeilen und schiebt den Inhalt
+vier Rasterzeilen tiefer als im Normalfall; die Spritekoordinate zählt
+davon unbeirrt weiter. Der Abstand ist damit **54**, nicht 50.
+
+Diesen Faktor habe ich zuerst übersehen und daraus geschlossen, die Figur
+beginne auf Punkt 122. Zwei Gegenproben zeigten den Fehler: Bei 122 läge
+das Haar nicht über dem Gesicht, sondern darin, und die Beine ragten in die
+Füße der Vorlage. Bei 118 stimmt beides auf den Punkt — und die
+Symbolkästen aus `V3` (Y = 227) landen auf 173, genau dem Wert, der in
+einer früheren Sitzung am Foto gemessen wurde.
+
+**Entschieden:** Es gilt der Datenblock, mit dem Abstand 54.
+
+1. Die Figurhöhe **bestätigt** die frühere Fotomessung: 118.
+2. Der Versatz von Teil 2 ist **12**, nicht die geschätzten 11. Damit ist
+   D10 beantwortet, ohne daß ein unskaliertes Foto nötig war.
+3. Die Lage der Waffe an der Figur ist damit überhaupt erst bestimmbar.
+
+**Folge:** Wo der Assembler schweigt, wird künftig erst im Datenblock
+nachgesehen, bevor gemessen wird. Gemessene Werte bleiben zulässig, aber
+nur mit dem Vermerk, daß keine Quelle gefunden wurde.

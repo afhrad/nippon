@@ -11,7 +11,7 @@ import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import { naechstes, verfuegbar, type Symbollage } from "./symbole";
-import { SACK, SCHLUESSEL, UHR, WEIHRAUCH } from "./held";
+import { SACK, SCHLUESSEL, SKLAVEN, UHR, WEIHRAUCH } from "./held";
 import { zeitzeilen } from "./zeit";
 import { schrittAnimieren, stehen } from "./animation";
 import {
@@ -59,8 +59,15 @@ import { Rolle, ROLLE_SPALTEN, type Rollentaste } from "./rolle";
 import {
   EINZELSTUECK, fragtNachMenge, goldkopf, kaufen, Laeden,
   LADEN_HOECHSTMENGE, NAHRUNG, nahrungsplatz, RAETSEL,
+  RUESTUNGSHAENDLER, TRAEGT_BEREITS, WAFFENHAENDLER, ZUVIEL_ZU_TRAGEN,
   type Haendlerdaten, type Ware,
 } from "./laden";
+import {
+  besesseneRuestungen, besesseneWaffen, darfNochTragen, getragen,
+  ICON4_MENUE, NICHTS_ANGELEGT, NICHTS_DABEI, RUESTUNG_ZAHL,
+  ruestungAblegen, ruestungAnlegen, waffeAblegen, waffeAnlegen,
+  WAFFEN_ZAHL, WIRKLICH,
+} from "./ausruestung";
 
 /**
  * Welche Taste die Rolle bekommt. Hoch/runter blättert, links/rechts bricht
@@ -78,7 +85,7 @@ async function start(): Promise<void> {
 
   const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
     kacheln, stadtkacheln, animationsbilderWelt, animationsbilderStadt,
-    figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung,
+    figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung, waffenbild,
     statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten,
      ladeninneres] =
     await Promise.all([
@@ -97,6 +104,7 @@ async function start(): Promise<void> {
       bildLaden("daten/gestalten.png"),
       bildLaden("daten/gestalten-eigen.png"),
       bildLaden("daten/ausruestung.png"),
+      bildLaden("daten/waffen.png"),
       fetch("daten/statusfeld.json").then((a) => a.json() as Promise<Statusfelddaten>),
       bildLaden("daten/statuszeichen.png"),
       bildLaden("daten/schriftrolle.png"),
@@ -131,7 +139,8 @@ async function start(): Promise<void> {
     statusfelddaten);
 
   const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
-    gestalten, gestaltenEigen, ausruestung, ladeninneres, ladenbilder,
+    gestalten, gestaltenEigen, ausruestung, waffenbild, weltdaten.waffenlage,
+    ladeninneres, ladenbilder,
     ladenkoepfe, status, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
   const gegnerwelt = new Gegnerwelt(kampfdaten, zufall);
@@ -358,7 +367,7 @@ async function start(): Promise<void> {
       const w = ware[wahl.nr];
       if (!w) return;
       if (!await kaufvorgang(l.keinGold, w, einzeln, person.laden,
-        versatz + wahl.nr)) return;
+        versatz + wahl.nr, w.nr)) return;
     }
   }
 
@@ -372,8 +381,25 @@ async function start(): Promise<void> {
    * „STÜCK" vor den Ziffern (`ICON12PR` mit Teil 5), und die Grenze ist 99.
    */
   async function kaufvorgang(keinGold: string, w: Ware, einzeln: boolean,
-                             typ: number, platz: number): Promise<boolean> {
+                             typ: number, platz: number,
+                             warenplatz: number): Promise<boolean> {
     let menge = 1;
+    // Waffen und Rüstungen prüft `SHOP0` vorher auf die **Tragfähigkeit**:
+    // Es zählt zusammen, was man von dieser Art schon mit sich führt, und
+    // vergleicht die Summe mit der Zahl der Sklaven. Ohne Sklaven trägt man
+    // eine Waffe und eine Rüstung, und das Spiel sagt genau das: „SOVIEL
+    // KÖNNT IHR ALLEIN NICHT TRAGEN".
+    if (typ === WAFFENHAENDLER || typ === RUESTUNGSHAENDLER) {
+      const ruestung = typ === RUESTUNGSHAENDLER;
+      if ((held.waren[warenplatz] ?? 0) > 0) {
+        await rolle.text(TRAEGT_BEREITS);
+        return true;
+      }
+      if (!darfNochTragen(getragen(held, ruestung), held.waren[SKLAVEN] ?? 0)) {
+        await rolle.text(ZUVIEL_ZU_TRAGEN);
+        return true;
+      }
+    }
     // `einzeln` (Ladentyp 0 und 1) ist etwas anderes als die Mengenfrage:
     // dort darf man von jeder Ware nur **eine** besitzen. Beide Läden
     // fragen ohnehin nicht nach der Menge.
@@ -382,10 +408,10 @@ async function start(): Promise<void> {
       const hoechst = nahrung
         ? nahrungsplatz(held.waren, (held.waren[SACK] ?? 0) > 0)
         : LADEN_HOECHSTMENGE;
-      if (hoechst < 1) {
-        await rolle.text(["MEHR KÖNNT IHR", "DAVON NICHT TRAGEN."]);
-        return true;
-      }
+      // Ist kein Platz mehr, sagt das Original **nichts**: `SHOP2` ruft
+      // `NINPUT` mit Höchstwert 0, jede Eingabe ist dann 0, und `BEQ SHOP2A`
+      // führt zurück zur Liste. Die Kopfzeile „PLATZ FÜR 0 RATIONEN" steht
+      // dabei und erklärt es von selbst.
       const n = await rolle.zahl(nahrung ? "WIEVIEL :" : "STÜCK", hoechst,
         nahrung ? `PLATZ FÜR ${hoechst} RATIONEN` : "");
       if (n === null || n === 0) return true;
@@ -398,10 +424,10 @@ async function start(): Promise<void> {
           `IHR HABT GEKAUFT: ${aus.anzahl} ${aus.ware.name}`));
         return true;
       case "schon-da":
-        await rolle.text(["DAS BESITZT IHR", "BEREITS."]);
+        await rolle.text(TRAEGT_BEREITS);
         return true;
       case "voll":
-        await rolle.text(["MEHR KÖNNT IHR", "DAVON NICHT TRAGEN."]);
+        await rolle.text(ZUVIEL_ZU_TRAGEN);
         return true;
       case "kein-gold":
         await rolle.text(rollentext(keinGold));
@@ -596,10 +622,69 @@ async function start(): Promise<void> {
       case 0: angreifen(); return;
       case 1: kampfVerlassen(); return;
       case 2: sprechen(); return;
+      case 3: void ausruesten(); return;
       case 14: void rolle.text(zeitzeilen(held, weltdaten.monatsnamen)); return;
       default:
         meldung = weltdaten.symbole[was.nr]?.toUpperCase() ?? "";
     }
+  }
+
+  /**
+   * Symbol 4: Ausrüsten — `ICON4`.
+   *
+   * Vier Menüpunkte aus `ICON4TXT`, und `TALKMEN` merkt sich, welcher
+   * gewählt wurde. Bei 0 und 1 zeigt das Spiel die Stücke der jeweiligen
+   * Ladenliste, aber **nur die, die man besitzt**: `NMENUFLG` bekommt
+   * %10000100, und Bit 2 läßt `NMENU` den Warenzeiger `NMENUWPTR` prüfen.
+   * Bei 2 und 3 wird abgelegt, und zwar endgültig — `ICON4C` setzt
+   * `WAREN,X` auf null, bevor es `MOMWEAPON` auf 19 stellt.
+   *
+   * Der Kauf legt nichts an. Wer sich beim Waffenhändler eine Klinge holt,
+   * muß hierher, sonst kämpft er weiter mit bloßer Hand.
+   */
+  async function ausruesten(): Promise<void> {
+    const wahl = await rolle.menue({ eintraege: [...ICON4_MENUE] });
+    if (wahl.art !== "gewaehlt") return;
+    switch (wahl.nr) {
+      case 0: await wechseln(false); return;
+      case 1: await wechseln(true); return;
+      default: await ablegen(wahl.nr === 3); return;
+    }
+  }
+
+  /** Aus dem eigenen Besitz auswählen und anlegen. */
+  async function wechseln(ruestung: boolean): Promise<void> {
+    const liste = ruestung ? besesseneRuestungen(held) : besesseneWaffen(held);
+    const laden = laeden.laden(ruestung ? RUESTUNGSHAENDLER : WAFFENHAENDLER);
+    if (!liste.length || !laden) {
+      await rolle.text(NICHTS_DABEI);
+      return;
+    }
+    const wahl = await rolle.menue({
+      eintraege: liste.map((nr) => laden.waren[nr]?.name ?? "?"),
+    });
+    if (wahl.art !== "gewaehlt") return;
+    const nr = liste[wahl.nr];
+    if (nr === undefined) return;
+    if (ruestung) ruestungAnlegen(held, nr); else waffeAnlegen(held, nr);
+  }
+
+  /** Ablegen heißt wegwerfen, darum die Rückfrage. */
+  async function ablegen(ruestung: boolean): Promise<void> {
+    const angelegt = ruestung
+      ? held.ruestung < RUESTUNG_ZAHL : held.waffe < WAFFEN_ZAHL;
+    if (!angelegt) {
+      await rolle.text(NICHTS_ANGELEGT);
+      return;
+    }
+    // `ICON4C` fragt mit einem Knopfdruck nach. Den haben wir nicht, also
+    // nehmen wir die Frage, die `WOLLEN` im Original für genau solche
+    // Rückfragen stellt (`NTEXTTXT` Stück 20).
+    const ja = await rolle.menue({
+      kopf: WIRKLICH, eintraege: ["JA"], schluss: "    NEIN",
+    });
+    if (ja.art !== "gewaehlt") return;
+    if (ruestung) ruestungAblegen(held); else waffeAblegen(held);
   }
 
   /** Symbol 1: Angreifen. Nur auf dem Land, und nur wenn Gegner da sind. */

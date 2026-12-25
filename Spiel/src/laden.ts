@@ -37,8 +37,15 @@ export interface Haendlerdaten {
   laeden: Ladendaten[];
 }
 
-/** Ladentypen, bei denen man von jeder Ware nur **eine** besitzen kann. */
+/**
+ * Ladentypen, bei denen man von jeder Ware nur **eine** besitzen kann: der
+ * Waffenhändler (`SHOP0`) und der Rüstungshändler (`SHOP1`). Beide laufen
+ * durch dieselbe Routine, nur mit anderem Anfang und anderer Länge —
+ * `SHOP1` setzt `LDA #16 / LDY #8` und springt nach `SHOP0IN`.
+ */
 export const EINZELSTUECK = [0, 1];
+export const WAFFENHAENDLER = 0;
+export const RUESTUNGSHAENDLER = 1;
 /** Ladentyp 14 ist kein Laden, sondern ein Rätsel (`SHOP14`). */
 export const RAETSEL = 14;
 /** Höchster Besitz je Ware — `SHOPDL1Y` bricht bei 255 ab. */
@@ -110,6 +117,14 @@ export class Laeden {
       person.warenversatz + person.warenzahl);
   }
 }
+
+/**
+ * Was der Händler sagt, wenn der Kauf nicht geht — `SHOP0TXT` in TEXTE.asm,
+ * zwei Stücke, ausgewählt von `SHOP0PR0` und `SHOP0PR1`. Das „allein" im
+ * ersten ist kein Füllwort: Mit Sklaven ginge es.
+ */
+export const ZUVIEL_ZU_TRAGEN = ["SOVIEL KÖNNT IHR", "ALLEIN NICHT TRAGEN"];
+export const TRAEGT_BEREITS = ["IHR TRAGT BEREITS", "EIN SOLCHES TEIL."];
 
 export type Kaufausgang =
   | { art: "gekauft"; anzahl: number; ware: Ware }

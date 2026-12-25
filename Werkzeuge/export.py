@@ -458,24 +458,76 @@ PORTRAET_TEILE = 5
 PORTRAET_GRUPPEN = 5
 
 
-# Versatz der fünf Teile untereinander. In Sitzung 20 zunächst nur abgelesen,
-# dann an `Referenzen/Bilder/Nippon_akuji.png` **ausgemessen**: Jedes Teil wurde
-# über alle Höhen gegen das Foto geschoben und die Deckung gezählt. Vier der
-# fünf treffen dabei auf den Punkt — 100 % der gesetzten Punkte, kein einziger
-# Fehltreffer:
+# Wo die fünf Teile stehen, sagt das Original selbst — siehe E-019.
+# `INIT` kopiert sechs Seiten von $C200 nach $0200; dort liegen die drei
+# VIC-Schattensätze V1 ($0400), V2 ($0423) und V3 ($0446), die `IRQB` in den
+# VIC schreibt. V2 ist der Satz des Statusfelds. `spritesatz()` unten liest
+# ihn aus der Programmdatei.
 #
-#     Teil 0 (Kopf)   v= 0   22/22
-#     Teil 1 (Rumpf)  v= 8   234/234    (abgelesen war 9)
-#     Teil 3 (Hüfte)  v=25   67/67
-#     Teil 4 (Beine)  v=28   144/144    (abgelesen war 33)
-#
-# ⚠️ **Teil 2 ist geschätzt.** Akuji trägt im Foto keine Rüstung (MOMARMOR=8,
-# Gruppe 4), und dort ist dieses Teil leer — es gibt also nichts zu messen. Der
-# Wert 11 stammt aus einem Abgleich der anderen Gruppen gegen den Oberkörper
-# von Gruppe 4 und gewinnt bei zwei von vier Gruppen; 12 liegt dicht dahinter.
-# Sobald ein unskaliertes Bild einer bekleideten Figur auftaucht, nachmessen.
-PORTRAET_VERSATZ = (0, 8, 11, 25, 28)
+# Bis Sitzung 20 waren diese Werte am Bildschirmfoto gemessen und einer
+# davon geschätzt (Frage D10). Die Messung lag beim Oberkörper um einen und
+# bei der Figurhöhe um vier Punkte daneben, weil die Fotos senkrecht nicht
+# ganzzahlig skaliert sind.
+V2_ADRESSE = 0xC423              # der Schattensatz des Statusfelds in `A`
+SPRITE_X0 = 24                   # linke Bildkante in Spritekoordinaten
+SPRITE_Y0 = 54                   # obere Bildkante — siehe spritesatz()
+PORTRAET_SPRITES = (0, 4, 5, 6, 7)   # SETARMSHP belegt diese fünf
 PORTRAET_HOEHE = 48
+
+
+def spritesatz(adresse=V2_ADRESSE):
+    """Ein VIC-Schattensatz aus der Programmdatei: X, Y, Farbe und Gestalt.
+
+    Der Aufbau ergibt sich aus `IRQB` in INTERRUPTS.asm, das den Satz in den
+    VIC schreibt:
+
+        +0       $D015  Sprite-Enable
+        +1       $D010  neuntes X-Bit je Sprite
+        +2       $D01B  Vorrang gegenüber dem Hintergrund
+        +3..+10  $D000..$D007  X und Y der Sprites 0 bis 3
+        +11..+18 $D008..$D00F  X und Y der Sprites 4 bis 7
+        +19..+26 $D027..$D02E  Farbe je Sprite
+        +27..+34 Zeigerwerte, die in BLOCKPTR3 landen: die Gestalt
+
+    Zurück kommt eine Liste von acht Einträgen mit **Bildpunkten**.
+
+    Die Umrechnung ist nicht die lehrbuchübliche. Waagerecht ja: `IRQB` setzt
+    $D016 auf %00001000, also CSEL = 1 und 40 Spalten, und dann liegt die
+    linke Bildkante auf Spritekoordinate 24.
+
+    Senkrecht steht in $D011 aber %00010111 — **RSEL = 0 und YSCROLL = 7**.
+    Das Spiel zeigt 24 Zeichenzeilen und schiebt den Inhalt um vier
+    Rasterzeilen nach unten, gegenüber den drei des Normalfalls. Die
+    Spritekoordinate zählt davon unbeirrt weiter, der Bildinhalt nicht: Der
+    Abstand ist **54** statt 50.
+
+    Gegengeprüft an zwei Stellen, die unabhängig voneinander feststehen: Das
+    Haar der Figur (Sprite 0, Y = 172) muß über dem Gesicht der Vorlage
+    liegen und ihre Beine (Sprite 7) dort enden, wo die Füße der Vorlage
+    beginnen — beides trifft bei 172 − 54 = 118 auf den Punkt. Und die
+    Symbolkästen aus V3 (Y = 227) sitzen dann auf 173, wie am Foto gemessen.
+    """
+    rumpf, lade = hauptprogramm()
+    d = rumpf[adresse - lade: adresse - lade + 0x23]
+    satz = []
+    for s in range(8):
+        x = d[3 + 2 * s] if s < 4 else d[11 + 2 * (s - 4)]
+        y = d[4 + 2 * s] if s < 4 else d[12 + 2 * (s - 4)]
+        satz.append({
+            "x": x + 256 * (d[1] >> s & 1) - SPRITE_X0,
+            "y": y - SPRITE_Y0,
+            "farbe": d[19 + s],
+            "gestalt": d[27 + s],
+            "an": bool(d[0] >> s & 1),
+        })
+    return satz
+
+
+def portraetversatz():
+    """Die Höhen der fünf Rüstungsteile, bezogen auf den Kopf (Sprite 0)."""
+    satz = spritesatz()
+    oben = satz[PORTRAET_SPRITES[0]]["y"]
+    return tuple(satz[s]["y"] - oben for s in PORTRAET_SPRITES)
 
 
 def portraetbild():
@@ -492,6 +544,7 @@ def portraetbild():
     Multicolor, wodurch die Figur in Einzelpunkte zerfiel.
     """
     d = lies(os.path.join(REF, "Editor1b", "armors"))
+    versatz = portraetversatz()
     breite, hoehe = PORTRAET_GRUPPEN * 24, PORTRAET_HOEHE
     zeilen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
     for gruppe in range(PORTRAET_GRUPPEN):
@@ -503,7 +556,7 @@ def portraetbild():
         for teil in reversed(range(PORTRAET_TEILE)):
             n = gruppe * PORTRAET_TEILE + teil
             farbe = C64[ARMCOLDTA[n]] + (255,)
-            oy = PORTRAET_VERSATZ[teil]
+            oy = versatz[teil]
             for y in range(21):
                 if oy + y >= hoehe:
                     break
@@ -513,6 +566,83 @@ def portraetbild():
                     if wort >> (23 - x) & 1:
                         zeilen[oy + y][gruppe * 24 + x] = farbe
     return zeilen, breite, hoehe
+
+
+# Die Waffe an der Statusfigur — `SETWPNSHP` in PROCS.asm.
+#
+# Sie liegt auf den Sprites 1 und 2, und `IRQB` setzt $D01C auf %00000110:
+# diese beiden sind **Multicolor**. Ein Byte trägt also vier Doppelpunkte,
+# jeder zwei Punkte breit. Die Bitpaare bedeuten:
+#
+#     00  durchsichtig
+#     01  $D025, von IRQB fest auf 9 gesetzt (braun) — Griffe und Schäfte
+#     10  die Spritefarbe aus WPNCOLDT
+#     11  $D026, von IRQB fest auf 12 gesetzt (mittelgrau)
+#
+# Die Gestalten 25 bis 40 stehen in der Programmdatei ab $8640, gleich hinter
+# den 25 Rüstungsgestalten ab $8000 (BLOCKPTR3 = $A7F8, VIC-Bank 2). Die Datei
+# `Editor1b/weapons` ist damit byte-identisch, ebenso `Editor1b/armors` mit
+# dem Block davor — beides geprüft.
+WPNSHPDT = [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 30, 37, 27]
+WPNCOLDT = [1, 7, 1, 137, 1, 1, 3, 131, 140, 163, 12, 140, 193, 1, 193, 1]
+WPNXPSDT = [40, 30, 42, 59, 45, 39, 62, 59, 59, 59, 26, 59, 38, 39, 38, 42]
+WPNYPSDT = [191, 198, 187, 178, 195, 192, 197, 178, 178, 176, 199, 178, 193, 192, 193, 187]
+# Sieben Waffen bringen ein **zweites** Sprite mit: die Stangenwaffen setzen
+# ihren Schaft fort, die Ketten ihre Klinge. Bit 7 von WPNCOLDT sagt, daß es
+# eines gibt, die Bits 5 und 6 welches.
+WPNSHPDTB = [38, 39, 40]
+WPNCOLDTB = [9, 3, 1]
+WPNXPSDTB = [59, 59, 60]
+WPNYPSDTB = [199, 197, 205]
+WAFFEN_GESTALT0 = 25             # die erste Gestalt in `weapons`
+SPR_MULTI1, SPR_MULTI2 = 9, 12   # $D025 und $D026, in IRQB fest gesetzt
+WAFFEN_BREITE, WAFFEN_HOEHE = 24, 21
+
+
+def waffensprite(zeilen, feld, gestalt, farbe, d):
+    """Ein Multicolor-Sprite in das Streifenbild malen."""
+    ab = (gestalt - WAFFEN_GESTALT0) * 64
+    for y in range(WAFFEN_HOEHE):
+        for i in range(12):
+            paar = d[ab + y * 3 + i // 4] >> ((3 - i % 4) * 2) & 3
+            if not paar:
+                continue
+            f = C64[(SPR_MULTI1, farbe, SPR_MULTI2)[paar - 1]] + (255,)
+            for k in (0, 1):
+                zeilen[y][feld * WAFFEN_BREITE + i * 2 + k] = f
+
+
+def waffenbild():
+    """Die 16 Waffen und die drei Fortsetzungsstücke als ein Streifen.
+
+    Felder 0 bis 15 sind die Waffen in der Reihenfolge von WAREN, Felder 16
+    bis 18 die Fortsetzungsstücke. Jedes Feld ist ein Sprite: 24 x 21.
+    """
+    d = lies(os.path.join(REF, "Editor1b", "weapons"))
+    felder = len(WPNSHPDT) + len(WPNSHPDTB)
+    breite = felder * WAFFEN_BREITE
+    zeilen = [[(0, 0, 0, 0)] * breite for _ in range(WAFFEN_HOEHE)]
+    for w, gestalt in enumerate(WPNSHPDT):
+        waffensprite(zeilen, w, gestalt, WPNCOLDT[w] & 15, d)
+    for i, gestalt in enumerate(WPNSHPDTB):
+        waffensprite(zeilen, len(WPNSHPDT) + i, gestalt, WPNCOLDTB[i], d)
+    return zeilen, breite, WAFFEN_HOEHE
+
+
+def waffenlage():
+    """Wo jede Waffe im Bild steht — Spritekoordinaten in Bildpunkte."""
+    lage = []
+    for w in range(len(WPNSHPDT)):
+        eintrag = {"feld": w,
+                   "x": WPNXPSDT[w] + 256 - SPRITE_X0,
+                   "y": WPNYPSDT[w] - SPRITE_Y0}
+        if WPNCOLDT[w] & 128:
+            i = (WPNCOLDT[w] & 127) >> 5
+            eintrag["weiter"] = {"feld": len(WPNSHPDT) + i,
+                                 "x": WPNXPSDTB[i] + 256 - SPRITE_X0,
+                                 "y": WPNYPSDTB[i] - SPRITE_Y0}
+        lage.append(eintrag)
+    return lage
 
 
 def gegnerfarben():
@@ -1247,7 +1377,11 @@ if __name__ == "__main__":
 
     zeilen, b, h = portraetbild()
     png(os.path.join(ZIEL, "ausruestung.png"), b, h, zeilen)
-    print(f"ausruestung.png {b} × {h}  (5 Ansichten)")
+    print(f"ausruestung.png {b} × {h}  (5 Ansichten, Versatz {portraetversatz()})")
+
+    zeilen, b, h = waffenbild()
+    png(os.path.join(ZIEL, "waffen.png"), b, h, zeilen)
+    print(f"waffen.png      {b} × {h}  (16 Waffen + 3 Fortsetzungen)")
 
     with open(os.path.join(ZIEL, "kampf.json"), "w", encoding="utf-8") as f:
         json.dump(kampfdaten(), f, ensure_ascii=False, indent=1)
@@ -1269,6 +1403,11 @@ if __name__ == "__main__":
             # Rüstung → Ansichtsgruppe: (Rüstung & 3), ohne Rüstung die fünfte
             "ansichtBreite": 24,
             "ansichtHoehe": PORTRAET_HOEHE,
+            # Wo die Ausrüstungsfigur steht und wo ihre Waffe liegt — beides
+            # aus dem Schattensatz V2 der Programmdatei, siehe E-019.
+            "figurX": spritesatz()[PORTRAET_SPRITES[0]]["x"],
+            "figurY": spritesatz()[PORTRAET_SPRITES[0]]["y"],
+            "waffenlage": waffenlage(),
             # Startwerte aus Editor1a/chardat.beginner, siehe Zustaende.md
             "start": {"spalte": 121, "zeile": 135,
                       "str": 8, "bew": 5, "ges": 9, "tre": 8, "wit": 0,

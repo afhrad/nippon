@@ -42,10 +42,20 @@ export const LEISTE_OBEN = 104;
 export const LEISTE_HOEHE = 16;
 
 /**
- * Die Ausrüstungsfigur: Ihr Kopf steht in Vorlagenspalte 35/36, die Mitte
- * also bei Punkt 288; die Sprites sind 24 breit und beginnen daher bei 276.
+ * Die Ausrüstungsfigur. Beide Werte stehen im Schattensatz `V2` der
+ * Programmdatei (E-019): Sprite 0 hat dort X = 44+256 und Y = 172. Die
+ * Spritekoordinate zählt waagerecht ab 24 und senkrecht ab **54** — das
+ * Spiel setzt YSCROLL auf 7 und schiebt den Bildinhalt damit vier
+ * Rasterzeilen tiefer als im Normalfall (siehe `spritesatz()` im Werkzeug).
+ *
+ * Die Gegenprobe gegen die Bildschirmvorlage, die unabhängig davon feststeht:
+ * Die Sprites sind 24 breit und sitzen mittig in den 32 Punkten der
+ * Vorlagenspalten 34–37; das Haar liegt über dem Gesicht (Zeichen 91/92 auf
+ * 120–127) und die Sprite-Beine enden auf Punkt 160, wo die Vorlagefüße
+ * (95–98) beginnen.
  */
 export const FIGUR_X = 276;
+export const FIGUR_Y = 118;
 /** Die Balken enden über ihrer Beschriftung, die in Vorlagenzeile 21 steht. */
 export const BALKEN_UNTEN = STATUS_OBEN + 6 * 8;
 
@@ -67,6 +77,15 @@ export interface Weltdaten {
   kacheln: { nr: number; name: string }[];
   symbole: string[];
   figurfarben: [number, number, number][];
+  /**
+   * Wo die Waffe an der Statusfigur liegt — `WPNXPSDT` und `WPNYPSDT`, in
+   * Bildpunkte umgerechnet. `feld` zeigt in den Streifen `waffen.png`.
+   * `weiter` tragen die sieben Waffen, die aus zwei Sprites bestehen.
+   */
+  waffenlage: Waffenlage[];
+  /** Wo die Ausrüstungsfigur steht — Sprite 0 des Schattensatzes V2. */
+  figurX: number;
+  figurY: number;
   /** Die zwölf Monatsnamen — die Tierkreiszeichen, Index 0 = erster Monat. */
   monatsnamen: string[];
   start: {
@@ -76,6 +95,13 @@ export interface Weltdaten {
     stunde: number; tag: number; monat: number; jahr: number;
     waffe: number; ruestung: number;
   };
+}
+
+export interface Waffenlage {
+  feld: number;
+  x: number;
+  y: number;
+  weiter?: { feld: number; x: number; y: number };
 }
 
 export interface Charakter {

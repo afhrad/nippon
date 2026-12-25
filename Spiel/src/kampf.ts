@@ -1,4 +1,5 @@
 import type { Charakter } from "./typen";
+import { waffenkenntnis } from "./ausruestung";
 
 /** Zufallsquelle: liefert 0–255, wie `RANDOM` im Original. */
 export type Zufall = () => number;
@@ -69,13 +70,20 @@ export function ghZufall(hoechst: number, mindest: number, zufall: Zufall): numb
   return wert;
 }
 
-/** Angriffswert des Spielers mit der getragenen Waffe. */
+/**
+ * Angriffswert des Spielers mit der getragenen Waffe — `GETWPNP`.
+ *
+ * Die Waffenkenntnis ist kein Zuschlag, sondern ein **Faktor**: `GETWPNPA`
+ * addiert `SHOTHIT[waffe]` so oft, wie der Zähler es zuläßt, und der steht
+ * auf `MOMSKILL`, läuft aber bis einschließlich −1. Bei Kenntnis 0 wird
+ * einmal addiert, bei Kenntnis 3 viermal. Wer übt, trifft also bis zu
+ * viermal so oft — darum lohnt der Sensei.
+ */
 export function angriffswert(held: Charakter, daten: Kampfdaten): number {
   const waffe = daten.waffen[held.waffe];
   if (!waffe) return 0;
   const basis = waffe.fernwaffe ? held.bew : held.str;
-  const kenntnis = held.waffe >= 16 ? 3 : (held.kenntnisse[held.waffe] ?? 0);
-  return (basis + waffe.treffer * (kenntnis + 1)) & 255;
+  return (basis + waffe.treffer * (waffenkenntnis(held) + 1)) & 255;
 }
 
 /** Abwehrwert des Spielers: Beweglichkeit plus Rüstung. */

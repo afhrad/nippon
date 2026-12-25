@@ -4145,3 +4145,148 @@ abgelesen und das Ergebnis stehen lassen, weil es keinen Quelltext gab, an
 dem es hätte scheitern können. Eben deshalb hätte es gar nicht erst in die
 Dokumentation gehört. E-002 gilt auch für das, was sich nicht widerlegen
 läßt.
+
+---
+
+## Teil 26 — Die Händler: Waffe und Rüstung
+
+Der Auftrag: die Händler durchgehen, beim Waffenhändler anfangen, den
+Rüstungshändler gleich mit. Wenn eine Waffe gekauft ist, soll sie an der
+Figur erscheinen, und die Kampfkraft soll sich ändern.
+
+### Zwei Schritte, nicht einer
+
+Die erste Überraschung stand gleich in `SHOP0`: Der Kauf legt **nichts an**.
+Er setzt `WAREN[x]` auf eins und `DAMAGECTR[x]` auf null, und damit ist er
+fertig. `MOMWEAPON` rührt er nicht an. Wer beim Waffenhändler eine Klinge
+kauft und davonzieht, kämpft weiter mit bloßer Hand — er trägt die Klinge
+bloß mit sich herum.
+
+Angelegt wird erst mit Symbol 4, und erst dann zeichnet `SETWPNSHP` die
+Waffe an die Figur und `PRSKILL` die Kenntnis darunter. Der Auftrag „wenn
+eine Waffe gekauft wurde, dann muss das Sprite gezeichnet werden" war also
+in zwei Teile zu zerlegen, und beide mußten gebaut werden: der Kauf und das
+Anlegen.
+
+Das Ablegen ist dabei ein Wegwerfen. `ICON4C` setzt `WAREN,X` auf null,
+bevor es `MOMWEAPON` auf 19 stellt — das Stück ist aus dem Spiel, nicht im
+Gepäck. Darum fragt das Original vorher nach.
+
+### Wie viel man tragen darf
+
+`SHOP0` prüft vor jedem Kauf die Summe dessen, was man von dieser Art schon
+mit sich führt, und hält sie gegen `SLAVE`. Drei Zweige, und der dritte
+fällt durch: Gleichstand ist erlaubt. Ohne Sklaven trägt man darum genau
+eine Waffe und eine Rüstung.
+
+Der Händler sagt es auch: „SOVIEL KÖNNT IHR **ALLEIN** NICHT TRAGEN". Das
+„allein" ist kein Füllwort, sondern der Hinweis auf den Sklavenhändler.
+Damit hängt eine ganze Wirtschaftsschleife zusammen, die schon notiert war:
+Sklaven kosten monatlich Lohn, und wer nicht zahlt, verliert einen — mitsamt
+der Waffe und der Rüstung, die er gerade trägt.
+
+### Wo die Figur steht — eine Sackgasse, die keine war
+
+Für das Waffensprite brauchte ich die Lage der Figur. `SETWPNSHP` setzt
+Gestalt, Farbe und Position auf Sprite 1 und 2 eines Blocks namens `V2`, und
+`V2` ist eine nackte `EQU`-Zeile auf $0423. Kein Schreibzugriff im
+Quelltext, keine Datei, die dorthin lädt. Genau diese Sackgasse hatte Frage
+D10 schon vermerkt: Die Werte „liegen im RAM bei $0423 und werden von keiner
+Diskettendatei dorthin geladen."
+
+Ich habe erst versucht, mich daran vorbeizumessen — Sprites gegen
+Bildschirmfotos geschoben, Deckungen gezählt, Kriterien erfunden, bei denen
+„die Waffe soll die Figur möglichst überlappen" herauskam. Das Ergebnis
+streute um zwanzig Punkte und war offensichtlich Unsinn.
+
+Dann habe ich die Frage anders gestellt: Nicht „wer schreibt nach $0423",
+sondern „was passiert überhaupt beim Programmstart". Und da stand es, in
+`INIT`, fünf Zeilen lang: sechs Seiten von **$C200 nach $0200**. Der ganze
+Block — Zeichensatzfarben, Symbolfarben, Gegnerplätze, Startcharakter und
+eben die drei VIC-Schattensätze — steht als Teil der Programmdatei auf der
+Diskette. Jedes Sprite mit X, Y, Farbe und Gestalt.
+
+Daraus fiel gleich die Antwort auf D10 mit ab, die seit zwei Sitzungen auf
+ein unskaliertes Foto wartete: Der Versatz des Gewandteils ist **12**, nicht
+die geschätzten 11.
+
+### Und eine Falle, in die ich prompt getreten bin
+
+Mit den Rohwerten rechnete ich die übliche Umrechnung: Spritekoordinate
+minus 24 waagerecht, minus 50 senkrecht. Die Figur landete auf Punkt 122 —
+vier tiefer als bisher. Ich hielt das zunächst für eine Korrektur und schrieb
+sie als Entscheidung auf: die Fotomessung habe danebengelegen.
+
+Der Browser zeigte dann eine Figur, deren Haare neben dem Kopf schwebten.
+Zwei Gegenproben gegen die Zeichengrafik der Vorlage, die ja unabhängig
+feststeht, machten es eindeutig: Bei 122 läge das Haar nicht über dem
+Gesicht, sondern darin, und die Beine ragten in die Füße. Bei 118 stimmt
+beides auf den Punkt.
+
+Die Ursache fand sich im Rasterinterrupt: `IRQB` setzt $D011 auf
+%00010111 — RSEL 0 und **YSCROLL 7**. Das Spiel zeigt 24 Zeichenzeilen und
+schiebt den Inhalt vier Rasterzeilen tiefer als im Normalfall, während die
+Spritekoordinate unbeirrt weiterzählt. Der Abstand ist 54, nicht 50.
+
+Die Gegenprobe dazu liefert ein Nebenschauplatz: Die Symbolkästen aus `V3`
+stehen auf Y = 227, und 227 − 54 = 173 — genau der Wert, den eine frühere
+Sitzung am Foto gemessen hatte. Die Fotomessungen waren also richtig; mein
+Umrechnungsfaktor war falsch. E-019 habe ich entsprechend richtiggestellt.
+
+### Die Waffen selbst
+
+`weapons` auf der Editordiskette hält sechzehn Sprites, und sie sind
+byte-identisch mit dem Block ab $8640 in der Programmdatei — gleich hinter
+den 25 Rüstungssprites ab $8000. Beides geprüft.
+
+Sie sind **Multicolor**, während die Rüstung hires ist: `IRQB` setzt $D01C
+auf %00000110, und das sind genau die beiden Sprites, auf denen die Waffe
+liegt. Die beiden gemeinsamen Farben stehen im selben Interrupt fest, 9 und
+12. Braun ist damit jeder Griff und jeder Schaft, und die dritte Farbe kommt
+je Waffe aus `WPNCOLDT`. Ein Katana hat einen braunen Griff und eine weiße
+Klinge, ohne daß die Tabelle das eigens sagen müßte.
+
+Die Lage hängt nicht an der Figur. Jede Waffe hat ihre eigene, und das ist
+der Grund, warum ein Katana in der linken Hand liegt und ein Bo-Stab
+aufrecht danebensteht. Sieben Waffen bringen ein zweites Sprite mit; bei den
+fünf Stangenwaffen sitzt es genau 21 Punkte tiefer, also lückenlos unter dem
+ersten. Daher ihre doppelte Länge.
+
+Beim Katana ergab sich dabei eine hübsche Bestätigung: Sein Griff landet
+Punkt für Punkt in der linken Hand der Figur — und die Hand ist
+Zeichengrafik aus der Vorlage, das Katana ein Sprite aus einer ganz anderen
+Tabelle. Daß die beiden zusammenfinden, konnte nur stimmen, wenn Basis und
+Umrechnung stimmten.
+
+Drei Waffen teilen ihre Kenntnis mit dreien anderen: 13 mit 5, 14 mit 12, 15
+mit 2. `SETWPNSHP` kopiert sie bei jedem Anlegen herüber. Die Waffentabelle
+im Kampfsystem nennt dieselben drei unabhängig davon „+Katana", „+No-Dachi"
+und „+Shuriken" — zwei Quellen, dieselbe Zuordnung.
+
+### Die Kampfkraft
+
+Sie paßt sich von selbst an, denn `angriffswert` und `abwehrwert` hingen
+immer schon an `held.waffe` und `held.ruestung`. Zwei Dinge waren dennoch zu
+tun. Die Kenntnis holte ich aus `kenntnisse[waffe]`, ohne die drei geteilten
+Plätze zu beachten; mit einer magischen Waffe wäre man dauerhaft bei 25 %
+geblieben, obwohl man die gewöhnliche Fassung gemeistert hat. Und ich habe
+nachgetragen, woher der Faktor kommt: nicht aus einer Multiplikation,
+sondern aus einer Schleife in `GETWPNPA`, die den Trefferwert so oft addiert,
+wie der auf `MOMSKILL` gesetzte Zähler es zuläßt.
+
+### Ein Text, den ich erfunden hatte
+
+Beim Nachlesen von `SHOP2` fiel mir auf, daß die Meldung „MEHR KÖNNT IHR
+DAVON NICHT TRAGEN", die ich in Teil 24 für den Nahrungshändler eingebaut
+hatte, im Original gar nicht vorkommt. `SHOP2` hat keinen Sonderfall für
+„kein Platz mehr": Es ruft `NINPUT` mit Höchstwert null, jede Eingabe ist
+dann null, und man landet wieder in der Liste. Die Kopfzeile „PLATZ FÜR 0
+RATIONEN" erklärt es von selbst. Der erfundene Text ist heraus.
+
+### Geprüft
+
+211 Tests, davon fünfzehn neue. Im Browser durchgespielt: Tanto gekauft,
+zweite Waffe abgelehnt mit dem Originalwortlaut, Tanto angelegt — „W:"
+springt von 100 % auf 25 % —, abgelegt, Bo-Stab gekauft und angelegt, der
+in voller Länge neben der Figur steht, Mönchsrobe beim Rüstungshändler
+gekauft und angelegt. Die Figur trägt jetzt ein Gewand und hält einen Stab.

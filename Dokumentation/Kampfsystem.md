@@ -233,6 +233,22 @@ Die Kenntnis wirkt als **Faktor auf den Angriffswert** (Kenntnis + 1, also 1 bis
 — sie ist damit der mit Abstand wirksamste Hebel im Kampf, stärker als Stärke oder
 Waffe.
 
+**Sitzung 21, Herkunft nachgetragen.** Der Faktor ist keine Multiplikation im
+Quelltext, sondern eine Schleife: `GETWPNPA` addiert `SHOTHIT[waffe]` und
+zählt dabei einen Zähler herunter, der auf `MOMSKILL` steht und bis
+einschließlich −1 läuft. Bei Kenntnis 0 wird einmal addiert, bei Kenntnis 3
+viermal.
+
+Welche Kenntnis gilt, bestimmt `SETWPNSHP` beim Anlegen:
+
+- Ab Waffe 16 steht `MOMSKILL` fest auf **3**. Die bloße Hand beherrscht man
+  ganz — die Anzeige unter der Figur springt dann auf „W: 100%", und `GETWPNP`
+  rechnet mit `LDX #3` statt mit `MOMSKILL`. Das nützt wenig, denn Hände haben
+  Trefferwert 0: Viermal null bleibt null.
+- Die drei magischen Waffen 13, 14 und 15 erben ihre Kenntnis von 5, 12 und 2.
+  `SETWPNSHP` kopiert sie bei jedem Anlegen frisch herüber, bevor es die
+  Gestalt setzt. Wer das Katana geübt hat, führt auch das +Katana sicher.
+
 ---
 
 ## 7. Die 20 Waffen ✅
