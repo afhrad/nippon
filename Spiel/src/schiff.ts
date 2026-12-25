@@ -1,0 +1,267 @@
+/**
+ * Die Schiffsfahrt — `ENTERSHIP`, `LEAVESHIP`, `MYSHIPCHK`, `MYSHIPSET`
+ * und die Bewegungsprüfung `PLPOSCMPB`.
+ *
+ * Ein Schiff ist kein Gegenstand im Gepäck, sondern ein Ding, das an einer
+ * Stelle der Welt liegt. `SHOP11` schreibt diese Stelle nach `SHIPPOS`
+ * (siehe dienste.ts), `SHIPCHK` zeichnet die Schiffskachel beim Laden der
+ * Karte wieder ein, und wer darauf tritt und den Knopf drückt, fährt los.
+ */
+import type { Charakter } from "./typen";
+import { BIT_UNPASSIERBAR, KACHEL_MASKE } from "./typen";
+import type { Karte } from "./karte";
+
+/** `SHAPE`: worauf die Figur sich bewegt. */
+export const ZU_FUSS = 0;
+export const AUF_SCHIFF = 1;
+export const AUF_PFERD = 2;
+
+/** `MSHIPCHR` und `CSHIPCHR`: die Schiffskachel, je nach Kartensatz. */
+export const SCHIFFSKACHEL_WELT = 43;
+export const SCHIFFSKACHEL_STADT = 30;
+/** `STEEDCHR`, für später. */
+export const PFERDEKACHEL_WELT = 55;
+
+/**
+ * `PPCMPBDTA` — worauf ein Schiff in der **Welt** fahren darf.
+ *
+ * Die Liste liest sich zunächst beliebig, ergibt aber mit den Kachelnamen
+ * ein klares Bild: Wasser in allen vier Formen, die beiden Brücken, auf
+ * deren Höhe man hindurchfährt, das Nichts außerhalb der Karte — und
+ * **alles, was man vom Wasser aus anlaufen kann**: Städte, Burgen,
+ * Schlösser, der Schrein, der Einsiedler, das Dorf.
+ *
+ * | Kachel | Name |
+ * |---|---|
+ * | 0, 15, 16, 17 | Wasser, Wasser o/l/r |
+ * | 9, 10 | Brücke w, Brücke s |
+ * | 62 | VOID (außerhalb) |
+ * | 47, 48 | Burg lu, Burg ru |
+ * | 51, 52 | Schloß l, Schloß r |
+ * | 53 | Schrein |
+ * | 56 | Einsiedler |
+ * | 57, 58 | Stadt l, Stadt r |
+ * | 59 | Dorf |
+ */
+export const BEFAHRBAR_WELT: ReadonlySet<number> = new Set([
+  0, 15, 16, 17, 9, 10, 62, 47, 48, 51, 52, 53, 56, 57, 58, 59,
+]);
+
+/** `PPCMPBDTB` — in der Stadt nur Wasser und das Nichts außerhalb. */
+export const BEFAHRBAR_STADT: ReadonlySet<number> = new Set([0, 62]);
+
+/** Darf das Schiff auf diese Kachel? */
+export function befahrbar(kachel: number, inStadt: boolean): boolean {
+  return (inStadt ? BEFAHRBAR_STADT : BEFAHRBAR_WELT).has(kachel);
+}
+
+/**
+ * Kein Schiff? Bit 7 der gemerkten Spalte, wie `SHOP6EX` es mit `BMI`
+ * prüft. Der Startcharakter beginnt mit 255.
+ */
+export function ohneSchiff(held: Charakter): boolean {
+  return (held.schiffX & 128) !== 0;
+}
+
+/** Wo die Figur gerade ist — was `MYSHIPCHK` und `MYSHIPSET` brauchen. */
+export interface Standort {
+  spalte: number;
+  zeile: number;
+  /** Stadtnummer, oder null in der Welt. */
+  stadt: number | null;
+}
+
+/**
+ * `MYSHIPCHK` — liegt an dieser Stelle **mein** Schiff?
+ *
+ * Das Original vergleicht in der Welt vier Byte (Blockspalte, Spalte im
+ * Block, Blockzeile, Zeile im Block), weil seine Karte in Blöcke zerfällt;
+ * in der Stadt vergleicht es Spalte, Zeile, Stadtnummer und verlangt, daß
+ * `SHIPPOS+3` negativ ist. Unsere Weltkarte liegt in einem Stück, darum
+ * genügen hier Spalte und Zeile — und der Merker unterscheidet weiter
+ * zwischen „liegt in einer Stadt“ (255) und „liegt in der Welt“ (0).
+ *
+ * **Stadt 38 ist ein Sonderfall:** `CMP #38 / BEQ MYSHPCHKY` — dort gehört
+ * jedes Schiff dem Spieler, ohne jede Prüfung.
+ */
+export const STADT_JEDES_SCHIFF = 38;
+
+export function meinSchiff(held: Charakter, wo: Standort): boolean {
+  if (wo.stadt === STADT_JEDES_SCHIFF) return true;
+  if (ohneSchiff(held)) return false;
+  if (wo.stadt === null) {
+    return held.schiffMerker === 0
+      && held.schiffX === wo.spalte && held.schiffY === wo.zeile;
+  }
+  return held.schiffMerker >= 128
+    && held.schiffX === wo.spalte && held.schiffY === wo.zeile
+    && held.schiffOrt === wo.stadt;
+}
+
+/** `MYSHIPSET` — mein Schiff liegt von nun an hier. */
+export function schiffAblegen(held: Charakter, wo: Standort): void {
+  held.schiffX = wo.spalte;
+  held.schiffY = wo.zeile;
+  held.schiffOrt = wo.stadt ?? 0;
+  held.schiffMerker = wo.stadt === null ? 0 : 255;
+}
+
+/** Was beim Ein- oder Aussteigen zu melden ist. */
+export interface Fahrtfolge {
+  gelungen: boolean;
+  text: string[];
+}
+
+/**
+ * `ENTERSHIP`. Zwei Dinge geschehen zugleich:
+ *
+ * 1. Die Figur wechselt die Gestalt und die Kachel unter ihr wird frei —
+ *    das Schiff ist ja nicht mehr dort, sondern fährt.
+ * 2. `MYSHIPCHK` stellt fest, ob es das eigene Schiff ist, und sein
+ *    Rückgabewert ist **zugleich der Textindex**: 0 „EIN SCHIFF“,
+ *    1 „EUER SCHIFF“. Dieselbe Null steht in `OWNSHIP`.
+ *
+ * Ist es ein fremdes Schiff, wird der eigene Schadensstand in `SHPSTATPF`
+ * beiseitegelegt und das fremde mit frischen Werten gefahren. Das eigene
+ * bleibt liegen, wo es liegt.
+ */
+export const SCHIFF_SCHADEN = 26;
+export const SCHIFF_ZAEHLER = 27;
+export const SCHIFF_ZAEHLER_START = 10;
+/** `SHPSTATPF`: zwei Plätze, auf denen der eigene Stand wartet. */
+export const SCHIFF_SCHADEN_ABLAGE = 28;
+export const SCHIFF_ZAEHLER_ABLAGE = 29;
+
+export function einsteigen(held: Charakter, wo: Standort): Fahrtfolge {
+  if (held.gestalt !== ZU_FUSS) return { gelungen: false, text: [] };
+  const eigenes = meinSchiff(held, wo);
+  held.gestalt = AUF_SCHIFF;
+  held.eigenesSchiff = eigenes;
+  if (eigenes) {
+    // Das eigene Schiff fährt ab: es liegt nicht mehr an seiner Stelle.
+    held.schiffX = 255;
+  } else {
+    held.schaeden[SCHIFF_SCHADEN_ABLAGE] = held.schaeden[SCHIFF_SCHADEN] ?? 0;
+    held.schaeden[SCHIFF_ZAEHLER_ABLAGE] = held.schaeden[SCHIFF_ZAEHLER] ?? 0;
+    held.schaeden[SCHIFF_SCHADEN] = 0;
+    held.schaeden[SCHIFF_ZAEHLER] = SCHIFF_ZAEHLER_START;
+  }
+  return {
+    gelungen: true,
+    text: ["IHR BETRETET", eigenes ? "EUER SCHIFF" : "EIN SCHIFF"],
+  };
+}
+
+/**
+ * `LEAVESHIP`. Aussteigen geht nur, wo auch ein Mensch stehen könnte —
+ * `RIGHTPOS` prüft das, und schlägt es fehl, kommt Stück 1 des Textes:
+ * „IHR KÖNNT EUER SCHIFF / HIER NICHT VERLASSEN.“
+ *
+ * Gelingt es, bleibt die Schiffskachel an der Stelle zurück: `MSHIPCHR`
+ * in der Welt, `CSHIPCHR` in der Stadt. War es das eigene Schiff, merkt
+ * `MYSHIPSET` sich die neue Stelle; war es ein fremdes, kehrt der eigene
+ * Schadensstand aus der Ablage zurück, und das fremde bleibt, wo es ist.
+ */
+export function aussteigen(held: Charakter, wo: Standort,
+                           darfAussteigen: boolean): Fahrtfolge {
+  if (held.gestalt !== AUF_SCHIFF) return { gelungen: false, text: [] };
+  if (!darfAussteigen) {
+    return {
+      gelungen: false,
+      text: ["IHR KÖNNT EUER SCHIFF", "HIER NICHT VERLASSEN"],
+    };
+  }
+  held.gestalt = ZU_FUSS;
+  if (held.eigenesSchiff) {
+    schiffAblegen(held, wo);
+  } else {
+    held.schaeden[SCHIFF_SCHADEN] = held.schaeden[SCHIFF_SCHADEN_ABLAGE] ?? 0;
+    held.schaeden[SCHIFF_ZAEHLER] = held.schaeden[SCHIFF_ZAEHLER_ABLAGE] ?? 0;
+  }
+  held.eigenesSchiff = false;
+  return { gelungen: true, text: ["IHR VERLASST DAS", "SCHIFF"] };
+}
+
+/**
+ * `PLPCMPB` — der Stoß gegen Land.
+ *
+ * Trifft das Schiff auf eine Kachel, die nicht in der Tabelle steht, ist
+ * die Bewegung gesperrt **und** das Schiff nimmt Schaden: `SHPDAMCTR`
+ * zählt um eins herunter, und Bit 7 von `SHPDAM` sperrt weitere Stöße,
+ * bis der nächste Schritt es in `MAPMOVECA` wieder löscht. Pro Schritt
+ * also höchstens ein Schaden.
+ *
+ * ⚠️ **Der Zähler wird nirgends gelesen.** Im ganzen Quelltext steht kein
+ * Vergleich auf `SHPDAMCTR`; er läuft von zehn herunter und nichts
+ * geschieht. Auch `SHPDAM` dient allein als Sperre. Der Mechanismus ist
+ * im ausgelieferten Spiel ohne Wirkung — und damit auch die Reparatur für
+ * 300 Gold, die ihn zurücksetzt. Wir bauen ihn nach, wie er ist, und
+ * erfinden keine Folge dazu.
+ */
+export function schiffsstoss(held: Charakter): void {
+  if (((held.schaeden[SCHIFF_SCHADEN] ?? 0) & 128) !== 0) return;
+  held.schaeden[SCHIFF_ZAEHLER] = (held.schaeden[SCHIFF_ZAEHLER] ?? 0) - 1;
+  held.schaeden[SCHIFF_SCHADEN] = (held.schaeden[SCHIFF_SCHADEN] ?? 0) | 128;
+}
+
+/** `MAPMOVECA`: jeder Schritt gibt den Stoß wieder frei. */
+export function stossFreigeben(held: Charakter): void {
+  held.schaeden[SCHIFF_SCHADEN] = (held.schaeden[SCHIFF_SCHADEN] ?? 0) & 127;
+}
+
+/**
+ * `SHIPCHK` — das Schiff auf der Karte.
+ *
+ * Das Original schreibt die Schiffskachel beim Laden jedes Kartenblocks
+ * neu hinein: `LDA SHIPCHKDT,Y / STA (ZPA),Y`, wobei `SHIPCHKDT` für das
+ * Schiff `MSHIPCHR` und für das Pferd `STEEDCHR` enthält. Es schreibt
+ * dabei die nackte Kachelnummer **ohne Sperrbit** — darum darf man auf
+ * sein Schiff treten, auch wenn ringsum Wasser gesperrt ist.
+ *
+ * Wir schreiben nicht in die Karte, sondern legen diese Hülle darum. Das
+ * kommt auf dasselbe heraus und übersteht jeden Kartenwechsel von selbst.
+ */
+export class KarteMitSchiff implements Karte {
+  constructor(
+    private readonly darunter: Karte,
+    private readonly held: Charakter,
+    private readonly stadt: number | null,
+  ) {}
+
+  get breite(): number { return this.darunter.breite; }
+  get hoehe(): number { return this.darunter.hoehe; }
+
+  private liegtHier(spalte: number, zeile: number): boolean {
+    if (ohneSchiff(this.held)) return false;
+    if (this.held.gestalt === AUF_SCHIFF) return false;  // es fährt ja
+    if (this.held.schiffX !== spalte || this.held.schiffY !== zeile) return false;
+    return this.stadt === null
+      ? this.held.schiffMerker === 0
+      : this.held.schiffMerker >= 128 && this.held.schiffOrt === this.stadt;
+  }
+
+  byteAn(spalte: number, zeile: number): number {
+    if (this.liegtHier(spalte, zeile)) {
+      return this.stadt === null ? SCHIFFSKACHEL_WELT : SCHIFFSKACHEL_STADT;
+    }
+    return this.darunter.byteAn(spalte, zeile);
+  }
+
+  kachelAn(spalte: number, zeile: number): number {
+    return this.byteAn(spalte, zeile) & KACHEL_MASKE;
+  }
+
+  begehbar(spalte: number, zeile: number): boolean {
+    return (this.byteAn(spalte, zeile) & BIT_UNPASSIERBAR) === 0;
+  }
+
+  verdeckend(spalte: number, zeile: number): boolean {
+    return this.liegtHier(spalte, zeile)
+      ? false : this.darunter.verdeckend(spalte, zeile);
+  }
+
+  kachelname(spalte: number, zeile: number): string {
+    return this.liegtHier(spalte, zeile)
+      ? "Schiff" : this.darunter.kachelname(spalte, zeile);
+  }
+}

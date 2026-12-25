@@ -44,6 +44,7 @@ export type Wirkung =
   | { art: "meldung"; text: string }
   | { art: "gold"; betrag: number }
   | { art: "sklaven"; anzahl: number }
+  | { art: "schiffHierher" }
   | { art: "zahlprobe" };
 
 const SCHLUESSEL = "nippon.startplatz";
@@ -157,6 +158,8 @@ export class Admin {
       case "8":
         this.eingabe = { feld: "sklaven", text: "", spalte: 0 };
         return { art: "nichts" };
+      case "0":
+        return { art: "schiffHierher" };
       case "9":
         this.offen = false;
         return { art: "zahlprobe" };
@@ -278,7 +281,7 @@ export class Admin {
       `4  POSITION SETZEN   (JETZT ${wo} ${hier.spalte}/${hier.zeile})`,
       `5  START MERKEN  6 VERGESSEN  (${gemerkt})`,
       "7  GOLD SETZEN",
-      `8  SKLAVEN SETZEN      (${sklaven})`,
+      `8  SKLAVEN SETZEN (${sklaven})  0 SCHIFF HER`,
       "9  ZAHLENEINGABE DER ROLLE PROBEN",
       "",
       stand,

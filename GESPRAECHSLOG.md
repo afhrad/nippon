@@ -4516,3 +4516,61 @@ FÄHIGKEITEN ZU ERLERNEN."
 Nebenbei hat sich dabei die Textsetzung von gestern bewährt: Sein langer
 Satz steht sauber in fünf Zeilen, die Trennung „FÄHIG-KEITEN" ist die
 der Autoren.
+
+---
+
+## Teil 30 — Die Schiffsfahrt
+
+Nach den Händlern war das Schiff an der Reihe. Es liegt gekauft im
+Hafen, und bis heute konnte man es nur ansehen.
+
+Der Quelltext gab die Mechanik in einem Stück her. `PLAYERC` fragt beim
+Knopfdruck zuerst, was unter der Figur liegt, und erst danach das
+gewählte Symbol — Schiff, Pferd, Stadt und Karte gehen also dem Befehl
+vor. Das Absteigen dagegen ist selbst ein Symbol: „Gehen" heißt zu Fuß
+gehen und an Bord von Bord gehen, je nach `SHAPE`. Zwei Bedeutungen auf
+einer Taste, und beide fühlen sich richtig an.
+
+Die schönste Entdeckung war die Liste der befahrbaren Kacheln. Ich hatte
+Wasser erwartet und fand sechzehn Einträge: Wasser in vier Formen, beide
+Brücken, den leeren Rand — und dann Burg, Schloß, Schrein, Einsiedler,
+Stadt und Dorf. Das Schiff fährt nicht nur, es **legt an**. Alles, was
+vom Wasser aus erreichbar sein soll, steht in der Liste, und weil das
+Aussteigen nur dort erlaubt ist, wo ein Mensch stehen könnte, steigt man
+genau auf diesen Kacheln aus. Mitten auf dem Wasser sagt das Spiel nein.
+Das ist kein Zufall zweier Tabellen, das ist ein Entwurf.
+
+Ein Befund gehört festgehalten, weil er unbequem ist: Der Schiffsschaden
+wird gezählt und nie gelesen. Jeder Stoß gegen Land zählt `SHPDAMCTR`
+herunter, und in beiden Quellbänden steht kein einziges `LDA` darauf.
+Das Schiff geht nie unter. Damit ist auch die Reparatur für 300 Gold
+ohne Wirkung — sie setzt einen Wert zurück, der nichts tut. Vermutlich
+war mehr geplant. Wir bauen es nach, wie es ist; eine erfundene Folge
+wäre eine Änderung am Spiel, keine Rekonstruktion.
+
+`SHIPPOS` hat mich kurz aufgehalten: vier Byte, die in der Stadt etwas
+anderes bedeuten als auf der Welt — dort Spalte, Zeile, Stadtnummer,
+255, hier Blockspalte, Spalte im Block, Blockzeile, Zeile im Block. Das
+letzte Byte unterscheidet die Fälle. Unsere Weltkarte liegt in einem
+Stück, darum speichern wir Spalte und Zeile direkt und behalten nur die
+Unterscheidung, nicht die Rechnung.
+
+Die Sprites fanden sich in `Editor1b/ship_steed`: sechzehn Stück,
+Schiff und Pferd beisammen, je vier Richtungen zu zwei Bildern. Ihre
+Farben stehen in einer Zweiertabelle neben den Sprite-Basen, und die 0
+beim Mann heißt dort nicht „schwarz", sondern „nimm die Farbe des
+Spielers". Schiff und Pferd tragen ihre eigene — braun und weiß — und
+brauchen deshalb keine zweite Ebene.
+
+Beim Prüfen im Browser kam eine alte Schwäche ans Licht: Die Bewegung
+hängt an gehaltenen Tasten, und die Tastendrücke der Browser-Steuerung
+sind zu kurz dafür. Mit keydown, Warten, keyup ging es. Außerdem habe
+ich einen Testmenüpunkt eingebaut, der das Schiff an die Stelle der
+Figur legt — ohne ihn hätte jede Probe eine Reise nach Watashibune und
+1.500 Gold gekostet.
+
+Durchgespielt: einsteigen („IHR BETRETET EUER SCHIFF"), das braune Boot
+in der Bildmitte, Fahrt über den Fluß, Stoß gegen den Sumpf („KEIN
+DURCHKOMMEN"), verweigertes Aussteigen auf offenem Wasser, und
+schließlich das Aussteigen auf einer Brücke. Alles so, wie der Quelltext
+es beschreibt.

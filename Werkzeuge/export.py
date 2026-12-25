@@ -218,8 +218,19 @@ SPRITE_MCA = 10
 SPRITE_MCB = 0
 
 
-def spritebild(datei, einfarbig=False, farbe=(255, 255, 255, 255)):
-    """Liefert zwei Ebenen: feste Farben und die Maske der eigenen Farbe."""
+# `PONSCRDTB DAT 0,SHIPCOL,STEEDCOL` — SHIPCOL 9 ist braun, STEEDCOL 1 weiss.
+SCHIFFSFARBE = 9
+PFERDEFARBE = 1
+
+
+def spritebild(datei, einfarbig=False, farbe=(255, 255, 255, 255),
+               festfarbe=None):
+    """Liefert zwei Ebenen: feste Farben und die Maske der eigenen Farbe.
+
+    Mit `festfarbe` — eine C64-Farbnummer je acht Sprites — wandert die
+    sonst eigene Ebene in die feste: Schiff und Pferd tragen nicht die
+    Farbe des Spielers, sondern ihre eigene aus `PONSCRDTB`.
+    """
     d = lies(os.path.join(REF, "Editor1b", datei))
     anzahl = len(d) // 64
     breite, hoehe = anzahl * 24, 21
@@ -241,8 +252,12 @@ def spritebild(datei, einfarbig=False, farbe=(255, 255, 255, 255)):
                 wert = wort >> (22 - paar * 2) & 3
                 if wert == 0:
                     continue
-                ziel, f = (eigen, farbe) if wert == 2 else (
-                    fest, mca if wert == 1 else mcb)
+                if wert == 2 and festfarbe is not None:
+                    ziel = fest
+                    f = BGI_ZU_RGB(festfarbe[min(n // 8, len(festfarbe) - 1)])
+                else:
+                    ziel, f = (eigen, farbe) if wert == 2 else (
+                        fest, mca if wert == 1 else mcb)
                 for h in range(2):
                     ziel[y][n * 24 + paar * 2 + h] = f
     return fest, eigen, breite, hoehe, anzahl
@@ -1332,6 +1347,17 @@ if __name__ == "__main__":
     png(os.path.join(ZIEL, "figur.png"), b, h, fest)
     png(os.path.join(ZIEL, "figur-eigen.png"), b, h, eigen)
     print(f"figur.png       {b} × {h}  ({anzahl} Sprites, multicolor)")
+
+    # Die beiden anderen Gestalten der Spielfigur: `PONSCRDTA DAT FMS,FSS,
+    # FHS` nennt die Sprite-Basen 192, 200 und 208 — Mann, Schiff, Pferd,
+    # je acht Lagen. Die beiden letzten liegen in einer Datei beisammen.
+    # Ihre Farbe steht in `PONSCRDTB DAT 0,SHIPCOL,STEEDCOL`: Das Schiff
+    # ist braun (9), das Pferd weiss (1); beide haben also keine eigene
+    # Ebene wie der Mann, dessen 0 heisst „Farbe des Spielers".
+    fest, eigen, b, h, anzahl = spritebild(
+        "ship_steed", festfarbe=(SCHIFFSFARBE, PFERDEFARBE))
+    png(os.path.join(ZIEL, "fahrzeuge.png"), b, h, fest)
+    print(f"fahrzeuge.png   {b} × {h}  ({anzahl} Sprites: 8 Schiff, 8 Pferd)")
 
     zeilen, b, h, symbfarben = symbolbild()
     png(os.path.join(ZIEL, "symbole.png"), b, h, zeilen)

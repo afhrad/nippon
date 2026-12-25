@@ -62,5 +62,6 @@ export function neuerHeld(start: Weltdaten["start"]): Charakter {
     staerkeZaehler: 0, alteMaxStr: 0,
     schiffX: start.schiffX, schiffY: start.schiffY,
     schiffOrt: start.schiffOrt, schiffMerker: start.schiffMerker,
+    gestalt: 0, eigenesSchiff: false,
   };
 }

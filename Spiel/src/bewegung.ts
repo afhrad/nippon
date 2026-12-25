@@ -1,6 +1,7 @@
 import type { Charakter, Richtung } from "./typen";
 import { staerketrankAblaufen } from "./dienste";
 import type { Karte } from "./karte";
+import { AUF_SCHIFF, befahrbar, schiffsstoss, stossFreigeben } from "./schiff";
 
 const VERSATZ: Record<Richtung, readonly [number, number]> = {
   oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0],
@@ -20,26 +21,39 @@ export interface Schrittergebnis {
  *
  * `ohneKollision` gehört dem Testmenü (siehe admin.ts) und läßt durch alles
  * hindurch; im Spiel selbst ist es immer falsch.
+ *
+ * **Auf dem Schiff gilt eine andere Prüfung.** `PLPOSCMPB` fragt dann
+ * nicht das Sperrbit der Kachel ab, sondern eine eigene Liste befahrbarer
+ * Kacheln (siehe schiff.ts). Wer dagegenfährt, kommt nicht durch und
+ * stößt das Schiff an.
  */
 export function schritt(
   welt: Karte, held: Charakter, richtung: Richtung, ohneKollision = false,
+  inStadt = false,
 ): Schrittergebnis {
   held.blick = richtung;
   const [dx, dy] = VERSATZ[richtung];
   const spalte = held.spalte + dx;
   const zeile = held.zeile + dy;
+  const name = welt.kachelname(spalte, zeile).toUpperCase();
 
-  if (!ohneKollision && !welt.begehbar(spalte, zeile)) {
-    return {
-      gegangen: false,
-      meldung: `${welt.kachelname(spalte, zeile).toUpperCase()} — KEIN DURCHKOMMEN`,
-    };
+  if (!ohneKollision) {
+    if (held.gestalt === AUF_SCHIFF) {
+      if (!befahrbar(welt.kachelAn(spalte, zeile), inStadt)) {
+        schiffsstoss(held);
+        return { gegangen: false, meldung: `${name} — KEIN DURCHKOMMEN` };
+      }
+    } else if (!welt.begehbar(spalte, zeile)) {
+      return { gegangen: false, meldung: `${name} — KEIN DURCHKOMMEN` };
+    }
   }
 
   held.spalte = spalte;
   held.zeile = zeile;
+  // `MAPMOVECA` gibt den Stoß mit jedem Schritt wieder frei.
+  stossFreigeben(held);
   zeitSchritt(held);
-  return { gegangen: true, meldung: welt.kachelname(spalte, zeile).toUpperCase() };
+  return { gegangen: true, meldung: name };
 }
 
 /** Eine Spielminute je Schritt; Kalender wie im Original (siehe Magiesystem.md). */

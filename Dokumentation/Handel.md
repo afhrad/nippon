@@ -440,6 +440,22 @@ Drei Angebote, und alle setzen nur `DAMAGECTR` auf null: Waffe, Rüstung
 oder Schiff. Repariert wird immer das **getragene** Stück, nicht ein
 gewähltes. Ohne Schiff weist der Händler ab: „IHR HABT KEIN SCHIFF".
 
+#### Der Schiffsschaden läuft ins Leere ✅
+
+`PLPCMPB` zählt bei jedem Stoß gegen Land `SHPDAMCTR` herunter — und
+**niemand liest diesen Zähler je wieder**. Eine Suche über beide
+Quellbände findet nur die eine schreibende Stelle und `SHOP6` beim
+Reparieren, das ihn auf zehn zurücksetzt. Es gibt kein `LDA SHPDAMCTR`,
+keinen Vergleich, keine Folge: Das Schiff geht nie unter, wird nie
+langsamer, sinkt nie. Damit läuft auch die Schiffsreparatur für 300 Gold
+ins Leere — sie setzt einen Wert zurück, der nichts bewirkt.
+
+Vermutlich war mehr geplant und blieb liegen; der Gegenbeweis wäre eine
+lesende Stelle, und die gibt es nicht. Wir bauen es nach, wie es ist:
+Der Zähler läuft mit, die Reparatur setzt ihn zurück, und keines von
+beidem hat eine Wirkung. Eine erfundene Folge wäre eine Änderung am
+Spiel, keine Rekonstruktion ([E-002](Entscheidungen.md)).
+
 ### Der Beschwörer ✅
 
 Er löst die vier Flüche, die das Rätsel verhängt — und zwar mit **denselben

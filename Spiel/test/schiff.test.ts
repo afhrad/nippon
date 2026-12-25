@@ -1,0 +1,229 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { neuerHeld } from "../src/held";
+import {
+  AUF_SCHIFF, aussteigen, befahrbar, BEFAHRBAR_STADT, BEFAHRBAR_WELT,
+  einsteigen, KarteMitSchiff, meinSchiff, ohneSchiff, SCHIFF_SCHADEN,
+  SCHIFF_SCHADEN_ABLAGE, SCHIFF_ZAEHLER, SCHIFF_ZAEHLER_ABLAGE,
+  SCHIFFSKACHEL_STADT, SCHIFFSKACHEL_WELT, schiffAblegen, schiffsstoss,
+  STADT_JEDES_SCHIFF, stossFreigeben, ZU_FUSS,
+} from "../src/schiff";
+import { Bytekarte } from "../src/karte";
+import { schritt } from "../src/bewegung";
+import { START } from "./startwerte";
+import { BIT_UNPASSIERBAR } from "../src/typen";
+
+const held = () => neuerHeld(START);
+
+// --- Die befahrbaren Kacheln ------------------------------------------
+
+test("Das Schiff faehrt auf Wasser und unter Bruecken hindurch", () => {
+  for (const k of [0, 15, 16, 17]) {
+    assert.ok(befahrbar(k, false), `Wasser ${k}`);
+  }
+  assert.ok(befahrbar(9, false), "Brücke w");
+  assert.ok(befahrbar(10, false), "Brücke s");
+  assert.ok(befahrbar(62, false), "VOID");
+});
+
+test("Das Schiff laeuft an, was am Wasser liegt", () => {
+  // Das ist der eigentliche Sinn der Liste: Städte, Burgen, Schlösser,
+  // der Schrein, der Einsiedler und das Dorf sind vom Wasser aus zu
+  // erreichen. Wald, Berg und Wiese nicht.
+  for (const k of [47, 48, 51, 52, 53, 56, 57, 58, 59]) {
+    assert.ok(befahrbar(k, false), `anlaufbar: ${k}`);
+  }
+  for (const k of [1, 2, 3, 20, 25, 30, 44]) {
+    assert.ok(!befahrbar(k, false), `nicht befahrbar: ${k}`);
+  }
+  assert.equal(BEFAHRBAR_WELT.size, 16, "PPCMPBDTA hat 16 Einträge");
+});
+
+test("In der Stadt faehrt das Schiff nur auf Wasser", () => {
+  assert.deepEqual([...BEFAHRBAR_STADT].sort((a, b) => a - b), [0, 62]);
+  assert.ok(befahrbar(0, true));
+  assert.ok(!befahrbar(57, true), "keine Stadt in der Stadt");
+});
+
+// --- MYSHIPCHK und MYSHIPSET -------------------------------------------
+
+test("Der Startcharakter hat kein Schiff", () => {
+  const h = held();
+  assert.ok(ohneSchiff(h));
+  assert.ok(!meinSchiff(h, { spalte: 255, zeile: 255, stadt: null }));
+});
+
+test("MYSHIPCHK erkennt das eigene Schiff in der Stadt", () => {
+  const h = held();
+  schiffAblegen(h, { spalte: 20, zeile: 55, stadt: 4 });
+  assert.ok(!ohneSchiff(h));
+  assert.ok(meinSchiff(h, { spalte: 20, zeile: 55, stadt: 4 }));
+  // Richtige Stelle, falsche Stadt.
+  assert.ok(!meinSchiff(h, { spalte: 20, zeile: 55, stadt: 5 }));
+  // Richtige Stadt, falsche Stelle.
+  assert.ok(!meinSchiff(h, { spalte: 21, zeile: 55, stadt: 4 }));
+  // In der Welt gilt es nicht: der Merker steht auf 255.
+  assert.ok(!meinSchiff(h, { spalte: 20, zeile: 55, stadt: null }));
+});
+
+test("MYSHIPCHK erkennt das eigene Schiff in der Welt", () => {
+  const h = held();
+  schiffAblegen(h, { spalte: 100, zeile: 200, stadt: null });
+  assert.equal(h.schiffMerker, 0);
+  assert.ok(meinSchiff(h, { spalte: 100, zeile: 200, stadt: null }));
+  assert.ok(!meinSchiff(h, { spalte: 100, zeile: 200, stadt: 4 }));
+});
+
+test("In Stadt 38 gehoert jedes Schiff dem Spieler", () => {
+  // `MYSHPCITY` prüft `CMP #38 / BEQ MYSHPCHKY` noch vor allem anderen —
+  // selbst ohne eigenes Schiff.
+  const h = held();
+  assert.ok(ohneSchiff(h));
+  assert.ok(meinSchiff(h, { spalte: 1, zeile: 1, stadt: STADT_JEDES_SCHIFF }));
+});
+
+// --- Ein- und Aussteigen ------------------------------------------------
+
+test("Das eigene Schiff legt ab und liegt nicht mehr an seiner Stelle", () => {
+  const h = held();
+  schiffAblegen(h, { spalte: 20, zeile: 55, stadt: 4 });
+  const folge = einsteigen(h, { spalte: 20, zeile: 55, stadt: 4 });
+  assert.ok(folge.gelungen);
+  assert.deepEqual(folge.text, ["IHR BETRETET", "EUER SCHIFF"]);
+  assert.equal(h.gestalt, AUF_SCHIFF);
+  assert.ok(h.eigenesSchiff);
+  assert.ok(ohneSchiff(h), "es liegt nirgends mehr, es fährt");
+});
+
+test("Ein fremdes Schiff legt den eigenen Schadensstand beiseite", () => {
+  // ENTERSHIP rettet SHPDAM/SHPDAMCTR nach SHPSTATPF und fährt das fremde
+  // Schiff mit frischen Werten.
+  const h = held();
+  schiffAblegen(h, { spalte: 10, zeile: 10, stadt: 4 });
+  h.schaeden[SCHIFF_SCHADEN] = 3;
+  h.schaeden[SCHIFF_ZAEHLER] = 5;
+
+  const folge = einsteigen(h, { spalte: 99, zeile: 99, stadt: 4 });
+  assert.deepEqual(folge.text, ["IHR BETRETET", "EIN SCHIFF"]);
+  assert.ok(!h.eigenesSchiff);
+  assert.equal(h.schaeden[SCHIFF_SCHADEN_ABLAGE], 3);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER_ABLAGE], 5);
+  assert.equal(h.schaeden[SCHIFF_SCHADEN], 0);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 10);
+  // Das eigene Schiff bleibt liegen, wo es lag.
+  assert.equal(h.schiffX, 10);
+  assert.equal(h.schiffY, 10);
+});
+
+test("Aussteigen geht nur, wo ein Mensch stehen kann", () => {
+  const h = held();
+  schiffAblegen(h, { spalte: 20, zeile: 55, stadt: 4 });
+  einsteigen(h, { spalte: 20, zeile: 55, stadt: 4 });
+
+  const nein = aussteigen(h, { spalte: 30, zeile: 30, stadt: 4 }, false);
+  assert.ok(!nein.gelungen);
+  assert.deepEqual(nein.text,
+                   ["IHR KÖNNT EUER SCHIFF", "HIER NICHT VERLASSEN"]);
+  assert.equal(h.gestalt, AUF_SCHIFF, "man bleibt an Bord");
+
+  const ja = aussteigen(h, { spalte: 30, zeile: 30, stadt: 4 }, true);
+  assert.ok(ja.gelungen);
+  assert.deepEqual(ja.text, ["IHR VERLASST DAS", "SCHIFF"]);
+  assert.equal(h.gestalt, ZU_FUSS);
+  // MYSHIPSET: das Schiff liegt jetzt an der neuen Stelle.
+  assert.equal(h.schiffX, 30);
+  assert.equal(h.schiffY, 30);
+  assert.equal(h.schiffOrt, 4);
+});
+
+test("Nach einem fremden Schiff kehrt der eigene Stand zurueck", () => {
+  const h = held();
+  schiffAblegen(h, { spalte: 10, zeile: 10, stadt: 4 });
+  h.schaeden[SCHIFF_SCHADEN] = 3;
+  h.schaeden[SCHIFF_ZAEHLER] = 5;
+  einsteigen(h, { spalte: 99, zeile: 99, stadt: 4 });
+  aussteigen(h, { spalte: 50, zeile: 50, stadt: 4 }, true);
+
+  assert.equal(h.schaeden[SCHIFF_SCHADEN], 3, "der eigene Stand ist zurück");
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 5);
+  assert.equal(h.schiffX, 10, "das eigene Schiff blieb, wo es lag");
+});
+
+// --- Der Stoss gegen Land -----------------------------------------------
+
+test("Ein Stoss je Schritt, nicht mehr", () => {
+  const h = held();
+  h.schaeden[SCHIFF_ZAEHLER] = 10;
+  schiffsstoss(h);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 9);
+  // Bit 7 sperrt weitere Stösse, bis der Schritt es freigibt.
+  schiffsstoss(h);
+  schiffsstoss(h);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 9, "nur einmal");
+  stossFreigeben(h);
+  schiffsstoss(h);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 8);
+});
+
+// --- Die Karte mit dem Schiff darauf ------------------------------------
+
+function wasserkarte(): Bytekarte {
+  // 8 × 8 Wasser, mit einer gesperrten Wiese bei 4/4.
+  const f = new Uint8Array(64).fill(0);
+  f[4 * 8 + 4] = 1 | BIT_UNPASSIERBAR;
+  return new Bytekarte(f, 8, 8, ["Wasser", "Wiese"]);
+}
+
+test("Das Schiff erscheint auf der Karte und ist begehbar", () => {
+  const h = held();
+  schiffAblegen(h, { spalte: 2, zeile: 3, stadt: null });
+  const k = new KarteMitSchiff(wasserkarte(), h, null);
+
+  assert.equal(k.kachelAn(2, 3), SCHIFFSKACHEL_WELT);
+  assert.equal(k.kachelname(2, 3), "Schiff");
+  // `LDA #MSHIPCHR` schreibt die nackte Nummer, ohne Sperrbit: Man darf
+  // auf sein Schiff treten, obwohl ringsum Wasser liegt.
+  assert.ok(k.begehbar(2, 3), "auf das Schiff darf man");
+  assert.equal(k.kachelAn(1, 3), 0, "daneben ist Wasser");
+  assert.equal(k.breite, 8);
+});
+
+test("Das fahrende Schiff liegt nirgends", () => {
+  const h = held();
+  schiffAblegen(h, { spalte: 2, zeile: 3, stadt: null });
+  einsteigen(h, { spalte: 2, zeile: 3, stadt: null });
+  const k = new KarteMitSchiff(wasserkarte(), h, null);
+  assert.equal(k.kachelAn(2, 3), 0, "Wasser, nicht Schiff");
+});
+
+test("Das Stadtschiff erscheint nur in seiner Stadt", () => {
+  const h = held();
+  schiffAblegen(h, { spalte: 2, zeile: 3, stadt: 4 });
+  assert.equal(new KarteMitSchiff(wasserkarte(), h, 4).kachelAn(2, 3),
+               SCHIFFSKACHEL_STADT);
+  assert.equal(new KarteMitSchiff(wasserkarte(), h, 5).kachelAn(2, 3), 0);
+  assert.equal(new KarteMitSchiff(wasserkarte(), h, null).kachelAn(2, 3), 0);
+});
+
+// --- Die Fahrt ----------------------------------------------------------
+
+test("Zu Fuss kommt man nicht ins Wasser, mit dem Schiff schon", () => {
+  const k = wasserkarte();
+  const h = held();
+  h.spalte = 2; h.zeile = 2;
+  // Wasser ist in dieser Probe frei begehbar, darum die Wiese als Sperre:
+  // zu Fuss hält sie auf.
+  h.spalte = 3; h.zeile = 4;
+  assert.ok(!schritt(k, h, "rechts").gegangen, "die Wiese sperrt");
+
+  h.gestalt = AUF_SCHIFF;
+  h.schaeden[SCHIFF_ZAEHLER] = 10;
+  const stoss = schritt(k, h, "rechts");
+  assert.ok(!stoss.gegangen, "die Wiese ist auch nicht befahrbar");
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 9, "und das Schiff stösst an");
+
+  const frei = schritt(k, h, "oben");
+  assert.ok(frei.gegangen, "auf Wasser fährt es");
+  assert.equal(h.zeile, 3);
+});

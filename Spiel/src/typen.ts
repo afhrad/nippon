@@ -174,6 +174,10 @@ export interface Charakter {
   schiffY: number;
   schiffOrt: number;
   schiffMerker: number;
+  /** `SHAPE`: 0 zu Fuß, 1 auf dem Schiff, 2 auf dem Pferd. */
+  gestalt: number;
+  /** `OWNSHIP`: fährt man gerade das **eigene** Schiff? */
+  eigenesSchiff: boolean;
   /**
    * `TEMPSTR` (Warenplatz 64) und `OLDSTR`: Der Trank des Heilers hebt die
    * Höchststärke auf 48 und merkt sich die alte, bis der Zähler abläuft.

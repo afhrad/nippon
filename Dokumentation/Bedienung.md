@@ -961,3 +961,128 @@ Was darin steht (Stand Sitzung 20):
 Darunter steht der Stand: Uhrzeit, Datum und Gold. Im Spiel selbst erscheint
 der nirgends dauerhaft — die Zeit holt Symbol 15, das Gold Symbol 5, und im
 Laden steht es in der Kopfzeile der Warenliste.
+
+## Schiff und Pferd: die drei Gestalten ✅
+
+`SHAPE` ($0C in CHDT) sagt, worin der Spieler gerade steckt: 0 zu Fuß,
+1 auf dem Schiff, 2 auf dem Pferd. Die Zahl ist zugleich ein Index in
+zwei kurze Tabellen:
+
+```
+PONSCRDTA DAT FMS,FSS,FHS       ; Sprite-Basis 192, 200, 208
+PONSCRDTB DAT 0,SHIPCOL,STEEDCOL ; Farbe: eigene, braun (9), weiß (1)
+```
+
+Jede Gestalt hat acht Lagen — vier Richtungen zu je zwei Bildern. Die
+0 in `PONSCRDTB` heißt nicht „schwarz", sondern „nimm die Farbe des
+Spielers"; Schiff und Pferd tragen ihre eigene und brauchen darum
+keine zweite Ebene. Die sechzehn Sprites liegen beisammen in
+`Referenzen/C64/Editor1b/ship_steed` (1026 Byte = Ladeadresse + 16 × 64),
+Schiff zuerst, Pferd dahinter.
+
+### An Bord und von Bord
+
+`PLAYERC` fragt beim Knopfdruck **zuerst**, was unter der Figur liegt,
+und erst danach das gewählte Symbol:
+
+```
+PLAYERC  LDA SHAPE
+         CMP #2
+         BEQ LEAVESTED      ; auf dem Pferd: absteigen
+         JSR SEARCHEXE      ; was liegt hier?
+```
+
+`SEARCHEXE` liefert 6 für ein Schiff, 7 für ein Pferd, 0 für eine Stadt,
+8 für die Karte, 9 für den kleinen Buddha. Beim Schiff geht es nach
+`ENTERSHIP`, und das Symbol kommt gar nicht erst zum Zuge. Das Absteigen
+dagegen **ist** ein Symbol: `ICON2B` (das Symbol „Gehen") prüft
+`LDA SHAPE / BEQ ICON2X / JMP LEAVESHIP`. Wer zu Fuß ist, geht; wer
+fährt, steigt ab. Zwei Dinge auf einer Taste, je nach Lage.
+
+### Wo das Schiff fahren darf
+
+`PLPCMPB` vergleicht die Zielkachel gegen `PPCMPBDTA` (Weltkarte) oder
+`PPCMPBDTB` (Stadt). Die Stadtliste ist kurz — nur Wasser (0) und VOID
+(62). Die Weltliste hat sechzehn Einträge und ist mehr als Wasser:
+
+| Kacheln | Was |
+|---|---|
+| 0, 15, 16, 17 | Wasser in seinen vier Formen |
+| 9, 10 | Brücken — das Schiff fährt darunter hindurch |
+| 62 | VOID, der leere Rand |
+| 47, 48 | Burg |
+| 51, 52 | Schloß |
+| 53 | Schrein |
+| 56 | Einsiedler |
+| 57, 58 | Stadt |
+| 59 | Dorf |
+
+Darin steckt der eigentliche Sinn: Das Schiff fährt nicht nur auf dem
+Wasser, es **legt an**. Alles, was man vom Wasser aus erreichen können
+soll, steht in der Liste. Und weil `LEAVESHIP` das Absteigen nur dort
+erlaubt, wo auch ein Mensch stehen könnte, steigt man genau auf diesen
+Kacheln aus — auf der Brücke, am Stadttor, vor dem Schrein. Mitten auf
+dem Wasser antwortet das Spiel „IHR KÖNNT EUER SCHIFF HIER NICHT
+VERLASSEN".
+
+### Der Stoß gegen Land
+
+Fährt man gegen eine Kachel, die nicht in der Liste steht, zählt
+`PLPCMPB` einen Schaden:
+
+```
+         DEC SHPDAMCTR
+         LDA SHPDAM
+         ORA #128
+         STA SHPDAM
+```
+
+Bit 7 in `SHPDAM` sperrt weitere Stöße, bis `MAPMOVECA` es beim nächsten
+gelungenen Schritt wieder löscht — ein Stoß je Schritt, nicht einer je
+Bildwechsel. Siehe [Handel.md](Handel.md) dazu, daß dieser Zähler im
+ausgelieferten Spiel nie wieder gelesen wird.
+
+### Wo das Schiff liegt, wenn man nicht darin sitzt
+
+`SHIPPOS` ($20, vier Byte) ist **je nach Ort verschieden belegt**, und
+`SHIPPOS+3` unterscheidet die Fälle: ab 128 ist es ein Stadtschiff.
+
+| | Byte 0 | Byte 1 | Byte 2 | Byte 3 |
+|---|---|---|---|---|
+| Stadt | Spalte | Zeile | Stadtnummer | 255 |
+| Welt | Blockspalte | Spalte im Block | Blockzeile | Zeile im Block |
+
+Ist `SHIPPOS` als Ganzes negativ (Byte 0 ≥ 128), liegt gar kein Schiff
+irgendwo — man fährt es gerade, oder man hat keines. Deshalb prüft
+`SHOP6EX` beim Reparieren `LDA SHIPPOS / BMI` und nicht den Warenplatz.
+
+`SHIPCHK` zeichnet das Schiff beim Laden jedes Kartenblocks ein:
+
+```
+         LDA #MSHIPCHR      ; 43 auf der Welt, 30 in der Stadt
+         JSR CHRONMAP
+```
+
+Die nackte Nummer, **ohne** Sperrbit — man darf auf sein Schiff treten,
+obwohl ringsum Wasser liegt. `MYSHIPCHK` prüft umgekehrt, ob das Schiff
+unter der Figur das eigene ist; in Stadt 38 (`MYSHPCITY`: `CMP #38 /
+BEQ MYSHPCHKY`) gehört jedes Schiff dem Spieler, auch ohne eigenes.
+Der Rückgabewert ist zugleich der Textindex: „EUER SCHIFF" oder „EIN
+SCHIFF".
+
+Fährt man ein fremdes Schiff, legt `ENTERSHIP` den eigenen Schadensstand
+in `SHPSTATPF` beiseite und holt ihn beim Aussteigen zurück — das eigene
+Schiff wartet unbeschädigt dort, wo man es ließ.
+
+### In der Neuimplementierung
+
+Unsere Weltkarte liegt in einem Stück (320 × 512) statt in Blöcken,
+darum speichern wir Spalte und Zeile direkt und setzen `schiffMerker`
+auf 0 für die Welt, 255 für eine Stadt — die Unterscheidung des
+Originals bleibt, ihre Rechnung entfällt. Die Schiffskachel blendet
+`KarteMitSchiff` beim Lesen ein, statt sie in die Karte zu schreiben;
+das Ergebnis ist dasselbe, aber die Karte bleibt unberührt.
+
+Zum Prüfen setzt der Testmenüpunkt **0** das Schiff an die Stelle, wo
+die Figur steht. Ohne ihn müßte man für jede Probe nach Watashibune
+reisen und 1.500 Gold ausgeben.

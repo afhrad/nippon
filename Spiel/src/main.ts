@@ -3,9 +3,13 @@ import {
 } from "./bild";
 import { schritt } from "./bewegung";
 import { ansprechen, BESTECHUNG, inReichweite, TONFAELLE } from "./gespraech";
-import { Bytekarte } from "./karte";
+import { Bytekarte, type Karte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
 import { neuerHeld } from "./held";
+import {
+  aussteigen, einsteigen, KarteMitSchiff, schiffAblegen, SCHIFFSKACHEL_STADT,
+  SCHIFFSKACHEL_WELT, ZU_FUSS, type Standort,
+} from "./schiff";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
@@ -87,7 +91,8 @@ async function start(): Promise<void> {
 
   const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
     kacheln, stadtkacheln, animationsbilderWelt, animationsbilderStadt,
-    figur, figurEigen, symbole, gestalten, gestaltenEigen, ausruestung, waffenbild,
+    figur, figurEigen, symbole, gestalten, gestaltenEigen, fahrzeuge,
+    ausruestung, waffenbild,
     statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten,
      ladeninneres] =
     await Promise.all([
@@ -105,6 +110,7 @@ async function start(): Promise<void> {
       bildLaden("daten/symbole.png"),
       bildLaden("daten/gestalten.png"),
       bildLaden("daten/gestalten-eigen.png"),
+      bildLaden("daten/fahrzeuge.png"),
       bildLaden("daten/ausruestung.png"),
       bildLaden("daten/waffen.png"),
       fetch("daten/statusfeld.json").then((a) => a.json() as Promise<Statusfelddaten>),
@@ -141,7 +147,8 @@ async function start(): Promise<void> {
     statusfelddaten);
 
   const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
-    gestalten, gestaltenEigen, ausruestung, waffenbild, weltdaten.waffenlage,
+    gestalten, gestaltenEigen, fahrzeuge, ausruestung, waffenbild,
+    weltdaten.waffenlage,
     ladeninneres, ladenbilder,
     ladenkoepfe, status, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
@@ -175,8 +182,27 @@ async function start(): Promise<void> {
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
 
-  function karte(): Bytekarte {
+  /** Die nackte Karte, ohne Schiff darauf. */
+  function rohkarte(): Bytekarte {
     return ort.art === "welt" ? weltkarte : ort.karte;
+  }
+
+  /**
+   * Die Karte, wie der Spieler sie sieht: mit dem eigenen Schiff an der
+   * Stelle, wo es liegt — `SHIPCHK` zeichnet es im Original beim Laden
+   * jedes Blocks ein.
+   */
+  function karte(): Karte {
+    return new KarteMitSchiff(
+      rohkarte(), held, ort.art === "stadt" ? ort.stadt.nr : null);
+  }
+
+  /** Wo die Figur steht, in der Form, die MYSHIPCHK braucht. */
+  function standort(): Standort {
+    return {
+      spalte: held.spalte, zeile: held.zeile,
+      stadt: ort.art === "stadt" ? ort.stadt.nr : null,
+    };
   }
   function personen(): Person[] {
     return ort.art === "stadt" ? ort.personen : [];
@@ -525,6 +551,12 @@ async function start(): Promise<void> {
         held.gold = w.betrag;
         meldung = `GOLD: ${w.betrag}.`;
         break;
+      case "schiffHierher":
+        // Ohne diesen Punkt müßte man für jede Probe der Schiffsfahrt
+        // erst nach Watashibune reisen und 1.500 Gold ausgeben.
+        schiffAblegen(held, standort());
+        meldung = `SCHIFF LIEGT BEI ${held.spalte}/${held.zeile}.`;
+        break;
       case "sklaven":
         held.waren[SKLAVEN] = w.anzahl;
         meldung = `SKLAVEN: ${w.anzahl}.`;
@@ -669,18 +701,52 @@ async function start(): Promise<void> {
       ort.art === "welt",
       ort.art === "welt" ? staedte.stadtAn(held.spalte, held.zeile) : undefined,
       gewaehlt,
+      aufSchiffskachel(),
     );
     if (was.art === "stadt") { betreten(was.stadt); return; }
+    if (was.art === "schiff") { anBordGehen(); return; }
 
     switch (was.nr) {
       case 0: angreifen(); return;
-      case 1: kampfVerlassen(); return;
+      // `ICON2B`: Das Symbol „Gehen“ ist zugleich das Absteigen. Wer auf
+      // dem Schiff steht und es wählt, geht von Bord.
+      case 1:
+        if (held.gestalt !== ZU_FUSS) { vonBordGehen(); return; }
+        kampfVerlassen(); return;
       case 2: sprechen(); return;
       case 3: void ausruesten(); return;
       case 14: void rolle.text(zeitzeilen(held, weltdaten.monatsnamen)); return;
       default:
         meldung = weltdaten.symbole[was.nr]?.toUpperCase() ?? "";
     }
+  }
+
+  /**
+   * Steht die Figur auf einem Schiff? `SEARCHEXE` sieht dafür auf die
+   * Kachel unter ihr und vergleicht sie mit `MSHIPCHR` beziehungsweise
+   * `CSHIPCHR`. Wer schon fährt, steht auf keiner.
+   */
+  function aufSchiffskachel(): boolean {
+    if (held.gestalt !== ZU_FUSS) return false;
+    const hier = karte().kachelAn(held.spalte, held.zeile);
+    return hier === (ort.art === "stadt"
+      ? SCHIFFSKACHEL_STADT : SCHIFFSKACHEL_WELT);
+  }
+
+  /** `ENTERSHIP`. */
+  function anBordGehen(): void {
+    const folge = einsteigen(held, standort());
+    if (folge.gelungen) void rolle.text(folge.text);
+  }
+
+  /**
+   * `LEAVESHIP`. Aussteigen geht nur dort, wo auch ein Mensch stehen
+   * könnte — `RIGHTPOS`. Auf offenem Wasser bleibt man an Bord.
+   */
+  function vonBordGehen(): void {
+    const darf = rohkarte().begehbar(held.spalte, held.zeile);
+    const folge = aussteigen(held, standort(), darf);
+    void rolle.text(folge.text);
   }
 
   /**
@@ -832,7 +898,7 @@ async function start(): Promise<void> {
     const k = karte();
     if (ort.art === "stadt") {
       const ziel = { oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0] }[richtung];
-      if (k.draussenAn(held.spalte + ziel[0]!, held.zeile + ziel[1]!)) {
+      if (rohkarte().draussenAn(held.spalte + ziel[0]!, held.zeile + ziel[1]!)) {
         verlassen();
         return;
       }
@@ -854,7 +920,8 @@ async function start(): Promise<void> {
       meldung = "HIER STEHT JEMAND.";
       return;
     }
-    const ergebnis = schritt(k, held, richtung, !admin.kollisionen);
+    const ergebnis = schritt(k, held, richtung, !admin.kollisionen,
+                             ort.art === "stadt");
     meldung = ergebnis.meldung;
     if (ergebnis.gegangen) schrittAnimieren(held);
     if (ort.art === "welt") {

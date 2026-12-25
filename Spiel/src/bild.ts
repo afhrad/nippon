@@ -130,6 +130,8 @@ export class Anzeige {
     private readonly symbole: HTMLImageElement,
     private readonly gestalten: HTMLImageElement,
     private readonly gestaltenEigen: HTMLImageElement,
+    /** Schiff und Pferd, je acht Lagen — `FSS` und `FHS`. */
+    private readonly fahrzeuge: HTMLImageElement,
     private readonly ausruestung: HTMLImageElement,
     private readonly waffenbild: HTMLImageElement,
     private readonly waffenlage: readonly Waffenlage[],
@@ -303,10 +305,21 @@ export class Anzeige {
   }
 
   private zeichneFigur(held: Charakter, farbe: string, schwimmt: boolean): void {
+    const x = FIGUR_SPALTE * KACHEL - 4;
+    const y = FIGUR_ZEILE * KACHEL - 3;
+    // Auf Schiff oder Pferd tritt eine andere Gestalt an die Stelle der
+    // Figur — `PLRONSCR` setzt dafür bloss den Spritezeiger auf eine
+    // andere Basis (`PONSCRDTA`). Sie trägt ihre eigene Farbe und braucht
+    // darum keine Ebene für die Spielerfarbe.
+    if (held.gestalt !== 0) {
+      const nr = lage(held.gestalt - 1, held.blick, held.bild);
+      this.ctx.drawImage(this.fahrzeuge, nr * 24, 0, 24, 21, x, y, 24, 21);
+      return;
+    }
     // Im Wasser zeigt das Original ein eigenes Sprite (SWIMSHP).
     const nr = schwimmt ? SCHWIMM_LAGE % 8 : lage(0, held.blick, held.bild);
     const bild = this.spriteMitFarbe(this.figur, this.figurEigen, nr, farbe);
-    this.ctx.drawImage(bild, FIGUR_SPALTE * KACHEL - 4, FIGUR_ZEILE * KACHEL - 3);
+    this.ctx.drawImage(bild, x, y);
   }
 
   /**
