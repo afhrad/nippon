@@ -56,11 +56,19 @@ export function befahrbar(kachel: number, inStadt: boolean): boolean {
 }
 
 /**
- * Kein Schiff? Bit 7 der gemerkten Spalte, wie `SHOP6EX` es mit `BMI`
- * prüft. Der Startcharakter beginnt mit 255.
+ * Kein Schiff abgestellt — es wird gefahren, oder es gibt keines.
+ *
+ * Im Original ist das Bit 7 der gemerkten Spalte, und `SHOP6EX` fragt
+ * mit `BMI` danach. **Das geht bei uns nicht:** Dort steht die
+ * Block­spalte, die nie über 4 hinausgeht; bei uns steht die wirkliche
+ * Spalte, und unsere Weltkarte ist 320 breit. Ein Schiff bei Spalte 149
+ * hätte Bit 7 gesetzt und wäre damit spurlos verschwunden. Wir nehmen
+ * deshalb **−1**, was keine Spalte je ist.
  */
+export const NIRGENDS = -1;
+
 export function ohneSchiff(held: Charakter): boolean {
-  return (held.schiffX & 128) !== 0;
+  return held.schiffX < 0;
 }
 
 /** Wo die Figur gerade ist — was `MYSHIPCHK` und `MYSHIPSET` brauchen. */
@@ -139,7 +147,7 @@ export function einsteigen(held: Charakter, wo: Standort): Fahrtfolge {
   held.eigenesSchiff = eigenes;
   if (eigenes) {
     // Das eigene Schiff fährt ab: es liegt nicht mehr an seiner Stelle.
-    held.schiffX = 255;
+    held.schiffX = NIRGENDS;
   } else {
     held.schaeden[SCHIFF_SCHADEN_ABLAGE] = held.schaeden[SCHIFF_SCHADEN] ?? 0;
     held.schaeden[SCHIFF_ZAEHLER_ABLAGE] = held.schaeden[SCHIFF_ZAEHLER] ?? 0;
@@ -221,6 +229,13 @@ export function stossFreigeben(held: Charakter): void {
  * Wir schreiben nicht in die Karte, sondern legen diese Hülle darum. Das
  * kommt auf dasselbe heraus und übersteht jeden Kartenwechsel von selbst.
  */
+/**
+ * `SHIPCHK` zeichnet Schiff **und** Pferd mit derselben Schleife ein:
+ * `LDY #0` für `SHIPPOS`, `LDY #4` für `PLNEPOS`, und `SHIPCHKDT,Y`
+ * hält die beiden Kacheln (43 und 55) nebeneinander. Weder das eine
+ * noch das andere steht fest in den Kartendaten — die 55 kommt in der
+ * ganzen Weltkarte kein einziges Mal vor.
+ */
 export class KarteMitSchiff implements Karte {
   constructor(
     private readonly darunter: Karte,
@@ -240,10 +255,20 @@ export class KarteMitSchiff implements Karte {
       : this.held.schiffMerker >= 128 && this.held.schiffOrt === this.stadt;
   }
 
+  /** `PLNEPOS` — wo das Pferd gerade grast; −1 heißt: es fliegt. */
+  private pferdHier(spalte: number, zeile: number): boolean {
+    if (this.stadt !== null) return false;
+    if (this.held.gestalt === AUF_PFERD) return false;
+    if (this.held.pferdX < 0) return false;
+    return this.held.pferdX === spalte && this.held.pferdY === zeile;
+  }
+
   byteAn(spalte: number, zeile: number): number {
     if (this.liegtHier(spalte, zeile)) {
       return this.stadt === null ? SCHIFFSKACHEL_WELT : SCHIFFSKACHEL_STADT;
     }
+    // Wie beim Schiff die nackte Nummer, ohne Sperrbit.
+    if (this.pferdHier(spalte, zeile)) return PFERDEKACHEL_WELT;
     return this.darunter.byteAn(spalte, zeile);
   }
 
@@ -256,12 +281,15 @@ export class KarteMitSchiff implements Karte {
   }
 
   verdeckend(spalte: number, zeile: number): boolean {
-    return this.liegtHier(spalte, zeile)
-      ? false : this.darunter.verdeckend(spalte, zeile);
+    if (this.liegtHier(spalte, zeile) || this.pferdHier(spalte, zeile)) {
+      return false;
+    }
+    return this.darunter.verdeckend(spalte, zeile);
   }
 
   kachelname(spalte: number, zeile: number): string {
-    return this.liegtHier(spalte, zeile)
-      ? "Schiff" : this.darunter.kachelname(spalte, zeile);
+    if (this.liegtHier(spalte, zeile)) return "Schiff";
+    if (this.pferdHier(spalte, zeile)) return "Pferd";
+    return this.darunter.kachelname(spalte, zeile);
   }
 }

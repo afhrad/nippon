@@ -1,7 +1,9 @@
 import type { Charakter, Richtung } from "./typen";
 import { staerketrankAblaufen } from "./dienste";
 import type { Karte } from "./karte";
-import { AUF_SCHIFF, befahrbar, schiffsstoss, stossFreigeben } from "./schiff";
+import { AUF_PFERD, AUF_SCHIFF, befahrbar, schiffsstoss, stossFreigeben }
+  from "./schiff";
+import { fliegbar } from "./pferd";
 
 const VERSATZ: Record<Richtung, readonly [number, number]> = {
   oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0],
@@ -22,7 +24,7 @@ export interface Schrittergebnis {
  * `ohneKollision` gehört dem Testmenü (siehe admin.ts) und läßt durch alles
  * hindurch; im Spiel selbst ist es immer falsch.
  *
- * **Auf dem Schiff gilt eine andere Prüfung.** `PLPOSCMPB` fragt dann
+ * **Auf Schiff und Pferd gelten andere Prüfungen.** `PLPOSCMPB` fragt dann
  * nicht das Sperrbit der Kachel ab, sondern eine eigene Liste befahrbarer
  * Kacheln (siehe schiff.ts). Wer dagegenfährt, kommt nicht durch und
  * stößt das Schiff an.
@@ -41,6 +43,11 @@ export function schritt(
     if (held.gestalt === AUF_SCHIFF) {
       if (!befahrbar(welt.kachelAn(spalte, zeile), inStadt)) {
         schiffsstoss(held);
+        return { gegangen: false, meldung: `${name} — KEIN DURCHKOMMEN` };
+      }
+    } else if (held.gestalt === AUF_PFERD) {
+      // `PLPOSCMPC`: Im Flug hält einzig der leere Rand auf.
+      if (!fliegbar(welt.kachelAn(spalte, zeile))) {
         return { gegangen: false, meldung: `${name} — KEIN DURCHKOMMEN` };
       }
     } else if (!welt.begehbar(spalte, zeile)) {

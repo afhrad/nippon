@@ -1,4 +1,5 @@
 import type { Charakter, Weltdaten } from "./typen";
+import { NIRGENDS } from "./schiff";
 
 /** So viele Plätze hat `WAREN` — die Summe aller 16 Ladenlisten. */
 export const WARENPLAETZE = 77;
@@ -60,8 +61,12 @@ export function neuerHeld(start: Weltdaten["start"]): Charakter {
     widerstand: start.widerstand, widerstandMax: start.widerstandMax,
     fluch: start.fluch, fluchTyp: start.fluchTyp,
     staerkeZaehler: 0, alteMaxStr: 0,
-    schiffX: start.schiffX, schiffY: start.schiffY,
+    // Bit 7 der Originaldaten heißt „kein Schiff“; im Spiel steht dafür
+    // −1, weil unsere Spalten bis 319 gehen (siehe NIRGENDS in schiff.ts).
+    schiffX: (start.schiffX & 128) !== 0 ? NIRGENDS : start.schiffX,
+    schiffY: start.schiffY,
     schiffOrt: start.schiffOrt, schiffMerker: start.schiffMerker,
     gestalt: 0, eigenesSchiff: false,
+    pferdX: start.pferdX, pferdY: start.pferdY,
   };
 }

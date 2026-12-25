@@ -4574,3 +4574,57 @@ in der Bildmitte, Fahrt über den Fluß, Stoß gegen den Sumpf („KEIN
 DURCHKOMMEN"), verweigertes Aussteigen auf offenem Wasser, und
 schließlich das Aussteigen auf einer Brücke. Alles so, wie der Quelltext
 es beschreibt.
+
+---
+
+## Teil 31 — Das Pferd fliegt
+
+Das Pferd sollte die kleine Zugabe zur Schiffsfahrt werden: dieselbe
+Mechanik, Sprites schon exportiert, eine halbe Stunde. Es wurde die
+interessanteste Entdeckung der ganzen Sitzung.
+
+Der erste Hinweis war die Kollisionsprüfung. `PLPOSCMPC` gilt für
+`SHAPE = 2` und läßt alles durch außer dem leeren Rand — Berge, Wasser,
+Wald, Sumpf, nichts hält auf. Das paßt zu keinem Reittier. Dann fiel
+`SHADEFL = 255` beim Aufsitzen auf: Die Schattierung wird abgeschaltet,
+man sieht die ganze Karte. Und dann die Texte: „KNOPF DRÜCKEN ZUM
+LANDEN UND ABSTEIGEN", „DAS PFERD LANDET".
+
+Den letzten Zweifel nahm `LABEL.asm`. Die Stelle, an der das Tier auf
+der Karte steht, heißt dort **`PLNEPOS`** — *plane position*. Die
+Autoren selbst nannten es Flugzeug. Das Pferd von Nippon ist ein
+Flugpferd, und vierzig Jahre später steht es noch im Variablennamen.
+
+Die Landung ist eigenartig streng. `STEEDEXE` läßt das Pferd nach dem
+Landebefehl bis zu 96 Felder auslaufen, und **jedes** davon muß offenes
+Land sein; beim ersten Berg bricht es ab und das Tier ist lahm. Offenes
+Land macht 7,1 % der Weltkarte aus, die längste Reihe mißt 116 Felder.
+Die Landung gelingt also an einer Handvoll Stellen. Ich habe lange
+überlegt, ob ich die Verzweigung falsch lese, sie dreimal nachgezählt
+und sie dann gebaut, wie sie dasteht — mit der Frage A38, ob das so
+gemeint war. Vielleicht sollte `BNE` dort auf die Schleife zeigen, dann
+flöge das Pferd bis zum ersten offenen Land. Das ist eine Frage an
+Thorsten, nicht an mich.
+
+Auch schön: Der Stallmeister verkauft gar kein Pferd. `SHOP9` setzt nur
+`STEEDSTAT = 0`, heilt also das lahme Tier. Deshalb steht der Wert beim
+Startcharakter schon auf null, und man darf von der ersten Minute an
+fliegen — wenn man das Pferd findet. Es wartet bei 149/93, und das ist
+offenes Land. Dasselbe Muster wie beim Schiff: Der „Kauf" ist eine
+Reparatur.
+
+Beim Prüfen kam ein Fehler ans Licht, der mir schon beim Schiff
+unterlaufen war. Im Original steht in `SHIPPOS+0` die Blockspalte, die
+nie über 4 hinausgeht, und Bit 7 heißt dort „kein Fahrzeug". Bei uns
+liegt die Karte in einem Stück, das Byte trägt die wirkliche Spalte, und
+die geht bis 319. Das Pferd bei Spalte 149 hat Bit 7 gesetzt — und war
+unsichtbar. Beim Schiff wäre derselbe Fehler aufgetreten, sobald man
+östlich von Spalte 127 anlegt; ich hatte es gestern nur zufällig weiter
+westlich geprüft. Jetzt steht dort −1 für „nirgends", und zwei Tests
+halten den Fall fest.
+
+Durchgespielt: das Pferd auf der Karte, Aufsitzen (weiß, Schattierung
+aus), selbständiges Weiterfliegen ohne Taste, Flug über Berge, die zu
+Fuß sperren, die mißlungene Landung samt Lahmheit, der abgewiesene
+Aufsitzversuch danach — und zuletzt die geglückte Landung auf der langen
+Bahn in Zeile 197, wo „DAS PFERD LANDET" ohne den zweiten Satz kommt.

@@ -1083,6 +1083,78 @@ Originals bleibt, ihre Rechnung entfällt. Die Schiffskachel blendet
 `KarteMitSchiff` beim Lesen ein, statt sie in die Karte zu schreiben;
 das Ergebnis ist dasselbe, aber die Karte bleibt unberührt.
 
-Zum Prüfen setzt der Testmenüpunkt **0** das Schiff an die Stelle, wo
-die Figur steht. Ohne ihn müßte man für jede Probe nach Watashibune
-reisen und 1.500 Gold ausgeben.
+Zum Prüfen holt der Testmenüpunkt **0** beide Fahrzeuge an die Stelle,
+wo die Figur steht — das Schiff darunter, das Pferd daneben. Ohne ihn
+müßte man für jede Probe nach Watashibune reisen, 1.500 Gold ausgeben
+und anschließend das Pferd bei 149/93 aufsuchen.
+
+## Das Pferd ist ein Flugpferd ✅
+
+Das steht nirgends ausgeschrieben, und es wäre leicht zu übersehen. Vier
+Stellen des Quelltextes lassen zusammen aber keinen anderen Schluß zu:
+
+1. **`PLPOSCMPC`**, die Kollisionsprüfung für `SHAPE = 2`, läßt alles
+   durch außer `VOID`. Berge, Wasser, Wald, Sumpf: nichts hält auf.
+2. **`ENTERSTED`** setzt `SHADEFL = 255`, schaltet also die Schattierung
+   ab. Wer oben ist, sieht das ganze Land.
+3. Die **Texte**: „KNOPF DRÜCKEN ZUM LANDEN UND ABSTEIGEN" und „DAS
+   PFERD LANDET".
+4. Und das deutlichste: Die Stelle, an der das Tier auf der Karte steht,
+   heißt in `LABEL.asm` **`PLNEPOS`** — *plane position*. Die Autoren
+   selbst nannten es Flugzeug.
+
+### Wie es abläuft
+
+| Schritt | Routine | Was geschieht |
+|---|---|---|
+| Aufsitzen | `ENTERSTED` | nur zu Fuß, nicht im Kampf, nur wenn `STEEDSTAT = 0`; sonst „DAS PFERD IST LAHM" |
+| | | Die Pferdekachel wird durch `LAND` ersetzt, `PLNEPOS` auf 255 — das Tier steht nirgends mehr |
+| Startrichtung | `WAITSTICK` | Das Spiel wartet; nur der Knopf ohne Richtung steigt sofort wieder ab |
+| Fliegen | `STEEDDIR` | **Ohne Eingabe fliegt es weiter.** Erst eine andere Taste lenkt um |
+| Landen | `LEAVESTED` | „DAS PFERD LANDET", `SHADEFL = 0`, dann `STEEDEXE` |
+| Auslauf | `STEEDEXE` | bis zu 96 Felder in Flugrichtung, **jedes davon offenes Land** |
+| | | alle 96 geschafft → kurze Pause (`LTIMER 5`), heil gelandet |
+| | | ein Hindernis → `STEEDSTAT = 1`, „DAS PFERD IST LAHM" |
+
+Weil `PLAYERB` in `STEEDEXE` ein **wirklicher** Schritt ist, versetzt
+auch die mißlungene Landung: Man steht dort, wo der Lauf abriß.
+
+### Die Landung ist schwer
+
+Offenes Land (`LAND EQU 2`) macht 7,1 % der Weltkarte aus, und die
+längste Reihe davon mißt 116 Felder — Zeile 197, Spalte 108 bis 223.
+96 Felder am Stück gibt es also an einer Handvoll Stellen. Ob das so
+gemeint war, steht in [Offene-Fragen.md](Offene-Fragen.md) als A38.
+
+### Wo das Pferd steht
+
+`PLNEPOS` liegt bei `CHDT+$24`, unmittelbar hinter `SHIPPOS`, und hat
+dieselbe Form. **`SHIPCHK` liest beide mit derselben Schleife:**
+
+```
+SHIPCHK    LDY #0           ; Schiff
+           DAT $2C          ; BIT-Trick, überspringt das nächste LDY
+SHIPCHKIN  LDY #4           ; Pferd
+           ...
+SHIPCHKDT  DAT MSHIPCHR,7,0,0,STEEDCHR
+```
+
+Deshalb steht **weder** die 43 **noch** die 55 fest in den Kartendaten —
+die Pferdekachel kommt in der ganzen Weltkarte kein einziges Mal vor.
+Beide werden beim Laden jedes Blocks eingezeichnet.
+
+Der Startcharakter hat `PLNEPOS = 149, 0, 93, 0`, und Spalte 149, Zeile
+93 ist tatsächlich offenes Land. Das Pferd wartet dort von Anfang an:
+Man muß keines kaufen. `SHOP9`, der Stallmeister, setzt bloß
+`STEEDSTAT = 0` und heilt damit das lahme Tier — genau wie die Werft
+ein Schiff repariert, das man schon hat.
+
+### Eine Falle unserer Umsetzung
+
+Im Original steht in `SHIPPOS+0` und `PLNEPOS+0` die **Blockspalte**,
+die nie über 4 hinausgeht; Bit 7 ist deshalb frei und heißt dort „kein
+Fahrzeug abgestellt" (`BMI`). Bei uns liegt die Weltkarte in einem Stück
+und das Byte trägt die **wirkliche** Spalte — und die geht bis 319. Ein
+Schiff bei Spalte 149 hätte Bit 7 gesetzt und wäre spurlos verschwunden;
+genau daran scheiterte das Pferd bei 149/93 beim ersten Versuch. Wir
+nehmen deshalb **−1** als „nirgends", was keine Spalte je ist.

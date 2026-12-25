@@ -993,6 +993,8 @@
   "schiffY": 255,
   "schiffOrt": 0,
   "schiffMerker": 0,
+  "pferdX": 149,
+  "pferdY": 93,
   "str": 8,
   "bew": 5,
   "ges": 9,

@@ -27,6 +27,7 @@ import type { Stadtdaten } from "./stadt";
 export type Knopfdruck =
   | { art: "stadt"; stadt: Stadtdaten }
   | { art: "schiff" }
+  | { art: "pferd" }
   | { art: "symbol"; nr: number };
 
 export function knopfdruck(
@@ -34,8 +35,12 @@ export function knopfdruck(
   stadtHier: Stadtdaten | undefined,
   gewaehltesSymbol: number,
   aufSchiffskachel = false,
+  aufPferdekachel = false,
 ): Knopfdruck {
   if (aufSchiffskachel) return { art: "schiff" };
+  // `SEARCHEXE` liefert 7 für das Pferd, und `PLAYERC` springt damit
+  // nach `ENTERSTED`, bevor das Symbol überhaupt gelesen wird.
+  if (aufPferdekachel) return { art: "pferd" };
   if (aufWeltkarte && stadtHier) {
     return { art: "stadt", stadt: stadtHier };
   }

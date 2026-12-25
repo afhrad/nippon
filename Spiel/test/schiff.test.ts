@@ -227,3 +227,18 @@ test("Zu Fuss kommt man nicht ins Wasser, mit dem Schiff schon", () => {
   assert.ok(frei.gegangen, "auf Wasser fährt es");
   assert.equal(h.zeile, 3);
 });
+
+test("Ein Schiff jenseits von Spalte 127 bleibt sichtbar", () => {
+  // Im Original steht in dem Byte die Blockspalte, die nie über 4
+  // hinausgeht, und Bit 7 heißt dort „kein Schiff". Bei uns steht die
+  // wirkliche Spalte, und unsere Weltkarte ist 320 breit: Ein Schiff
+  // bei Spalte 149 hätte Bit 7 gesetzt und wäre verschwunden.
+  const h = held();
+  schiffAblegen(h, { spalte: 149, zeile: 93, stadt: null });
+  assert.ok(!ohneSchiff(h), "Spalte 149 ist ein Schiff, kein Nichts");
+  assert.ok(meinSchiff(h, { spalte: 149, zeile: 93, stadt: null }));
+  const f = new Uint8Array(200 * 100).fill(0);
+  const k = new KarteMitSchiff(
+    new Bytekarte(f, 200, 100, ["Wasser"]), h, null);
+  assert.equal(k.kachelAn(149, 93), SCHIFFSKACHEL_WELT);
+});

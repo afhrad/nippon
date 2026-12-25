@@ -19,6 +19,7 @@ import {
   staerketrankAblaufen, TAVERNE, TAVERNE_ERFAHRUNG, TRANK_DAUER,
   TRANK_STAERKE, WAFFENSCHULE,
 } from "../src/dienste";
+import { ohneSchiff } from "../src/schiff";
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const laeden = (JSON.parse(readFileSync(
@@ -121,8 +122,9 @@ test("Reparatur setzt den Abnutzungszähler des getragenen Stücks zurück", () 
 
 test("Ohne Schiff gibt es keine Schiffsreparatur", () => {
   const h = held();
-  // Der Startcharakter hat SHIPPOS = 255/255/0/0: Bit 7 gesetzt.
-  assert.equal(h.schiffX, 255);
+  // Der Startcharakter hat SHIPPOS = 255/255/0/0, Bit 7 gesetzt; daraus
+  // wird beim Laden NIRGENDS, weil unsere Spalten bis 319 gehen.
+  assert.ok(ohneSchiff(h), "kein Schiff am Anfang");
   assert.deepEqual(dienstAblehnung(h, REPARATUR, 2, "GALEERE"),
                    ["IHR HABT KEIN SCHIFF"]);
   // Der **Warenplatz** entscheidet nicht — SHOP11 setzt ihn sogar
@@ -152,7 +154,7 @@ test("Ohne Hafen verkauft der Schiffshaendler nichts Gueltiges", () => {
   // statt ein Schiff ins Nirgendwo zu legen.
   const h = held();
   dienstleistung(h, SCHIFFE, 0, 0, folge(0));
-  assert.equal(h.schiffX, 255, "kein Liegeplatz, kein Schiff");
+  assert.ok(ohneSchiff(h), "kein Liegeplatz, kein Schiff");
 });
 
 test("Der Pferdehändler pflegt das Reittier gesund", () => {

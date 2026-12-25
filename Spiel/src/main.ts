@@ -7,9 +7,11 @@ import { Bytekarte, type Karte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
 import { neuerHeld } from "./held";
 import {
-  aussteigen, einsteigen, KarteMitSchiff, schiffAblegen, SCHIFFSKACHEL_STADT,
+  aussteigen, AUF_PFERD, einsteigen, KarteMitSchiff, schiffAblegen,
+  SCHIFFSKACHEL_STADT,
   SCHIFFSKACHEL_WELT, ZU_FUSS, type Standort,
 } from "./schiff";
+import { aufsteigen, landen, PFERDEKACHEL, PFERD_ZUSTAND } from "./pferd";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
@@ -553,9 +555,13 @@ async function start(): Promise<void> {
         break;
       case "schiffHierher":
         // Ohne diesen Punkt müßte man für jede Probe der Schiffsfahrt
-        // erst nach Watashibune reisen und 1.500 Gold ausgeben.
+        // erst nach Watashibune reisen und 1.500 Gold ausgeben; das
+        // Pferd wiederum grast am anderen Ende der Welt, bei 149/93.
         schiffAblegen(held, standort());
-        meldung = `SCHIFF LIEGT BEI ${held.spalte}/${held.zeile}.`;
+        held.pferdX = held.spalte + 1;
+        held.pferdY = held.zeile;
+        held.schaeden[PFERD_ZUSTAND] = 0;
+        meldung = `SCHIFF HIER, PFERD DANEBEN.`;
         break;
       case "sklaven":
         held.waren[SKLAVEN] = w.anzahl;
@@ -702,15 +708,18 @@ async function start(): Promise<void> {
       ort.art === "welt" ? staedte.stadtAn(held.spalte, held.zeile) : undefined,
       gewaehlt,
       aufSchiffskachel(),
+      aufPferdekachel(),
     );
     if (was.art === "stadt") { betreten(was.stadt); return; }
     if (was.art === "schiff") { anBordGehen(); return; }
+    if (was.art === "pferd") { aufsPferd(); return; }
 
     switch (was.nr) {
       case 0: angreifen(); return;
       // `ICON2B`: Das Symbol „Gehen“ ist zugleich das Absteigen. Wer auf
       // dem Schiff steht und es wählt, geht von Bord.
       case 1:
+        if (held.gestalt === AUF_PFERD) { landenUndAbsteigen(); return; }
         if (held.gestalt !== ZU_FUSS) { vonBordGehen(); return; }
         kampfVerlassen(); return;
       case 2: sprechen(); return;
@@ -731,6 +740,27 @@ async function start(): Promise<void> {
     const hier = karte().kachelAn(held.spalte, held.zeile);
     return hier === (ort.art === "stadt"
       ? SCHIFFSKACHEL_STADT : SCHIFFSKACHEL_WELT);
+  }
+
+  /** `SEARCHEXE` liefert 7, wenn ein Pferd unter der Figur steht. */
+  function aufPferdekachel(): boolean {
+    if (held.gestalt !== ZU_FUSS || ort.art !== "welt") return false;
+    return karte().kachelAn(held.spalte, held.zeile) === PFERDEKACHEL;
+  }
+
+  /** `ENTERSTED`. */
+  function aufsPferd(): void {
+    const folge = aufsteigen(held, imKampf);
+    if (folge.text.length > 0) void rolle.text(folge.text);
+  }
+
+  /**
+   * `LEAVESTED`. Das Pferd landet nicht auf der Stelle, sondern läuft
+   * in Flugrichtung aus — und nur über offenem Land bis zum Ende.
+   */
+  function landenUndAbsteigen(): void {
+    const folge = landen(rohkarte(), held, held.blick);
+    void rolle.text(folge.text);
   }
 
   /** `ENTERSHIP`. */
@@ -951,7 +981,12 @@ async function start(): Promise<void> {
   function bild(jetzt: number): void {
     gegnerwelt.nachtErzwungen = admin.nachtErzwungen();
     const nacht = gegnerwelt.istNachtJetzt(held);
-    const richtung = [...gedrueckt].at(-1);
+    // `STEEDDIR`: Im Flug behält das Pferd seine Richtung bei, auch wenn
+    // niemand drückt — losgelassen heißt nicht angehalten. Erst eine
+    // andere Taste lenkt es um.
+    const gewollt = [...gedrueckt].at(-1);
+    const richtung = gewollt
+      ?? (held.gestalt === AUF_PFERD ? held.blick : undefined);
     const ruht = rolle.offen || admin.offen || iconmodus;
     if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
       letzterSchritt = jetzt;
@@ -962,13 +997,14 @@ async function start(): Promise<void> {
       gegnerzug();
       personenzug();
     }
-    if (!richtung) stehen(held);
+    if (!gewollt && held.gestalt !== AUF_PFERD) stehen(held);
     const szene: Szene = {
       karte: karte(),
       kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche(nacht),
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
-      ohneSchatten: !admin.schattierung,
+      // `ENTERSTED` setzt `SHADEFL = 255`: Von oben sieht man alles.
+      ohneSchatten: !admin.schattierung || held.gestalt === AUF_PFERD,
       magieGelernt: (held.waren[ZAUBERKUNDE] ?? 0) > 0,
       ladenbild: ladenOffen,
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",

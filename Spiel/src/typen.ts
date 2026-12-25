@@ -105,6 +105,7 @@ export interface Weltdaten {
     fluch: number; fluchTyp: number;
     schiffX: number; schiffY: number;
     schiffOrt: number; schiffMerker: number;
+    pferdX: number; pferdY: number;
   };
 }
 
@@ -174,6 +175,9 @@ export interface Charakter {
   schiffY: number;
   schiffOrt: number;
   schiffMerker: number;
+  /** `PLNEPOS` — wo das Pferd steht; ab 128 heißt: es wird geflogen. */
+  pferdX: number;
+  pferdY: number;
   /** `SHAPE`: 0 zu Fuß, 1 auf dem Schiff, 2 auf dem Pferd. */
   gestalt: number;
   /** `OWNSHIP`: fährt man gerade das **eigene** Schiff? */

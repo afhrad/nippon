@@ -281,7 +281,7 @@ export class Admin {
       `4  POSITION SETZEN   (JETZT ${wo} ${hier.spalte}/${hier.zeile})`,
       `5  START MERKEN  6 VERGESSEN  (${gemerkt})`,
       "7  GOLD SETZEN",
-      `8  SKLAVEN SETZEN (${sklaven})  0 SCHIFF HER`,
+      `8  SKLAVEN SETZEN (${sklaven})  0 FAHRZEUGE`,
       "9  ZAHLENEINGABE DER ROLLE PROBEN",
       "",
       stand,

@@ -665,6 +665,10 @@ CHDT_FELDER = {
     # ersten Stelle heißt „kein Schiff“ — danach fragt `SHOP6EX` mit `BMI`.
     "schiffX": (0x20, 1), "schiffY": (0x21, 1),
     "schiffOrt": (0x22, 1), "schiffMerker": (0x23, 1),
+    # PLNEPOS, „plane position“ — dieselbe Form, vier Byte weiter, und
+    # `SHIPCHK` liest beide mit derselben Schleife (Y=0 Schiff, Y=4
+    # Pferd). Der Name der Autoren verrät, was das Tier wirklich ist.
+    "pferdX": (0x24, 1), "pferdY": (0x26, 1),
     "str": (0x30, 1), "bew": (0x31, 1), "ges": (0x32, 1), "tre": (0x33, 1),
     "wit": (0x34, 1),
     "maxStr": (0x35, 1), "maxBew": (0x36, 1), "maxGes": (0x37, 1),
