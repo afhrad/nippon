@@ -28,7 +28,7 @@ export type Zeitlage = "uhr" | "tag" | "nacht";
 
 /** Die laufende Zifferneingabe beim Setzen einer Position. */
 export interface Eingabe {
-  feld: "spalte" | "zeile" | "gold";
+  feld: "spalte" | "zeile" | "gold" | "sklaven";
   text: string;
   /** Die schon bestätigte Spalte, während die Zeile getippt wird. */
   spalte: number;
@@ -43,6 +43,7 @@ export type Wirkung =
   | { art: "zeit"; lage: Zeitlage }
   | { art: "meldung"; text: string }
   | { art: "gold"; betrag: number }
+  | { art: "sklaven"; anzahl: number }
   | { art: "zahlprobe" };
 
 const SCHLUESSEL = "nippon.startplatz";
@@ -90,6 +91,13 @@ export function startplatzVergessen(): void {
 const GRENZE = 9999;
 /** Das Gold des Originals ist ein 16-Bit-Wert (`GOLD`, zwei Byte). */
 const GOLD_GRENZE = 65535;
+/**
+ * Sklaven sind ein Warenplatz wie jeder andere, also ein Byte. Mehr als
+ * eine Handvoll ergibt im Spiel keinen Sinn — jeder kostet monatlich 20
+ * Gold Lohn —, aber zum Proben der Tragfähigkeit ist die Zahl das
+ * bequemste Stellrad, das es gibt.
+ */
+const SKLAVEN_GRENZE = 255;
 
 export class Admin {
   offen = false;
@@ -147,6 +155,9 @@ export class Admin {
         this.eingabe = { feld: "gold", text: "", spalte: 0 };
         return { art: "nichts" };
       case "8":
+        this.eingabe = { feld: "sklaven", text: "", spalte: 0 };
+        return { art: "nichts" };
+      case "9":
         this.offen = false;
         return { art: "zahlprobe" };
       case "c":
@@ -172,14 +183,15 @@ export class Admin {
       e.text = e.text.slice(0, -1);
       return { art: "nichts" };
     }
-    const stellen = e.feld === "gold" ? 5 : 4;
+    const stellen = e.feld === "gold" ? 5 : e.feld === "sklaven" ? 3 : 4;
     if (key >= "0" && key <= "9") {
       if (e.text.length < stellen) e.text += key;
       return { art: "nichts" };
     }
     if (key !== "Enter") return { art: "nichts" };
 
-    const grenze = e.feld === "gold" ? GOLD_GRENZE : GRENZE;
+    const grenze = e.feld === "gold" ? GOLD_GRENZE
+      : e.feld === "sklaven" ? SKLAVEN_GRENZE : GRENZE;
     const wert = e.text === "" ? -1 : Number(e.text);
     if (wert < 0 || wert > grenze) {
       this.eingabe = null;
@@ -189,6 +201,11 @@ export class Admin {
       this.eingabe = null;
       this.offen = false;
       return { art: "gold", betrag: wert };
+    }
+    if (e.feld === "sklaven") {
+      this.eingabe = null;
+      this.offen = false;
+      return { art: "sklaven", anzahl: wert };
     }
     if (e.feld === "spalte") {
       this.eingabe = { feld: "zeile", text: "", spalte: wert };
@@ -205,7 +222,8 @@ export class Admin {
    * `platz` ist der gemerkte Startplatz, damit das Menü zeigt, was beim
    * nächsten Neuladen geschieht.
    */
-  zeilen(hier: Startplatz, platz: Startplatz | null, stand: string): string[] {
+  zeilen(hier: Startplatz, platz: Startplatz | null, stand: string,
+         sklaven: number): string[] {
     if (this.eingabe) {
       const e = this.eingabe;
       if (e.feld === "gold") {
@@ -216,6 +234,19 @@ export class Admin {
           "",
           `HÖCHSTENS ${GOLD_GRENZE} — IM ORIGINAL`,
           "SIND ES ZWEI BYTE",
+          "",
+          "ZIFFERN, ENTER — ESC BRICHT AB",
+        ];
+      }
+      if (e.feld === "sklaven") {
+        return [
+          "SKLAVEN SETZEN",
+          "",
+          `SKLAVEN: ${e.text}_`,
+          "",
+          "JEDER ERLAUBT EINE WAFFE UND",
+          "EINE RÜSTUNG MEHR — UND KOSTET",
+          "MONATLICH 20 GOLD LOHN",
           "",
           "ZIFFERN, ENTER — ESC BRICHT AB",
         ];
@@ -237,19 +268,20 @@ export class Admin {
     const gemerkt = platz === null
       ? "NICHTS GEMERKT"
       : `${platz.stadt === null ? "WELT" : `STADT ${platz.stadt}`} ${platz.spalte}/${platz.zeile}`;
+    // Zehn Zeilen passen in das Kartenfenster (bild.ts). Darum stehen
+    // Merken und Vergessen in einer Zeile, und der Hinweis auf C und ESC
+    // steht im Titel statt am Fuß.
     return [
       `1  KOLLISIONEN    ${an(this.kollisionen)}`,
       `2  SCHATTIERUNG   ${an(this.schattierung)}`,
       `3  TAG/NACHT      ${zeit}`,
       `4  POSITION SETZEN   (JETZT ${wo} ${hier.spalte}/${hier.zeile})`,
-      `5  START HIER MERKEN`,
-      `6  START VERGESSEN   (${gemerkt})`,
+      `5  START MERKEN  6 VERGESSEN  (${gemerkt})`,
       "7  GOLD SETZEN",
-      "8  ZAHLENEINGABE DER ROLLE PROBEN",
+      `8  SKLAVEN SETZEN      (${sklaven})`,
+      "9  ZAHLENEINGABE DER ROLLE PROBEN",
       "",
       stand,
-      "",
-      "C ODER ESC SCHLIESST",
     ];
   }
 }

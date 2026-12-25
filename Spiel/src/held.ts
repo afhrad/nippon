@@ -25,9 +25,15 @@ export const SKLAVEN = 61;
 export const SCHIFF = 62;
 export const STAERKETRANK = 64;
 /**
- * `MSENSEI` — der letzte Warenplatz. Wer ihn besitzt, hat beim Sensei das
- * Zaubern gelernt; `SHOP15` füllt daraufhin den Weisheitsbalken.
+ * Die fünf Fertigkeiten des Sensei liegen hintereinander am Ende von
+ * `WAREN`. Vier schalten ein Befehlssymbol frei; `ENDURANCE` wirkt
+ * stattdessen beim Schlafen, und `MSENSEI` füllt zusätzlich den
+ * Weisheitsbalken (`SHOP15`).
  */
+export const AUSDAUER = 72;
+export const SCHWIMMEN = 73;
+export const VERSTECKEN = 74;
+export const INFRAVISION = 75;
 export const ZAUBERKUNDE = 76;
 
 /**

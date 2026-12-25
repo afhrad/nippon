@@ -135,7 +135,7 @@ test("Start merken und vergessen melden sich", () => {
 test("Die Menuezeilen zeigen den Zustand", () => {
   const a = new Admin();
   a.taste("c");
-  const aus = a.zeilen(HIER, null, STAND).join("\n");
+  const aus = a.zeilen(HIER, null, STAND, 0).join("\n");
   assert.match(aus, /KOLLISIONEN\s+AN/);
   assert.match(aus, /NACH DER UHR/);
   assert.match(aus, /NICHTS GEMERKT/);
@@ -143,7 +143,7 @@ test("Die Menuezeilen zeigen den Zustand", () => {
 
   a.taste("1");
   a.taste("3");
-  const aus2 = a.zeilen(HIER, { spalte: 7, zeile: 8, stadt: 3 }, STAND).join("\n");
+  const aus2 = a.zeilen(HIER, { spalte: 7, zeile: 8, stadt: 3 }, STAND, 0).join("\n");
   assert.match(aus2, /KOLLISIONEN\s+AUS/);
   assert.match(aus2, /TAG/);
   assert.match(aus2, /STADT 3 7\/8/);
@@ -154,7 +154,31 @@ test("Waehrend der Eingabe zeigen die Zeilen die Eingabe", () => {
   a.taste("c");
   a.taste("4");
   a.taste("9");
-  const aus = a.zeilen(HIER, null, STAND).join("\n");
+  const aus = a.zeilen(HIER, null, STAND, 0).join("\n");
   assert.match(aus, /POSITION SETZEN/);
   assert.match(aus, /SPALTE:\s+9_/);
+});
+
+test("Das Testmenü setzt die Zahl der Sklaven", () => {
+  const a = new Admin();
+  a.taste("c");
+  a.taste("8");
+  assert.match(a.zeilen(HIER, null, STAND, 0).join("\n"), /SKLAVEN SETZEN/);
+  a.taste("3");
+  const w = a.taste("Enter");
+  assert.deepEqual(w, { art: "sklaven", anzahl: 3 });
+  assert.equal(a.offen, false, "das Menü schließt sich danach");
+});
+
+test("Das Menü zeigt, wie viele Sklaven man hat", () => {
+  const a = new Admin();
+  a.taste("c");
+  assert.match(a.zeilen(HIER, null, STAND, 2).join("\n"),
+               /8\s+SKLAVEN SETZEN\s+\(2\)/);
+});
+
+test("Die Zahlenprobe liegt jetzt auf der Neun", () => {
+  const a = new Admin();
+  a.taste("c");
+  assert.deepEqual(a.taste("9"), { art: "zahlprobe" });
 });

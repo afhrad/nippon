@@ -8,13 +8,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { neuerHeld, SCHIFF, ZAUBERKUNDE } from "../src/held";
+import { AUSDAUER, neuerHeld, SCHIFF, ZAUBERKUNDE } from "../src/held";
 import { START } from "./startwerte";
 import {
   ALTER_HOECHSTES, ALTER_JUENGSTES, BADEHAUS, BAD_ERFAHRUNG, BAD_WIDERSTAND,
   BESCHWOERER, dienstAblehnung, dienstleistung, HEILER, KENNTNIS_HOECHST,
   lehrzeit, PFERDE, PFERD_SCHADEN, REPARATUR, SCHIFFE, SCHIFF_SCHADEN,
-  SENSEI, staerketrankAblaufen, TAVERNE, TAVERNE_ERFAHRUNG, TRANK_DAUER,
+  SCHLAF_HEILUNG, SCHLAF_STUNDEN, SCHLAF_ZAEHLER, schlafen, SENSEI,
+  staerketrankAblaufen, TAVERNE, TAVERNE_ERFAHRUNG, TRANK_DAUER,
   TRANK_STAERKE, WAFFENSCHULE,
 } from "../src/dienste";
 
@@ -235,8 +236,54 @@ test("Jedes Zimmer füllt die Trefferpunkte und läßt ausschlafen", () => {
     h.tre = 1; h.schlaf = 0;
     dienstleistung(h, TAVERNE, angebot, 0, folge(0));
     assert.equal(h.tre, h.maxTre, `Angebot ${angebot}`);
-    assert.equal(h.schlaf, 8, `Angebot ${angebot}`);
+    assert.equal(h.schlaf, SCHLAF_ZAEHLER, `Angebot ${angebot}`);
   }
+});
+
+test("Eine Nacht in der Taverne dauert sechs Stunden", () => {
+  const h = held();
+  const stunde = h.stunde;
+  dienstleistung(h, TAVERNE, 0, 0, folge(0));
+  assert.equal(h.stunde, (stunde + SCHLAF_STUNDEN) % 24);
+});
+
+test("Der Schlaf rechnet über Mitternacht hinweg", () => {
+  const h = held();
+  h.stunde = 22; h.tag = 31; h.monat = 12;
+  const jahr = h.jahr, alter = h.alter;
+  schlafen(h);
+  assert.equal(h.stunde, 4);
+  assert.equal(h.tag, 1);
+  assert.equal(h.monat, 1);
+  assert.equal(h.jahr, jahr + 1);
+  assert.equal(h.alter, alter + 1, "der Jahreswechsel läßt altern");
+});
+
+test("Ausdauer verdoppelt, wie lange man wach bleibt", () => {
+  const ohne = held();
+  schlafen(ohne);
+  assert.equal(ohne.schlaf, SCHLAF_ZAEHLER);
+  const mit = held();
+  mit.waren[AUSDAUER] = 1;
+  schlafen(mit);
+  assert.equal(mit.schlaf, SCHLAF_ZAEHLER * 2);
+});
+
+test("Wer hungrig oder krank schläft, erholt sich nicht", () => {
+  const satt = held();
+  satt.tre = 1;
+  schlafen(satt);
+  assert.equal(satt.tre, 1 + SCHLAF_HEILUNG);
+
+  const hungrig = held();
+  hungrig.tre = 1; hungrig.hunger = 0;
+  schlafen(hungrig);
+  assert.equal(hungrig.tre, 1);
+
+  const krank = held();
+  krank.tre = 1; krank.krankheit = 1;
+  schlafen(krank);
+  assert.equal(krank.tre, 1);
 });
 
 test("Das Bad stärkt um zehn, das Frühstück macht satt", () => {

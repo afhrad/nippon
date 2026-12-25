@@ -87,6 +87,22 @@ SLEEPCTR = 24      (ohne Ausdauer)
 SLEEPCTR = 48      (mit Ausdauer)
 ```
 
+**Sitzung 21, nachgetragen und umgesetzt.** Zwei Dinge kommen hinzu:
+
+- Der Schlaf bringt **drei Trefferpunkte** zurück (`CALCHTP` mit 3) — aber
+  nur, wenn man weder hungrig noch krank ist. `ASLEEP` prüft beides. Wer
+  sich hungrig schlafen legt, erholt sich nicht.
+- **Die Taverne ruft dieselbe Routine.** `SHOP13` setzt die Position auf
+  den Tavernenplatz, springt nach `ICON18A` — das ist nur ein `JMP ASLEEP`
+  — und füllt anschließend die Trefferpunkte ganz auf. Jedes Zimmer kostet
+  also sechs Spielstunden, und die drei Punkte des Schlafs gehen in der
+  vollen Heilung unter. Siehe [Handel.md](Handel.md), Abschnitt 6.
+
+Damit ist die Fertigkeit **Ausdauer** auch erklärt: Sie ist die einzige der
+fünf Sensei-Fertigkeiten, die kein Befehlssymbol freischaltet. Ihr ganzer
+Nutzen sind diese 24 zusätzlichen Stunden Wachheit je Schlaf — bei 1.000
+Gold und zwei Lebensjahren.
+
 ### Der Wachhund ✅
 
 Beim Schlafen läuft je Spielstunde eine Warteschleife:

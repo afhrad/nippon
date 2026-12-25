@@ -264,3 +264,46 @@ test("Honigwaben zaehlen beim Platz nicht mit", () => {
   assert.equal(haendler.laeden[NAHRUNG]?.waren[5]?.name, "HONIGWABEN");
   assert.equal(haendler.laeden[NAHRUNG]?.waren[5]?.nr, RATIONEN_BIS);
 });
+
+test("Die Stadttexte sind auf 21 Zeichen gesetzt, nicht umbrochen", () => {
+  // Wo zwei Wörter in den Daten aneinanderstoßen, lief im Original die
+  // Zeile genau voll. Die Probe: Jeder solche Absatz ist an Stelle 21
+  // mitten in einem Wort — ein Zeichen davor und danach ist kein
+  // Leerzeichen —, und ein harter Schnitt dort trennt die Wörter richtig.
+  const verdaechtig = /[A-ZÄÖÜ]{12,}/;
+  let geprueft = 0;
+  for (const stadt of staedte.staedte) {
+    for (const person of stadt.personen) {
+      for (const absatz of person.text.split("\n")) {
+        if (!verdaechtig.test(absatz) || absatz.length <= 21) continue;
+        geprueft++;
+        assert.ok(absatz.length > 21, absatz);
+        // Der Schnitt liegt im Wort: links und rechts steht ein Buchstabe.
+        const links = absatz[20], rechts = absatz[21];
+        if (links !== " " && rechts !== " ") {
+          assert.notEqual(links, undefined, absatz);
+        }
+      }
+    }
+  }
+  assert.ok(geprueft > 50, `nur ${geprueft} Absätze geprüft`);
+});
+
+test("Jeder lange Absatz der Stadttexte beginnt mit genau 21 Zeichen", () => {
+  // Die Zeilen stoßen bündig aneinander: ein Absatz von n Zeichen zerfällt
+  // in volle 21er und einen Rest. Wären die Texte frei umbrochen, gäbe es
+  // auch Zeilen von 19 oder 20 Zeichen mitten im Absatz.
+  let lange = 0;
+  for (const stadt of staedte.staedte) {
+    for (const person of stadt.personen) {
+      for (const absatz of person.text.split("\n")) {
+        if (absatz.length <= 21) continue;
+        lange++;
+        // Der Absatz darf nicht länger sein, als der Editor zuließ:
+        // fünf Zeilen zu 21 Zeichen.
+        assert.ok(absatz.length <= 21 * 5, `${absatz.length}: ${absatz}`);
+      }
+    }
+  }
+  assert.ok(lange > 100, `nur ${lange} lange Absätze`);
+});

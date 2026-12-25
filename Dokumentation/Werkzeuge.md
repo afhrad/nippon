@@ -229,6 +229,22 @@ greift an.
 | **4** | Position setzen: Spalte tippen, **Enter**, Zeile tippen, **Enter**. **Esc** bricht ab, **Rücktaste** löscht. |
 | **5** | Die jetzige Stelle als Startplatz merken. |
 | **6** | Startplatz vergessen. |
+| **7** | Gold setzen, höchstens 65535 — im Original zwei Byte. |
+| **8** | Zahl der **Sklaven** setzen. Sie bestimmt, wie viele Waffen und Rüstungen man tragen darf (siehe [Handel.md](Handel.md), Abschnitt 5), und ist deshalb das bequemste Stellrad, um die Tragfähigkeit zu prüfen. |
+| **9** | Die Zahleneingabe der Schriftrolle vorführen. |
+
+### Zwei Fallen beim Prüfen
+
+**Der gemerkte Startplatz geht vor `?stadt=`.** Steht in Punkt 6 noch eine
+Stadt, landet man dort, auch wenn die Adresse eine andere nennt — dann
+stimmen die Koordinaten nicht mehr mit der Stadt überein, und man sucht
+lange nach einem Händler, der in einer ganz anderen Stadt steht. Erst
+vergessen, dann die Adresse ändern.
+
+**Viele Stadtleute wandern.** `FIXPMART` Bit 7 macht sie beweglich, und
+dann stehen sie nicht an der Stelle, die die Personendaten nennen. Für
+einen Versuch nimmt man besser einen unbeweglichen Händler; welche das
+sind, steht im Feld `beweglich` von `staedte.json`.
 
 ### Der Startplatz überlebt das Neuladen
 

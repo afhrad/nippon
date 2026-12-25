@@ -371,6 +371,44 @@ ihr Schweigen richtig zu beschreiben.
 
 ---
 
+## 9a. Die Texte sind gesetzt, nicht geschrieben ✅ ⚠️
+
+**Sitzung 21, beim Durchspielen aufgefallen.** Der Sensei in Hayagake-do
+begrüßt den Spieler mit einem Satz, der in den Daten so aussieht:
+
+```
+HIER KÖNNT IHR LERNENEURE AUSDAUER ZU
+```
+
+„LERNENEURE" ist kein Tippfehler der Autoren und auch kein Fehler beim
+Entschlüsseln. Die Texte sind in einem Editor **auf 21 Zeichen gesetzt** —
+genau die Breite des Textfensters —, und `PRSTRING` schreibt sie
+zeichenweise hinein. Eine volle Zeile bricht von selbst um; ein
+Trennzeichen braucht es dafür nicht, und also steht in den Daten keines.
+Zwei Wörter, die auf zwei Zeilen fielen, stoßen darum bündig aneinander.
+
+Die Probe ist eindeutig: **Jeder** lange Absatz beginnt mit genau 21
+Zeichen.
+
+| Daten | Zeile 1 (21) | Zeile 2 |
+|---|---|---|
+| `WOLLT IHR BEI MIR FÜREURE WAFFEN` | `WOLLT IHR BEI MIR FÜR` | `EURE WAFFEN` |
+| `ICH VERKAUFE FRISCHENREIS. SEID IHR` | `ICH VERKAUFE FRISCHEN` | `REIS. SEID IHR` |
+| `WILLKOMMEN IN TAKEDO,DER BURG BENTENS,` | `WILLKOMMEN IN TAKEDO,` | `DER BURG BENTENS,` |
+| `STÖRT MICH NICHT, ICHMEDITIERE !` | `STÖRT MICH NICHT, ICH` | `MEDITIERE !` |
+
+In den vierzig Städten gibt es 111 solcher Stellen, und alle lösen sich so
+auf.
+
+**Für die Neuimplementierung heißt das:** Personentexte dürfen nicht an
+Wortgrenzen umbrochen werden, sondern müssen hart alle 21 Zeichen
+geschnitten werden. Wer sie umbricht, bekommt „LERNENEURE" auf den
+Bildschirm — und genau das stand dort, bis dieser Befund die Sache
+aufklärte. Die eigenen Meldungen des Spiels („IHR HABT GEKAUFT …") sind
+davon nicht betroffen; sie entstehen zur Laufzeit und werden umbrochen.
+
+---
+
 ## 10. Noch eine Bestätigung der Webdaten ✅
 
 Zwei Strukturmerkmale aus `towns.xml` decken sich exakt mit dem Quelltext:

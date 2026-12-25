@@ -12,7 +12,7 @@
  * nirgends eine Preisprüfung.
  */
 import type { Charakter } from "./typen";
-import { SCHIFF, STAERKETRANK, ZAUBERKUNDE } from "./held";
+import { AUSDAUER, SCHIFF, STAERKETRANK, ZAUBERKUNDE } from "./held";
 
 /** Die Ladentypen, soweit sie hier eine Wirkung haben. */
 export const WAFFENSCHULE = 3;
@@ -258,14 +258,57 @@ export function taverne(held: Charakter, angebot: number,
     folge = { text: [...(folge.text ?? []), "IHR ERHALTET"],
               zahl: TAVERNE_ERFAHRUNG };
   }
+  // `SHOP13` schläft erst und füllt dann die Trefferpunkte ganz auf —
+  // in dieser Reihenfolge, sonst gingen die drei Punkte des Schlafs
+  // zuerst verloren.
   schlafen(held);
+  held.tre = held.maxTre;
   return folge;
 }
 
-/** Was `ICON18A` und die Zeile danach tun: ausschlafen, Trefferpunkte voll. */
-function schlafen(held: Charakter): void {
-  held.schlaf = 8;
-  held.tre = held.maxTre;
+/**
+ * `ASLEEP` (NIPPON.asm 1903). Die Routine hinter dem Schlafen-Symbol, die
+ * `SHOP13` für jedes Tavernenzimmer aufruft:
+ *
+ * - **Sechs Stunden** vergehen (`NMENUANZ = 6`, und die Schleife zählt je
+ *   Durchlauf `INC STUNDE` und ruft `CLOCKEXE`).
+ * - `SLEEPCTR` auf **24** — oder auf **48**, wenn man beim Sensei Ausdauer
+ *   gelernt hat: `LDX ENDURANCE / BEQ / ASL` verdoppelt den Wert. Das ist
+ *   die ganze Wirkung dieser Fertigkeit, und sie ist die einzige der fünf,
+ *   die kein Befehlssymbol freischaltet.
+ * - Drei Trefferpunkte zurück — aber nur, wenn man weder hungrig noch
+ *   krank ist. Wer sich hungrig schlafen legt, erholt sich nicht.
+ *
+ * Die Taverne setzt die Trefferpunkte danach ohnehin auf das Maximum; die
+ * drei Punkte gelten also nur fürs Schlafen im Freien.
+ */
+export const SCHLAF_STUNDEN = 6;
+export const SCHLAF_ZAEHLER = 24;
+export const SCHLAF_HEILUNG = 3;
+
+export function schlafen(held: Charakter): void {
+  for (let i = 0; i < SCHLAF_STUNDEN; i++) stundeWeiter(held);
+  held.schlaf = (held.waren[AUSDAUER] ?? 0) > 0
+    ? SCHLAF_ZAEHLER * 2 : SCHLAF_ZAEHLER;
+  if (held.hunger > 0 && held.krankheit === 0) {
+    held.tre = Math.min(held.tre + SCHLAF_HEILUNG, held.maxTre);
+  }
+}
+
+/**
+ * Eine Stunde weiter, mit Kalender. Dieselbe Rechnung wie `zeitSchritt` in
+ * bewegung.ts, nur ohne die Minuten — `ASLEEP` zählt in `INC STUNDE`.
+ */
+function stundeWeiter(held: Charakter): void {
+  staerketrankAblaufen(held);
+  if (++held.stunde < 24) return;
+  held.stunde = 0;
+  if (++held.tag <= 31) return;
+  held.tag = 1;
+  if (++held.monat <= 12) return;
+  held.monat = 1;
+  held.jahr++;
+  held.alter++;
 }
 
 /**

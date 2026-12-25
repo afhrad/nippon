@@ -243,6 +243,36 @@ async function start(): Promise<void> {
   }
 
   /**
+   * Texte aus den Stadtdaten sind **schon gesetzt** und dürfen nicht neu
+   * umbrochen werden.
+   *
+   * Die Autoren haben sie in einem Editor zu je 21 Zeichen getippt, so
+   * breit wie das Textfenster, und das Original schreibt sie mit `PRSTRING`
+   * zeichenweise hinein: Eine volle Zeile bricht von selbst um, ein
+   * Trennzeichen braucht es dafür nicht. Darum steht in den Daten überall
+   * dort kein Zeilenwechsel, wo die Zeile ohnehin voll war — und die beiden
+   * Wörter stoßen aneinander.
+   *
+   * Der Sensei in Hayagake-do etwa hat „HIER KÖNNT IHR LERNENEURE
+   * AUSDAUER ZU" stehen. Mit einem Umbruch an Wortgrenzen läse man
+   * „LERNENEURE"; mit dem harten Schnitt nach 21 Zeichen steht „LERNEN"
+   * am Zeilenende und „EURE" am Anfang der nächsten, genau wie 1988.
+   *
+   * Von 111 solchen Stellen in den vierzig Städten lösen sich alle auf
+   * diese Weise auf.
+   */
+  function stadttext(text: string): string[] {
+    return text.split("\n").flatMap((absatz) => {
+      if (!absatz.trim()) return [""];
+      const zeilen: string[] = [];
+      for (let i = 0; i < absatz.length; i += ROLLE_SPALTEN) {
+        zeilen.push(absatz.slice(i, i + ROLLE_SPALTEN));
+      }
+      return zeilen;
+    });
+  }
+
+  /**
    * Ein Gespräch führen — die Kette aus `ICON3`.
    *
    * Gestalt melden, Name nennen, Tonfall wählen, prüfen, Haupttext, dann das
@@ -264,12 +294,12 @@ async function start(): Promise<void> {
 
     const ausgang = ansprechen(person, held, wahl.nr);
     if (ausgang.art !== "text") {
-      await rolle.text(rollentext(ausgang.text));
+      await rolle.text(stadttext(ausgang.text));
       meldung = ausgang.text.slice(0, ROLLE_SPALTEN * 4);
       return;
     }
 
-    await rolle.text(rollentext(person.text));
+    await rolle.text(stadttext(person.text));
     await fragenstellen(person, wahl.nr);
     meldung = "SAYONARA.";
   }
@@ -295,16 +325,16 @@ async function start(): Promise<void> {
       if (f.art === "abbruch") {
         // Bei Händlern ist der Abschied die zweite Antwort (`ICON3FC`).
         if (person.haendler && person.antworten[1]) {
-          await rolle.text(rollentext(person.antworten[1]));
+          await rolle.text(stadttext(person.antworten[1]));
         }
         return;
       }
       if (f.art === "kopf") {
-        await rolle.text(rollentext(person.text));
+        await rolle.text(stadttext(person.text));
         continue;
       }
       const antwort = person.antworten[f.nr];
-      if (antwort) await rolle.text(rollentext(antwort));
+      if (antwort) await rolle.text(stadttext(antwort));
       if (person.haendler) {
         await ladenBetreten(person);
         return;
@@ -346,7 +376,7 @@ async function start(): Promise<void> {
   ): Promise<void> {
     const ware = laeden.sortiment(person);
     if (!ware.length) {
-      await rolle.text(rollentext(l.abschied));
+      await rolle.text(stadttext(l.abschied));
       return;
     }
     const einzeln = EINZELSTUECK.includes(person.laden);
@@ -362,7 +392,7 @@ async function start(): Promise<void> {
         zahlen: ware.map((w) => w.preis),
       });
       if (wahl.art !== "gewaehlt") {
-        await rolle.text(rollentext(l.abschied));
+        await rolle.text(stadttext(l.abschied));
         return;
       }
       const w = ware[wahl.nr];
@@ -492,6 +522,10 @@ async function start(): Promise<void> {
       case "gold":
         held.gold = w.betrag;
         meldung = `GOLD: ${w.betrag}.`;
+        break;
+      case "sklaven":
+        held.waren[SKLAVEN] = w.anzahl;
+        meldung = `SKLAVEN: ${w.anzahl}.`;
         break;
       case "zahlprobe":
         // Das Original setzt die Position in `CHEAT1` über `NINPUT` in der
@@ -874,8 +908,9 @@ async function start(): Promise<void> {
     };
     if (admin.offen) {
       szene.testfenster = {
-        titel: admin.eingabe ? "ADMIN" : "ADMIN — TASTE C",
-        zeilen: admin.zeilen(hierJetzt(), startplatzLesen(), stand()),
+        titel: admin.eingabe ? "ADMIN" : "ADMIN — C ODER ESC SCHLIESST",
+        zeilen: admin.zeilen(hierJetzt(), startplatzLesen(), stand(),
+          held.waren[SKLAVEN] ?? 0),
       };
     } else if (rolle.offen) {
       szene.rolle = rolle.bild();

@@ -4375,3 +4375,66 @@ schnellt von acht auf achtundvierzig und ragt über das halbe Statusfeld.
 Danach im Badehaus die Massage. Beide Ladenbilder, „DER HEILER" mit dem
 Kranken auf der Liege und „BADEHAUS" mit dem Masseur, kommen aus den
 Disketten.
+
+---
+
+## Teil 28 — Die Dienste im Browser, und was dabei auffiel
+
+Der Auftrag: die Dienstleistungen durchspielen und im Testmenü die Zahl der
+Sklaven setzbar machen. Das zweite zuerst, denn ohne es wäre das erste
+mühsam geblieben: Die Tragfähigkeit hängt an den Sklaven, und um sie zu
+prüfen, muß man sie stellen können.
+
+### Was sich bestätigt hat
+
+Mit zwei Sklaven ließen sich drei Waffen kaufen, die vierte nicht — „SOVIEL
+KÖNNT IHR ALLEIN NICHT TRAGEN", genau 1 + 2. Die Waffenschule hob die
+Kenntnis des getragenen Shuriken in drei Stunden von 25 auf 100 Prozent und
+wies die vierte mit dem Wortlaut aus `SHOP3TXT` ab. Beim Sensei sprang die
+Uhr von 14 Uhr am 5. im elften Monat 682 auf 4 Uhr am 11. im siebten Monat
+684 — zwei Jahre Lehrzeit und ein neu gewürfelter Kalender, beide Werte
+brav innerhalb der zu kleinen Masken. Der Sklavenhändler erhöhte die Zahl im
+Testmenü auf zwei, der Beschwörer bot seine vier Flüche feil, und der
+Stärketrank des Heilers ließ den Stärkebalken von acht auf achtundvierzig
+schnellen, was im Statusfeld ein handfester Unterschied ist.
+
+### Drei Dinge waren falsch
+
+**Die Taverne ließ keine Zeit vergehen.** Ich hatte das Schlafen als zwei
+Zuweisungen umgesetzt, ohne `ASLEEP` nachzulesen. Dort steht mehr: sechs
+Stunden, der Schlafzähler auf 24 — und auf 48, wenn man beim Sensei
+Ausdauer gelernt hat. Damit ist auch erklärt, wozu diese Fertigkeit gut
+ist: Sie ist die einzige der fünf, die kein Befehlssymbol freischaltet, und
+ihr ganzer Nutzen sind diese zusätzlichen Stunden Wachheit. Dazu kommen
+drei Trefferpunkte, aber nur, wenn man weder hungrig noch krank ist.
+
+**Das Testmenü hatte die Standzeile verloren.** Die neue Zeile für die
+Sklaven drängte sie aus dem Fenster, in das nur zehn Zeilen passen. Merken
+und Vergessen stehen jetzt in einer Zeile, und der Hinweis auf C und Esc
+steht im Titel.
+
+### Der Fund des Tages
+
+Der Sensei begrüßte mich mit „HIER KÖNNT IHR LERNENEURE AUSDAUER ZU". Ich
+hielt es erst für einen Fehler beim Entschlüsseln, dann für einen
+Tippfehler der Autoren. Es ist weder das eine noch das andere.
+
+Die Texte sind **auf 21 Zeichen gesetzt** — genau die Breite des
+Textfensters —, und `PRSTRING` schreibt sie zeichenweise hinein. Eine volle
+Zeile bricht von selbst um; ein Trennzeichen braucht es dafür nicht, und
+also steht in den Daten keines. Zwei Wörter, die auf zwei Zeilen fielen,
+stoßen bündig aneinander.
+
+Die Probe war schnell und eindeutig: Jeder lange Absatz in den vierzig
+Städten beginnt mit genau 21 Zeichen. „ICH VERKAUFE FRISCHEN", „WILLKOMMEN
+IN TAKEDO,", „STÖRT MICH NICHT, ICH" — alle einundzwanzig. In den
+Stadtdaten gibt es 111 solcher Stellen, und alle lösen sich so auf.
+
+Unser Umbruch an Wortgrenzen hatte daraus „LERNENEURE" gemacht und das seit
+Wochen so angezeigt. Jetzt werden Personentexte hart geschnitten, und der
+Sensei sagt wieder, was er 1988 sagte. Die eigenen Meldungen des Spiels
+bleiben beim Wortumbruch — die entstehen zur Laufzeit und waren nie gesetzt.
+
+Es ist ein kleiner Fehler mit einer hübschen Lehre: Ein Text aus dem
+Original ist kein Text, sondern ein Bild aus Zeichen. Wer ihn umbricht,
+setzt ihn neu, und das darf man hier nicht.
