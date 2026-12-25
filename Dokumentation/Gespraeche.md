@@ -106,6 +106,32 @@ Reicht das Gold nicht, kommt das Gespräch nicht zustande.
 
 ---
 
+## 3a. Der Tonfall paßt zur Person ✅
+
+**Sitzung 21, beim Durchspielen aufgefallen.** Die angenommenen Tonfälle
+sind nicht gewürfelt, sie zeichnen die Figur. Die sechs Senseis und
+Pferdehändler nebeneinander:
+
+| Person | Stadt | nimmt an |
+|---|---|---|
+| EN-NO-GYOJA (Zauberkunde) | Teijnashi | untertänig, fromm, freundlich |
+| SENSEI (Ausdauer) | Hayagake-do | fromm, normal, freundlich |
+| SURUGETA (Verstecken) | Kokuso-do | normal, freundlich, vertraulich |
+| YOKUJO (Schwimmen) | Mizu-do | normal, freundlich, vertraulich |
+| SENSEI (Infravision) | Arfni-do | normal, freundlich, vertraulich |
+| HANAMI (Pferde) | Ochi-na | normal, freundlich, vertraulich |
+
+**Der Asket, der die Zauberkunde lehrt, ist der einzige, der „normal"
+zurückweist** — und der einzige, der „untertänig" annimmt. Wer ihn wie
+einen Händler anspricht, verliert ihn für das ganze Spiel. Die vier
+weltlichen Lehrer und der Pferdehändler dagegen wollen genau das
+Umgangssprachliche und weisen Demut ab.
+
+Mit dem richtigen Ton antwortet er: „ICH HALTE EUCH FÜR WÜRDIG, MEINE
+FÄHIGKEITEN ZU ERLERNEN. WOLLT IHR MEIN ERBE ÜBERNEHMEN?"
+
+---
+
 ## 4. Der falsche Tonfall ist endgültig ⚠️ ✅
 
 Das ist die härteste Regel des Gesprächssystems.

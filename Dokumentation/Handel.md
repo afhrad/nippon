@@ -524,6 +524,115 @@ Jede dieser Fähigkeiten kostet zusätzlich **zwei Lebensjahre**.
 
 ---
 
+### Der Schiffshändler ✅ ⚠️
+
+**Sitzung 21, beim Durchspielen aufgefallen.** `SHOP11` tut weit mehr, als
+den Warenplatz zu füllen — und hebt ihn sogar wieder auf:
+
+```
+LDA #0 / STA SHIP              ; den Warenplatz 62 wieder auf null
+STA SHPDAM                     ; Schaden 0
+LDA #10 / STA SHPDAMCTR        ; Schadenszähler 10
+LDX CSHIPPOS / LDY CSHIPPOS+1  ; der Hafenplatz dieser Stadt
+STX SHIPPOS / STY SHIPPOS+1
+LDA CITYNR / STA SHIPPOS+2     ; in welcher Stadt es liegt
+LDA #255  / STA SHIPPOS+3
+JSR CTRTORAM
+LDA #CSHIPCHR / STA (ZPA),Y    ; die Schiffskachel auf die Stadtkarte
+```
+
+**Ein Schiff ist kein Vorrat im Gepäck, sondern ein Ding, das an einer
+Stelle der Welt liegt.** Darum wird der Warenplatz, den `SHOPDEAL1` eben
+hochgezählt hat, sofort wieder genullt, und an seine Stelle tritt
+`SHIPPOS`: Spalte, Zeile, Stadt, Merker. Der Startcharakter beginnt mit
+`255/255/0/0`, und **Bit 7 der Spalte heißt „kein Schiff"** — danach
+fragt `SHOP6EX` mit `LDA SHIPPOS / BMI`, bevor es eine Galeere repariert.
+
+Dasselbe Byte zeichnet die Schiffskachel (`CSHIPCHR`, 30) an den
+Liegeplatz, so daß man sein Schiff im Hafen liegen sieht.
+
+Der Liegeplatz steht in den Stadtdaten unter `CSHIPPOS` (`CDATRAM+$28`).
+Nur Städte mit Hafen haben einen; die übrigen führen 255/255. In
+Watashibune, der Schiffsstadt, ist es 20/55.
+
+⚠️ **Keine Stadt führt zugleich einen Schiffshändler und eine
+Galeeren-Reparatur.** Wer sein Schiff flicken lassen will, muß reisen —
+Reparaturen mit Galeere gibt es nur in Ukosa und Samusa-toshi.
+
+### `OWNSHIP` ist kein Besitzmerkmal ✅
+
+Der Name führt in die Irre. `ENTERSHIP` und `LEAVESHIP` zeigen, wofür das
+Byte wirklich da ist:
+
+```
+ENTERSHIP  JSR MYSHIPCHK / STA OWNSHIP   ; ist das MEIN Schiff?
+           BNE ESHIPA                    ; ja: nichts weiter
+           LDX SHPDAM / LDY SHPDAMCTR    ; nein: eigenen Zustand retten
+           STX SHPSTATPF / STY SHPSTATPF+1
+           LDX #0 / LDY #10              ; und frische Werte fürs fremde
+```
+
+Es merkt sich, **ob man gerade auf dem eigenen Schiff fährt**. Daraus
+folgt, daß es fremde Schiffe gibt, die man besteigen kann: Ihr Schaden
+wird getrennt geführt, der eigene so lange in `SHPSTATPF` beiseitegelegt.
+Beim Aussteigen holt `LEAVESHIP` ihn zurück — oder legt, wenn es das
+eigene Schiff war, dessen neue Position mit `MYSHIPSET` fest.
+
+Die Schiffsfahrt ist noch nicht umgesetzt; der Befund gehört vermerkt,
+bevor sie es wird.
+
+### Die Erfahrungsmeldung ✅
+
+Zwei Läden geben Erfahrung — das Badehaus für die beiden teuren Angebote
+und die Taverne für das vierte Zimmer —, und beide gehen durch `SHOP5IN`:
+
+```
+LDA #0 / JSR ICON2PR      ; „IHR ERHALTET“ und ein Zeilenwechsel
+... die Punkte addieren ...
+JSR BYTEASC               ; die Zahl
+LDA #1 / JSR ICON2PR      ; „ ERFAHRUNGSPUNKTE“
+```
+
+Die Zahl steht also **am Anfang der zweiten Zeile**, nicht hinter „IHR
+ERHALTET":
+
+```
+IHR ERHALTET
+250 ERFAHRUNGSPUNKTE
+```
+
+### Woran die Zauberkunde wirklich hängt ✅
+
+`SHOP15` schaltet nichts frei. Den Zugang bewacht allein der **Warenplatz
+76** (`MSENSEI`), den `SHOPDEAL1` beim Kauf füllt, und zwar an zwei
+Stellen zugleich:
+
+- `ICONCHKK` — `LDA MSENSEI / BEQ … / JSR ICONON` blendet das
+  Befehlssymbol **Zaubern** ein.
+- `ABALKEN` — `LDA MSENSEI / BNE ABALKENC` entscheidet, ob das Statusfeld
+  **vier oder fünf** Balken zeichnet. Der fünfte ist die Weisheit.
+
+Was `SHOP15` darüber hinaus tut, ist bescheiden: `MOMWIT = MAXWIT`, also
+auffüllen. Und `MAXWIT` steht beim Start auf null und wächst in keiner
+Routine des Spiels — außer in `SHOP14D`, der **Rätselbelohnung** (auf 12,
+24, 36, 47).
+
+⚠️ Wer die 5.000 Gold und die zwei Lebensjahre vor dem ersten Rätsel
+ausgibt, bekommt das Symbol und einen Balken, der auf null steht.
+
+### `BALKENFLG` ist ein Merkzettel, kein Schalter ✅
+
+Fünf Routinen setzen Bits in `BALKENFLG`: der Heiler (HLH+STR+HTP), der
+Stärketrank (STR), die Taverne (HTP), die Rätselbelohnung (das Bit der
+gesteigerten Fähigkeit) und die Zauberkunde (WIT). `ABALKEN` liest es,
+zeichnet die so bezeichneten Balken neu und löscht es.
+
+Es sagt also nicht, *welche* Balken es gibt, sondern welche sich *gerade
+geändert haben* — eine Sparmaßnahme des Originals, das nicht jedes Bild
+neu aufbaut. Für die Neuimplementierung ohne Belang.
+
+---
+
 ## 7. Was das für die Neuimplementierung bedeutet
 
 **Die Wirtschaft ist vollständig rekonstruiert.** Frage A5 ist beantwortet.

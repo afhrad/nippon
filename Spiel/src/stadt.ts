@@ -63,6 +63,10 @@ export interface Stadtdaten {
    * füllt diese Kachel den Blick (`MAPOUTFLG` in PROCS.asm).
    */
   fuellkachel: number;
+  /** `CSHIPPOS`: wo ein gekauftes Schiff anlegt. 255 = kein Hafen. */
+  schiffplatz: [number, number];
+  /** `CTAVPOS`: wo man nach der Nacht aufwacht. 255 = keine Taverne. */
+  tavernenplatz: [number, number];
   personen: Person[];
 }
 

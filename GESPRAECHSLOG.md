@@ -4438,3 +4438,81 @@ bleiben beim Wortumbruch — die entstehen zur Laufzeit und waren nie gesetzt.
 Es ist ein kleiner Fehler mit einer hübschen Lehre: Ein Text aus dem
 Original ist kein Text, sondern ein Bild aus Zeichen. Wer ihn umbricht,
 setzt ihn neu, und das darf man hier nicht.
+
+---
+
+## Teil 29 — Die Dienste der anderen Städte
+
+Zehn Diensttypen gibt es, und nach dieser Sitzung sind alle zehn
+durchgespielt. Ich habe mir zuerst eine Übersicht erzeugt — welche Stadt
+welchen Laden führt, mit welchen Angeboten und ob der Händler wandert —,
+denn ohne die hätte ich wieder Zeit damit verloren, einem beweglichen
+Lehrer hinterherzulaufen. Daraus wurde eine Liste unbeweglicher Händler,
+die alle fehlenden Angebote abdeckt: Ukosa für die Reparatur,
+Watashibune für das Schiff, Tokoro Chian für die Taverne, Yugure für den
+Heiler mit allen fünf Diensten, Atsamui für das Badehaus mit allen
+vieren, Teijnashi für die Zauberkunde, Ochi-na für die Pferde.
+
+### Was dabei herauskam
+
+Die Reparatur in Ukosa wies die Galeere mit „IHR HABT KEIN SCHIFF" ab,
+der Heiler in Yugure trug mich von zwanzig auf dreißig Jahre und wieder
+zurück, die Taverne in Tokoro Chian antwortete auf das Frühstück mit
+„MAMPF ... (GULP) !" und auf das vierte Zimmer mit Krankheit und 250
+Erfahrungspunkten, das Badehaus in Atsamui gab für die Zeremonie 70
+Punkte, der Pferdehändler nahm seine 250 Gold ohne Lehrzeit, und der
+Sensei in Teijnashi verlangte 5.000 Gold und zwei Lebensjahre für die
+Zauberkunde.
+
+### Vier Fehler
+
+**Der Schiffskauf trug nichts ein.** `SHOP11` ist die umfangreichste
+Ladenroutine des Spiels, und ich hatte sie für die einfachste gehalten.
+Sie nullt den Warenplatz, den der Kauf eben gefüllt hat, und schreibt
+statt dessen `SHIPPOS`: Spalte, Zeile, Stadt, Merker. Ein Schiff ist kein
+Vorrat im Gepäck, sondern ein Ding, das an einer Stelle der Welt liegt —
+und genau danach fragt die Reparatur mit einem Bit-7-Test. Meine Prüfung
+las den Warenplatz, der nach einem richtig umgesetzten Kauf für immer
+null gewesen wäre. Beides ist jetzt richtig, samt der Hafenplätze aus den
+Stadtdaten, die bisher gar nicht exportiert waren.
+
+Dabei fiel `OWNSHIP` ab, ein Byte, dessen Name in die Irre führt: Es
+merkt sich nicht, ob man ein Schiff besitzt, sondern ob man gerade auf
+dem **eigenen** fährt. Es gibt also fremde Schiffe, die man nehmen kann,
+mit eigenem Schadenszustand. Das gehört zur Schiffsfahrt, die noch
+aussteht; ich habe es vermerkt, bevor es verlorengeht.
+
+**Die Erfahrungsmeldung war einzeilig.** `SHOP5IN` druckt „IHR ERHALTET",
+einen Zeilenwechsel, dann die Zahl, dann „ ERFAHRUNGSPUNKTE" — die Zahl
+steht am Anfang der zweiten Zeile, nicht hinter dem ersten Teil. Mir war
+die zweite Zeile ganz abhanden gekommen.
+
+**Die Zauberkunde schaltete nichts frei.** Ich hatte das Befehlssymbol
+und den fünften Statusbalken an `MAXWIT > 0` gehängt. Beide hängen in
+Wahrheit am Warenplatz 76: `ICONCHKK` blendet das Symbol ein, `ABALKEN`
+zählt dann bis fünf statt bis vier. Das erklärt zugleich eine ältere
+Beobachtung aus den Bildschirmfotos, dass der fünfte Balken manchmal da
+ist und manchmal nicht.
+
+Und es verfeinert die Antwort auf A33: `MAXWIT` wird in keiner Routine
+geschrieben außer in der Rätselbelohnung. Die Höchstweisheit wächst
+allein durch gelöste Rätsel, auf 12, 24, 36, 47. Der Sensei füllt nur
+auf, was dort erarbeitet wurde — wer vor dem ersten Rätsel zahlt, bekommt
+ein Symbol und einen leeren Balken. Das ist eine strengere Ordnung, als
+ich dachte: Die Zauberei ist nicht käuflich, sie ist verdient; gekauft
+wird nur der Zugang.
+
+### Ein Umweg, der etwas zeigte
+
+Beim Sensei habe ich zweimal den Tonfall verfehlt und ihn verloren. Das
+ärgerte mich, bis ich nachsah, welche Töne er überhaupt annimmt:
+untertänig, fromm, freundlich — und **nicht** normal. Er ist der einzige
+der sechs Lehrer, dem es so geht; die vier weltlichen und der
+Pferdehändler wollen genau umgekehrt das Umgangssprachliche und weisen
+Demut ab. Die Tonfälle sind also keine Würfelwerte, sie zeichnen die
+Figur. Mit „fromm" antwortete er: „ICH HALTE EUCH FÜR WÜRDIG, MEINE
+FÄHIGKEITEN ZU ERLERNEN."
+
+Nebenbei hat sich dabei die Textsetzung von gestern bewährt: Sein langer
+Satz steht sauber in fünf Zeilen, die Trennung „FÄHIG-KEITEN" ist die
+der Autoren.

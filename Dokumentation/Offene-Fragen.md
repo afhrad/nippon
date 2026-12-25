@@ -97,7 +97,12 @@ In **Sitzung 21** fielen **D10** (die Lage des Gewandsprites, siehe unten)
 und **A33** (wo der Sensei-Kauf die Weisheit auffüllt): `SHOP15` vergleicht
 den belegten Warenplatz mit `MSENSEI` und setzt dann `MOMWIT` auf `MAXWIT`
 — es setzt also **nicht `MAXWIT` selbst**, wie die Frage annahm. Siehe
-[Handel.md](Handel.md), Abschnitt 6. Dazu eine Teilantwort auf **A36**: die
+[Handel.md](Handel.md), Abschnitt 6. **Ergänzung aus dem Durchspielen:**
+`MAXWIT` wird in keiner Routine des Spiels geschrieben *außer* `SHOP14D`,
+der Rätselbelohnung — die Höchstweisheit wächst allein durch **gelöste
+Rätsel**, auf 12, 24, 36 und 47. Der Sensei füllt nur auf, was dort
+erarbeitet wurde. Wer die 5.000 Gold vor dem ersten Rätsel ausgibt,
+bekommt das Befehlssymbol und einen leeren Balken. Dazu eine Teilantwort auf **A36**: die
 Geländeklasse `PLKOL1` ist die Ansteckung.
 
 Außerdem in Sitzung 19, aus der Diskettensektor-Dokumentation der Webseite

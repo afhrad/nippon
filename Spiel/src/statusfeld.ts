@@ -53,6 +53,21 @@ export function balkenzeichen(wert: number): number[] {
 }
 
 /** Welche Werte werden angezeigt? Magie erst nach dem Sensei-Kauf. */
+/**
+ * Welche Balken das Statusfeld zeigt. Vier — Stärke, Beweglichkeit,
+ * Gesundheit, Trefferpunkte —, und ein fünfter für die Weisheit, sobald
+ * man beim Sensei die **Zauberkunde** gekauft hat.
+ *
+ * `ABALKEN` entscheidet das an `MSENSEI`, dem Warenplatz 76: `LDA MSENSEI
+ * / BNE ABALKENC`, und dann `CPY #5` statt `CPY #4`. Es ist derselbe
+ * Platz, an dem `ICONCHKK` das Befehlssymbol „Zaubern“ festmacht.
+ *
+ * Nicht `MAXWIT`: Die Höchstweisheit steht beim Start auf null und wächst
+ * allein durch **Rätsel** (`SHOP14`, auf 12, 24, 36, 47). Der Sensei füllt
+ * mit `MOMWIT = MAXWIT` nur auf, was die Rätsel erarbeitet haben — wer
+ * die 5.000 Gold vor dem ersten Rätsel ausgibt, bekommt einen leeren
+ * Balken und ein Symbol ohne Wirkung.
+ */
 export function sichtbareBalken(held: Charakter, magieGelernt: boolean): number[] {
   const werte = [held.str, held.bew, held.ges, held.tre, held.wit];
   return magieGelernt ? werte : werte.slice(0, 4);

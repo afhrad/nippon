@@ -14,6 +14,7 @@ import {
   ALTER_HOECHSTES, ALTER_JUENGSTES, BADEHAUS, BAD_ERFAHRUNG, BAD_WIDERSTAND,
   BESCHWOERER, dienstAblehnung, dienstleistung, HEILER, KENNTNIS_HOECHST,
   lehrzeit, PFERDE, PFERD_SCHADEN, REPARATUR, SCHIFFE, SCHIFF_SCHADEN,
+  SCHIFF_ZAEHLER,
   SCHLAF_HEILUNG, SCHLAF_STUNDEN, SCHLAF_ZAEHLER, schlafen, SENSEI,
   staerketrankAblaufen, TAVERNE, TAVERNE_ERFAHRUNG, TRANK_DAUER,
   TRANK_STAERKE, WAFFENSCHULE,
@@ -101,8 +102,8 @@ test("Nur die beiden teuren Bäder bringen Erfahrung", () => {
   assert.equal(folgeA.text, undefined);
   const folgeB = dienstleistung(h, BADEHAUS, 3, 0, folge(0));
   assert.equal(h.erfahrung, 70);
-  assert.deepEqual(folgeB.text, ["IHR ERHALTET"]);
-  assert.equal(folgeB.zahl, 70);
+  // SHOP5IN setzt die Zahl an den Anfang der zweiten Zeile.
+  assert.deepEqual(folgeB.text, ["IHR ERHALTET", "70 ERFAHRUNGSPUNKTE"]);
 });
 
 // --- Reparatur und Pflege ----------------------------------------------
@@ -120,13 +121,38 @@ test("Reparatur setzt den Abnutzungszähler des getragenen Stücks zurück", () 
 
 test("Ohne Schiff gibt es keine Schiffsreparatur", () => {
   const h = held();
+  // Der Startcharakter hat SHIPPOS = 255/255/0/0: Bit 7 gesetzt.
+  assert.equal(h.schiffX, 255);
   assert.deepEqual(dienstAblehnung(h, REPARATUR, 2, "GALEERE"),
                    ["IHR HABT KEIN SCHIFF"]);
+  // Der **Warenplatz** entscheidet nicht — SHOP11 setzt ihn sogar
+  // ausdrücklich wieder auf null. Allein SHIPPOS zählt.
   h.waren[SCHIFF] = 1;
+  assert.deepEqual(dienstAblehnung(h, REPARATUR, 2, "GALEERE"),
+                   ["IHR HABT KEIN SCHIFF"]);
+
+  dienstleistung(h, SCHIFFE, 0, 0, folge(0), { nr: 4, schiffplatz: [20, 55] });
+  assert.equal(h.waren[SCHIFF], 0, "SHOP11 nullt den Warenplatz");
+  assert.equal(h.schiffX, 20);
+  assert.equal(h.schiffY, 55);
+  assert.equal(h.schiffOrt, 4);
+  assert.equal(h.schiffMerker, 255);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 10);
+
   h.schaeden[SCHIFF_SCHADEN] = 5;
+  h.schaeden[SCHIFF_ZAEHLER] = 2;
   assert.equal(dienstAblehnung(h, REPARATUR, 2, "GALEERE"), null);
   dienstleistung(h, REPARATUR, 2, 0, folge(0));
   assert.equal(h.schaeden[SCHIFF_SCHADEN], 0);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 10, "wieder wie neu");
+});
+
+test("Ohne Hafen verkauft der Schiffshaendler nichts Gueltiges", () => {
+  // Nur Watashibune hat einen CSHIPPOS. Ohne Stadt läuft SHOP11 leer,
+  // statt ein Schiff ins Nirgendwo zu legen.
+  const h = held();
+  dienstleistung(h, SCHIFFE, 0, 0, folge(0));
+  assert.equal(h.schiffX, 255, "kein Liegeplatz, kein Schiff");
 });
 
 test("Der Pferdehändler pflegt das Reittier gesund", () => {
@@ -309,8 +335,8 @@ test("Das vierte Zimmer: 250 Erfahrung, in der Hälfte der Fälle Krankheit", ()
   assert.equal(krank.krankheit, 1);
   assert.equal(krank.widerstand, 0);
   assert.equal(krank.erfahrung, TAVERNE_ERFAHRUNG);
-  assert.deepEqual(f.text, ["IHR SEID", "KRANK", "IHR ERHALTET"]);
-  assert.equal(f.zahl, TAVERNE_ERFAHRUNG);
+  assert.deepEqual(f.text, ["IHR SEID", "KRANK",
+                           "IHR ERHALTET", "250 ERFAHRUNGSPUNKTE"]);
 });
 
 // --- Der Sensei ---------------------------------------------------------

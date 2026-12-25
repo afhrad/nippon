@@ -11,7 +11,8 @@ import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import { naechstes, verfuegbar, type Symbollage } from "./symbole";
-import { SACK, SCHLUESSEL, SKLAVEN, UHR, WEIHRAUCH } from "./held";
+import { SACK, SCHLUESSEL, SKLAVEN, UHR, WEIHRAUCH, ZAUBERKUNDE }
+  from "./held";
 import { dienstAblehnung, dienstleistung } from "./dienste";
 import { zeitzeilen } from "./zeit";
 import { schrittAnimieren, stehen } from "./animation";
@@ -461,7 +462,8 @@ async function start(): Promise<void> {
         // Erst jetzt wirkt der Laden. Das Original hält die Reihenfolge
         // genauso: `SHOPDEAL1` kassiert und trägt ein, dann läuft die
         // Routine des Ladentyps.
-        const folge = dienstleistung(held, typ, platz, warenplatz, zufall);
+        const folge = dienstleistung(held, typ, platz, warenplatz, zufall,
+          ort.art === "stadt" ? ort.stadt : undefined);
         if (folge.text) {
           const zeilen = folge.zahl === undefined
             ? folge.text
@@ -629,7 +631,7 @@ async function start(): Promise<void> {
   function symbollage(): Symbollage {
     return {
       inStadt: ort.art !== "welt",
-      magieGelernt: held.maxWit > 0,
+      magieGelernt: (held.waren[ZAUBERKUNDE] ?? 0) > 0,
       schwimmfaehig: false,
       imWasser: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       // Drei Symbole hängen am gekauften Besitz: `INCENSE`, `UHR` und `KEY`
@@ -900,7 +902,7 @@ async function start(): Promise<void> {
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       ohneSchatten: !admin.schattierung,
-      magieGelernt: held.maxWit > 0,
+      magieGelernt: (held.waren[ZAUBERKUNDE] ?? 0) > 0,
       ladenbild: ladenOffen,
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       lage: symbollage(),

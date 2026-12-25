@@ -646,6 +646,10 @@ CHDT_FELDER = {
     "schlaf": (0x15, 1), "hunger": (0x17, 1), "krankheit": (0x19, 1),
     "widerstandMax": (0x1A, 1), "widerstand": (0x1B, 1), "alter": (0x1C, 1),
     "fluchTyp": (0x1D, 1),
+    # SHIPPOS, vier Byte: Spalte, Zeile, Stadt, Kennzeichen. Bit 7 der
+    # ersten Stelle heißt „kein Schiff“ — danach fragt `SHOP6EX` mit `BMI`.
+    "schiffX": (0x20, 1), "schiffY": (0x21, 1),
+    "schiffOrt": (0x22, 1), "schiffMerker": (0x23, 1),
     "str": (0x30, 1), "bew": (0x31, 1), "ges": (0x32, 1), "tre": (0x33, 1),
     "wit": (0x34, 1),
     "maxStr": (0x35, 1), "maxBew": (0x36, 1), "maxGes": (0x37, 1),
@@ -1036,6 +1040,11 @@ def staedte():
                                   else s["landkachel"] & 63),
                 # CFILLCHR: was außerhalb der 64 × 64 Felder zu sehen ist.
                 "fuellkachel": s["fuellkachel"],
+                # CSHIPPOS: wo ein beim Schiffshändler gekauftes Schiff
+                # anlegt (`SHOP11`). CTAVPOS: wo man nach einer Nacht in
+                # der Taverne aufwacht (`SHOP13`).
+                "schiffplatz": s["schiffplatz"],
+                "tavernenplatz": s["tavernenplatz"],
                 "personen": [{
                     "name": p["name"],
                     "spalte": p["spalte"], "zeile": p["zeile"],

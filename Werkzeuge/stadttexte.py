@@ -107,7 +107,11 @@ def lies_stadt(d, nr):
     return dict(name=text(cdat[0x00:0x0C]), region=text(cdat[0x0C:0x1A]),
                 karte=karte, personen=personen,
                 startSpalte=cdat[0x1A], startZeile=cdat[0x1B],
-                landkachel=cdat[0x24], fuellkachel=cdat[0x23] & 0x3F)
+                landkachel=cdat[0x24], fuellkachel=cdat[0x23] & 0x3F,
+                # CSHIPPOS ($28) und CTAVPOS ($2A): wo ein gekauftes Schiff
+                # anlegt und wo man nach einer Nacht in der Taverne aufwacht.
+                schiffplatz=[cdat[0x28], cdat[0x29]],
+                tavernenplatz=[cdat[0x2A], cdat[0x2B]])
 
 
 TONNAMEN = ["untertänig", "fromm", "normal", "freundlich",

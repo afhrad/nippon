@@ -29,6 +29,8 @@ export const SENSEI = 15;
 export const PFERD_SCHADEN = 25;
 export const SCHIFF_SCHADEN = 26;
 export const SCHIFF_ZAEHLER = 27;
+/** Womit `SHOP11` und `SHOP6EX` den Schiffszähler beginnen lassen. */
+export const SCHIFF_ZAEHLER_START = 10;
 
 /** Höchste Waffenkenntnis; `SHOP3` lehnt ab Erreichen ab (`CMP #3 / BCS`). */
 export const KENNTNIS_HOECHST = 3;
@@ -39,6 +41,23 @@ export const TRANK_DAUER = 12;
 export const ALTER_JUENGSTES = 20;
 export const ALTER_HOECHSTES = 71;
 export const ALTER_SCHRITT = 10;
+
+/**
+ * Die Erfahrungsmeldung, wie `SHOP5IN` sie setzt: erst `ICON2TXT` Teil 0
+ * mit einem Zeilenwechsel, dann die Zahl, dann Teil 1. Die Zahl steht
+ * also **am Anfang der zweiten Zeile**, nicht hinter „IHR ERHALTET“:
+ *
+ * ```
+ * IHR ERHALTET
+ * 250 ERFAHRUNGSPUNKTE
+ * ```
+ *
+ * Taverne und Badehaus sind die beiden Läden, die Erfahrung geben, und
+ * beide gehen durch diese Routine.
+ */
+export function erfahrungsmeldung(punkte: number): string[] {
+  return ["IHR ERHALTET", `${punkte} ERFAHRUNGSPUNKTE`];
+}
 
 /**
  * Das Ergebnis eines Dienstes: was dem Spieler zu sagen ist. `text` sind
@@ -104,7 +123,7 @@ export function dienstAblehnung(held: Charakter, typ: number, angebot: number,
     return ["VERZEIHT, HERR,", "ABER IHR BE-", "HERRSCHT BEREITS",
             `EUER ${name}`];
   }
-  if (typ === REPARATUR && angebot === 2 && (held.waren[SCHIFF] ?? 0) === 0) {
+  if (typ === REPARATUR && angebot === 2 && ohneSchiff(held)) {
     return ["IHR HABT KEIN SCHIFF"];
   }
   return null;
@@ -123,7 +142,7 @@ export function badehaus(held: Charakter, angebot: number): Dienstfolge {
   const erfahrung = BAD_ERFAHRUNG[angebot] ?? 0;
   if (erfahrung === 0) return {};
   held.erfahrung += erfahrung;
-  return { text: ["IHR ERHALTET"], zahl: erfahrung };
+  return { text: erfahrungsmeldung(erfahrung) };
 }
 
 /**
@@ -142,7 +161,51 @@ export function reparatur(held: Charakter, angebot: number): Dienstfolge {
   if (angebot === 0) { held.schaeden[held.waffe] = 0; return {}; }
   if (angebot === 1) { held.schaeden[16 + held.ruestung] = 0; return {}; }
   held.schaeden[SCHIFF_SCHADEN] = 0;
-  held.schaeden[SCHIFF_ZAEHLER] = 10;
+  held.schaeden[SCHIFF_ZAEHLER] = SCHIFF_ZAEHLER_START;
+  return {};
+}
+
+/**
+ * Hat die Figur **kein** Schiff? `SHOP6EX` prüft das mit `LDA SHIPPOS /
+ * BMI`: Bit 7 der Spalte. Der Startcharakter beginnt mit 255, und erst
+ * `SHOP11` schreibt dort einen Liegeplatz hin.
+ *
+ * Der **Warenplatz** `SHIP` taugt dafür nicht, obwohl er naheliegt:
+ * `SHOPDEAL1` zählt ihn beim Kauf hoch, aber `SHOP11` setzt ihn sofort
+ * wieder auf null. Ein Schiff ist kein Vorrat im Gepäck, sondern ein
+ * Ding, das an einer Stelle der Welt liegt.
+ */
+/** Was der Schiffskauf von der Stadt braucht. */
+export interface Hafen {
+  nr: number;
+  schiffplatz: readonly [number, number];
+}
+
+export function ohneSchiff(held: Charakter): boolean {
+  return (held.schiffX & 128) !== 0;
+}
+
+/**
+ * Typ 11, der Schiffshändler — `SHOP11`.
+ *
+ * Der Kauf legt das Schiff an den Hafenplatz der Stadt (`CSHIPPOS`),
+ * vermerkt die Stadt und setzt den Merker auf 255 („liegt in einer
+ * Stadt“). Der Schaden beginnt bei null, sein Zähler bei zehn — dieselben
+ * Werte, die die Reparatur wiederherstellt.
+ *
+ * **Noch nicht umgesetzt:** `SHOP11` zeichnet außerdem die Schiffskachel
+ * (`CSHIPCHR`, 30) an den Liegeplatz der Stadtkarte, damit man sein Schiff
+ * dort liegen sieht. Das gehört zur Schiffsfahrt, die noch aussteht.
+ */
+export function schiffskauf(held: Charakter, stadtNr: number,
+                            platz: readonly [number, number]): Dienstfolge {
+  held.waren[SCHIFF] = 0;
+  held.schiffX = platz[0];
+  held.schiffY = platz[1];
+  held.schiffOrt = stadtNr;
+  held.schiffMerker = 255;
+  held.schaeden[SCHIFF_SCHADEN] = 0;
+  held.schaeden[SCHIFF_ZAEHLER] = SCHIFF_ZAEHLER_START;
   return {};
 }
 
@@ -255,8 +318,8 @@ export function taverne(held: Charakter, angebot: number,
       folge = { text: ["IHR SEID", "KRANK"] };
     }
     held.erfahrung += TAVERNE_ERFAHRUNG;
-    folge = { text: [...(folge.text ?? []), "IHR ERHALTET"],
-              zahl: TAVERNE_ERFAHRUNG };
+    folge = { text: [...(folge.text ?? []),
+                     ...erfahrungsmeldung(TAVERNE_ERFAHRUNG)] };
   }
   // `SHOP13` schläft erst und füllt dann die Trefferpunkte ganz auf —
   // in dieser Reihenfolge, sonst gingen die drei Punkte des Schlafs
@@ -334,8 +397,11 @@ export function sensei(held: Charakter, warenplatz: number): Dienstfolge {
  */
 export function dienstleistung(held: Charakter, typ: number, angebot: number,
                                warenplatz: number,
-                               zufall: () => number): Dienstfolge {
+                               zufall: () => number,
+                               stadt?: Hafen): Dienstfolge {
   switch (typ) {
+    case SCHIFFE:
+      return stadt ? schiffskauf(held, stadt.nr, stadt.schiffplatz) : {};
     case WAFFENSCHULE: {
       const folge = waffenschule(held, angebot);
       lehrzeit(held, zufall);

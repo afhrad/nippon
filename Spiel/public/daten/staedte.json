@@ -268,6 +268,14 @@
    "startZeile": 64,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "WUSHI-SAN",
@@ -752,6 +760,14 @@
    "startZeile": 5,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "AISATSU-SAN",
@@ -1155,6 +1171,14 @@
    "startZeile": 28,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "TOSASAGE",
@@ -1642,6 +1666,14 @@
    "startZeile": 8,
    "wechselkachel": 8,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    17,
+    10
+   ],
    "personen": [
     {
      "name": "KORYO",
@@ -2015,6 +2047,14 @@
    "startZeile": 8,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    20,
+    55
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "ANIWOJI",
@@ -2500,6 +2540,14 @@
    "startZeile": 61,
    "wechselkachel": 3,
    "fuellkachel": 61,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "RYOYOJO",
@@ -2810,6 +2858,14 @@
    "startZeile": 6,
    "wechselkachel": 1,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "SUKKUU",
@@ -3214,6 +3270,14 @@
    "startZeile": 28,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "KOCHI-SAN",
@@ -3691,6 +3755,14 @@
    "startZeile": 106,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    89,
+    38
+   ],
    "personen": [
     {
      "name": "TEKITO-NA",
@@ -4166,6 +4238,14 @@
    "startZeile": 102,
    "wechselkachel": 1,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    19,
+    44
+   ],
    "personen": [
     {
      "name": "KAJI",
@@ -4595,6 +4675,14 @@
    "startZeile": 126,
    "wechselkachel": 5,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    59,
+    34
+   ],
    "personen": [
     {
      "name": "SIMSALA-BIM",
@@ -5078,6 +5166,14 @@
    "startZeile": 102,
    "wechselkachel": 3,
    "fuellkachel": 61,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "TAKE-SAN",
@@ -5506,6 +5602,14 @@
    "startZeile": 6,
    "wechselkachel": 6,
    "fuellkachel": 61,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "JO-ACHIM",
@@ -5996,6 +6100,14 @@
    "startZeile": 118,
    "wechselkachel": 5,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "OKAMI-SAN",
@@ -6448,6 +6560,14 @@
    "startZeile": 100,
    "wechselkachel": 4,
    "fuellkachel": 61,
+   "schiffplatz": [
+    44,
+    10
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "SHURI-SAN",
@@ -6932,6 +7052,14 @@
    "startZeile": 44,
    "wechselkachel": null,
    "fuellkachel": 15,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "TAY-NO-SONGO",
@@ -7307,6 +7435,14 @@
    "startZeile": 4,
    "wechselkachel": 1,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    83,
+    32
+   ],
    "personen": [
     {
      "name": "DUBI-DOO",
@@ -7645,6 +7781,14 @@
    "startZeile": 108,
    "wechselkachel": 6,
    "fuellkachel": 61,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "HIFUKA-I",
@@ -8131,6 +8275,14 @@
    "startZeile": 124,
    "wechselkachel": 1,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "MANABU-SAN",
@@ -8607,6 +8759,14 @@
    "startZeile": 126,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    29,
+    34
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "WAKAMONO",
@@ -9066,6 +9226,14 @@
    "startZeile": 127,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "BUDDHA",
@@ -9320,6 +9488,14 @@
    "startZeile": 124,
    "wechselkachel": null,
    "fuellkachel": 33,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "MIWAKUTEKI-NO",
@@ -9633,6 +9809,14 @@
    "startZeile": 1,
    "wechselkachel": 6,
    "fuellkachel": 0,
+   "schiffplatz": [
+    31,
+    22
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "URIBA",
@@ -10116,6 +10300,14 @@
    "startZeile": 54,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "KAIJKOBA",
@@ -10601,6 +10793,14 @@
    "startZeile": 126,
    "wechselkachel": null,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "KIREI-NA",
@@ -11086,6 +11286,14 @@
    "startZeile": 120,
    "wechselkachel": null,
    "fuellkachel": 33,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "KASAI-HOCHIKI",
@@ -11334,6 +11542,14 @@
    "startZeile": 82,
    "wechselkachel": 3,
    "fuellkachel": 61,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "YOKUJO",
@@ -11703,6 +11919,14 @@
    "startZeile": 120,
    "wechselkachel": 8,
    "fuellkachel": 61,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "SHOCHOTEKI",
@@ -12189,6 +12413,14 @@
    "startZeile": 64,
    "wechselkachel": 3,
    "fuellkachel": 0,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "FUKANO-NA",
@@ -12584,6 +12816,14 @@
    "startZeile": 2,
    "wechselkachel": 8,
    "fuellkachel": 61,
+   "schiffplatz": [
+    27,
+    7
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "UNSO",
@@ -13073,6 +13313,14 @@
    "startZeile": 10,
    "wechselkachel": 1,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    36,
+    82
+   ],
    "personen": [
     {
      "name": "GARAKUTA",
@@ -13558,6 +13806,14 @@
    "startZeile": 126,
    "wechselkachel": null,
    "fuellkachel": 3,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "KOMBO",
@@ -14040,6 +14296,14 @@
    "startZeile": 100,
    "wechselkachel": 5,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    25,
+    48
+   ],
    "personen": [
     {
      "name": "AKKAN",
@@ -14518,6 +14782,14 @@
    "startZeile": 58,
    "wechselkachel": null,
    "fuellkachel": 0,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "MANIAN",
@@ -14998,6 +15270,14 @@
    "startZeile": 114,
    "wechselkachel": null,
    "fuellkachel": 15,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    66,
+    116
+   ],
    "personen": [
     {
      "name": "IZAKAJA",
@@ -15485,6 +15765,14 @@
    "startZeile": 126,
    "wechselkachel": 1,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "FURASUKO",
@@ -15905,6 +16193,14 @@
    "startZeile": 12,
    "wechselkachel": 8,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    9,
+    66
+   ],
    "personen": [
     {
      "name": "GURU-GURU",
@@ -16388,6 +16684,14 @@
    "startZeile": 4,
    "wechselkachel": 1,
    "fuellkachel": 1,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "BAG-WAHNI",
@@ -16753,6 +17057,14 @@
    "startZeile": 55,
    "wechselkachel": null,
    "fuellkachel": 0,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "BUDDHA",
@@ -16974,6 +17286,14 @@
    "startZeile": 40,
    "wechselkachel": 1,
    "fuellkachel": 0,
+   "schiffplatz": [
+    255,
+    255
+   ],
+   "tavernenplatz": [
+    255,
+    255
+   ],
    "personen": [
     {
      "name": "MOON",

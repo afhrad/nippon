@@ -103,6 +103,8 @@ export interface Weltdaten {
     hunger: number; schlaf: number; krankheit: number;
     widerstand: number; widerstandMax: number;
     fluch: number; fluchTyp: number;
+    schiffX: number; schiffY: number;
+    schiffOrt: number; schiffMerker: number;
   };
 }
 
@@ -163,6 +165,15 @@ export interface Charakter {
   fluch: number;
   /** `CURSETYP` — welcher Fluch als nächster droht; 255 heißt keiner. */
   fluchTyp: number;
+  /**
+   * `SHIPPOS`, vier Byte: Spalte, Zeile, Ort, Merker. Bit 7 der Spalte
+   * heißt **kein Schiff** — `SHOP6EX` fragt mit `BMI` genau danach, und
+   * der Startcharakter beginnt mit 255/255/0/0.
+   */
+  schiffX: number;
+  schiffY: number;
+  schiffOrt: number;
+  schiffMerker: number;
   /**
    * `TEMPSTR` (Warenplatz 64) und `OLDSTR`: Der Trank des Heilers hebt die
    * Höchststärke auf 48 und merkt sich die alte, bis der Zähler abläuft.
