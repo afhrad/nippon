@@ -15,6 +15,20 @@ export const WEIHRAUCH = 45;
 export const UHR = 46;
 /** `SLAVE` — Sklaven tragen mit, sie erhöhen die Tragfähigkeit. */
 export const SKLAVEN = 61;
+/**
+ * `SHIP` und `TEMPSTR` sind ebenfalls nur Warenplätze. `TEMPSTR` ist dabei
+ * zugleich der Ablaufzähler des Stärketranks: `SHOP12R1` setzt den Platz
+ * nach dem Kauf auf 12, und `PLRTSTR` zählt ihn stündlich herunter. Wir
+ * führen den Zähler getrennt in `staerkeZaehler`, damit der Besitz Besitz
+ * bleibt.
+ */
+export const SCHIFF = 62;
+export const STAERKETRANK = 64;
+/**
+ * `MSENSEI` — der letzte Warenplatz. Wer ihn besitzt, hat beim Sensei das
+ * Zaubern gelernt; `SHOP15` füllt daraufhin den Weisheitsbalken.
+ */
+export const ZAUBERKUNDE = 76;
 
 /**
  * Ein neuer Charakter mit den Startwerten aus `Editor1a/chardat.beginner`.
@@ -25,9 +39,10 @@ export function neuerHeld(start: Weltdaten["start"]): Charakter {
     spalte: start.spalte, zeile: start.zeile, blick: "unten", bild: 0,
     str: start.str, bew: start.bew, ges: start.ges, tre: start.tre, wit: start.wit,
     treBruch: 0,
-    maxStr: start.str, maxBew: start.bew, maxGes: start.ges, maxWit: start.wit,
+    maxStr: start.maxStr, maxBew: start.maxBew, maxGes: start.maxGes,
+    maxTre: start.maxTre, maxWit: start.maxWit,
     gold: start.gold, alter: start.alter,
-    minute: 0, stunde: start.stunde, tag: start.tag,
+    minute: start.minute, stunde: start.stunde, tag: start.tag,
     monat: start.monat, jahr: start.jahr,
     waffe: start.waffe, ruestung: start.ruestung,
     kenntnisse: Array<number>(20).fill(0),
@@ -35,5 +50,9 @@ export function neuerHeld(start: Weltdaten["start"]): Charakter {
     schaeden: Array<number>(32).fill(0),
     erfahrung: 0, stufe: 0,
     erfahrungZaehler: 0, beuteZaehler: 0,
+    hunger: start.hunger, schlaf: start.schlaf, krankheit: start.krankheit,
+    widerstand: start.widerstand, widerstandMax: start.widerstandMax,
+    fluch: start.fluch, fluchTyp: start.fluchTyp,
+    staerkeZaehler: 0, alteMaxStr: 0,
   };
 }

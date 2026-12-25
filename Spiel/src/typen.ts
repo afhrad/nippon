@@ -88,12 +88,21 @@ export interface Weltdaten {
   figurY: number;
   /** Die zwölf Monatsnamen — die Tierkreiszeichen, Index 0 = erster Monat. */
   monatsnamen: string[];
+  /**
+   * Der Startcharakter, Feld für Feld aus `Editor1a/chardat.beginner`
+   * gelesen (siehe Zustaende.md, Abschnitt 6, und export.py).
+   */
   start: {
-    spalte: number; zeile: number;
+    ort: number; spalte: number; zeile: number;
     str: number; bew: number; ges: number; tre: number; wit: number;
+    maxStr: number; maxBew: number; maxGes: number; maxTre: number;
+    maxWit: number;
     gold: number; alter: number;
-    stunde: number; tag: number; monat: number; jahr: number;
+    minute: number; stunde: number; tag: number; monat: number; jahr: number;
     waffe: number; ruestung: number;
+    hunger: number; schlaf: number; krankheit: number;
+    widerstand: number; widerstandMax: number;
+    fluch: number; fluchTyp: number;
   };
 }
 
@@ -113,8 +122,13 @@ export interface Charakter {
   /** Aktuelle Werte; `tre` ist die angezeigte Zahl, `treBruch` ein Anteil in 1/256. */
   str: number; bew: number; ges: number; tre: number; wit: number;
   treBruch: number;
-  /** Persönliche Höchstwerte; am Anfang niedrig, durch Rätsel steigerbar. */
-  maxStr: number; maxBew: number; maxGes: number; maxWit: number;
+  /**
+   * Persönliche Höchstwerte; am Anfang niedrig, durch Rätsel steigerbar.
+   * `maxTre` ist `MAXHTP` — bis Sitzung 21 fehlte es hier, weil nichts die
+   * Trefferpunkte auffüllte; Heiler und Taverne tun genau das.
+   */
+  maxStr: number; maxBew: number; maxGes: number; maxTre: number;
+  maxWit: number;
   gold: number; alter: number;
   minute: number; stunde: number; tag: number; monat: number; jahr: number;
   /** Ausrüstung: Waffe 0–19, Rüstung 0–8. */
@@ -131,4 +145,27 @@ export interface Charakter {
   erfahrung: number; stufe: number;
   /** Während eines Kampfes gesammelt, erst beim Beenden gutgeschrieben. */
   erfahrungZaehler: number; beuteZaehler: number;
+
+  /**
+   * Die Zustandszähler aus `CHDT` (LABEL.asm 520–528). Sie gehören zum
+   * Charakter wie die Kraftwerte, wurden aber erst in Sitzung 21 gebraucht:
+   * an ihnen hängen Heiler, Badehaus und Taverne.
+   */
+  /** `HUNGERCTR` — Stunden bis zum Hunger. Unter null wird es schädlich. */
+  hunger: number;
+  /** `SLEEPCTR` — Stunden bis zur Müdigkeit. */
+  schlaf: number;
+  /** `SICKPTR` — 0 gesund, sonst die Schwere der Krankheit. */
+  krankheit: number;
+  /** `RESISTCTR` / `RESISTPTR` — Widerstandskraft und ihre Obergrenze. */
+  widerstand: number; widerstandMax: number;
+  /** `CURSES` — vier Flüche als Bits 0–3, siehe fluch.ts. */
+  fluch: number;
+  /** `CURSETYP` — welcher Fluch als nächster droht; 255 heißt keiner. */
+  fluchTyp: number;
+  /**
+   * `TEMPSTR` (Warenplatz 64) und `OLDSTR`: Der Trank des Heilers hebt die
+   * Höchststärke auf 48 und merkt sich die alte, bis der Zähler abläuft.
+   */
+  staerkeZaehler: number; alteMaxStr: number;
 }

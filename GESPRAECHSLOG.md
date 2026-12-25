@@ -4290,3 +4290,88 @@ zweite Waffe abgelehnt mit dem Originalwortlaut, Tanto angelegt — „W:"
 springt von 100 % auf 25 % —, abgelegt, Bo-Stab gekauft und angelegt, der
 in voller Länge neben der Figur steht, Mönchsrobe beim Rüstungshändler
 gekauft und angelegt. Die Figur trägt jetzt ein Gewand und hält einen Stab.
+
+---
+
+## Teil 27 — Die übrigen vierzehn Händler
+
+Nach Waffen und Rüstung der Rest. Vierzehn Ladentypen, und anders als die
+ersten beiden verkaufen sie fast alle nichts, was man tragen kann: Sie
+wirken unmittelbar auf den Charakter.
+
+### Was dabei zuerst fehlte
+
+Die Zustandszähler. `Charakter` kannte Stärke, Gold und Zeit, aber keinen
+Hunger, keine Krankheit, keine Widerstandskraft und keine Flüche. Für
+Heiler, Badehaus und Taverne ist genau das aber der Gegenstand des Handels.
+
+Dabei fiel auf, daß der Startcharakter im Werkzeug **von Hand
+abgeschrieben** stand — fünfzehn Werte aus `Editor1a/chardat.beginner`, in
+einer früheren Sitzung aus der Dokumentation übernommen. Jetzt liest das
+Werkzeug die Datei selbst. Sie ist eine Textliste, die den Block `CHDT`
+Byte für Byte beschreibt; mit der Feldtabelle aus LABEL.asm ergibt sich
+alles von selbst, die Zustandszähler eingeschlossen. Die abgeschriebenen
+Werte waren übrigens alle richtig.
+
+Drei Testdateien bauten denselben Startcharakter ebenfalls von Hand nach.
+Auch sie nehmen ihn jetzt aus den Spieldaten.
+
+### Die Lehrzeit
+
+`LEHRZEIT` addiert zwei Jahre und würfelt Monat, Tag und Stunde neu. Wer aus
+der Lehre tritt, weiß nicht, wann er ist.
+
+Die Masken dabei sind merkwürdig: `AND #7` für den Monat, `AND #15` für Tag
+und Stunde. Beide sind zu klein für ihren Wertebereich — es gibt zwölf
+Monate und mehr als sechzehn Tage. Aus einer Lehre tritt man deshalb nie im
+Winter und nie in der zweiten Monatshälfte. Ob das Absicht war, läßt sich
+nicht sagen. Wir übernehmen es, weil es das Verhalten des Originals ist, und
+haben einen Test, der genau das festhält.
+
+Gerechnet summiert sich die Lehre auf: vier Schulungen je Waffe, fünf
+Fertigkeiten beim Sensei, zwei Jahre das Stück. Bei einem Start mit zwanzig
+und einem Ende mit achtzig ist die Lebenszeit die eigentliche Währung, nicht
+das Gold. Das stand so schon in der Dokumentation; jetzt steht es auch im
+Code.
+
+### Der Beschwörer und das Rätsel sind dieselbe Routine
+
+`SHOP8DAT` und `SHOP14DAT` zeigen auf dieselben vier Adressen. Das Rätsel
+setzt ein Fluchbit und ruft die Routine, der Beschwörer löscht das Bit und
+ruft dieselbe. Ein Fluch und seine Auflösung sind im Original buchstäblich
+derselbe Code, einmal vorwärts und einmal rückwärts gelesen.
+
+Die vier Flüche nehmen je eine Fähigkeit: einen festen Verfolger auf die
+Karte, alle Gesprächspartner bis auf den Magiehändler, die Lesbarkeit der
+Schrift, und schließlich jede Heilung. Der letzte ist der härteste, denn er
+sperrt auch den Heiler aus — der antwortet dann „IHR SEID VERFLUCHT".
+
+### Ein Angebot, das einen umbringen kann
+
+Der Heiler bietet „altern lassen" für 100 Gold. `SHOP12R4` prüft `CMP #71`,
+also das Alter **vor** der Erhöhung. Wer mit siebzig bezahlt, steht danach
+bei achtzig — und `PLRAGE` beendet das Spiel bei genau achtzig. Für hundert
+Gold.
+
+Warum man das Angebot überhaupt annehmen würde, war schon vorher offen
+(Frage A28). Jetzt ist es noch eine Frage mehr wert.
+
+### Zwei alte Fragen fielen nebenbei
+
+**A33** fragte, wo der Sensei-Kauf „Zaubern" den Wert `MAXWIT` setzt. Die
+Antwort: nirgends. `SHOP15` setzt `MOMWIT` auf `MAXWIT`, füllt also den
+Balken, rührt die Obergrenze aber nicht an. Die Frage hatte eine falsche
+Annahme.
+
+**A36** fragte nach den sieben Geländewirkungen `PLKOL0` bis `PLKOL6`. Beim
+Suchen nach `RESISTCTR` stellte sich heraus, daß `PLKOL1` die Ansteckung ist
+— die Ansteckungsquelle ist also keine Begegnung, sondern eine Kachel.
+
+### Geprüft
+
+236 Tests, davon 25 neue. Im Browser: Heiler in Akuji angesprochen, der nur
+zwei seiner fünf Angebote führt, den Stärketrank gekauft — der Stärkebalken
+schnellt von acht auf achtundvierzig und ragt über das halbe Statusfeld.
+Danach im Badehaus die Massage. Beide Ladenbilder, „DER HEILER" mit dem
+Kranken auf der Liege und „BADEHAUS" mit dem Masseur, kommen aus den
+Disketten.

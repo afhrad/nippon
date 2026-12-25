@@ -93,6 +93,13 @@ japanischer Zeichensatz). Dazu Teilantworten zu **A10**, **A17**, **A28** und
 [Kampfsystem.md](Kampfsystem.md), [Magiesystem.md](Magiesystem.md),
 [Originalanalyse.md](Originalanalyse.md).
 
+In **Sitzung 21** fielen **D10** (die Lage des Gewandsprites, siehe unten)
+und **A33** (wo der Sensei-Kauf die Weisheit auffüllt): `SHOP15` vergleicht
+den belegten Warenplatz mit `MSENSEI` und setzt dann `MOMWIT` auf `MAXWIT`
+— es setzt also **nicht `MAXWIT` selbst**, wie die Frage annahm. Siehe
+[Handel.md](Handel.md), Abschnitt 6. Dazu eine Teilantwort auf **A36**: die
+Geländeklasse `PLKOL1` ist die Ansteckung.
+
 Außerdem in Sitzung 19, aus der Diskettensektor-Dokumentation der Webseite
 (`Referenzen/Diskettensektoren/`) und dem Quelltext: **B14** (Belegung der
 Disketten), **B15** (Spielstand: ein Sektor auf Spur 18/18, Feldaufteilung von
@@ -148,9 +155,8 @@ aufgehoben; und das Startdatum ist der **5. Tag im Monat des Hundes**, weil
 | A22 | War die **Verzerrung in `GHRANDOM`** Absicht oder Nebenwirkung der Bitmasken-Lösung? Das entscheidet, ob wir sie als Spielregel oder als Eigenart übernehmen. | TS |
 | A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |
 | A30 | Was bewirken die Dienste von **Pferdehändler** und **Reparaturen** im Einzelnen? (Taverne und Beschwörer sind geklärt.) | QT |
-| A33 | Wo setzt der Sensei-Kauf „Zaubern" den Wert **`MAXWIT`**? Ohne ihn bleibt Magie gesperrt. | QT |
 | A35 | Wie arbeiten `SETATTACK` und `COMPMOVE`? Letzteres erzwingt Bewegung — Strömung, Sog oder etwas anderes? | QT |
-| A36 | **Wie wirkt das Gelände auf den Charakter?** `ZSKOLDAT` ordnet jeder Kachel eine Wirkungsklasse 0–7 zu, `PLPOSDAT` führt nach `PLKOL0`–`PLKOL6`. Nur `PLKOL0` ist entschlüsselt (−2 STR, −2 GES, −1 TRE zu Fuß). Welche Kachel trägt welche Klasse, und was tun `PLKOL1` bis `PLKOL6`? | QT `PLPOSCMP`, `ZSKOLDAT` |
+| A36 | **Wie wirkt das Gelände auf den Charakter?** `ZSKOLDAT` ordnet jeder Kachel eine Wirkungsklasse 0–7 zu, `PLPOSDAT` führt nach `PLKOL0`–`PLKOL6`. **`PLKOL0`** ist entschlüsselt (−2 STR, −2 GES, −1 TRE zu Fuß), **`PLKOL1`** seit Sitzung 21 auch: es ist die Ansteckung ([Zustaende.md](Zustaende.md), Abschnitt 3). Welche Kachel trägt welche Klasse, und was tun `PLKOL2` bis `PLKOL6`? | QT `PLPOSCMP`, `ZSKOLDAT` |
 | A37 | **Wie ist der Kampfplatz umgesetzt?** Laut Handbuch löst sich die Figur aus der Bildmitte und läuft frei über eine Fläche von der Größe des Aktionsbereichs; das Bild scrollt nicht mehr. Im Quelltext noch nicht nachgeschlagen — für die Umsetzung des Kampfes nötig. | QT `ATTACKFLG`, `SCROLLFL` |
 | A34 | **Mutmaßlicher Fehler in `SHOP14`:** Der Code prüft `CPX #STR` (Wert 1 = Index von DEX), wo Index 0 (STR) gemeint scheint. Ein Stärke-Rätsel während „kräftigen" könnte dadurch verloren gehen. Absicht oder Fehler? | TS, QT |
 

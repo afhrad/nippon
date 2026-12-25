@@ -383,7 +383,7 @@ versäumte Lohnzahlung von 20 Gold verloren gehen.
 | kräftigen | 300 | Setzt STR **und MAXSTR auf 48**, befristet auf 12 Einheiten. Der alte Höchstwert wird in `OLDSTR` gesichert. |
 | genesen | 350 | Hebt Krankheit auf (`SICKPTR = 0`) und heilt anschließend wie „heilen". |
 | verjüngen | 100 | `AGE − 10`, aber nie unter **20 Jahre**. |
-| altern lassen | 100 | `AGE + 10`, nur bis **70 Jahre**. |
+| altern lassen | 100 | `AGE + 10`, solange das Alter **unter 71** liegt. |
 
 **„Verjüngen" ist mit 100 Gold der mächtigste Dienst des Spiels:** Er erkauft zehn
 Lebensjahre, also fünf weitere Schulungen, zum Preis einer Portion Honigwaben. Das
@@ -392,6 +392,96 @@ wirkt wie eine Unwucht — 🟡 zu prüfen, ob ihn eine Bedingung begrenzt, die 
 
 ❓ Warum man für „altern lassen" bezahlen würde, ist offen (Frage A28). Vermutlich
 verlangt eine Aufgabe oder eine Figur ein bestimmtes Alter.
+
+⚠️ **Sitzung 21: Das Altern kann tödlich sein.** `SHOP12R4` prüft `CMP #71 /
+BCS`, also das Alter **vor** der Erhöhung. Wer mit 70 Jahren bezahlt, steht
+danach bei 80 — und `PLRAGE` beendet das Spiel bei genau 80. Das Angebot
+führt an dieser einen Stelle in den Tod, und zwar für 100 Gold. Ein zweiter
+Grund, nach A28 zu fragen.
+
+Alle fünf Angebote führt kein Händler zugleich: Der Heiler in Akuji etwa
+bietet nur „heilen" und „kräftigen" an. Was jeder einzelne führt, steht in
+`FIXPAANZ` (Abschnitt 3b).
+
+### Die Waffenschule ✅
+
+*Sitzung 21.* Dreizehn Waffen stehen auf der Liste — die drei magischen
+lehrt niemand, sie erben ihre Kenntnis von den gewöhnlichen
+([Bedienung.md](Bedienung.md)). Jede Lehrstunde hebt `WSKILLS` um eins, und
+wenn es die getragene Waffe ist, schreibt `PRSKILL` die Prozentzahl unter
+der Figur neu.
+
+Bei Kenntnis 3 ist Schluß, und `SHOP3` prüft das **vor** dem Kassieren:
+
+> VERZEIHT, HERR, / ABER IHR BE- / HERRSCHT BEREITS / EUER ⟨Waffe⟩
+
+Eine der wenigen Stellen, an denen ein Händler das Geld zurückweist, das
+man ihm anbietet.
+
+### Was eine Lehrstunde wirklich kostet ✅
+
+Nicht das Gold. `LEHRZEIT` addiert **zwei Jahre** auf `JAHR` und würfelt
+Monat, Tag und Stunde neu. Wer aus der Lehre tritt, weiß nicht, wann er ist.
+
+Die Masken dabei sind `AND #7` für den Monat und `AND #15` für Tag und
+Stunde — beide zu klein für ihren Wertebereich. Aus einer Lehre tritt man
+deshalb **nie im Winter** (nur Monat 1 bis 8 von 12) und **nie in der
+zweiten Monatshälfte**. Ob das Absicht war, läßt sich nicht sagen; wir
+übernehmen es, weil es das Verhalten des Originals ist.
+
+Bei vier Schulungen bis zur Meisterschaft und fünf Fertigkeiten beim Sensei
+summiert sich das auf achtzehn Jahre — bei einem Höchstalter von achtzig und
+einem Start mit zwanzig. Die Lehrzeit ist die eigentliche Währung des
+Spiels, nicht das Gold.
+
+### Die Reparatur ✅
+
+Drei Angebote, und alle setzen nur `DAMAGECTR` auf null: Waffe, Rüstung
+oder Schiff. Repariert wird immer das **getragene** Stück, nicht ein
+gewähltes. Ohne Schiff weist der Händler ab: „IHR HABT KEIN SCHIFF".
+
+### Der Beschwörer ✅
+
+Er löst die vier Flüche, die das Rätsel verhängt — und zwar mit **denselben
+vier Routinen**: `SHOP8DAT` und `SHOP14DAT` zeigen auf dieselben Adressen.
+Der Unterschied ist eine Zeile: Der Beschwörer löscht das Bit in `CURSES`
+vorher, das Rätsel setzt es.
+
+| Angebot | Bit | Was der Fluch nimmt |
+|---|---|---|
+| FREI SEIN | 0 | `CURSETYP` setzt einen festen Verfolger auf die Karte (`MAPLOADA` liest ihn als `FIXENEMY`) |
+| SPRECHEN | 1 | Niemand antwortet mehr außer dem Magiehändler (`ICON3`) |
+| LESEN | 2 | Ein unleserlicher Zeichensatz wird geladen (`CURSELOAD`) |
+| HEILEN | 3 | Keine Regeneration (`HITREST`), keine Weisheit bei Nacht (`SUNSET`), und der Heiler wirkt nicht |
+
+Der vierte ist der härteste: Wer ihn trägt, kann sich nicht beim Heiler
+freikaufen, sondern muß erst hierher. Das Spiel sagt es ihm auch — der
+Heiler antwortet dann „IHR SEID VERFLUCHT".
+
+### Der Pferdehändler ✅
+
+Ein Angebot, eine Zeile: `STEEDSTAT = 0`. Das Reittier ist wieder gesund.
+
+### Die Taverne ✅
+
+Vier Zimmer, und **jedes** schließt mit einer Nacht: `SHOP13` setzt die
+Position auf den Tavernenplatz, ruft dieselbe Routine wie das
+Schlafen-Symbol und füllt die Trefferpunkte ganz auf. Das ist der Zweck des
+Hauses; die Zusätze sind Beiwerk.
+
+| Zimmer | Preis | Zusätzlich |
+|---|---|---|
+| ZIMMER | 50 | — |
+| ZIMMER+BAD | 60 | Widerstandskraft +10 |
+| ZIMMER+FRÜHST. | 60 | `HUNGERCTR = 24`, mit der schönsten Meldung des Spiels: „MAMPF ... (GULP) !" |
+| ZIMMER+WEIB | 200 | **250 Erfahrungspunkte** — und in der Hälfte der Fälle Krankheit und der Verlust der ganzen Widerstandskraft |
+
+Die 250 sind die höchste Einzelgabe an Erfahrung im Spiel, mehr als die
+Zeremonie im Badehaus mit 70. Der Preis dafür steht in `SHOP13R3`: `LDA
+RANDOM / BPL` — Bit 7 entscheidet, und bei gesetztem Bit werden `SICKPTR`
+auf 1 und `RESISTCTR` auf 0 gesetzt. Man zahlt mit einer Krankheit, die
+fortan an Gesundheit und Trefferpunkten zehrt, bis man sie beim Heiler
+auskuriert.
 
 ### Das Badehaus
 
@@ -418,6 +508,13 @@ Verkauft die fünf Fähigkeiten, die jeweils ein **Befehlssymbol freischalten**:
 | Verstecken | 2.500 | Symbol 19 |
 | Infravision | 4.000 | Symbol 13 |
 | Zaubern | 5.000 | Symbol 9 — und füllt `WIT` sofort auf |
+
+**Sitzung 21, Frage A33 beantwortet.** Das Auffüllen steht in `SHOP15`:
+Nach dem Kauf vergleicht es den belegten Warenplatz mit `MSENSEI`, dem
+letzten der 77, und setzt dann `MOMWIT` auf `MAXWIT`. Es setzt also **nicht
+`MAXWIT` selbst** — die Obergrenze der Weisheit kommt von anderswoher und
+steht beim Startcharakter auf null. Erst wer sie erhöht hat, sieht hier
+einen Unterschied.
 
 Damit schließt sich der Kreis zu den sieben im Handbuch nicht beschriebenen
 Symbolen: **Vier davon muss man beim Sensei kaufen.** Deshalb standen sie nicht im

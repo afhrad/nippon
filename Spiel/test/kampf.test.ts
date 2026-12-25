@@ -12,6 +12,7 @@ import {
 } from "../src/kampf";
 import { istNacht } from "../src/gegnerwelt";
 import { neuerHeld } from "../src/held";
+import { startBei } from "./startwerte";
 import type { Charakter } from "../src/typen";
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -20,11 +21,7 @@ const daten = JSON.parse(
 ) as Kampfdaten;
 
 function held(): Charakter {
-  return neuerHeld({
-    spalte: 0, zeile: 0, str: 8, bew: 5, ges: 9, tre: 8, wit: 0,
-    gold: 300, alter: 20, stunde: 14, tag: 4, monat: 10, jahr: 682,
-    waffe: 19, ruestung: 8,
-  });
+  return neuerHeld(startBei(0, 0));
 }
 
 /** Zufallsquelle mit vorgegebener Folge, damit Tests nicht würfeln. */

@@ -9,6 +9,7 @@ import { Gegnerwelt, istNacht, zielfeld } from "../src/gegnerwelt";
 import { GEGNER_PLAETZE, type Kampfdaten, type Zufall } from "../src/kampf";
 import { Bytekarte } from "../src/karte";
 import { neuerHeld } from "../src/held";
+import { startBei } from "./startwerte";
 import type { Charakter } from "../src/typen";
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -22,12 +23,7 @@ function wiese(): Bytekarte {
 }
 
 function held(): Charakter {
-  const h = neuerHeld({
-    spalte: 100, zeile: 100, str: 8, bew: 5, ges: 9, tre: 8, wit: 0,
-    gold: 300, alter: 20, stunde: 12, tag: 4, monat: 10, jahr: 682,
-    waffe: 19, ruestung: 8,
-  });
-  return h;
+  return neuerHeld(startBei(100, 100));
 }
 
 /** Zufallsquelle mit fester Folge. */

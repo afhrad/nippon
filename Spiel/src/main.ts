@@ -12,6 +12,7 @@ import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import { naechstes, verfuegbar, type Symbollage } from "./symbole";
 import { SACK, SCHLUESSEL, SKLAVEN, UHR, WEIHRAUCH } from "./held";
+import { dienstAblehnung, dienstleistung } from "./dienste";
 import { zeitzeilen } from "./zeit";
 import { schrittAnimieren, stehen } from "./animation";
 import {
@@ -400,6 +401,11 @@ async function start(): Promise<void> {
         return true;
       }
     }
+    // Die Waffenschule prüft **vor** dem Kassieren: Wer eine Waffe schon
+    // ganz beherrscht, bekommt sie nicht noch einmal beigebracht, und
+    // `SHOP3` kehrt zur Liste zurück, ohne Gold zu nehmen.
+    const vorab = dienstAblehnung(held, typ, platz, w.name);
+    if (vorab) { await rolle.text(vorab); return true; }
     // `einzeln` (Ladentyp 0 und 1) ist etwas anderes als die Mengenfrage:
     // dort darf man von jeder Ware nur **eine** besitzen. Beide Läden
     // fragen ohnehin nicht nach der Menge.
@@ -419,10 +425,22 @@ async function start(): Promise<void> {
     }
     const aus = kaufen(held, w, menge, einzeln);
     switch (aus.art) {
-      case "gekauft":
+      case "gekauft": {
         await rolle.text(rollentext(
           `IHR HABT GEKAUFT: ${aus.anzahl} ${aus.ware.name}`));
+        // Erst jetzt wirkt der Laden. Das Original hält die Reihenfolge
+        // genauso: `SHOPDEAL1` kassiert und trägt ein, dann läuft die
+        // Routine des Ladentyps.
+        const folge = dienstleistung(held, typ, platz, warenplatz, zufall);
+        if (folge.text) {
+          const zeilen = folge.zahl === undefined
+            ? folge.text
+            : [...folge.text.slice(0, -1),
+               `${folge.text[folge.text.length - 1] ?? ""} ${folge.zahl}`];
+          await rolle.text(zeilen);
+        }
         return true;
+      }
       case "schon-da":
         await rolle.text(TRAEGT_BEREITS);
         return true;

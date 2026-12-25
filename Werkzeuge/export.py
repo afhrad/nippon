@@ -629,6 +629,48 @@ def waffenbild():
     return zeilen, breite, WAFFEN_HOEHE
 
 
+# --- Der Startcharakter ---------------------------------------------------
+#
+# `Editor1a/chardat.beginner` ist die Ausgabe des Charaktereditors und
+# beschreibt den Block `CHDT` ab Offset 0 Byte für Byte: Zahlen in
+# PETSCII-Text, durch CR getrennt. Die Namen der Felder stehen in LABEL.asm
+# 503-571, zweibytige in der üblichen Reihenfolge lo, hi.
+#
+# Früher standen diese Werte hier von Hand abgeschrieben. Seit Sitzung 21
+# liest das Werkzeug sie selbst, denn der Händlerteil braucht auch die
+# Zustandszähler, die bisher niemand gebraucht hatte.
+CHDT_FELDER = {
+    "ort": (1, 1), "spalteRoh": (2, 2), "zeileRoh": (4, 2),
+    "minute": (6, 1), "stunde": (7, 1), "tag": (8, 1), "monat": (9, 1),
+    "jahr": (0x0A, 2), "waffe": (0x0D, 1), "ruestung": (0x0E, 1),
+    "schlaf": (0x15, 1), "hunger": (0x17, 1), "krankheit": (0x19, 1),
+    "widerstandMax": (0x1A, 1), "widerstand": (0x1B, 1), "alter": (0x1C, 1),
+    "fluchTyp": (0x1D, 1),
+    "str": (0x30, 1), "bew": (0x31, 1), "ges": (0x32, 1), "tre": (0x33, 1),
+    "wit": (0x34, 1),
+    "maxStr": (0x35, 1), "maxBew": (0x36, 1), "maxGes": (0x37, 1),
+    "maxTre": (0x38, 1), "maxWit": (0x39, 1),
+    "gold": (0x40, 2), "fluch": (0x44, 1),
+}
+
+
+def startcharakter():
+    quelle = os.path.join(WURZEL, "Referenzen", "C64", "Editor1a",
+                          "chardat.beginner")
+    with open(quelle, "rb") as f:
+        w = [int(t) for t in f.read().decode("latin1").split("\r") if t.strip()]
+    c = {n: (w[o] if laenge == 1 else w[o] + 256 * w[o + 1])
+         for n, (o, laenge) in CHDT_FELDER.items()}
+    # Die Karte zählt in halben Kacheln, das Spiel in ganzen (stadt.ts).
+    c["spalte"] = c.pop("spalteRoh") >> 1
+    c["zeile"] = c.pop("zeileRoh") >> 1
+    # TAG und MONAT zählen im Original ab null, im restlichen Spielcode ab
+    # eins (Sitzung 20).
+    c["tag"] += 1
+    c["monat"] += 1
+    return c
+
+
 def waffenlage():
     """Wo jede Waffe im Bild steht — Spritekoordinaten in Bildpunkte."""
     lage = []
@@ -1409,13 +1451,7 @@ if __name__ == "__main__":
             "figurY": spritesatz()[PORTRAET_SPRITES[0]]["y"],
             "waffenlage": waffenlage(),
             # Startwerte aus Editor1a/chardat.beginner, siehe Zustaende.md
-            "start": {"spalte": 121, "zeile": 135,
-                      "str": 8, "bew": 5, "ges": 9, "tre": 8, "wit": 0,
-                      "gold": 300, "alter": 20,
-                      "waffe": 19, "ruestung": 8,
-                      # TAG und MONAT zählen im Original ab null; hier wie im
-                      # restlichen Spielcode ab eins (Sitzung 20).
-                      "stunde": 14, "tag": 5, "monat": 11, "jahr": 682},
+            "start": startcharakter(),
             # Die zwoelf Monate sind die Tierkreiszeichen. `ICN15BTXT` in
             # TEXTE.asm fuehrt sie im **Plural** und mit je ein bis zwei
             # Leerzeichen davor — das ist die von Hand gesetzte Zentrierung

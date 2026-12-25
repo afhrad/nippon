@@ -1,0 +1,295 @@
+/**
+ * Was die vierzehn Händler bewirken, die nichts Tragbares verkaufen.
+ * Belege: `SHOP3` bis `SHOP15` in ICONS.asm, die Zustandszähler in
+ * PROCS.asm und der Startcharakter in `Editor1a/chardat.beginner`.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { neuerHeld, SCHIFF, ZAUBERKUNDE } from "../src/held";
+import { START } from "./startwerte";
+import {
+  ALTER_HOECHSTES, ALTER_JUENGSTES, BADEHAUS, BAD_ERFAHRUNG, BAD_WIDERSTAND,
+  BESCHWOERER, dienstAblehnung, dienstleistung, HEILER, KENNTNIS_HOECHST,
+  lehrzeit, PFERDE, PFERD_SCHADEN, REPARATUR, SCHIFFE, SCHIFF_SCHADEN,
+  SENSEI, staerketrankAblaufen, TAVERNE, TAVERNE_ERFAHRUNG, TRANK_DAUER,
+  TRANK_STAERKE, WAFFENSCHULE,
+} from "../src/dienste";
+
+const hier = dirname(fileURLToPath(import.meta.url));
+const laeden = (JSON.parse(readFileSync(
+  join(hier, "..", "public", "daten", "haendler.json"), "utf8"),
+) as { laeden: { typ: number; waren: { name: string }[] }[] }).laeden;
+
+const held = (): ReturnType<typeof neuerHeld> => neuerHeld(START);
+/** Zufallsquelle mit fester Folge, damit nichts gewürfelt wird. */
+const folge = (...w: number[]): (() => number) => {
+  let i = 0;
+  return () => w[i++ % w.length] ?? 0;
+};
+
+test("Der Startcharakter bringt die Zustandswerte aus chardat.beginner mit", () => {
+  const h = held();
+  assert.equal(h.hunger, 24);          // HUNGERCTR
+  assert.equal(h.schlaf, 8);           // SLEEPCTR
+  assert.equal(h.krankheit, 0);        // SICKPTR
+  assert.equal(h.widerstand, 40);      // RESISTCTR
+  assert.equal(h.widerstandMax, 40);   // RESISTPTR
+  assert.equal(h.fluch, 0);            // CURSES
+  assert.equal(h.fluchTyp, 255);       // CURSETYP: kein Verfolger
+  assert.equal(h.maxTre, 8);           // MAXHTP
+});
+
+// --- Die Waffenschule ---------------------------------------------------
+
+test("Die Schule lehrt dreizehn Waffen, nicht die drei magischen", () => {
+  const schule = laeden.find((l) => l.typ === WAFFENSCHULE);
+  assert.equal(schule?.waren.length, 13);
+  assert.equal(schule?.waren[0]?.name, "TANTO");
+  assert.equal(schule?.waren[12]?.name, "NO-DACHI");
+});
+
+test("Jede Lehrstunde hebt die Kenntnis um eins", () => {
+  const h = held();
+  for (let i = 1; i <= KENNTNIS_HOECHST; i++) {
+    dienstleistung(h, WAFFENSCHULE, 5, 5, folge(0));
+    assert.equal(h.kenntnisse[5], i);
+  }
+});
+
+test("Wer eine Waffe ganz beherrscht, wird abgewiesen — ohne Gold zu zahlen", () => {
+  const h = held();
+  h.kenntnisse[5] = KENNTNIS_HOECHST;
+  const text = dienstAblehnung(h, WAFFENSCHULE, 5, "KATANA");
+  assert.deepEqual(text, ["VERZEIHT, HERR,", "ABER IHR BE-",
+                          "HERRSCHT BEREITS", "EUER KATANA"]);
+  assert.equal(dienstAblehnung(h, WAFFENSCHULE, 4, "NUNCHAKU"), null);
+});
+
+test("Lehrzeit kostet zwei Jahre und wirft den Kalender durcheinander", () => {
+  const h = held();
+  const jahr = h.jahr;
+  lehrzeit(h, folge(255));
+  assert.equal(h.jahr, jahr + 2);
+  // Die Masken des Originals: AND #7 für den Monat, AND #15 für Tag und
+  // Stunde. Sie sind zu klein für ihren Wertebereich — aus der Lehre tritt
+  // man nie im Winter und nie in der zweiten Monatshälfte.
+  assert.ok(h.monat >= 1 && h.monat <= 8);
+  assert.ok(h.tag >= 1 && h.tag <= 16);
+  assert.ok(h.stunde <= 15);
+});
+
+// --- Das Badehaus -------------------------------------------------------
+
+test("Das Badehaus stärkt, aber nie über die eigene Obergrenze", () => {
+  const h = held();
+  h.widerstand = 0;
+  dienstleistung(h, BADEHAUS, 0, 0, folge(0));
+  assert.equal(h.widerstand, BAD_WIDERSTAND[0]);        // 10
+  dienstleistung(h, BADEHAUS, 3, 0, folge(0));          // +100
+  assert.equal(h.widerstand, h.widerstandMax);          // gekappt bei 40
+});
+
+test("Nur die beiden teuren Bäder bringen Erfahrung", () => {
+  assert.deepEqual(BAD_ERFAHRUNG, [0, 0, 50, 70]);
+  const h = held();
+  const folgeA = dienstleistung(h, BADEHAUS, 1, 0, folge(0));
+  assert.equal(h.erfahrung, 0);
+  assert.equal(folgeA.text, undefined);
+  const folgeB = dienstleistung(h, BADEHAUS, 3, 0, folge(0));
+  assert.equal(h.erfahrung, 70);
+  assert.deepEqual(folgeB.text, ["IHR ERHALTET"]);
+  assert.equal(folgeB.zahl, 70);
+});
+
+// --- Reparatur und Pflege ----------------------------------------------
+
+test("Reparatur setzt den Abnutzungszähler des getragenen Stücks zurück", () => {
+  const h = held();
+  h.waffe = 5; h.ruestung = 2;
+  h.schaeden[5] = 7; h.schaeden[16 + 2] = 9;
+  dienstleistung(h, REPARATUR, 0, 0, folge(0));
+  assert.equal(h.schaeden[5], 0);
+  assert.equal(h.schaeden[18], 9);        // die Rüstung blieb unberührt
+  dienstleistung(h, REPARATUR, 1, 0, folge(0));
+  assert.equal(h.schaeden[18], 0);
+});
+
+test("Ohne Schiff gibt es keine Schiffsreparatur", () => {
+  const h = held();
+  assert.deepEqual(dienstAblehnung(h, REPARATUR, 2, "GALEERE"),
+                   ["IHR HABT KEIN SCHIFF"]);
+  h.waren[SCHIFF] = 1;
+  h.schaeden[SCHIFF_SCHADEN] = 5;
+  assert.equal(dienstAblehnung(h, REPARATUR, 2, "GALEERE"), null);
+  dienstleistung(h, REPARATUR, 2, 0, folge(0));
+  assert.equal(h.schaeden[SCHIFF_SCHADEN], 0);
+});
+
+test("Der Pferdehändler pflegt das Reittier gesund", () => {
+  const h = held();
+  h.schaeden[PFERD_SCHADEN] = 4;
+  dienstleistung(h, PFERDE, 0, 0, folge(0));
+  assert.equal(h.schaeden[PFERD_SCHADEN], 0);
+});
+
+// --- Der Beschwörer -----------------------------------------------------
+
+test("Der Beschwörer löst genau den Fluch, den man bezahlt", () => {
+  const h = held();
+  h.fluch = 0b1111;
+  dienstleistung(h, BESCHWOERER, 1, 0, folge(0));   // SPRECHEN
+  assert.equal(h.fluch, 0b1101);
+  dienstleistung(h, BESCHWOERER, 3, 0, folge(0));   // HEILEN
+  assert.equal(h.fluch, 0b0101);
+});
+
+test("Das erste Angebot nimmt zugleich den Verfolger weg", () => {
+  const h = held();
+  h.fluch = 0b0001; h.fluchTyp = 24;
+  dienstleistung(h, BESCHWOERER, 0, 0, folge(0));
+  assert.equal(h.fluch, 0);
+  assert.equal(h.fluchTyp, 255);
+});
+
+test("Der Beschwörer hat vier Angebote — einen je Fluchbit", () => {
+  assert.equal(laeden.find((l) => l.typ === BESCHWOERER)?.waren.length, 4);
+});
+
+// --- Der Heiler ---------------------------------------------------------
+
+test("Der Heiler füllt Gesundheit, Stärke und Trefferpunkte", () => {
+  const h = held();
+  h.ges = 1; h.str = 2; h.tre = 3;
+  dienstleistung(h, HEILER, 0, 0, folge(0));
+  assert.equal(h.ges, h.maxGes);
+  assert.equal(h.str, h.maxStr);
+  assert.equal(h.tre, h.maxTre);
+});
+
+test("Gegen den Fluch der Heilung kommt auch der Heiler nicht an", () => {
+  const h = held();
+  h.fluch = 0b1000; h.ges = 1;
+  const folgeA = dienstleistung(h, HEILER, 0, 0, folge(0));
+  assert.equal(h.ges, 1);
+  assert.deepEqual(folgeA.text, ["IHR SEID", "VERFLUCHT"]);
+});
+
+test("Genesen heilt die Krankheit und dann den Körper", () => {
+  const h = held();
+  h.krankheit = 1; h.ges = 1;
+  dienstleistung(h, HEILER, 2, 0, folge(0));
+  assert.equal(h.krankheit, 0);
+  assert.equal(h.ges, h.maxGes);
+});
+
+test("Der Stärketrank hebt die Höchststärke auf 48 und läuft nach 12 ab", () => {
+  const h = held();
+  const alt = h.maxStr;
+  dienstleistung(h, HEILER, 1, 0, folge(0));
+  assert.equal(h.maxStr, TRANK_STAERKE);
+  assert.equal(h.str, TRANK_STAERKE);
+  for (let i = 1; i < TRANK_DAUER; i++) {
+    assert.equal(staerketrankAblaufen(h), false);
+    assert.equal(h.maxStr, TRANK_STAERKE);
+  }
+  assert.equal(staerketrankAblaufen(h), true);
+  assert.equal(h.maxStr, alt);
+  assert.equal(h.str, alt);             // die Stärke wird mitgekappt
+});
+
+test("Zwei Tränke stapeln sich nicht", () => {
+  const h = held();
+  dienstleistung(h, HEILER, 1, 0, folge(0));
+  staerketrankAblaufen(h);              // Zähler steht auf 11
+  dienstleistung(h, HEILER, 1, 0, folge(0));
+  assert.equal(h.staerkeZaehler, TRANK_DAUER - 1);
+  assert.equal(h.alteMaxStr, START.maxStr);   // nicht mit 48 überschrieben
+});
+
+test("Verjüngen geht nie unter zwanzig, Altern nie ab einundsiebzig", () => {
+  const h = held();
+  h.alter = 25;
+  const a = dienstleistung(h, HEILER, 3, 0, folge(0));
+  assert.equal(h.alter, ALTER_JUENGSTES);     // 25 − 10 wäre 15
+  assert.deepEqual(a.text, ["ALTER  :"]);
+  assert.equal(a.zahl, ALTER_JUENGSTES);
+  h.alter = 45;
+  dienstleistung(h, HEILER, 3, 0, folge(0));
+  assert.equal(h.alter, 35);
+  h.alter = ALTER_HOECHSTES;
+  dienstleistung(h, HEILER, 4, 0, folge(0));
+  assert.equal(h.alter, ALTER_HOECHSTES);     // 71 + 10 wäre 81, also tot
+  h.alter = 60;
+  dienstleistung(h, HEILER, 4, 0, folge(0));
+  assert.equal(h.alter, 70);
+});
+
+// --- Die Taverne --------------------------------------------------------
+
+test("Jedes Zimmer füllt die Trefferpunkte und läßt ausschlafen", () => {
+  for (const angebot of [0, 1, 2, 3]) {
+    const h = held();
+    h.tre = 1; h.schlaf = 0;
+    dienstleistung(h, TAVERNE, angebot, 0, folge(0));
+    assert.equal(h.tre, h.maxTre, `Angebot ${angebot}`);
+    assert.equal(h.schlaf, 8, `Angebot ${angebot}`);
+  }
+});
+
+test("Das Bad stärkt um zehn, das Frühstück macht satt", () => {
+  const h = held();
+  h.widerstand = 0; h.hunger = 0;
+  dienstleistung(h, TAVERNE, 1, 0, folge(0));
+  assert.equal(h.widerstand, 10);
+  const f = dienstleistung(h, TAVERNE, 2, 0, folge(0));
+  assert.equal(h.hunger, 24);
+  assert.deepEqual(f.text, ["MAMPF ... (GULP) !"]);
+});
+
+test("Das vierte Zimmer: 250 Erfahrung, in der Hälfte der Fälle Krankheit", () => {
+  // `SHOP13R3` prüft `LDA RANDOM / BPL` — Bit 7 entscheidet.
+  const gesund = held();
+  dienstleistung(gesund, TAVERNE, 3, 0, folge(0x7f));
+  assert.equal(gesund.krankheit, 0);
+  assert.equal(gesund.erfahrung, TAVERNE_ERFAHRUNG);
+
+  const krank = held();
+  krank.widerstand = 40;
+  const f = dienstleistung(krank, TAVERNE, 3, 0, folge(0x80));
+  assert.equal(krank.krankheit, 1);
+  assert.equal(krank.widerstand, 0);
+  assert.equal(krank.erfahrung, TAVERNE_ERFAHRUNG);
+  assert.deepEqual(f.text, ["IHR SEID", "KRANK", "IHR ERHALTET"]);
+  assert.equal(f.zahl, TAVERNE_ERFAHRUNG);
+});
+
+// --- Der Sensei ---------------------------------------------------------
+
+test("Der Sensei lehrt fünf Fertigkeiten, jede für zwei Jahre", () => {
+  const sensei = laeden.find((l) => l.typ === SENSEI);
+  assert.equal(sensei?.waren.length, 5);
+  assert.equal(sensei?.waren[4]?.name, "ZAUBERN");
+  const h = held();
+  const jahr = h.jahr;
+  dienstleistung(h, SENSEI, 0, ZAUBERKUNDE - 4, folge(0));
+  assert.equal(h.jahr, jahr + 2);
+});
+
+test("Erst das Zaubern füllt den Weisheitsbalken", () => {
+  const h = held();
+  h.maxWit = 10; h.wit = 0;
+  dienstleistung(h, SENSEI, 0, ZAUBERKUNDE - 4, folge(0));
+  assert.equal(h.wit, 0);
+  dienstleistung(h, SENSEI, 4, ZAUBERKUNDE, folge(0));
+  assert.equal(h.wit, 10);
+});
+
+// --- Die Läden ohne eigene Wirkung -------------------------------------
+
+test("Sklaven- und Schiffshändler führen je ein Stück", () => {
+  assert.equal(laeden.find((l) => l.typ === 10)?.waren.length, 1);
+  assert.equal(laeden.find((l) => l.typ === SCHIFFE)?.waren.length, 1);
+});

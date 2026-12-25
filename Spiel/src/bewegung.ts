@@ -1,4 +1,5 @@
 import type { Charakter, Richtung } from "./typen";
+import { staerketrankAblaufen } from "./dienste";
 import type { Karte } from "./karte";
 
 const VERSATZ: Record<Richtung, readonly [number, number]> = {
@@ -45,6 +46,10 @@ export function schritt(
 export function zeitSchritt(held: Charakter): void {
   if (++held.minute < 60) return;
   held.minute = 0;
+  // Zum vollen Stundenschlag laufen die Zähler ab, die das Original in
+  // `CLOCKEXE` abarbeitet. Bisher ist nur der Stärketrank des Heilers
+  // dabei; Hunger, Schlaf und Krankheit folgen mit den Zuständen.
+  staerketrankAblaufen(held);
   if (++held.stunde < 24) return;
   held.stunde = 0;
   if (++held.tag <= 31) return;

@@ -114,6 +114,12 @@ Trefferpunkten, sondern senkt dauerhaft die Gesundheit — und damit über
 
 ### Ansteckung ✅
 
+**Sitzung 21: Die Routine heißt `PLKOL1`** und ist damit eine der sieben
+Geländewirkungen aus Frage A36 — die Ansteckungsquelle ist also kein Gegner,
+sondern eine **Kachel**. Welche, sagt `ZSKOLDAT`; das bleibt offen. `PLKOL1`
+warnt übrigens vorher: Sinkt der Puffer unter 10, erscheint „IHR KÖNNTET
+ERKRANKEN" (`ICN5R2TXT`), und dieselbe Zeile steht im Statusbericht.
+
 Bei Berührung einer Ansteckungsquelle:
 
 ```
