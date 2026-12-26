@@ -851,3 +851,30 @@ finden sind sie nicht: `ARTPOS` fehlt uns (Frage A40). Der Ring von Igaku
 und das Amulett von Hi schützen also korrekt — nur hat sie niemand.
 
 Nach `GAMEEND` ruht das Spiel; einen Neustart gibt es noch nicht.
+
+## E-024 — Der Spielstand darf als Datei aus dem Browser heraus
+
+**Entscheidung:** Das Fenster „SPIEL SPEICHERN" trägt unter den fünf
+Plätzen einen sechsten Eintrag: **ALS DATEI SICHERN**. Er legt den
+aktuellen Spielstand als JSON-Datei im Downloads-Ordner ab, benannt nach
+Ort und Zeitpunkt — `nippon-akuji-20261226-1438.json`.
+
+**Begründung:** [E-020](#e-020--spielstände-als-json-im-browserspeicher-fenster-in-der-schrift-des-spiels)
+legt die Spielstände in den `localStorage`. Das ist bequem und reicht
+für das Spielen, hat aber zwei Lücken, die das Original nicht hatte:
+
+1. Der Browserspeicher gehört dem Browser. Wer seine Daten löscht —
+   oder wessen Browser es von selbst tut —, verliert alles.
+2. Er bleibt auf diesem Rechner und in diesem Browser. Die Diskette von
+   1988 konnte man einstecken und mitnehmen.
+
+Die Datei schließt beide Lücken und kostet nichts: Sie ist dasselbe
+JSON, das ohnehin geschrieben wird, nur mit Einrückung.
+
+**Im Original:** Nicht vorhanden. `ICON7` kennt nur die Diskette. Diese
+Abweichung ist also eine Ergänzung, keine Änderung — das Speichern auf
+die fünf Plätze bleibt, wie es war.
+
+**Noch nicht gebaut:** Das Zurückladen einer solchen Datei. Wer sie
+wieder ins Spiel bringen will, braucht einen Weg hinein; bis dahin ist
+sie ein Sicherungskopie-Format.

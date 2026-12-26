@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  FASSUNG, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue, lesen, loeschen,
+  FASSUNG, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue, dateiname, lesen, loeschen,
   schau, schreiben, speichersperre,
   uebertragen, zeitkurz,
 } from "../src/spielstand";
@@ -150,7 +150,10 @@ test("Das Standmenue waehlt, speichert und loescht", () => {
   assert.equal(m.gewaehlt, 1);
   m.taste("w");
   m.taste("w");
-  assert.equal(m.gewaehlt, PLAETZE - 1, "ueber den Rand hinaus laeuft es um");
+  // Beim Speichern steht unter den fuenf Plaetzen der Dateipunkt, und
+  // der Umlauf fuehrt zuerst dorthin.
+  assert.equal(m.gewaehlt, PLAETZE, "ueber den Rand hinaus laeuft es um");
+  assert.equal(m.aufDatei, true);
   m.gewaehlt = 0;
 
   // Enter fragt nach dem Namen.
@@ -283,4 +286,69 @@ test("Die Zeitangabe bleibt kurz, und Unsinn ergibt nichts", () => {
   assert.match(zeitkurz("2026-12-26T09:05:00"), /^26\.12 \d\d:05$/);
   assert.equal(zeitkurz("2026-12-26T09:05:00").length, 11, "elf Zeichen, nicht mehr");
   assert.equal(zeitkurz("keine zeit"), "");
+});
+
+test("Beim Speichern gibt es einen sechsten Eintrag für die Datei", () => {
+  const m = new Standmenue();
+  m.oeffnen("speichern");
+  assert.equal(m.aufDatei, false);
+  // Fünfmal abwärts führt vom ersten Platz auf den Dateipunkt.
+  for (let i = 0; i < PLAETZE; i++) m.taste("s");
+  assert.equal(m.aufDatei, true);
+  assert.equal(m.taste("Enter").art, "ausgeben");
+});
+
+test("Noch ein Schritt abwärts führt zurück auf den ersten Platz", () => {
+  const m = new Standmenue();
+  m.oeffnen("speichern");
+  for (let i = 0; i <= PLAETZE; i++) m.taste("s");
+  assert.equal(m.gewaehlt, 0);
+  assert.equal(m.aufDatei, false);
+});
+
+test("Beim Laden fehlt der Dateipunkt", () => {
+  const m = new Standmenue();
+  m.oeffnen("laden");
+  for (let i = 0; i < PLAETZE; i++) m.taste("s");
+  assert.equal(m.gewaehlt, 0);
+  assert.equal(m.aufDatei, false);
+});
+
+test("Ein Zeiger auf dem Dateipunkt überlebt den Wechsel zum Laden nicht", () => {
+  const m = new Standmenue();
+  m.oeffnen("speichern");
+  for (let i = 0; i < PLAETZE; i++) m.taste("s");
+  m.oeffnen("laden");
+  assert.equal(m.gewaehlt, 0);
+});
+
+test("Auf dem Dateipunkt löscht X nichts", () => {
+  const m = new Standmenue();
+  m.oeffnen("speichern");
+  for (let i = 0; i < PLAETZE; i++) m.taste("s");
+  assert.equal(m.taste("x").art, "nichts");
+  assert.equal(m.fragtLoeschen, false);
+});
+
+test("Die Zeile steht im Fenster und trägt den Zeiger", () => {
+  const m = new Standmenue();
+  m.oeffnen("speichern");
+  assert.ok(m.zeilen().some((z) => z.includes("ALS DATEI SICHERN")));
+  for (let i = 0; i < PLAETZE; i++) m.taste("s");
+  assert.ok(m.zeilen().some((z) => z.startsWith(">") && z.includes("DATEI")));
+  assert.ok(m.fuss().includes("HERUNTER"));
+});
+
+test("Der Dateiname trägt Ort und Zeitpunkt", () => {
+  const z = new Date(2026, 11, 26, 14, 38);
+  assert.equal(dateiname("AKUJI", z), "nippon-akuji-20261226-1438.json");
+  assert.equal(dateiname("KITA-NO-MACHI", z),
+    "nippon-kita-no-machi-20261226-1438.json");
+});
+
+test("Ein leerer Name läßt den Dateinamen trotzdem gelten", () => {
+  const z = new Date(2026, 0, 2, 9, 5);
+  assert.equal(dateiname("", z), "nippon-20260102-0905.json");
+  // Umlaute und Zeichen, die in Dateinamen stören, fallen weg.
+  assert.equal(dateiname("ÖDE : STADT", z), "nippon-de-stadt-20260102-0905.json");
 });

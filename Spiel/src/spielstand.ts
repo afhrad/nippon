@@ -252,7 +252,9 @@ export type Standwirkung =
   | { art: "speichern"; platz: number; name: string }
   | { art: "laden"; platz: number }
   | { art: "loeschen"; platz: number }
-  | { art: "meldung"; text: string };
+  | { art: "meldung"; text: string }
+  /** Den Spielstand als JSON-Datei herunterladen. */
+  | { art: "ausgeben" };
 
 /**
  * Das Fenster zum Speichern und Laden.
@@ -262,6 +264,21 @@ export type Standwirkung =
  * Testmenü: Die Spielschleife bleibt frei von Menülogik, und beides ist
  * einzeln prüfbar.
  */
+/**
+ * Ein Dateiname aus Stand und Zeitpunkt: `nippon-toshiro-20261226-1438.json`.
+ *
+ * Doppelpunkte und Leerzeichen haben in Dateinamen nichts verloren, und
+ * die Umlaute des Spiels auch nicht — darum bleibt nur, was sicher ist.
+ */
+export function dateiname(name: string, zeit: Date): string {
+  const z = (n: number) => String(n).padStart(2, "0");
+  const stempel = `${zeit.getFullYear()}${z(zeit.getMonth() + 1)}`
+    + `${z(zeit.getDate())}-${z(zeit.getHours())}${z(zeit.getMinutes())}`;
+  const rein = name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `nippon-${rein ? `${rein}-` : ""}${stempel}.json`;
+}
+
 export class Standmenue {
   offen = false;
   zweck: Standzweck = "speichern";
@@ -274,9 +291,27 @@ export class Standmenue {
   /** Höchstens so lang, daß der Name in die Liste paßt. */
   static readonly NAMENSLAENGE = 16;
 
+  /**
+   * Beim Speichern steht unter den fünf Plätzen noch ein sechster
+   * Eintrag: der Spielstand als Datei. Das Original kannte ihn nicht —
+   * es hatte die Diskette. Wer sein Spiel aus dem Browserspeicher
+   * herausbekommen will, braucht heute einen Weg nach draußen.
+   */
+  private get eintraege(): number {
+    return this.zweck === "speichern" ? PLAETZE + 1 : PLAETZE;
+  }
+
+  /** Steht der Zeiger auf „ALS DATEI SICHERN"? */
+  get aufDatei(): boolean {
+    return this.zweck === "speichern" && this.gewaehlt === PLAETZE;
+  }
+
   oeffnen(zweck: Standzweck): void {
     this.offen = true;
     this.zweck = zweck;
+    // Beim Laden gibt es den Dateipunkt nicht: Der Zeiger darf nicht
+    // auf einer Zeile stehenbleiben, die es nicht mehr gibt.
+    if (zweck !== "speichern" && this.gewaehlt >= PLAETZE) this.gewaehlt = 0;
     this.name = null;
     this.fragtLoeschen = false;
   }
@@ -303,18 +338,21 @@ export class Standmenue {
 
     switch (key) {
       case "w": case "ArrowUp":
-        this.gewaehlt = (this.gewaehlt + PLAETZE - 1) % PLAETZE;
+        this.gewaehlt = (this.gewaehlt + this.eintraege - 1) % this.eintraege;
         return { art: "nichts" };
       case "s": case "ArrowDown":
-        this.gewaehlt = (this.gewaehlt + 1) % PLAETZE;
+        this.gewaehlt = (this.gewaehlt + 1) % this.eintraege;
         return { art: "nichts" };
       case "Enter": case " ":
+        if (this.aufDatei) return { art: "ausgeben" };
         if (this.zweck === "speichern") return this.nameBeginnen();
         return lesen(this.gewaehlt) === null
           ? { art: "meldung", text: "DER PLATZ IST LEER." }
           : { art: "laden", platz: this.gewaehlt };
       case "Backspace": case "Delete": case "x": case "X":
-        if (lesen(this.gewaehlt) === null) return { art: "nichts" };
+        if (this.aufDatei || lesen(this.gewaehlt) === null) {
+          return { art: "nichts" };
+        }
         this.fragtLoeschen = true;
         return { art: "nichts" };
       case "Escape":
@@ -371,6 +409,9 @@ export class Standmenue {
       const wann = zeitkurz(p.zeit);
       return `${zeiger}${p.nr + 1} ${titel} ${wo} ${wann}`;
     });
+    if (this.zweck === "speichern") {
+      aus.push(`${this.aufDatei ? ">" : " "}  ALS DATEI SICHERN`);
+    }
     if (this.name !== null) {
       aus.push("");
       aus.push(`NAME: ${this.name}<`);
@@ -394,6 +435,7 @@ export class Standmenue {
   fuss(): string {
     if (this.name !== null) return "";
     if (this.fragtLoeschen) return "";
+    if (this.aufDatei) return "W/S WÄHLT  ENTER LÄDT HERUNTER";
     const tat = this.zweck === "speichern" ? "ENTER SPEICHERT" : "ENTER LÄDT";
     return `W/S WÄHLT  ${tat}  X LÖSCHT`;
   }

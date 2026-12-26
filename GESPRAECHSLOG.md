@@ -6291,3 +6291,28 @@ Eine Lehre, die über diesen Fall hinausreicht: Wo das Original wenig
 konnte, hat es oft eine Entscheidung getroffen, die wir mit unseren
 Mitteln versehentlich wegglätten. Treue heißt hier nicht, die vier
 Farben nachzubauen, sondern die Klarheit, die sie erzwungen haben.
+
+## Teil 56 — Ein Weg aus dem Browser hinaus
+
+Thorsten wollte im Speichern-Fenster einen sechsten Punkt: den
+Spielstand als Datei auf den Rechner. Das ist eine kleine Sache mit
+einem größeren Hintergrund. Seit Teil 50 liegen die Stände im
+`localStorage`, und das ist bequem — aber der Browserspeicher gehört
+dem Browser. Er verschwindet, wenn jemand seine Daten löscht, und er
+reist nicht mit. Die Diskette von 1988 konnte man einstecken.
+
+Also: Unter den fünf Plätzen steht jetzt „ALS DATEI SICHERN". Der Punkt
+läuft im Umlauf mit, trägt beim Laden nicht auf (dort gibt es ihn
+nicht), und die Fußzeile wechselt auf „ENTER LÄDT HERUNTER". Der
+Dateiname nennt Ort und Zeitpunkt, damit man beim Wiederfinden etwas
+davon hat: `nippon-akuji-20261226-1438.json`. Weil der Held keinen
+eigenen Namen trägt — das Spiel nennt ihn überall Toshiro —, steht an
+dieser Stelle die Stadt oder schlicht „unterwegs".
+
+Ein alter Test fiel dabei um, und das zu Recht: Er prüfte, daß der
+Zeiger am oberen Rand auf den fünften Platz umläuft. Jetzt läuft er auf
+den sechsten Eintrag. Die Erwartung war richtig für ein Menü mit fünf
+Zeilen und falsch für eines mit sechs.
+
+Was fehlt, ist der Rückweg: Eine Datei wieder einzulesen, haben wir
+nicht gebaut. Bis dahin ist sie eine Sicherungskopie, kein Austausch.

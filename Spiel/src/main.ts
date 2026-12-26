@@ -65,7 +65,7 @@ import { CAST, EXPLOSION, FLOETE, GATE, GONG, KEY, KLIMPERN, VERSETZEN }
 import {
   ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
   HAUPTMENUE, schreiben as standSchreiben, speichersperre, Standmenue,
-  uebertragen, WILLKOMMEN,
+  uebertragen, WILLKOMMEN, dateiname, FASSUNG as STANDFASSUNG,
 } from "./spielstand";
 import {
   gesundheitszeilen, goldzeilen, ICON5_KOPF, ICON5_MENUE, KEIN_WERKZEUG,
@@ -864,6 +864,31 @@ async function start(): Promise<void> {
         rolle.melde(geschrieben === null
           ? "SPEICHERN GING NICHT."
           : `IN PLATZ ${w.platz + 1} GESPEICHERT.`);
+        break;
+      }
+      case "ausgeben": {
+        // Der Browserspeicher gehört dem Browser: Er geht verloren, wenn
+        // jemand seine Daten löscht, und reist nicht auf einen anderen
+        // Rechner mit. Darum der Weg nach draußen. Das Original hatte
+        // dafür die Diskette.
+        const stadtNr = ort.art === "stadt" ? ort.stadt.nr : null;
+        const platz = ort.art === "stadt"
+          ? weltplatz
+          : { spalte: held.spalte, zeile: held.zeile };
+        const jetzt = new Date();
+        const stand = {
+          fassung: STANDFASSUNG,
+          zeit: jetzt.toISOString(),
+          // Der Held hat keinen eigenen Namen — das Spiel nennt ihn
+          // überall TOSHIRO. Als Standname steht hier der Ort, denn der
+          // sagt beim Wiederfinden mehr als ein Datum allein.
+          name: ort.art === "stadt" ? ort.stadt.name : "UNTERWEGS",
+          held, weltplatz: platz, stadt: stadtNr,
+        };
+        alsDatei(dateiname(stand.name, jetzt),
+          JSON.stringify(stand, null, 2));
+        standmenue.schliessen();
+        rolle.melde("ALS DATEI GESICHERT.");
         break;
       }
       case "laden": {
@@ -2254,6 +2279,25 @@ async function start(): Promise<void> {
     requestAnimationFrame(bild);
   }
   requestAnimationFrame(bild);
+}
+
+/**
+ * Eine Zeichenkette als Datei anbieten.
+ *
+ * Der Browser kennt dafür keinen geraden Weg: Man baut ein Blob, hängt
+ * einen unsichtbaren Verweis in die Seite, klickt ihn an und räumt
+ * wieder auf. Umständlich, aber es ist der übliche Griff.
+ */
+function alsDatei(name: string, inhalt: string): void {
+  const url = URL.createObjectURL(
+    new Blob([inhalt], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function farbeAus(f: readonly number[] | undefined): string {
