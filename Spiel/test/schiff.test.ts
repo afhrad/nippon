@@ -7,9 +7,12 @@ import {
   einsteigen, KarteMitSchiff, meinSchiff, ohneSchiff, SCHIFF_SCHADEN,
   SCHIFF_SCHADEN_ABLAGE, SCHIFF_ZAEHLER, SCHIFF_ZAEHLER_ABLAGE,
   SCHIFFSKACHEL_STADT, SCHIFFSKACHEL_WELT, schiffAblegen, schiffsstoss,
-  offenesWasser, STADT_JEDES_SCHIFF, stossFreigeben, wasserInDerNaehe,
-  ZU_FUSS,
+  KEIN_SCHIFF, offenesWasser, SCHIFF_IST, SCHIFF_ZAEHLER_START,
+  SCHIFFSZUSTAENDE, schiffspruefung, STADT_JEDES_SCHIFF, stossFreigeben,
+  wasserInDerNaehe, ZU_FUSS,
 } from "../src/schiff";
+import { reparatur } from "../src/dienste";
+import { ROLLE_SPALTEN } from "../src/rolle";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -305,4 +308,86 @@ test("Auf der wirklichen Weltkarte liegt Wasser in Reichweite", () => {
   assert.ok(gefunden, "kein Wasser in Reichweite des Startplatzes");
   assert.equal(offenesWasser(welt.kachelAn(gefunden.spalte, gefunden.zeile)),
                true);
+});
+
+/**
+ * `SHIPCHK` — der Schiffsschaden hat doch eine Folge.
+ *
+ * Bis Sitzung 22 stand in Frage A39, `SHPDAMCTR` werde nirgends gelesen.
+ * Das war falsch: `PLAYER` ruft `SHIPCHK`, und dort steht alles.
+ */
+test("Elf Stoesse kosten eine Stufe", () => {
+  const h = held();
+  h.gestalt = AUF_SCHIFF;
+  h.eigenesSchiff = true;
+  h.schaeden[SCHIFF_ZAEHLER] = SCHIFF_ZAEHLER_START;
+  h.schaeden[SCHIFF_SCHADEN] = 0;
+
+  for (let i = 0; i < 10; i++) {
+    schiffsstoss(h);
+    stossFreigeben(h);                      // `MAPMOVECA` je Schritt
+    assert.deepEqual(schiffspruefung(h).text, [], `nach Stoss ${i + 1}`);
+  }
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], 0, "zehn Stoesse: der Zaehler ist auf null");
+
+  schiffsstoss(h);
+  stossFreigeben(h);
+  const folge = schiffspruefung(h);
+  assert.deepEqual(folge.text, ["DAS SCHIFF IST", "ABGENUTZT"]);
+  assert.equal(folge.stufe, 1);
+  assert.equal(folge.gesunken, false);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], SCHIFF_ZAEHLER_START,
+    "und der Zaehler faengt von vorn an");
+});
+
+test("Je Schritt zaehlt nur ein Stoss", () => {
+  // `BIT SHPDAM / BMI PLPCMPBX` sperrt, bis `MAPMOVECA` wieder freigibt.
+  const h = held();
+  h.schaeden[SCHIFF_ZAEHLER] = SCHIFF_ZAEHLER_START;
+  schiffsstoss(h);
+  schiffsstoss(h);
+  schiffsstoss(h);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], SCHIFF_ZAEHLER_START - 1);
+});
+
+test("Drei Stufen, dann sinkt es", () => {
+  const h = held();
+  h.gestalt = AUF_SCHIFF;
+  h.eigenesSchiff = true;
+  h.schiffX = 50; h.schiffY = 60;
+  h.schaeden[SCHIFF_ZAEHLER] = SCHIFF_ZAEHLER_START;
+  h.schaeden[SCHIFF_SCHADEN] = 0;
+
+  const stufen: string[] = [];
+  for (let i = 0; i < 33; i++) {
+    schiffsstoss(h);
+    stossFreigeben(h);
+    const f = schiffspruefung(h);
+    if (f.text.length > 0) stufen.push(f.text[1] ?? "");
+  }
+  assert.deepEqual(stufen, ["ABGENUTZT", "BESCHÄDIGT", "ZERSTÖRT"]);
+  assert.equal(h.gestalt, ZU_FUSS, "man steht im Wasser");
+  assert.ok(ohneSchiff(h), "und hat kein Schiff mehr");
+  assert.equal(h.eigenesSchiff, false);
+  assert.equal(h.schaeden[SCHIFF_SCHADEN], 0,
+    "mit dem Schiff geht sein Schadensstand");
+});
+
+test("Die Reparatur macht das Schiff wieder ganz", () => {
+  const h = held();
+  h.schaeden[SCHIFF_SCHADEN] = 2;
+  h.schaeden[SCHIFF_ZAEHLER] = 1;
+  reparatur(h, 2);                          // `SHOP6EX`
+  assert.equal(h.schaeden[SCHIFF_SCHADEN], 0);
+  assert.equal(h.schaeden[SCHIFF_ZAEHLER], SCHIFF_ZAEHLER_START);
+  // Und sie wirkt wirklich: Danach braucht es wieder elf Stoesse.
+  h.gestalt = AUF_SCHIFF;
+  for (let i = 0; i < 10; i++) { schiffsstoss(h); stossFreigeben(h); }
+  assert.deepEqual(schiffspruefung(h).text, []);
+});
+
+test("Die Schiffsmeldungen passen in die Rolle", () => {
+  for (const z of [SCHIFF_IST, KEIN_SCHIFF, ...SCHIFFSZUSTAENDE]) {
+    assert.ok(z.length <= ROLLE_SPALTEN, `"${z}" ist ${z.length} Zeichen`);
+  }
 });

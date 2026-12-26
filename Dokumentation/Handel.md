@@ -440,21 +440,71 @@ Drei Angebote, und alle setzen nur `DAMAGECTR` auf null: Waffe, Rüstung
 oder Schiff. Repariert wird immer das **getragene** Stück, nicht ein
 gewähltes. Ohne Schiff weist der Händler ab: „IHR HABT KEIN SCHIFF".
 
-#### Der Schiffsschaden läuft ins Leere ✅
+#### Der Schiffsschaden ist echt, und das Schiff kann sinken ✅
 
-`PLPCMPB` zählt bei jedem Stoß gegen Land `SHPDAMCTR` herunter — und
-**niemand liest diesen Zähler je wieder**. Eine Suche über beide
-Quellbände findet nur die eine schreibende Stelle und `SHOP6` beim
-Reparieren, das ihn auf zehn zurücksetzt. Es gibt kein `LDA SHPDAMCTR`,
-keinen Vergleich, keine Folge: Das Schiff geht nie unter, wird nie
-langsamer, sinkt nie. Damit läuft auch die Schiffsreparatur für 300 Gold
-ins Leere — sie setzt einen Wert zurück, der nichts bewirkt.
+> **Berichtigung.** Bis Sitzung 22 stand hier, der Zähler werde nie
+> gelesen und die Reparatur sei wirkungslos. Das war falsch. Ich hatte
+> nach `LDA SHPDAMCTR` gesucht und `SHIPCHK` übersehen, obwohl es genau
+> damit anfängt. Die Lehre: Ein Negativbefund — „es gibt keine Stelle" —
+> ist nur so gut wie die Suche, und eine Suche über **beide** Namen
+> (`SHPDAM` **und** `SHPDAMCTR`) hätte es sofort gezeigt.
 
-Vermutlich war mehr geplant und blieb liegen; der Gegenbeweis wäre eine
-lesende Stelle, und die gibt es nicht. Wir bauen es nach, wie es ist:
-Der Zähler läuft mit, die Reparatur setzt ihn zurück, und keines von
-beidem hat eine Wirkung. Eine erfundene Folge wäre eine Änderung am
-Spiel, keine Rekonstruktion ([E-002](Entscheidungen.md)).
+`PLPCMPB` zählt bei jedem Stoß gegen Land `SHPDAMCTR` herunter, höchstens
+einmal je Schritt. Ausgewertet wird er in `SHIPCHK`, das `PLAYER` bei
+jedem Durchlauf ruft:
+
+```
+SHIPCHK  LDA SHPDAMCTR
+         BPL SHIPCHKX        ; noch nicht negativ: nichts
+         LDA #10
+         STA SHPDAMCTR       ; Zähler zurück auf zehn
+         INC SHPDAM          ; eine Stufe schlechter
+         LDA SHPDAM
+         AND #127
+         CMP #3
+         BCC SHIPCHKA        ; unter drei: nur melden
+SHIPCHKB LDA #WASSER+64      ; ab drei: es sinkt
+         JSR LSHIPIN
+         LDA #255
+         STA SHIPPOS         ; und ist fort
+         LDA #0
+         STA SHPDAM
+         LDA #3
+SHIPCHKA CLC
+         ADC #12             ; NTEXTTXT 12 bis 15
+         ...
+         LDX SHPDAMTXT       ; "DAS SCHIFF IST"
+```
+
+Elf Stöße kosten eine Stufe, drei Stufen das Schiff — **33 Stöße**, wenn
+man es darauf anlegt. Der Spieler hört es jedes Mal:
+
+| Stufe | Meldung |
+|---|---|
+| 0 | DAS SCHIFF IST INTAKT |
+| 1 | DAS SCHIFF IST ABGENUTZT |
+| 2 | DAS SCHIFF IST BESCHÄDIGT |
+| 3 | DAS SCHIFF IST ZERSTÖRT — es sinkt |
+
+Es sind dieselben vier Wörter wie für Waffe und Rüstung (`NTEXTTXT` 12
+bis 15); das Schiff teilt sich mit ihnen die Zustandsskala, nur hat es
+drei Stufen statt sieben.
+
+**Der Untergang ist der härteste Zufall des Spiels.** `LSHIPIN` schreibt
+`WASSER+64` unter die Figur — Wasser **mit** Sperrbit. Man steht zu Fuß
+im tiefen Meer und schwimmt (`PLKOL0`, [Zustaende.md](Zustaende.md)
+Abschnitt 5a): alle zehn Spielminuten −2 STR, −2 GES, −1 TRE, bis Land
+kommt oder „IHR SEID VOR ENTKRÄFTUNG VERSTORBEN". Weit draußen ist das
+ein Todesurteil mit Aufschub.
+
+Daher auch die sonst rätselhafte Prüfung `CMP #WASSER+64 / BEQ LSHIPXX`
+in `LEAVESHIP`: Beim Schiffbruch soll nicht „IHR VERLASST DAS SCHIFF"
+erscheinen, sondern „DAS SCHIFF IST ZERSTÖRT". Der Zweig ist kein toter
+Code, er gehört hierher.
+
+Und damit wirkt die **Reparatur für 300 Gold** vollständig: `SHOP6EX`
+setzt `SHPDAM` auf null und `SHPDAMCTR` auf zehn, das Schiff ist wieder
+wie neu. Der Kauf (`SHOP11`) tut dasselbe.
 
 ### Der Beschwörer ✅
 

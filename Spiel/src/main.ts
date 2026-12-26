@@ -8,7 +8,8 @@ import { neuerHeld } from "./held";
 import {
   aussteigen, AUF_PFERD, einsteigen, KarteMitSchiff, schiffAblegen,
   SCHIFFSKACHEL_STADT,
-  SCHIFFSKACHEL_WELT, wasserInDerNaehe, ZU_FUSS, type Standort,
+  SCHIFFSKACHEL_WELT, schiffspruefung, wasserInDerNaehe, ZU_FUSS,
+  type Standort,
 } from "./schiff";
 import { aufsteigen, landen, PFERDEKACHEL, PFERD_ZUSTAND } from "./pferd";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
@@ -1325,6 +1326,10 @@ async function start(): Promise<void> {
     }
     const ergebnis = schritt(k, held, richtung, !admin.kollisionen,
                              ort.art === "stadt");
+    // `PLAYER` ruft `SHIPCHK` bei jedem Durchlauf; der Zähler ändert sich
+    // aber allein beim Stoß, und der kommt nur von hier.
+    const schiff = schiffspruefung(held);
+    if (schiff.text.length > 0) void rolle.text(schiff.text);
     // Gehen schreibt nichts in die Rolle: Im Original bleibt stehen, was
     // zuletzt dort stand, bis eine Handlung es ersetzt.
     if (ergebnis.gegangen) {

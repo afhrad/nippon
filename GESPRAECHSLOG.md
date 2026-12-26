@@ -5470,3 +5470,64 @@ eine Vase. Beim ersten Anlauf hatte ich das übersehen und dem Teppich die
 Farbe der Vase gegeben; die Tests haben es gefangen.
 
 364 Tests.
+
+---
+
+## Sitzung 22, dreiundvierzigster Teil — eine Berichtigung
+
+> „das schiff nimmt schaden bei kollision? Analysiere es bitte"
+
+Ja — und zwar mit Folgen. **Was in Sitzung 21 dazu in der Doku stand, war
+falsch**, und das muß zuerst gesagt werden.
+
+Dort stand: `SHPDAMCTR` werde nirgends gelesen, das Schiff gehe nie unter,
+und die Reparatur für 300 Gold sei wirkungslos. Ich hatte das als
+Negativbefund formuliert, mit der Begründung, es gebe kein `LDA
+SHPDAMCTR`. Es gibt eines. Es steht in `SHIPCHK`, in der ersten Zeile.
+
+Die Lehre ist unbequem genug, um sie aufzuschreiben: **Ein Negativbefund
+ist nur so gut wie die Suche, die ihn stützt.** Ich hatte nach dem
+Zählernamen gesucht und `SHPDAM` dabei nicht mitgenommen; eine Suche über
+beide Namen zeigt `SHIPCHK` sofort. „Es gibt keine Stelle" ist die
+gefährlichste Aussage in dieser Analyse, weil sie sich nicht beweisen,
+sondern nur widerlegen läßt — und weil sie, einmal in der Doku, als
+Tatsache weitergereicht wird. Sie hat in Sitzung 21 sogar A30 mitgefärbt,
+wo seither stand, die Reparatur bleibe beim Schiff folgenlos.
+
+### Was wirklich geschieht
+
+Elf Stöße kosten eine Stufe, drei Stufen das Schiff. Dazwischen meldet es
+sich jedes Mal: ABGENUTZT, BESCHÄDIGT, ZERSTÖRT — dieselben Wörter wie
+für Waffe und Rüstung, aus demselben Textblock. Die Zahl dahinter ist 33
+Stöße, wenn man es darauf anlegt.
+
+Und dann kommt die Stelle, die das Ganze zusammenbindet. Beim Untergang
+schreibt das Original `WASSER+64` unter die Figur — Wasser **mit**
+Sperrbit. Man steht zu Fuß im tiefen Meer, und das ist genau die Lage,
+die `PLKOL0` behandelt: schwimmen, Kraft verlieren, Land suchen. Der
+Schiffbruch ist damit der eigentliche Grund, warum es `PLKOL0` überhaupt
+gibt — die zwanzig begehbaren Wasserfelder der Furt sind der harmlose
+Fall, dies ist der ernste.
+
+Nebenbei löst sich ein zweites Rätsel aus Sitzung 21. In `LEAVESHIP`
+stand ein Zweig `CMP #WASSER+64 / BEQ LSHIPXX`, den ich für tot hielt,
+weil ihn nichts zu erreichen schien. Er wird von hier erreicht: Beim
+Schiffbruch soll nicht „IHR VERLASST DAS SCHIFF" erscheinen, sondern „DAS
+SCHIFF IST ZERSTÖRT". Zwei Befunde, die einzeln seltsam aussahen, ergeben
+zusammen einen Satz.
+
+### Umgesetzt
+
+`schiffspruefung()` baut `SHIPCHK` nach, `gehen()` ruft es. Reparatur und
+Kauf setzten beides schon richtig zurück — das war in Sitzung 21 bereits
+richtig gebaut, nur falsch beschrieben.
+
+Im Browser habe ich die erste Stufe gesehen: elfmal gegen die Küste
+gefahren, dann „DAS SCHIFF IST ABGENUTZT". Den Untergang habe ich **nicht**
+im Browser nachgespielt — die Rolle fängt beim Rammen die Tasten ab, und
+meine Versuche, sie mit Enter oder Escape dazwischen loszuwerden, haben
+teils den Iconmodus geöffnet, teils die Fahrt freigegeben. Die beiden
+weiteren Stufen und das Sinken sind durch Tests gedeckt, nicht durch
+Augenschein. Das ist der ehrliche Stand.
+
+369 Tests.

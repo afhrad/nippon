@@ -536,6 +536,32 @@ wir die Prüfung an derselben Stelle führen.
 
 ---
 
+## 5b. Das Schiff nimmt Schaden, und es sinkt ✅
+
+Neben dem Gelände gibt es eine zweite Abnutzung, die nicht am Charakter
+hängt, sondern am Fahrzeug. Sie steht ausführlich in
+[Handel.md](Handel.md) beim Reparaturhändler; hier das Nötige, weil ihr
+Ende den Wanderer ins Wasser setzt.
+
+Jeder Stoß gegen Land zählt `SHPDAMCTR` um eins herunter, höchstens
+einmal je Schritt. Nach elf Stößen steigt die Schadensstufe, der Zähler
+beginnt von vorn: **ABGENUTZT**, dann **BESCHÄDIGT**, dann —
+
+```
+SHIPCHKB LDA #WASSER+64      ; Wasser MIT Sperrbit
+         JSR LSHIPIN
+         LDA #255
+         STA SHIPPOS
+```
+
+— **ZERSTÖRT**. Das Schiff ist fort, und die Figur steht zu Fuß im
+tiefen Meer. Damit greift `PLKOL0` aus Abschnitt 5a: alle zehn
+Spielminuten −2 Stärke, −2 Gesundheit, −1 Trefferpunkt, bis Land kommt
+oder nicht.
+
+33 Stöße bis dahin, und man hört jede Stufe. Wer die Warnung überhört,
+bezahlt es mit dem Schwimmen.
+
 ## 6. Der Startcharakter ✅
 
 Die Anfangswerte stehen in `Referenzen/C64/Editor1a/chardat.beginner` — einer

@@ -274,17 +274,84 @@ export function aussteigen(held: Charakter, wo: Standort,
  * bis der nächste Schritt es in `MAPMOVECA` wieder löscht. Pro Schritt
  * also höchstens ein Schaden.
  *
- * ⚠️ **Der Zähler wird nirgends gelesen.** Im ganzen Quelltext steht kein
- * Vergleich auf `SHPDAMCTR`; er läuft von zehn herunter und nichts
- * geschieht. Auch `SHPDAM` dient allein als Sperre. Der Mechanismus ist
- * im ausgelieferten Spiel ohne Wirkung — und damit auch die Reparatur für
- * 300 Gold, die ihn zurücksetzt. Wir bauen ihn nach, wie er ist, und
- * erfinden keine Folge dazu.
+ * Ausgewertet wird der Zähler in `SHIPCHK` — siehe `schiffspruefung()`.
  */
 export function schiffsstoss(held: Charakter): void {
   if (((held.schaeden[SCHIFF_SCHADEN] ?? 0) & 128) !== 0) return;
   held.schaeden[SCHIFF_ZAEHLER] = (held.schaeden[SCHIFF_ZAEHLER] ?? 0) - 1;
   held.schaeden[SCHIFF_SCHADEN] = (held.schaeden[SCHIFF_SCHADEN] ?? 0) | 128;
+}
+
+/** `NTEXTTXT` Stücke 12 bis 15, dieselben wie für Waffe und Rüstung. */
+export const SCHIFFSZUSTAENDE = ["INTAKT", "ABGENUTZT", "BESCHÄDIGT",
+                                 "ZERSTÖRT"] as const;
+/** `SHPDAMTXT` Stück 0. */
+export const SCHIFF_IST = "DAS SCHIFF IST";
+/** `SHPDAMTXT` Stück 1 — `SHOP6EXA`, wenn man gar keines hat. */
+export const KEIN_SCHIFF = "IHR HABT KEIN SCHIFF";
+/** `CMP #3`: Bei Stufe 3 sinkt es. */
+export const SCHIFF_VERLOREN = 3;
+
+export interface Schiffspruefung {
+  /** Die neue Stufe, falls eine erreicht wurde. */
+  stufe: number | null;
+  /** Ist es gesunken? Dann steht man im Wasser. */
+  gesunken: boolean;
+  text: string[];
+}
+
+/**
+ * `SHIPCHK` — aus `PLAYER` bei jedem Durchlauf gerufen.
+ *
+ * ```
+ * SHIPCHK  LDA SHPDAMCTR
+ *          BPL SHIPCHKX        ; noch nicht negativ: nichts
+ *          LDA #10
+ *          STA SHPDAMCTR       ; Zähler zurück auf zehn
+ *          INC SHPDAM          ; eine Stufe schlechter
+ *          LDA SHPDAM
+ *          AND #127
+ *          CMP #3
+ *          BCC SHIPCHKA        ; unter drei: nur melden
+ * SHIPCHKB LDA #WASSER+64      ; ab drei: es sinkt
+ *          JSR LSHIPIN
+ *          LDA #255
+ *          STA SHIPPOS         ; und ist fort
+ * ```
+ *
+ * Elf Stöße kosten eine Stufe, drei Stufen das Schiff: **33 Stöße**, wenn
+ * man es darauf anlegt. Die Reparatur für 300 Gold (`SHOP6EX`) setzt beides
+ * zurück, der Kauf (`SHOP11`) ebenso.
+ *
+ * Beim Untergang schreibt `LSHIPIN` die Kachel `WASSER+64` unter die Figur
+ * — Wasser **mit** Sperrbit. Man steht also zu Fuß im tiefen Wasser und
+ * schwimmt (`PLKOL0`, siehe gelaende.ts): Stärke, Gesundheit und
+ * Trefferpunkte gehen, bis man Land erreicht oder „VOR ENTKRÄFTUNG"
+ * stirbt. Deshalb auch die Prüfung `CMP #WASSER+64 / BEQ LSHIPXX` in
+ * `LEAVESHIP`: Beim Schiffbruch soll nicht „IHR VERLASST DAS SCHIFF"
+ * erscheinen, sondern „DAS SCHIFF IST ZERSTÖRT".
+ */
+export function schiffspruefung(held: Charakter): Schiffspruefung {
+  const nichts: Schiffspruefung = { stufe: null, gesunken: false, text: [] };
+  if ((held.schaeden[SCHIFF_ZAEHLER] ?? 0) >= 0) return nichts;
+  held.schaeden[SCHIFF_ZAEHLER] = SCHIFF_ZAEHLER_START;
+  const stufe = (((held.schaeden[SCHIFF_SCHADEN] ?? 0) + 1) & 127);
+  held.schaeden[SCHIFF_SCHADEN] = stufe;
+  if (stufe < SCHIFF_VERLOREN) {
+    return {
+      stufe, gesunken: false,
+      text: [SCHIFF_IST, SCHIFFSZUSTAENDE[stufe] ?? ""],
+    };
+  }
+  // `LDA #0 / STA SHPDAM`: Mit dem Schiff geht auch sein Schadensstand.
+  held.schaeden[SCHIFF_SCHADEN] = 0;
+  held.gestalt = ZU_FUSS;
+  held.schiffX = NIRGENDS;
+  held.eigenesSchiff = false;
+  return {
+    stufe: SCHIFF_VERLOREN, gesunken: true,
+    text: [SCHIFF_IST, SCHIFFSZUSTAENDE[SCHIFF_VERLOREN] ?? ""],
+  };
 }
 
 /** `MAPMOVECA`: jeder Schritt gibt den Stoß wieder frei. */
