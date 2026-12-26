@@ -11,6 +11,7 @@ import {
   type Gegner, type Kampfdaten, type Zufall,
 } from "../src/kampf";
 import { istNacht } from "../src/gegnerwelt";
+import { KAMBAN, MUKERU, zaubern } from "../src/zauber";
 import { neuerHeld } from "../src/held";
 import { startBei } from "./startwerte";
 import type { Charakter } from "../src/typen";
@@ -367,4 +368,94 @@ test("Der Schild faengt den Hieb ab, ehe er gerechnet wird", () => {
   assert.equal(hieb.getroffen, false);
   assert.equal(hieb.klang, null, "und er ist nicht zu hoeren");
   assert.equal(h.tre, 20);
+});
+
+// --- Die vier Kampfsprueche, SETATTACK (A35) ---
+
+import { Gegnerwelt } from "../src/gegnerwelt";
+
+/** Eine Welt mit festen Gegnern an bekannten Stellen. */
+function welt(orte: [number, number][], wuerfel: Zufall = () => 0): Gegnerwelt {
+  const w = new Gegnerwelt(daten, wuerfel);
+  for (const [spalte, zeile] of orte) {
+    w.gegner.push({ art: 0, spalte, zeile, trefferpunkte: 20,
+      feindlich: true, bild: 0, richtung: 0, wartet: 1 });
+  }
+  return w;
+}
+
+/** Freies Land ringsum, damit die Bewegung nicht an Felsen scheitert. */
+const FREI = {
+  breite: 64, hoehe: 64,
+  byteAn: () => 1, kachelAn: () => 1, begehbar: () => true,
+  verdeckend: () => false, kachelname: () => "Land",
+  setzeByte: () => {}, istDraussen: () => true,
+};
+
+test("Ohne Zauber laeuft der Gegner auf den Spieler zu", () => {
+  const h = held({ spalte: 10, zeile: 10 });
+  const w = welt([[14, 10]]);
+  w.ziehen(FREI as never, h, false);
+  assert.equal(w.gegner[0]?.spalte, 13, "einen Schritt naeher");
+});
+
+test("Kyofu dreht ihn um - EOR FEARFLG auf MOMJOB", () => {
+  const h = held({ spalte: 10, zeile: 10 });
+  const w = welt([[14, 10]]);
+  w.ziehen(FREI as never, h, false, { furcht: true });
+  assert.equal(w.gegner[0]?.spalte, 15, "einen Schritt fort");
+});
+
+test("Ein veraengstigter Gegner schlaegt nicht zu", () => {
+  const h = held({ spalte: 10, zeile: 10 });
+  const w = welt([[11, 10]]);                 // direkt daneben
+  assert.equal(w.ziehen(FREI as never, h, false).length, 1, "sonst schon");
+
+  const w2 = welt([[11, 10]]);
+  assert.equal(w2.ziehen(FREI as never, h, false, { furcht: true }).length, 0);
+});
+
+test("Mosha zieht sie zum Trugbild - MIRRORFLG ist der Sprite-Index", () => {
+  const h = held({ spalte: 10, zeile: 10 });
+  const w = welt([[14, 10]]);
+  w.ziehen(FREI as never, h, false, { spiegel: { spalte: 20, zeile: 10 } });
+  assert.equal(w.gegner[0]?.spalte, 15, "vom Spieler weg, zum Trugbild hin");
+});
+
+test("Wer am Trugbild steht, trifft den Spieler nicht", () => {
+  const h = held({ spalte: 10, zeile: 10 });
+  const w = welt([[11, 10]]);
+  const angreifer = w.ziehen(FREI as never, h, false,
+    { spiegel: { spalte: 11, zeile: 11 } });
+  assert.equal(angreifer.length, 0, "der Hieb geht ins Trugbild");
+});
+
+test("Mukeru kippt die Gesinnung - SMTYP EOR 64", () => {
+  const h = held({ sprueche: 0xFFFF, wit: 200, maxWit: 200, spruch: MUKERU });
+  const folge = zaubern(h, {
+    inStadt: false, stadtNr: null, imKampf: false,
+    kachelVoraus: 1, durchdringung: new Array(64).fill(5),
+  });
+  assert.equal(folge.gelungen, true);
+  assert.equal(folge.wirkung, "gegnerWenden");
+  // Das Kippen selbst macht main.ts; hier zaehlt, dass der Spruch es sagt.
+});
+
+test("Mukeru geht nicht im Kampf - LDA ATTACKFLG ORA MAPFLG", () => {
+  const mit = (ab: Partial<Charakter> = {}) =>
+    held({ sprueche: 0xFFFF, wit: 200, maxWit: 200, spruch: MUKERU, ...ab });
+  const lage = { inStadt: false, stadtNr: null,
+    kachelVoraus: 1, durchdringung: new Array(64).fill(5) };
+  assert.equal(zaubern(mit(), { ...lage, imKampf: true }).gelungen, false);
+  assert.equal(zaubern(mit(),
+    { ...lage, inStadt: true, imKampf: false }).gelungen, false);
+});
+
+test("Kamban haelt bis zur vollen Stunde", () => {
+  const h = held({ sprueche: 0xFFFF, wit: 200, maxWit: 200, minute: 40,
+    spruch: KAMBAN });
+  zaubern(h, { inStadt: false, stadtNr: null, imKampf: true,
+    kachelVoraus: 1, durchdringung: new Array(64).fill(5) });
+  assert.equal(h.spruchWirkt[KAMBAN], 1);
+  assert.equal(h.minute, 0, "SPELL3X setzt die Minute zurueck");
 });

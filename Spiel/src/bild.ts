@@ -82,6 +82,8 @@ export interface Szene {
   gegner: readonly Gegner[];
   /** Farbe der Spielfigur, abhängig von der Rüstung (ARMCOLDTB). */
   figurfarbe: string;
+  /** `MIRRORFLG` — wo das Trugbild aus *Mosha* steht, wenn eines steht. */
+  spiegelbild?: { spalte: number; zeile: number } | null;
   /** Schatten abgeschaltet, etwa zu Pferd oder zu Schiff (SHADEFL). */
   ohneSchatten?: boolean;
   /** Magiebalken erst nach dem Sensei-Kauf (MSENSEI). */
@@ -188,6 +190,9 @@ export class Anzeige {
       this.zeichneKarte(s, verdeckt);
       this.zeichnePersonen(s, verdeckt);
       this.zeichneGegner(s, verdeckt);
+      if (s.spiegelbild) {
+        this.zeichneFigur(s.held, s.figurfarbe, false, s.spiegelbild);
+      }
       this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false);
       c.restore();
     } else {
@@ -315,9 +320,20 @@ export class Anzeige {
     return this.spriteMitFarbe(this.gestalten, this.gestaltenEigen, lage, farbe);
   }
 
-  private zeichneFigur(held: Charakter, farbe: string, schwimmt: boolean): void {
-    const x = FIGUR_SPALTE * KACHEL - 4;
-    const y = FIGUR_ZEILE * KACHEL - 3;
+  /**
+   * Die Spielfigur. Sie steht fest in der Bildmitte — es scrollt die
+   * Karte, nicht sie.
+   *
+   * `wo` weicht davon ab: das Spiegelbild aus *Mosha* (`SPELL7` baut
+   * dafür ein viertes Sprite mit `SMXPOS+4`). Es steht still, wo es
+   * entstanden ist, während die Figur weiterläuft.
+   */
+  private zeichneFigur(held: Charakter, farbe: string, schwimmt: boolean,
+                       wo?: { spalte: number; zeile: number }): void {
+    const sp = wo ? FIGUR_SPALTE + wo.spalte - held.spalte : FIGUR_SPALTE;
+    const ze = wo ? FIGUR_ZEILE + wo.zeile - held.zeile : FIGUR_ZEILE;
+    const x = sp * KACHEL - 4;
+    const y = ze * KACHEL - 3;
     // Auf Schiff oder Pferd tritt eine andere Gestalt an die Stelle der
     // Figur — `PLRONSCR` setzt dafür bloss den Spritezeiger auf eine
     // andere Basis (`PONSCRDTA`). Sie trägt ihre eigene Farbe und braucht

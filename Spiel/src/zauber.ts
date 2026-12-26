@@ -91,7 +91,6 @@ export const NOCH_KEINE = "IHR KENNT KEINEN";
 export const KEIN_GEWAEHLT = "WÄHLT ERST EINEN";
 export const WIEVIELE_STUNDEN = "STUNDEN :";
 export const WELCHES_ARTEFAKT = "WELCHES ARTEFAKT";
-export const NOCH_OHNE_KAMPF = "HIER WIRKT NICHTS";
 /** `ARTEFLIST`, die ersten vier — die einzigen mit Ladung und Menü. */
 export const ARTEFAKTNAMEN = [
   "DER STEIN VON TOSHI", "DIE PERLE VON KI", "DIE FLÖTE",

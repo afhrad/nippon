@@ -756,3 +756,76 @@ Und das Gold gibt es **nur zu Fuß**:
 Wer vom Pferd aus kämpft, plündert nicht. Die Erfahrung bleibt in jedem
 Fall. Das ist keine Strafe, sondern eine Beobachtung über das Absteigen:
 Man kann nicht gleichzeitig reiten und sich bücken.
+
+## `SETATTACK`: wo die Kampfzauber angreifen ✅
+
+**Sitzung 22, und damit ist A35 ganz beantwortet.** `SETATTACK` entscheidet
+für jeden Gegner, ob er zuschlägt oder sich bewegt. Zwei der zehn Sprüche
+greifen genau hier ein — und jeder tut es mit **einem einzigen Byte**.
+
+```asm
+SETATTACK  LDA JOBDIRCTR
+           CMP #4
+           BCC SETATTB
+           LDA FEARFLG
+           BNE SETATTA        ; Furcht: gar nicht erst prüfen
+           LDA MIRRORFLG
+           JSR SPRBITPOS      ; wo steht das Ziel?
+           STX ISATTPOSX
+           STY ISATTPOSY
+           ...
+           JSR ATTACKCHK      ; nah genug? dann zuschlagen
+           BCC SETATTA
+           RTS
+SETATTA    LDA RANDOM
+           AND #1
+           STA SETATTFLG      ; sonst: Zufallsrichtung
+...
+SETATTD    ...
+           EOR FEARFLG        ; Furcht kehrt die Richtung um
+           STA MOMJOB
+```
+
+### `MIRRORFLG` ist kein Schalter, sondern ein Zeiger
+
+Das Byte wird an `SPRBITPOS` übergeben und sagt, **welches Sprite das Ziel
+ist**. Im Normalfall steht dort 0 — die Spielfigur. Nach *Mosha* steht dort
+**4**, und das ist das Trugbild, das `SPELL7` an die Stelle setzt, auf der
+die Figur gerade steht. Von da an laufen alle Gegner dorthin.
+
+Eine elegante Lösung: Kein Gegner weiß etwas von einem Zauber, keiner
+bekommt ein neues Verhalten. Es wird nur das Ziel umgehängt.
+
+Das Trugbild hält bis zur vollen Stunde (`SPELLSOFF`) — **oder bis zum
+eigenen Hieb**:
+
+```asm
+PLRHIT     LDX #255
+           STX SMFIXPERS+4    ; das Sprite aus
+           INX
+           STX MIRRORFLG      ; und das Ziel zurück auf die Figur
+```
+
+Wer selbst angreift, gibt seine Deckung auf. Der Spruch schützt nur, solange
+man sich still verhält.
+
+### `FEARFLG` wirkt zweimal
+
+Erst springt die Prüfung ganz über den Angriff hinweg — ein verängstigter
+Gegner schlägt nicht zu. Dann dreht das `EOR FEARFLG` am Ende die
+Bewegungsrichtung: Er läuft fort statt heran.
+
+Zwei Wirkungen aus einem Byte, und beide fallen beim Lesen fast nicht auf.
+
+### Die vier Kampfzauber nebeneinander
+
+| Spruch | Was er tut | Wo es steht |
+|---|---|---|
+| *Kamban* (3) | Schild: fängt den Hieb ab, ehe er gerechnet wird | `SPELL3` |
+| *Mukeru* (6) | kippt die Gesinnung der Gegner 1–3 (`EOR #64`) — **nur außerhalb** von Kampf und Stadt | `SPELL6` |
+| *Mosha* (7) | Trugbild, auf das die Gegner zulaufen | `SPELL7`, `SETATTACK` |
+| *Kyofu* (8) | Furcht: kein Angriff, Flucht | `SPELL8`, `SETATTACK` |
+
+*Mukeru* ist der einzige, den man **nicht** im Kampf wirken kann (`LDA
+ATTACKFLG / ORA MAPFLG / BNE SPELL5C`). Das ergibt Sinn: Wer schon
+angegriffen hat, kann sich die Freundschaft nicht zurückzaubern.

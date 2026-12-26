@@ -1,4 +1,12 @@
 import { erscheint, GEGNER_PLAETZE, type Gegner, type Kampfdaten, type Zufall } from "./kampf";
+
+/** Was die Zauber am Gegnerzug ändern. */
+export interface Kampflage {
+  /** `FEARFLG` — *Kyofu*: nicht angreifen, sondern fliehen. */
+  furcht?: boolean;
+  /** `MIRRORFLG` — *Mosha*: der Punkt, auf den sie statt dessen zulaufen. */
+  spiegel?: { spalte: number; zeile: number } | null;
+}
 import { schrittAnimieren } from "./animation";
 import type { Karte } from "./karte";
 import type { Charakter, Richtung } from "./typen";
@@ -104,21 +112,59 @@ export class Gegnerwelt {
    * Einen Zug aller Gegner ausführen. Liefert die Gegner, die den Spieler
    * erreicht haben. Versteckt sich der Spieler, greift niemand an.
    */
-  ziehen(karte: Karte, held: Charakter, versteckt: boolean): Gegner[] {
+  /**
+   * Ein Zug der Gegner — `SETATTACK` in NIPPON.asm, und damit die
+   * Antwort auf die offene Frage A35.
+   *
+   * Zwei Zauber greifen genau hier ein, und beide tun es mit **einem
+   * Byte**:
+   *
+   * ```asm
+   * SETATTACK  LDA JOBDIRCTR
+   *            CMP #4
+   *            BCC SETATTB
+   *            LDA FEARFLG
+   *            BNE SETATTA        ; Furcht: gar nicht erst prüfen
+   *            LDA MIRRORFLG
+   *            JSR SPRBITPOS      ; wo steht das Ziel?
+   *            ...
+   * SETATTD    ...
+   *            EOR FEARFLG        ; Furcht kehrt die Richtung um
+   *            STA MOMJOB
+   * ```
+   *
+   * `MIRRORFLG` ist der **Sprite-Index des Ziels** — sonst 0, der
+   * Spieler, nach *Mosha* aber 4, das Spiegelbild. Ein einziges Byte
+   * lenkt damit alle Gegner auf einen anderen Punkt um.
+   *
+   * `FEARFLG` wirkt zweimal: Es überspringt die Angriffsprüfung, und das
+   * `EOR` am Ende dreht die Bewegungsrichtung. Ein verängstigter Gegner
+   * schlägt nicht zu, er läuft fort.
+   */
+  ziehen(karte: Karte, held: Charakter, versteckt: boolean,
+         lage: Kampflage = {}): Gegner[] {
     const angreifer: Gegner[] = [];
+    // `MIRRORFLG`: worauf die Gegner zulaufen.
+    const ziel_ = lage.spiegel ?? held;
     for (const g of this.gegner) {
       if (--g.wartet > 0) continue;
       g.wartet = (this.zufall() & 15) + 1;
 
-      if (g.feindlich && !versteckt) {
-        if (Math.abs(g.spalte - held.spalte) <= 1 && Math.abs(g.zeile - held.zeile) <= 1) {
-          angreifer.push(g);
+      const jagt = g.feindlich && !versteckt && !lage.furcht;
+      if (jagt) {
+        if (Math.abs(g.spalte - ziel_.spalte) <= 1
+            && Math.abs(g.zeile - ziel_.zeile) <= 1) {
+          // Ein Spiegelbild fängt den Hieb ab: Der Gegner schlägt zu,
+          // aber nicht nach dem Spieler.
+          if (!lage.spiegel) angreifer.push(g);
           continue;
         }
       }
-      const ziel = g.feindlich && !versteckt
-        ? this.zumSpieler(g, held)
-        : RICHTUNGEN[this.zufall() & 3]!;
+      const ziel = jagt
+        ? this.zumSpieler(g, ziel_)
+        : lage.furcht && g.feindlich
+          ? this.vomSpieler(g, held)
+          : RICHTUNGEN[this.zufall() & 3]!;
       const x = g.spalte + ziel[0];
       const y = g.zeile + ziel[1];
       g.richtung = richtungAus(ziel);
@@ -132,7 +178,14 @@ export class Gegnerwelt {
     return angreifer;
   }
 
-  private zumSpieler(g: Gegner, held: Charakter): readonly [number, number] {
+  /** `EOR FEARFLG` auf `MOMJOB`: dieselbe Rechnung, andere Richtung. */
+  private vomSpieler(g: Gegner, held: Charakter): readonly [number, number] {
+    const [dx, dy] = this.zumSpieler(g, held);
+    return [-dx, -dy] as const;
+  }
+
+  private zumSpieler(g: Gegner, held: { spalte: number; zeile: number }):
+      readonly [number, number] {
     const dx = Math.sign(held.spalte - g.spalte);
     const dy = Math.sign(held.zeile - g.zeile);
     if (dx !== 0 && (dy === 0 || (this.zufall() & 1) === 0)) return [dx, 0];

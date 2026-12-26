@@ -27,8 +27,9 @@ import {
 } from "./artefakte";
 import { VERSATZ } from "./bewegung";
 import {
-  ARTEFAKTNAMEN, KAJIBORU, KAMBAN, KEIN_GEWAEHLT, KEIN_SPRUCH, NOCH_KEINE,
-  NOCH_OHNE_KAMPF, SPRUCH_BEREIT, SPRUCH_GEWAEHLT, SPRUCHNAMEN, spruchliste,
+  ARTEFAKTNAMEN, KAJIBORU, KAMBAN, KEIN_GEWAEHLT, KEIN_SPRUCH, KYOFU,
+  NOCH_KEINE,
+  SPRUCH_BEREIT, SPRUCH_GEWAEHLT, SPRUCHNAMEN, spruchliste,
   WELCHES_ARTEFAKT,
   SPRUCHZAHL, WIEVIELE_STUNDEN, YUKURI, zaubern, type Zauberlage,
 } from "./zauber";
@@ -78,6 +79,9 @@ import type { Richtung, Weltdaten } from "./typen";
  * bleibt wirkungslos.
  */
 const KAMPF_AKTIV = true;
+
+/** Weisheit für den Testmenüpunkt 9 — so viel, wie der Balken faßt. */
+const BALKEN_WEISHEIT = 48;
 
 const SCHRITT_MS = 140;
 /** Takt der Gegner, etwas langsamer als der Spieler. */
@@ -252,6 +256,14 @@ async function start(): Promise<void> {
    * zum nächsten Gebrauch, denn wir warten nicht.
    */
   let hellsicht = false;
+  /**
+   * `MIRRORFLG` — wo das Spiegelbild aus *Mosha* steht.
+   *
+   * Es hält bis zur vollen Stunde (`SPELLSOFF`) oder bis zum eigenen
+   * Hieb: `PLRHIT` setzt `MIRRORFLG` auf null und schaltet das Sprite
+   * aus. Wer selbst angreift, gibt seine Deckung auf.
+   */
+  let spiegelbild: { spalte: number; zeile: number } | null = null;
   /**
    * Die Pause aus dem Programm-Menü (`PAUSEGAME`). Sie hält zusätzlich zur
    * ruhenden Schriftrolle die Zeichensatzanimation an, so wie das Original
@@ -718,9 +730,13 @@ async function start(): Promise<void> {
         held.sprueche = (1 << SPRUCHZAHL) - 1;
         held.artefakte = 0x3FF;
         held.waren[ZAUBERKUNDE] = 1;
-        // Die Weisheit **nicht** aufblähen: Der Balken reicht nur bis 48
-        // (`BALKEN_HOECHSTWERT`), und ein künstlicher Höchstwert verdeckt
-        // gerade das, was man beim Zaubern sehen will.
+        // Der Startcharakter hat `wit: 0` **und** `maxWit: 0`
+        // (`chardat.beginner`): Er kann nicht zaubern, ehe er Weisheit
+        // erwirbt. `wit = maxWit` allein gibt darum nichts — der
+        // Höchstwert muß mit, sonst bleibt die Weisheit null und jeder
+        // Spruch meldet „IHR SEID ZU SCHWACH". Mehr als der Balken faßt
+        // (48) wäre sinnlos: Er deckelt dort.
+        held.maxWit = Math.max(held.maxWit, BALKEN_WEISHEIT);
         held.wit = held.maxWit;
         rolle.melde("MAGIE: ALLES DA.");
         return;
@@ -1049,10 +1065,15 @@ async function start(): Promise<void> {
         return;
       case "gegnerWenden":
         // `SPELL6 LDA SMTYP,X / EOR #64`: Bit 6 ist der Merker, den
-        // `ICON1` beim Angreifen setzt — der Spruch kippt die Gesinnung
-        // der Gegner 1 bis 3. Solange der Kampf ruht, führen wir keinen
-        // solchen Merker; die Wirkung bleibt offen.
-        rolle.melde(NOCH_OHNE_KAMPF);
+        // `ICON1` beim Angreifen setzt — der Spruch **kippt** ihn, bei
+        // jedem der drei Plätze. Aus Freund wird Feind und umgekehrt.
+        for (const g of gegnerwelt.gegner) g.feindlich = !g.feindlich;
+        return;
+      case "spiegel":
+        // `SPELL7` setzt ein viertes Sprite an die Stelle, auf der die
+        // Figur gerade steht, und `MIRRORFLG` auf dessen Index. Von da an
+        // laufen die Gegner dorthin statt zu uns.
+        spiegelbild = { spalte: held.spalte, zeile: held.zeile };
         return;
       default:
         return;
@@ -1586,6 +1607,8 @@ async function start(): Promise<void> {
     const [zs, zz] = zielfeld(held);
     const ziel = gegnerwelt.an(zs, zz);
     if (!ziel) return;             // ins Leere zu schlagen sagt das Spiel nicht
+    // `PLRHIT STX MIRRORFLG` mit X=0: der eigene Hieb löst das Trugbild auf.
+    spiegelbild = null;
     const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall);
     if (hieb.klang !== null) klang.melde(hieb.klang);
     if (hieb.getoetet) gegnerwelt.entfernen(ziel);
@@ -1636,7 +1659,10 @@ async function start(): Promise<void> {
   /** Ein Zug der Gegner, samt ihrer Angriffe. */
   function gegnerzug(): void {
     if (!KAMPF_AKTIV || ort.art !== "welt") return;
-    const angreifer = gegnerwelt.ziehen(weltkarte, held, false);
+    const angreifer = gegnerwelt.ziehen(weltkarte, held, held.versteckt, {
+      furcht: (held.spruchWirkt[KYOFU] ?? 0) > 0,
+      spiegel: spiegelbild,
+    });
     for (const g of angreifer) {
       const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall,
         (held.spruchWirkt[KAMBAN] ?? 0) > 0);
@@ -1763,6 +1789,7 @@ async function start(): Promise<void> {
       karte: karte(),
       kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche(nacht),
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt,
+      spiegelbild,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       // `ENTERSTED` setzt `SHADEFL = 255`: Von oben sieht man alles.
       ohneSchatten: !admin.schattierung || held.gestalt === AUF_PFERD

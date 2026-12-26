@@ -5997,3 +5997,64 @@ keiner war.
 Damit sind alle zwanzig Symbole gebaut.
 
 442 Tests.
+
+## Teil 50 — Ein Byte, zwei Wirkungen
+
+> „die kampfsprüche im kampf testen"
+
+Vier Sprüche greifen in den Kampf ein: *Kamban* (Schild), *Mukeru*
+(Wenden), *Mosha* (Spiegelbild) und *Kyofu* (Furcht). Drei davon setzten
+bei uns nur ein Flag, das nirgends gelesen wurde — solange der Kampf
+ruhte, war das nicht aufgefallen.
+
+### `SETATTACK` war die offene Frage A35
+
+Beim Nachsehen, wo `FEARFLG` und `MIRRORFLG` wirken, landete ich mitten
+in `SETATTACK` — der Routine, die seit Sitzung 14 als offene Frage
+dasteht. Sie entscheidet je Gegner, ob er zuschlägt oder sich bewegt, und
+genau dort greifen die beiden Sprüche ein.
+
+**`MIRRORFLG` ist kein Schalter, sondern ein Zeiger.** Es wird an
+`SPRBITPOS` übergeben und sagt, welches Sprite das Ziel ist: sonst 0, die
+Figur, nach *Mosha* aber 4 — das Trugbild. Kein Gegner weiß etwas von
+einem Zauber, keiner bekommt ein neues Verhalten. Es wird nur das Ziel
+umgehängt.
+
+**`FEARFLG` wirkt zweimal.** Erst springt die Prüfung über den Angriff
+hinweg, dann dreht ein `EOR FEARFLG` am Ende die Bewegungsrichtung. Zwei
+Wirkungen aus einem Byte, und beide fallen beim Lesen fast nicht auf.
+
+Und das Schönste steht in `PLRHIT`: Wer selbst zuschlägt, verliert sein
+Trugbild. `STX MIRRORFLG` mit X=0, und das Ziel hängt zurück an der
+eigenen Figur. Der Spruch schützt nur, solange man sich still verhält.
+
+### Der Startcharakter kann nicht zaubern
+
+Im Browser meldete jeder Spruch „IHR SEID ZU SCHWACH", auch nach dem
+Testmenüpunkt. Die Ursache stand in `welt.json`: Der Startcharakter hat
+**`wit: 0` und `maxWit: 0`**. Er kann überhaupt nicht zaubern, ehe er
+Weisheit erwirbt — originalgetreu aus `chardat.beginner`.
+
+Mein Testmenüpunkt setzte `wit = maxWit`, also null auf null. Gestern
+hatte ich sogar einen Kommentar dazugeschrieben: „Die Weisheit nicht
+aufblähen". Der Gedanke war richtig — ein künstlicher Höchstwert
+verdeckt, was man sehen will —, nur gab der Punkt dadurch gar nichts.
+Jetzt hebt er auch `maxWit`, auf 48, soviel der Balken faßt.
+
+### Im Browser
+
+*Mosha*: Nach dem Zaubern drei Schritte zur Seite — und da standen
+**zwei identische Figuren**, die eigene und das Trugbild, das
+stehenblieb, wo es entstanden war.
+
+*Kyofu*: Erst angreifen, damit die drei Gegner feindlich werden („IHR
+KÄMPFT MIT / PRIESTER / FLEDERMAUS / PRIESTER"), dann die Furcht. Fünf
+Sekunden später war der Priester von der Bildmitte an den oberen Rand
+gewandert, statt heranzukommen.
+
+*Kamban* und *Mukeru* stehen in Tests: Der Schild fängt den Hieb ab, ehe
+er gerechnet wird, und *Mukeru* weigert sich im Kampf wie in der Stadt.
+Daß er sich weigert, ist selbst der Befund — wer schon angegriffen hat,
+kann sich die Freundschaft nicht zurückzaubern.
+
+450 Tests.
