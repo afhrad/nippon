@@ -7,6 +7,14 @@ export type Zufall = () => number;
 export interface Waffe {
   nr: number; name: string; schaden: number; treffer: number;
   fernwaffe: boolean; nutztAb: boolean;
+  /**
+   * `SHOTSND EQU SHOTDAT+80` — der Klang dieser Waffe.
+   *
+   * Die vier Werte decken sich mit den Namen: Tanto, Kama und Katana
+   * klingen (1), der Shuriken zischt (2), der Han-Kyu schnellt (3), und
+   * was stumpf ist, schlägt (0).
+   */
+  klang: number;
 }
 export interface Ruestung { nr: number; name: string; abwehr: number }
 export interface Gegnerart {
@@ -91,11 +99,25 @@ export function abwehrwert(held: Charakter, daten: Kampfdaten): number {
   return (held.bew + (daten.ruestungen[held.ruestung]?.abwehr ?? 0)) & 255;
 }
 
+/**
+ * Was ein Hieb hinterläßt.
+ *
+ * **Das Original schreibt beim Kämpfen keinen einzigen Satz.** In
+ * TEXTE.asm gibt es keine Trefferzeile, kein „daneben", kein „getroffen":
+ * `GETDAMAGE` zieht die Trefferpunkte ab und schaltet bei Tod das Sprite
+ * aus (`SPRITEOFF`), `CALCDAM` setzt `BALKENFLG` und läßt den Balken neu
+ * zeichnen. Man **sieht** den Kampf und **hört** ihn — den Waffenklang aus
+ * `SHOTSND` —, man liest ihn nicht.
+ *
+ * Darum trägt ein Hieb hier einen Klang und keine Meldung. Nur Anfang und
+ * Ende des Kampfes haben Text, und der steht in `ICON1TXT` und `ICON2TXT`.
+ */
 export interface Hieb {
   getroffen: boolean;
   schaden: number;
   getoetet: boolean;
-  meldung: string;
+  /** Der Klang aus `SHOTSND`, oder `null`, wenn nichts zu hören ist. */
+  klang: number | null;
 }
 
 /** Der Spieler schlägt zu. */
@@ -110,7 +132,9 @@ export function spielerSchlaegt(
 
   if (abwehr >= angriff) {
     waffeNutztAb(held, daten, zufall);
-    return { getroffen: false, schaden: 0, getoetet: false, meldung: "DANEBEN." };
+    // Auch der Fehlschlag ist zu hören: `WEAPONON` und der Klang laufen
+    // in `PLRHIT`, ehe feststeht, ob getroffen wurde.
+    return { getroffen: false, schaden: 0, getoetet: false, klang: waffe.klang };
   }
 
   const schaden = (held.str >> 4) + waffe.schaden;
@@ -125,10 +149,7 @@ export function spielerSchlaegt(
     held.erfahrungZaehler += art.erfahrung;
     held.beuteZaehler += zufall() & 63;
   }
-  return {
-    getroffen: true, schaden, getoetet,
-    meldung: getoetet ? `${art.name.toUpperCase()} FÄLLT.` : "TREFFER.",
-  };
+  return { getroffen: true, schaden, getoetet, klang: waffe.klang };
 }
 
 /** Ein Gegner schlägt zu. */
@@ -138,7 +159,8 @@ export function gegnerSchlaegt(
 ): Hieb {
   const art = daten.gegner[gegner.art]!;
   if (schildAktiv) {
-    return { getroffen: false, schaden: 0, getoetet: false, meldung: "DER SCHILD HÄLT." };
+    // `SPELL4`: Der Schild fängt den Hieb ab, ehe er gerechnet wird.
+    return { getroffen: false, schaden: 0, getoetet: false, klang: null };
   }
 
   const angriff = ghZufall(art.treffer, 0, zufall);
@@ -154,15 +176,25 @@ export function gegnerSchlaegt(
 
   if (!getroffen) {
     ruestungNutztAb(held, daten, zufall);
-    return { getroffen: false, schaden: 0, getoetet: false, meldung: "VERFEHLT." };
+    return { getroffen: false, schaden: 0, getoetet: false,
+      klang: waffenklang(art, daten) };
   }
 
   const tot = schadenAmSpieler(held, art.schaden);
   ruestungNutztAb(held, daten, zufall);
-  return {
-    getroffen: true, schaden: art.schaden, getoetet: tot,
-    meldung: tot ? "IHR SEID VERSTORBEN." : `${art.name.toUpperCase()} TRIFFT.`,
-  };
+  return { getroffen: true, schaden: art.schaden, getoetet: tot,
+    klang: waffenklang(art, daten) };
+}
+
+/**
+ * Womit ein Gegner klingt — `SETHIT` holt `SHOTSND` über `SMWEAPON AND 31`.
+ *
+ * Die Gegnerwaffe steht in denselben zwanzig Plätzen wie die des Spielers;
+ * ein Tiger „führt" also eine Waffe, und sie bestimmt, wie sein Angriff
+ * klingt.
+ */
+function waffenklang(art: Gegnerart, daten: Kampfdaten): number | null {
+  return daten.waffen[art.waffe]?.klang ?? null;
 }
 
 /**
@@ -201,13 +233,26 @@ function ruestungNutztAb(held: Charakter, daten: Kampfdaten, zufall: Zufall): vo
   if (abnutzen(held, 16 + held.ruestung, daten, zufall)) held.ruestung = daten.ohneRuestung;
 }
 
+/** `ICON1TXT` und `ICON2TXT` — die einzigen beiden Kampftexte. */
+export const IHR_KAEMPFT_MIT = "IHR KÄMPFT MIT";
+/** `NTEXTTXT` Stück 19. Mit dem Kopf darüber ergibt es einen Satz. */
+export const NIEMANDEM = " NIEMANDEM";
+export const IHR_ERHALTET = "IHR ERHALTET";
+/** `NTEXTTXT` Stück 11 — dasselbe, das auch der Händler benutzt. */
+export const GOLDSTUECKE = " GOLDSTÜCKE";
+export const ERFAHRUNGSPUNKTE = " ERFAHRUNGSPUNKTE";
+
 /**
  * Kampf beenden: Erst jetzt gibt es Erfahrung und Beute (ICON2 in ICONS.asm).
  * Wer wegläuft, bekommt nichts.
+ *
+ * Das Gold gibt es **nur zu Fuß**: `LDA SHAPE / BNE ICON2C` überspringt
+ * die Beute, wer reitet oder segelt. Die Erfahrung bleibt in jedem Fall.
  */
-export function kampfBeenden(held: Charakter): { erfahrung: number; gold: number } {
+export function kampfBeenden(held: Charakter, zuFuss = true):
+    { erfahrung: number; gold: number } {
   const erfahrung = held.erfahrungZaehler;
-  const gold = held.beuteZaehler;
+  const gold = zuFuss ? held.beuteZaehler : 0;
   held.erfahrung = Math.min(65535, held.erfahrung + erfahrung);
   held.gold = Math.min(65535, held.gold + gold);
   held.erfahrungZaehler = 0;

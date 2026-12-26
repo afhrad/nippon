@@ -492,6 +492,9 @@ def kampfdaten():
     schaden = hole(0x7580 + 40, 20)       # SHOTDAM
     treffer = hole(0x7580 + 60, 20)       # SHOTHIT
     art = hole(0x7580 + 20, 20)           # SHOTCOL, Bit 7 = Fernwaffe
+    # SHOTSND EQU SHOTDAT+80: je Waffe ein Klang. Der Kampf des Originals
+    # schreibt keine Meldungen -- man hoert ihn und sieht den Balken sinken.
+    klang = hole(0x7580 + 80, 20)
     hpts = hole(0x7540, 32)               # EHPTS, steht fest im Programm
     felder = gegnerblock()                # EDATRAM, von der Kartendiskette
     stadt = gegnerblock("NIPPON2A.D64")   # dieselbe Tabelle der Stadtdiskette
@@ -520,6 +523,7 @@ def kampfdaten():
             "nr": i, "name": WAFFEN[i],
             "schaden": schaden[i], "treffer": treffer[i],
             "fernwaffe": bool(art[i] & 128),
+            "klang": klang[i],
             "nutztAb": i < 16,
         } for i in range(20)],
         "ruestungen": [{"nr": i, "name": RUESTUNGEN[i], "abwehr": PARMOR[i]}

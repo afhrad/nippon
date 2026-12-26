@@ -20,8 +20,8 @@ const daten = JSON.parse(
   readFileSync(join(hier, "..", "public", "daten", "kampf.json"), "utf8"),
 ) as Kampfdaten;
 
-function held(): Charakter {
-  return neuerHeld(startBei(0, 0));
+function held(abweichend: Partial<Charakter> = {}): Charakter {
+  return { ...neuerHeld(startBei(0, 0)), ...abweichend };
 }
 
 /** Zufallsquelle mit vorgegebener Folge, damit Tests nicht würfeln. */
@@ -301,4 +301,70 @@ test("Nacht ist von 22 bis 4 Uhr", () => {
   assert.equal(istNacht(22), true);
   assert.equal(istNacht(3), true);
   assert.equal(istNacht(4), false);
+});
+
+// --- Der Kampf ist textlos, aber nicht stumm (Sitzung 22) ---
+
+import {
+  ERFAHRUNGSPUNKTE, GOLDSTUECKE, IHR_ERHALTET, IHR_KAEMPFT_MIT, NIEMANDEM,
+} from "../src/kampf";
+import { todeszeilen } from "../src/gelaende";
+
+test("Jeder Hieb traegt einen Klang und keine Meldung", () => {
+  const h = held({ waffe: 5, str: 60, ges: 40 });     // Katana
+  const g = { art: 0, spalte: 1, zeile: 0, trefferpunkte: 99,
+    feindlich: true, bild: 0 as 0 | 1, richtung: 0, wartet: 0 };
+  const hieb = spielerSchlaegt(h, g, daten, () => 100);
+  assert.equal(typeof hieb.klang, "number", "SHOTSND");
+  assert.ok(!("meldung" in hieb), "das Original schreibt beim Kaempfen nichts");
+});
+
+test("Die Waffenklaenge decken sich mit den Namen", () => {
+  const klang = (nr: number) => daten.waffen[nr]?.klang;
+  assert.equal(klang(0), 1, "Tanto klingt");
+  assert.equal(klang(2), 2, "Shuriken zischt");
+  assert.equal(klang(3), 0, "der Bo-Stab schlaegt");
+  assert.equal(klang(6), 3, "der Han-Kyu schnellt");
+});
+
+test("Das Gold gibt es nur zu Fuss - LDA SHAPE BNE ICON2C", () => {
+  const h = held({ gold: 100 });
+  h.erfahrungZaehler = 30;
+  h.beuteZaehler = 40;
+  const beritten = kampfBeenden(h, false);
+  assert.equal(beritten.gold, 0, "wer reitet, pluendert nicht");
+  assert.equal(beritten.erfahrung, 30, "die Erfahrung bleibt");
+  assert.equal(h.gold, 100);
+
+  const h2 = held({ gold: 100 });
+  h2.erfahrungZaehler = 30;
+  h2.beuteZaehler = 40;
+  assert.equal(kampfBeenden(h2, true).gold, 40);
+  assert.equal(h2.gold, 140);
+});
+
+test("Wer gegen niemanden kaempft, bekommt einen ganzen Satz", () => {
+  assert.equal(`${IHR_KAEMPFT_MIT}${NIEMANDEM}`, "IHR KÄMPFT MIT NIEMANDEM");
+});
+
+test("Der Lohn steht in drei Zeilen", () => {
+  const zeilen = [IHR_ERHALTET, `40${GOLDSTUECKE}`, `30${ERFAHRUNGSPUNKTE}`];
+  assert.deepEqual(zeilen,
+    ["IHR ERHALTET", "40 GOLDSTÜCKE", "30 ERFAHRUNGSPUNKTE"]);
+  for (const z of zeilen) assert.ok(z.length <= 21, `"${z}"`);
+});
+
+test("Der Tod im Kampf ist GAMEEND 2", () => {
+  assert.deepEqual(todeszeilen("kampf"),
+    ["IHR SEID IM KAMPF", "VERSTORBEN.", "VERSUCHT ES ERNEUT..."]);
+});
+
+test("Der Schild faengt den Hieb ab, ehe er gerechnet wird", () => {
+  const h = held({ tre: 20 });
+  const g = { art: 0, spalte: 1, zeile: 0, trefferpunkte: 99,
+    feindlich: true, bild: 0 as 0 | 1, richtung: 0, wartet: 0 };
+  const hieb = gegnerSchlaegt(g, h, daten, () => 255, true);
+  assert.equal(hieb.getroffen, false);
+  assert.equal(hieb.klang, null, "und er ist nicht zu hoeren");
+  assert.equal(h.tre, 20);
 });

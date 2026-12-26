@@ -63,7 +63,8 @@ export interface Gelaendefolge {
 }
 
 /** Die Stücke von `GAMENDTXT`, die das Gelände auslöst. */
-export type Todesart = "entkraeftung" | "nichts" | "alter" | "zeit";
+export type Todesart = "entkraeftung" | "nichts" | "alter" | "zeit"
+  | "kampf";
 
 /**
  * `GAMENDTXT`: `STATTXT` Stück 0 („IHR SEID ") + Grund + Stück 0.
@@ -86,6 +87,7 @@ export type Todesart = "entkraeftung" | "nichts" | "alter" | "zeit";
  */
 export const TODESGRUENDE: Record<Todesart, string[]> = {
   alter: ["AN ALTERSSCHWÄCHE"],          // GAMEEND #1, aus PLRAGE und TELFAGE
+  kampf: ["IM KAMPF"],                   // GAMEEND #2, aus CALCDAM
   entkraeftung: ["VOR ENTKRÄFTUNG"],     // GAMEEND #3, aus CALCABI
   nichts: ["IM NICHTS"],                 // GAMEEND #4, aus PLKOL6
   zeit: ["IM LAUFE", "DER ZEIT"],        // GAMEEND #5, aus TIMESET
@@ -100,6 +102,7 @@ export const TODESGRUENDE: Record<Todesart, string[]> = {
  */
 const EIGENE_ZEILE: Record<Todesart, boolean> = {
   alter: true,
+  kampf: false,
   entkraeftung: true,
   nichts: false,
   zeit: false,

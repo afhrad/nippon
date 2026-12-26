@@ -5925,3 +5925,75 @@ Dann dasselbe mit dem Jahr 650, vor der Geburt: „IHR SEID IM LAUFE / DER
 ZEIT / VERSTORBEN. / VERSUCHT ES ERNEUT..."
 
 435 Tests.
+
+## Teil 49 — Der Kampf schreibt nichts
+
+> „was jetzt?" — und auf die Auswahl hin: der Kampf.
+
+In Sitzung 15 hatten wir ihn abgeschaltet. `kampf.ts` war seitdem
+gebaut und getestet, aber `KAMPF_AKTIV` stand auf `false`, und die
+Meldungen, die ich damals hineingeschrieben hatte, waren erfunden:
+„DANEBEN.", „TREFFER.", „X FÄLLT."
+
+### Das Original sagt nichts
+
+Beim Nachsehen, wie diese Sätze im Original lauten, fand ich: Es gibt
+sie nicht. Keine Trefferzeile in `TEXTE.asm`, nirgends. Eine Suche über
+`TREFFER`, `DANEBEN`, `VERFEHLT`, `GETROFFEN` ergibt nichts.
+
+Statt dessen: Der Gegner verliert Trefferpunkte, und wenn er fällt,
+schaltet `SPRITEOFF` sein Sprite aus — er verschwindet. Trifft es den
+Spieler, setzt `CALCDAM` nur `BALKENFLG`, und der Balken wird neu
+gezeichnet.
+
+Man sieht den Kampf und hört ihn. Lesen muß man ihn nicht.
+
+Das ist eine Gestaltungsentscheidung, keine Auslassung — und eine, die
+ich ohne das Nachsehen zerstört hätte. Meine erfundenen Meldungen hätten
+den Kampf in eine Textausgabe verwandelt, wo er eine Bewegung ist.
+
+### Vier Klänge, wo einer gereicht hätte
+
+`SHOTSND EQU SHOTDAT+80`: zwanzig Bytes, eines je Waffe. Als ich sie
+auslas, standen sie Zeile für Zeile neben den Namen:
+
+Tanto, Kama, Katana → 1 (KLING). Shuriken → 2. Han-Kyu → 3 (PFEIL).
+Bo-Stab, Nunchaku, Sasumata → 0 (HIEB).
+
+Das bestätigt nebenbei die Klangnamen, die wir in Sitzung 20 nach Gehör
+vergeben hatten. Und es erklärt, warum es vier Kampfklänge gibt: Der
+Klang **ist** die Rückmeldung. Wer weiß, wie sein Katana klingt, hört den
+Unterschied zwischen Treffer und Fehlschlag nicht — aber er hört, daß er
+zugeschlagen hat.
+
+Auch die Gegner greifen mit Waffen aus derselben Tabelle an (`SETHIT`
+holt `SHOTSND` über `SMWEAPON AND 31`). Ein Tiger „führt" eine Waffe.
+
+### Zwei Sparsamkeiten
+
+„IHR KÄMPFT MIT" plus `NTEXTTXT` Stück 19 — „ NIEMANDEM" — ergibt einen
+Satz, ohne daß ein eigener Text nötig wäre. Dasselbe Muster wie
+`DOORSTAT` in `TIMESET`, das als Zwischenspeicher für das Datum
+herhalten muß. Wo wir heute eine Konstante anlegen würden, haben die
+Autoren etwas Vorhandenes zweckentfremdet.
+
+### Und das Gold nur zu Fuß
+
+`LDA SHAPE / BNE ICON2C` überspringt die Beute, wer reitet oder segelt.
+Die Erfahrung bleibt. Keine Strafe, sondern eine Beobachtung: Man kann
+nicht gleichzeitig reiten und sich bücken.
+
+### Im Browser
+
+Nach zwanzig Schritten standen drei Gegner da. „IHR KÄMPFT MIT / BUSHI /
+SCHLANGE / PRIESTER". Nach acht Hieben waren zwei davon verschwunden —
+und beim neunten lag ich selbst: „IHR SEID IM KAMPF / VERSTORBEN. /
+VERSUCHT ES ERNEUT...", die Balken links sichtbar kürzer.
+
+Im zweiten Anlauf den Kampf früh verlassen: „IHR ERHALTET / 0
+GOLDSTÜCKE / 0 ERFAHRUNGSPUNKTE". Der Lohn steht, auch wenn er diesmal
+keiner war.
+
+Damit sind alle zwanzig Symbole gebaut.
+
+442 Tests.

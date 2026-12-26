@@ -677,3 +677,82 @@ Drei Punkte verdienen bei der Umsetzung besondere Aufmerksamkeit:
 
 Seit Sitzung 19 sind A9, A19, A20 und A38 beantwortet. Offen bleibt der
 Schaden durch Geschosse.
+
+## Der Kampf schreibt nichts ✅
+
+**Sitzung 22, beim Anschalten des Kampfes.** In `TEXTE.asm` gibt es keine
+einzige Trefferzeile. Kein „daneben", kein „getroffen", kein „der Bushi
+fällt". Eine Suche über `TREFFER`, `DANEBEN`, `VERFEHLT` und `GETROFFEN`
+findet im ganzen Quelltext nichts.
+
+Was statt dessen geschieht:
+
+```asm
+GETDAMA    LDA RANDOM
+           CMP #245
+           BCS GETDAMB        ; rund vier Prozent: sofort tot
+           LDA SMHPTS,Y
+           SEC
+           SBC A
+           STA SMHPTS,Y
+           BCC GETDAMB
+GETDAMX    RTS
+```
+
+Der Gegner verliert Trefferpunkte, und wenn er fällt, schaltet
+`SPRITEOFF` sein Sprite aus — **er verschwindet einfach**. Trifft es den
+Spieler, setzt `CALCDAM` nur `BALKENFLG`, und der Trefferpunktbalken wird
+neu gezeichnet; unter null geht es nach `GAMEEND #2`, „IHR SEID IM KAMPF
+VERSTORBEN."
+
+Man **sieht** den Kampf also und **hört** ihn, aber man liest ihn nicht.
+Nur Anfang und Ende haben Text, und beide sind kurz: `ICON1TXT` nennt die
+Gegner, `ICON2TXT` den Lohn.
+
+### Jede Waffe klingt anders
+
+`SHOTSND EQU SHOTDAT+80` — zwanzig Bytes, eines je Waffe, und sie decken
+sich genau mit den Namen:
+
+| Klang | Nr. | Waffen |
+|---|---|---|
+| `HIEB` | 0 | Bo-Stab, Nunchaku, Sasumata — was stumpf ist |
+| `KLING` | 1 | Tanto, Kama, Katana — was schneidet |
+| `SHURIKEN` | 2 | Shuriken |
+| `PFEIL` | 3 | Han-Kyu |
+
+`SETHIT` holt für den Gegner denselben Wert über `SMWEAPON AND 31`: Auch
+ein Tiger „führt" eine Waffe aus derselben Tabelle, und sie bestimmt, wie
+sein Angriff klingt.
+
+Das erklärt, warum die Autoren vier Kampfklänge brauchten, wo einer
+gereicht hätte. Der Klang **ist** die Rückmeldung.
+
+### Der Beginn: `ICON1`
+
+Der erste Druck auf „Angreifen" macht **alle** Umstehenden feindselig
+(`ORA #64`), setzt Erfahrungs- und Beutezähler auf null und nennt die
+Gegner beim Namen. `ATTACKFLG` hält danach ihre **Anzahl**, nicht bloß
+ein Ja.
+
+Steht keiner da, hängt das Spiel `NTEXTTXT` Stück 19 an seinen eigenen
+Kopf — „IHR KÄMPFT MIT" + „ NIEMANDEM" — und spart sich damit einen
+eigenen Text. Dieselbe Sparsamkeit wie bei `DOORSTAT` in `TIMESET`.
+
+### Das Ende: `ICON2`, und das Gold nur zu Fuß
+
+Erst beim Verlassen des Kampfes gibt es Lohn. Wer wegläuft, bekommt
+nichts — die Zähler sind bis dahin nur Zähler.
+
+Und das Gold gibt es **nur zu Fuß**:
+
+```asm
+           LDA SHAPE
+           BNE ICON2C         ; zu Pferd oder zu Schiff: kein Gold
+           LDA PLRTRCTR
+           JSR GOLDZU
+```
+
+Wer vom Pferd aus kämpft, plündert nicht. Die Erfahrung bleibt in jedem
+Fall. Das ist keine Strafe, sondern eine Beobachtung über das Absteigen:
+Man kann nicht gleichzeitig reiten und sich bücken.

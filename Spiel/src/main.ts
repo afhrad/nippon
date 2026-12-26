@@ -18,8 +18,8 @@ import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import {
   GOLDSWZ, goldHeben, HIER_IST_NICHTS, IHR_BETET, INFRA_AN, INFRA_AUS,
-  meditieren, SCHWIMMT, schwimmen as schwimmenAnfangen, tuerOeffnen,
-  versteckGelingt, VERSTECKT,
+  meditieren, NICHT_MOEGLICH, SCHWIMMT, schwimmen as schwimmenAnfangen,
+  tuerOeffnen, versteckGelingt, VERSTECKT,
 } from "./handlungen";
 import {
   ARTEFAKTE, benutzbareListe, benutzen, FEIN_BREITE, FEIN_HOEHE, FEINDE_FORT,
@@ -27,7 +27,7 @@ import {
 } from "./artefakte";
 import { VERSATZ } from "./bewegung";
 import {
-  ARTEFAKTNAMEN, KAJIBORU, KEIN_GEWAEHLT, KEIN_SPRUCH, NOCH_KEINE,
+  ARTEFAKTNAMEN, KAJIBORU, KAMBAN, KEIN_GEWAEHLT, KEIN_SPRUCH, NOCH_KEINE,
   NOCH_OHNE_KAMPF, SPRUCH_BEREIT, SPRUCH_GEWAEHLT, SPRUCHNAMEN, spruchliste,
   WELCHES_ARTEFAKT,
   SPRUCHZAHL, WIEVIELE_STUNDEN, YUKURI, zaubern, type Zauberlage,
@@ -64,19 +64,20 @@ import {
 import { eintragen, fundlisten, fundzeilen, suchen, suchlage }
   from "./suchen";
 import {
-  gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
-  type Kampfdaten,
+  ERFAHRUNGSPUNKTE, gegnerSchlaegt, GOLDSTUECKE, IHR_ERHALTET,
+  IHR_KAEMPFT_MIT, kampfBeenden, maxTrefferpunkte, NIEMANDEM,
+  spielerSchlaegt, type Kampfdaten,
 } from "./kampf";
 import type { Richtung, Weltdaten } from "./typen";
 
 /**
- * Kampf vorläufig abgeschaltet (Wunsch TS, Sitzung 15).
+ * Der Kampf.
  *
- * Es erscheinen keine Gegner, und Angreifen bleibt wirkungslos. Die
- * Kampfregeln in `kampf.ts` und `gegnerwelt.ts` bleiben unberührt und werden
- * weiter von den Tests abgedeckt — zum Anschalten genügt `true`.
+ * In Sitzung 15 auf Wunsch abgeschaltet, in Sitzung 22 wieder an. Zum
+ * Abschalten genügt `false`: Dann erscheinen keine Gegner, und Angreifen
+ * bleibt wirkungslos.
  */
-const KAMPF_AKTIV = false;
+const KAMPF_AKTIV = true;
 
 const SCHRITT_MS = 140;
 /** Takt der Gegner, etwas langsamer als der Spieler. */
@@ -1550,48 +1551,62 @@ async function start(): Promise<void> {
     if (ruestung) ruestungAblegen(held); else waffeAblegen(held);
   }
 
-  /** Symbol 1: Angreifen. Nur auf dem Land, und nur wenn Gegner da sind. */
+  /**
+   * Symbol 1 „Angreifen" — `ICON1`.
+   *
+   * Der erste Druck eröffnet den Kampf: Er macht **alle** Umstehenden
+   * feindselig (`ORA #64`), setzt die beiden Zähler auf null und nennt
+   * die Gegner beim Namen. `ATTACKFLG` hält danach ihre Anzahl, nicht
+   * bloß ein Ja.
+   *
+   * Steht keiner da, hängt das Spiel „ NIEMANDEM" an und macht aus
+   * seinem eigenen Kopf einen Satz: „IHR KÄMPFT MIT NIEMANDEM."
+   *
+   * Jeder weitere Druck ist ein Hieb auf das Feld vor der Nase.
+   */
   function angreifen(): void {
-    if (!KAMPF_AKTIV) {
-      rolle.melde("DER KAMPF RUHT NOCH.");
-      return;
-    }
-    if (ort.art !== "welt") {
-      rolle.melde("HIER NICHT.");
+    if (!KAMPF_AKTIV || ort.art !== "welt") {
+      rolle.melde([NICHT_MOEGLICH]);
       return;
     }
     if (!imKampf) {
-      if (gegnerwelt.gegner.length === 0) {
-        rolle.melde("HIER IST NIEMAND ZU BEKÄMPFEN.");
+      const namen = gegnerwelt.gegner.map(
+        (g) => kampfdaten.gegner[g.art]?.name.toUpperCase() ?? "");
+      if (namen.length === 0) {
+        rolle.melde([IHR_KAEMPFT_MIT, NIEMANDEM.trim()]);
         return;
       }
-      // Wie im Original macht der Angriff alle Umstehenden feindselig.
       for (const g of gegnerwelt.gegner) g.feindlich = true;
       imKampf = true;
       held.erfahrungZaehler = 0;
       held.beuteZaehler = 0;
-      rolle.melde("ZUM ANGRIFF !");
+      rolle.melde([IHR_KAEMPFT_MIT, ...namen]);
       return;
     }
     const [zs, zz] = zielfeld(held);
     const ziel = gegnerwelt.an(zs, zz);
-    if (!ziel) {
-      rolle.melde("IHR SCHLAGT INS LEERE.");
-      return;
-    }
+    if (!ziel) return;             // ins Leere zu schlagen sagt das Spiel nicht
     const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall);
-    rolle.melde(hieb.meldung);
+    if (hieb.klang !== null) klang.melde(hieb.klang);
     if (hieb.getoetet) gegnerwelt.entfernen(ziel);
   }
 
-  /** Symbol 2: Gehen. Beendet den Kampf und schreibt Erfahrung und Beute gut. */
+  /**
+   * Symbol 2 „Gehen" beendet den Kampf — `ICON2`.
+   *
+   * Erst jetzt gibt es Lohn, und das Gold **nur zu Fuß**: `LDA SHAPE /
+   * BNE ICON2C` überspringt die Beute, wer reitet oder segelt. Wer vom
+   * Pferd aus kämpft, plündert nicht.
+   */
   function kampfVerlassen(): void {
     if (!KAMPF_AKTIV || !imKampf) return;
     imKampf = false;
-    const lohn = kampfBeenden(held);
-    rolle.melde(lohn.erfahrung || lohn.gold
-      ? `${lohn.erfahrung} ERFAHRUNG, ${lohn.gold} GOLD.`
-      : "IHR ZIEHT WEITER.");
+    const zuFuss = held.gestalt === ZU_FUSS;
+    const lohn = kampfBeenden(held, zuFuss);
+    const zeilen = [IHR_ERHALTET];
+    if (zuFuss) zeilen.push(`${lohn.gold}${GOLDSTUECKE}`);
+    zeilen.push(`${lohn.erfahrung}${ERFAHRUNGSPUNKTE}`);
+    rolle.melde(zeilen);
   }
 
   /** Die beweglichen Stadtleute ziehen umher (FIXPMART Bit 7). */
@@ -1623,11 +1638,13 @@ async function start(): Promise<void> {
     if (!KAMPF_AKTIV || ort.art !== "welt") return;
     const angreifer = gegnerwelt.ziehen(weltkarte, held, false);
     for (const g of angreifer) {
-      const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall);
-      if (hieb.getroffen || hieb.meldung !== "VERFEHLT.") rolle.melde(hieb.meldung);
+      const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall,
+        (held.spruchWirkt[KAMBAN] ?? 0) > 0);
+      if (hieb.klang !== null) klang.melde(hieb.klang, true);
       if (hieb.getoetet) {
-        rolle.melde(["IHR SEID IM KAMPF", "GEFALLEN.", "",
-          "VERSUCHT ES ERNEUT..."]);
+        // `CALCDAM`: unter null geht es nach `GAMEEND #2`.
+        gestorben = true;
+        rolle.melde(todeszeilen("kampf"));
         return;
       }
     }
