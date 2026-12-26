@@ -490,6 +490,49 @@ nächsten Joystickbewegung.
 - **Öffnen** — braucht einen **Einmal-Schlüssel**. Er bleibt im Schloss stecken, die
   Tür ist danach dauerhaft für jeden offen.
 
+### Die acht letzten Symbole ✅
+
+**Sitzung 22.** Damit sind alle zwanzig gelesen. Die Befunde, nach Symbolen:
+
+**Gold sammeln (`ICON14`)** sieht auf das Feld, auf dem die Figur **steht**,
+nicht auf das davor: `JSR RAMPOS` ohne `RIGHTPOS`. Man läuft über den Beutel
+und hebt ihn dann. Der Betrag ist `(RANDOM AND 63) + 10`, also zehn bis
+dreiundsiebzig Goldstücke — ein kleiner Fund, nie ein Vermögen. Danach
+schreibt `LDA #GOLDSWZ / STA (ZPA),Y` die Kachel 1 (blanker Boden) an die
+Stelle: Der Beutel ist fort.
+
+Das gilt aber nur, solange der Kartenblock im Speicher bleibt. Das Original
+schreibt in den Arbeitsspeicher, und wer die Gegend verläßt und
+zurückkommt, findet den Beutel wieder. Bei uns bleibt er weg, solange die
+Stadt offen ist — der Unterschied ist Speichersparsamkeit von 1986, kein
+Entwurf.
+
+**Öffnen (`ICON20`)** nimmt der Tür nur ihr **Sperrbit** (Bit 6), nicht ihr
+Aussehen: Die Tür steht danach offen da und bleibt es. Wer zu Schiff kommt,
+bekommt statt der Tür **Wasser** — eine Dschunke paßt durch keine Shoji, und
+das Original löst das, indem es den Kanal gleich mitgräbt.
+
+**Schwimmen (`ICON10`)** ist nichts anderes als die Durchdringung aus dem
+Zauberwesen, mit der Kachel Wasser und ohne Zähler: `LDA #WASSER / STA
+FREECHR / LDA #255 / STA FREECTR`. Es hält, bis man etwas anderes betritt —
+dann löscht `FREECHK` die Freigabe von selbst.
+
+**Verstecken (`ICON19`)** legt `RANDOM` in `HIDEFLG` und liest später nur
+Bit 7. Es gelingt also in der Hälfte der Fälle, **und man erfährt nicht, in
+welcher man ist**. Die Meldung „IHR VERSUCHT EUCH ZU VERSTECKEN" sagt
+genau das und nicht mehr.
+
+**Infravision (`ICON13`)** setzt `INFRAFLG`, und `SPRSHADE` überspringt
+daraufhin die Verschattung: Gegner im Dunkeln werden sichtbar. Ein zweiter
+Druck nimmt es zurück.
+
+**Benutzen (`ICON16`)** und **Teleport (`ICON11`)** gehören zu den
+Artefakten und stehen in [Magiesystem.md](Magiesystem.md).
+
+**Meditieren (`ICON6`)** kostet **immer** ein Weihrauchstäbchen — `DEC
+INCENSE` steht als erstes und bedingungslos, noch vor jeder Prüfung. Wer an
+der falschen Stelle betet, hat das Stäbchen trotzdem verbraucht.
+
 ### Zeit (Symbol 15) ✅
 
 **Sitzung 20.** Das Spiel zeigt Uhrzeit und Datum **nirgends ständig an** —

@@ -29,6 +29,7 @@ export function held(abweichend: Partial<Charakter> = {}): Charakter {
     sprueche: 0, spruch: 255,
     spruchWirkt: new Array<number>(10).fill(0),
     bezaubert: false, freiKachel: 255, freiSchritte: 0,
+    versteckt: false, infravision: false, berge: 0,
     gestalt: 0, eigenesSchiff: false,
     staerkeZaehler: 0, alteMaxStr: 0,
     ...abweichend,

@@ -84,6 +84,9 @@ export function neuerHeld(start: Weltdaten["start"]): Charakter {
     bezaubert: false,
     freiKachel: 255,
     freiSchritte: 0,
+    versteckt: false,
+    infravision: false,
+    berge: 0,
     gestalt: 0, eigenesSchiff: false,
     pferdX: start.pferdX, pferdY: start.pferdY,
   };

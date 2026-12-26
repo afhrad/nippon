@@ -232,6 +232,20 @@ export interface Charakter {
   freiKachel: number;
   /** `FREECTR` — wieviele Schritte die Freigabe noch hält. */
   freiSchritte: number;
+  /**
+   * `HIDEFLG` — geduckt. Das Original legt dort einen **Zufallswert** ab
+   * und liest nur Bit 7; das Verstecken gelingt also in der Hälfte der
+   * Fälle, und man erfährt nicht, in welcher man ist.
+   */
+  versteckt: boolean;
+  /** `INFRAFLG` — `SPRSHADE` läßt dann keinen Gegner verdeckt. */
+  infravision: boolean;
+  /**
+   * `MOUNTAINS` — welche der sechs Zeitberge geweiht sind, als Bitfeld.
+   * Alle sechs zusammen (`AND 63 = 63`) sind eine der beiden Bedingungen
+   * für die Schlußzeremonie; die andere ist die Inschrift.
+   */
+  berge: number;
   /** `SHAPE`: 0 zu Fuß, 1 auf dem Schiff, 2 auf dem Pferd. */
   gestalt: number;
   /** `OWNSHIP`: fährt man gerade das **eigene** Schiff? */

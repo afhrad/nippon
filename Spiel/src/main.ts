@@ -16,6 +16,15 @@ import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
+import {
+  GOLDSWZ, goldHeben, HIER_IST_NICHTS, IHR_BETET, INFRA_AN, INFRA_AUS,
+  meditieren, SCHWIMMT, schwimmen as schwimmenAnfangen, tuerOeffnen,
+  versteckGelingt, VERSTECKT,
+} from "./handlungen";
+import {
+  benutzbareListe, benutzen, FEIN_BREITE, FEIN_HOEHE, FEINDE_FORT, HELLSICHT,
+  teleport, TELEPORT_SPALTE, TELEPORT_ZEILE, WAEHLE_ARTEFAKT,
+} from "./artefakte";
 import { VERSATZ } from "./bewegung";
 import {
   ARTEFAKTNAMEN, KAJIBORU, KEIN_GEWAEHLT, KEIN_SPRUCH, NOCH_KEINE,
@@ -35,7 +44,8 @@ import { schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE } from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
-import { CAST, GONG } from "./klaenge";
+import { CAST, EXPLOSION, FLOETE, GONG, KEY, KLIMPERN, VERSETZEN }
+  from "./klaenge";
 import {
   ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
   schreiben as standSchreiben, speichersperre, Standmenue, uebertragen,
@@ -231,6 +241,12 @@ async function start(): Promise<void> {
    * blättern, Enter und Leertaste führen aus, Esc bricht ab. Siehe E-014.
    */
   let iconmodus = false;
+  /**
+   * `SHADEFL = 255` — der Stein von Toshi nimmt den Sichtschatten. Im
+   * Original bis zum nächsten Knopfdruck (`JSR WAITSTICK`); bei uns bis
+   * zum nächsten Gebrauch, denn wir warten nicht.
+   */
+  let hellsicht = false;
   /**
    * Die Pause aus dem Programm-Menü (`PAUSEGAME`). Sie hält zusätzlich zur
    * ruhenden Schriftrolle die Zeichensatzanimation an, so wie das Original
@@ -937,6 +953,14 @@ async function start(): Promise<void> {
       case 4: void statusfrage(); return;
       case 7: void spruchWaehlen(); return;
       case 8: void spruchWirken(); return;
+      case 5: meditierenAn(); return;
+      case 9: schwimmenAn(); return;
+      case 10: void teleportieren(); return;
+      case 12: infravision(); return;
+      case 13: goldSammeln(); return;
+      case 15: void artefaktBenutzen(); return;
+      case 18: verstecken(); return;
+      case 19: tuerAufmachen(); return;
       case 6: void programm(); return;
       case 11: void mahlzeit(); return;
       case 16: void suche(); return;
@@ -1028,6 +1052,150 @@ async function start(): Promise<void> {
       default:
         return;
     }
+  }
+
+  /**
+   * Symbol 14 „Gold sammeln" — `ICON14`.
+   *
+   * Es sieht auf das Feld, auf dem die Figur **steht**, nicht auf das
+   * davor: `RAMPOS` ohne `PLPOSIT`. Man läuft über den Beutel und hebt
+   * ihn dann.
+   */
+  function goldSammeln(): void {
+    const k = karte();
+    const fund = goldHeben(held, k.kachelAn(held.spalte, held.zeile),
+      zufall);
+    if (!fund.gefunden) { rolle.melde(fund.text); return; }
+    klang.melde(KLIMPERN);
+    // `LDA #GOLDSWZ / STA (ZPA),Y`: Der Beutel ist fort.
+    k.setzeByte(held.spalte, held.zeile, GOLDSWZ);
+    rolle.melde(fund.text);
+  }
+
+  /**
+   * Symbol 20 „Öffnen" — `ICON20`. Kostet einen Schlüssel.
+   */
+  function tuerAufmachen(): void {
+    const k = karte();
+    const [dx, dy] = VERSATZ[held.blick];
+    const sp = held.spalte + dx;
+    const ze = held.zeile + dy;
+    const folge = tuerOeffnen(k.byteAn(sp, ze), held.gestalt !== ZU_FUSS);
+    if (!folge.geoeffnet) { rolle.melde(folge.text); return; }
+    klang.melde(KEY);
+    held.waren[SCHLUESSEL] = Math.max(0, (held.waren[SCHLUESSEL] ?? 0) - 1);
+    k.setzeByte(sp, ze, folge.neueKachel);
+  }
+
+  /**
+   * Symbol 6 „Meditieren" — `ICON6`. Kostet immer ein Stäbchen.
+   *
+   * Der Buddha-Zweig in der Stadt fehlt noch: `ICON6A` sucht ein Sprite
+   * in der Nähe und springt bei `BUDDHA` nach `ICON3IN`, also mitten ins
+   * Gespräch. Das gehört zu den Stadtfiguren.
+   */
+  function meditierenAn(): void {
+    held.waren[WEIHRAUCH] = Math.max(0, (held.waren[WEIHRAUCH] ?? 0) - 1);
+    if (ort.art === "stadt") { rolle.melde(IHR_BETET); return; }
+    const folge = meditieren(held, held.spalte, held.zeile);
+    rolle.melde(folge.text);
+  }
+
+  /** Symbol 10 „Schwimmen" — `ICON10`. */
+  function schwimmenAn(): void {
+    schwimmenAnfangen(held);
+    rolle.melde(SCHWIMMT);
+  }
+
+  /**
+   * Symbol 19 „Verstecken" — `ICON19`.
+   *
+   * Es hält, solange der Knopf nicht gedrückt wird; wir lassen es bis
+   * zum nächsten Stundenschlag stehen, wo `SPELLSOFF` ohnehin aufräumt.
+   */
+  function verstecken(): void {
+    held.versteckt = versteckGelingt(zufall);
+    rolle.melde(VERSTECKT);
+  }
+
+  /**
+   * Symbol 13 „Infravision" — `ICON13`. Sie hält, solange man sie hält;
+   * ein zweiter Druck nimmt sie wieder zurück.
+   */
+  function infravision(): void {
+    held.infravision = !held.infravision;
+    rolle.melde(held.infravision ? INFRA_AN : INFRA_AUS);
+  }
+
+  /** Symbol 16 „Benutzen" — `ICON16`, die vier tragbaren Artefakte. */
+  async function artefaktBenutzen(): Promise<void> {
+    const liste = benutzbareListe(held);
+    if (liste.eintraege.length === 0) { rolle.melde(NICHTS_DABEI); return; }
+    const wahl = await rolle.menue({
+      kopf: WAEHLE_ARTEFAKT, eintraege: liste.eintraege,
+    });
+    if (wahl.art !== "gewaehlt") return;
+    const nr = liste.nummern[wahl.nr];
+    if (nr === undefined) return;
+    const folge = benutzen(held, nr);
+    if (!folge.gelungen) { rolle.melde(folge.text); return; }
+    switch (folge.wirkung) {
+      case "hellsicht":
+        // `ICON16R0 LDA #255 / STA SHADEFL`: bis zum nächsten Druck.
+        hellsicht = true;
+        rolle.melde(HELLSICHT);
+        return;
+      case "feindeFort":
+        klang.melde(EXPLOSION);
+        gegnerwelt.leeren();
+        rolle.melde(FEINDE_FORT);
+        return;
+      case "wegweiser": {
+        klang.melde(FLOETE);
+        const ziel = staedte.naechsteStadt(held.spalte, held.zeile);
+        rolle.melde(ziel && ziel.weltSpalte !== undefined
+            && ziel.weltZeile !== undefined
+          ? [ziel.name, richtungswort(ziel.weltSpalte - held.spalte,
+                                      ziel.weltZeile - held.zeile)]
+          : [HIER_IST_NICHTS]);
+        return;
+      }
+      case "standort":
+        rolle.melde(ort.art === "stadt"
+          ? [ort.stadt.name]
+          : [`${held.spalte * 2}`, `${held.zeile * 2}`]);
+        return;
+      default:
+        return;
+    }
+  }
+
+  /** `ICON16R2` rechnet Richtung und Abstand; wir sagen die Richtung. */
+  function richtungswort(ds: number, dz: number): string {
+    const senkrecht = dz < 0 ? "NORDEN" : "SÜDEN";
+    const waagrecht = ds < 0 ? "WESTEN" : "OSTEN";
+    if (Math.abs(ds) * 2 < Math.abs(dz)) return `IM ${senkrecht}`;
+    if (Math.abs(dz) * 2 < Math.abs(ds)) return `IM ${waagrecht}`;
+    return `${senkrecht.slice(0, 4)}-${waagrecht}`;
+  }
+
+  /**
+   * Symbol 11 „Teleport" — `ICON11`, die Kristallkugel.
+   *
+   * Zwei vierstellige Zahlen in **halben** Kacheln, so wie `PLRPOSX`
+   * zählt. Das Original läßt die Ziffern zufällig anlaufen; bei uns
+   * beginnt die Eingabe am jetzigen Ort, was dasselbe leistet: Man muß
+   * nicht von null hochstellen.
+   */
+  async function teleportieren(): Promise<void> {
+    const sp = await rolle.zahl(TELEPORT_SPALTE, FEIN_BREITE - 1);
+    if (sp === null) return;
+    const ze = await rolle.zahl(TELEPORT_ZEILE, FEIN_HOEHE - 1);
+    if (ze === null) return;
+    const folge = teleport(held, sp, ze);
+    if (!folge.gelungen) { rolle.melde(folge.text); return; }
+    klang.melde(VERSETZEN);
+    rolle.melde([`${folge.spalte * 2}`, `${folge.zeile * 2}`]);
   }
 
   /** Das Feld, auf das die Figur blickt — `PLPOSIT` mit `PLRDIR`. */
@@ -1523,7 +1691,8 @@ async function start(): Promise<void> {
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       // `ENTERSTED` setzt `SHADEFL = 255`: Von oben sieht man alles.
-      ohneSchatten: !admin.schattierung || held.gestalt === AUF_PFERD,
+      ohneSchatten: !admin.schattierung || held.gestalt === AUF_PFERD
+        || hellsicht || held.infravision,
       magieGelernt: (held.waren[ZAUBERKUNDE] ?? 0) > 0,
       ladenbild: ladenOffen,
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",

@@ -388,6 +388,11 @@ export class KarteMitSchiff implements Karte {
   get breite(): number { return this.darunter.breite; }
   get hoehe(): number { return this.darunter.hoehe; }
 
+  /** Geschrieben wird in die echte Karte, nicht auf das Schiff. */
+  setzeByte(spalte: number, zeile: number, wert: number): void {
+    this.darunter.setzeByte(spalte, zeile, wert);
+  }
+
   private liegtHier(spalte: number, zeile: number): boolean {
     if (ohneSchiff(this.held)) return false;
     if (this.held.gestalt === AUF_SCHIFF) return false;  // es fährt ja

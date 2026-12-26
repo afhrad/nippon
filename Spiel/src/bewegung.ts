@@ -5,6 +5,7 @@ import { AUF_PFERD, AUF_SCHIFF, befahrbar, schiffsstoss, stossFreigeben }
   from "./schiff";
 import { fliegbar } from "./pferd";
 import { spruecheAus } from "./zauber";
+import { ladungenAuffuellen } from "./artefakte";
 
 /** Welches Feld in welcher Richtung liegt — `PLPOSIT` über `PLRDIR`. */
 export const VERSATZ: Record<Richtung, readonly [number, number]> = {
@@ -110,6 +111,39 @@ export function schritt(
  * wobei B die Unterläufe von A zählt: 61250 × 8 Takte sind bei 985248 Hz
  * rund 0,497 Sekunden. Siehe `SPIELMINUTE_MS` in main.ts.
  */
+/**
+ * `LIGHTCHK` → `SUNSET` — der Tagesanbruch um vier Uhr morgens.
+ *
+ * ```
+ * LIGHTCHK  LDA STUNDE
+ *           CMP #22 / BCS LIGHTCHKA     ; ab 22 Uhr Nacht
+ *           CMP #4  / BCS LIGHTCHKB     ; 4 bis 21 Uhr Tag
+ * LIGHTCHKB ...
+ *           JSR SUNSET
+ * ```
+ *
+ * ```
+ * SUNSET    LDA CURSES / AND #8
+ *           BNE SUNSETX                 ; ein Fluch nimmt den Morgen
+ *           LDA MAXWIT / STA MOMWIT     ; die Weisheit ist wieder voll
+ *           ...
+ *           JSR ARTEFSET                ; und die Artefakte geladen
+ * ```
+ *
+ * Die Routine heißt `SUNSET` und läuft bei Sonnen**aufgang** — ein
+ * Überbleibsel aus der Entwicklung, das die Autoren stehenließen.
+ */
+export const TAGESANBRUCH_STUNDE = 4;
+/** `CURSES` Bit 3: Wen dieser Fluch trifft, dem bringt der Morgen nichts. */
+export const FLUCH_OHNE_MORGEN = 8;
+
+export function tagesanbruch(held: Charakter): void {
+  if (held.stunde !== TAGESANBRUCH_STUNDE) return;
+  if ((held.fluch & FLUCH_OHNE_MORGEN) !== 0) return;
+  held.wit = held.maxWit;
+  ladungenAuffuellen(held);
+}
+
 export function zeitSchritt(held: Charakter): void {
   if (++held.minute < 60) return;
   held.minute = 0;
@@ -121,7 +155,10 @@ export function zeitSchritt(held: Charakter): void {
   // `CLOCKE0` ruft `SPELLSOFF` als letztes seiner sechs Aufgaben: Keine
   // Spruchwirkung übersteht den Stundenschlag.
   spruecheAus(held);
-  if (++held.stunde < 24) return;
+  if (++held.stunde < 24) {
+    tagesanbruch(held);
+    return;
+  }
   held.stunde = 0;
   if (++held.tag <= 31) return;
   held.tag = 1;

@@ -651,3 +651,84 @@ Das Magiesystem ist vollständig rekonstruiert. Vier Eigenheiten sollten bewusst
 
 Offen bleibt Frage A23 (zehn oder elf Sprüche) sowie die genaue Wirkung von
 *Kyofu* und die Rolle von Stadt Nr. 38 bei *Deguchi*.
+
+## Wo die Artefakte und Sprüche liegen ✅
+
+**Sitzung 22, und damit ist A40 beantwortet.** Die Positionen stehen nicht
+auf einer Spieldiskette, sondern im **Editor**: `Referenzen/C64/Editor1b/artefpos`,
+237 Bytes, zwei Tabellen hintereinander. Dieselbe Datei, die nach `$1400`
+assembliert und von dort nach `$9C00` geladen wird — darum fand sie in
+Sitzung 21 niemand unter den Spieldateien.
+
+```asm
+ARTPOS    DAT 0,0,15,255
+          DAT 524,422
+          DAT 90,94,9,255
+          ...
+SPELLPOS  DAT 88,0,478
+          DAT 338,308
+          ...
+```
+
+Je Eintrag vier Bytes — X und Y als 16-Bit-Wert, in **halben** Kacheln wie
+`PLRPOSX`. Der Assembler von 1986 legt einen Wert unter 256 in ein Byte und
+einen darüber in zwei; jede Zeile ergibt deshalb genau vier Bytes, auch wenn
+sie zwei, drei oder vier Zahlen zeigt. `DAT 278,38,0` heißt X=278, Y=38.
+
+### Drei Artefakte liegen nirgends
+
+Bei drei Einträgen steht im vierten Byte eine **255**, und genau darauf
+prüft `MECHKB`:
+
+```asm
+MECHKB    LDY #3
+          LDA (ZPA),Y
+          BMI MECHKD        ; Bit 7 gesetzt -> Eintrag überspringen
+```
+
+Diese drei sind nie zu finden. Ihre Bytes — `0,0,15,255`, `90,94,9,255`,
+`114,51,21,255` — sehen nicht nach gesetzten Platzhaltern aus, sondern nach
+**Resten**: Der Editor hat dort nie eine Position eingetragen, und was im
+Speicher stand, blieb stehen. Daß sie trotzdem richtig wirken, ist Zufall
+mit System: Was nicht gesetzt wurde, hat ein hohes High-Byte, und `BMI`
+überspringt es.
+
+### Die sieben, die liegen
+
+| Nr. | Xp | Yp | Kachel |
+|---|---|---|---|
+| 1 | 524 | 422 | 262 / 211 |
+| 3 | 370 | 730 | 185 / 365 |
+| 4 | 278 | 38 | 139 / 19 |
+| 5 | 188 | 350 | 94 / 175 |
+| 6 | 270 | 178 | 135 / 89 |
+| 7 | 382 | 562 | 191 / 281 |
+| 9 | 348 | 344 | 174 / 172 |
+
+Die zehn Spruchorte sind dagegen alle gesetzt: 88/478, 338/308, 422/68,
+604/612, 506/470, 440/844, 96/870, 142/238, 74/602, 154/458.
+
+**Noch nicht umgesetzt.** Symbol 17 („Suchen") findet bei uns weder Artefakt
+noch Spruch, weil die Tabellen noch nicht aus dem Editor in die Spieldaten
+überführt sind.
+
+### `DPOSRAM`: die sechs Zeitberge, bestätigt ✅
+
+Dieselbe Spur: In `Editor1b/citypos` steht unter der Überschrift `; DUNGEONS`
+die Tabelle `DP` — 271/306, 43/458, 131/572, 499/636, 161/878, 207/1012.
+**Das sind Byte für Byte die Werte der Autorentabelle**, die oben schon
+stand; der Quelltext bestätigt sie jetzt auch für die Orte, nicht nur für
+die Daten.
+
+`SEARCHEXE` durchsucht fünf solche Tabellen und gibt zurück, welche traf:
+
+| Rückgabe | Tabelle | Einträge |
+|---|---|---|
+| 0 | `CPOSRAM` | 41 Städte |
+| 1 | `GPOSRAM` | 13 Tore |
+| 2 | `DPOSRAM` | 6 Zeitberge |
+| 3 | `ARTPOS` | 10 Artefakte |
+| 4 | `SPELLPOS` | 10 Sprüche |
+
+`ICON6` prüft auf die 2 — nur darum führt das Meditieren überhaupt zu den
+Zeitbergen.

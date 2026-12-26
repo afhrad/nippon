@@ -105,6 +105,27 @@ export class Staedte {
   get lagenJeGestalt(): number { return this.beschreibung.lagenJeGestalt; }
   get alle(): readonly Stadtdaten[] { return this.beschreibung.staedte; }
 
+  /**
+   * Die nächstgelegene Stadt — für die Flöte (`ICON16R2`).
+   *
+   * Das Original rechnet in `KRAMX`/`KRAMY` die Abstände zu allen
+   * Stadtplätzen aus `CPOSRAM` aus und legt die Richtung in `KRAMP` ab.
+   * Wir brauchen nur die eine nächste und nehmen das Quadrat des
+   * Abstands, weil die Wurzel an der Reihenfolge nichts ändert.
+   */
+  naechsteStadt(spalte: number, zeile: number): Stadtdaten | undefined {
+    let beste: Stadtdaten | undefined;
+    let weite = Infinity;
+    for (const s of this.alle) {
+      if (s.weltSpalte === undefined || s.weltZeile === undefined) continue;
+      const ds = s.weltSpalte - spalte;
+      const dz = s.weltZeile - zeile;
+      const d = ds * ds + dz * dz;
+      if (d < weite) { weite = d; beste = s; }
+    }
+    return beste;
+  }
+
   farbeFuer(art: number): string {
     const f = this.beschreibung.artfarben[art] ?? [255, 255, 255];
     return `rgb(${f[0]},${f[1]},${f[2]})`;

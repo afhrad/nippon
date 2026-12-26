@@ -265,3 +265,176 @@ test("Die Spruchmeldungen passen in die Rolle", () => {
     assert.ok(z.length <= ROLLE_SPALTEN, `"${z}" ist ${z.length} Zeichen`);
   }
 });
+
+// --- Die übrigen Symbole: ICON6, 10, 11, 13, 14, 16, 19, 20 ---
+
+import {
+  goldHeben, GOLDSACK, GOLDSWZ, meditieren, SDOOR, SPERRBIT, schwimmen,
+  tuerOeffnen, versteckGelingt, WASSER, WDOOR, ZEITBERGE, zeitbergAn,
+} from "../src/handlungen";
+import {
+  benutzbareListe, benutzen, FEIN_BREITE, GRUNDLADUNG, KRISTALLKUGEL,
+  PERLE_VON_KI, STEIN_VON_TOSHI, teleport,
+} from "../src/artefakte";
+import { tagesanbruch } from "../src/bewegung";
+
+test("Der Goldbeutel traegt zehn bis dreiundsiebzig Stuecke", () => {
+  const h = held({ gold: 100 });
+  assert.equal(goldHeben(h, GOLDSACK, () => 0).betrag, 10, "RANDOM 0");
+  assert.equal(h.gold, 110);
+  assert.equal(goldHeben(h, GOLDSACK, () => 255).betrag, 73, "RANDOM 255");
+  assert.equal(h.gold, 183);
+});
+
+test("Wo kein Beutel liegt, findet man nichts", () => {
+  const h = held({ gold: 100 });
+  const f = goldHeben(h, 1, () => 128);
+  assert.equal(f.gefunden, false);
+  assert.deepEqual(f.text, ["HIER IST NICHTS"]);
+  assert.equal(h.gold, 100, "und der Beutel kostet auch nichts");
+});
+
+test("Der gehobene Beutel wird zu blankem Boden", () => {
+  assert.equal(GOLDSWZ, 1, "GOLDSWZ ist die Kachel Land");
+});
+
+test("Die Tuer verliert ihre Sperre, nicht ihr Aussehen", () => {
+  for (const art of [WDOOR, SDOOR]) {
+    const f = tuerOeffnen(art | SPERRBIT, false);
+    assert.equal(f.geoeffnet, true, `Kachel ${art}`);
+    assert.equal(f.neueKachel, art, "dieselbe Kachel, ohne Sperrbit");
+  }
+});
+
+test("Wer zu Schiff kommt, macht Wasser aus der Tuer", () => {
+  const f = tuerOeffnen(SDOOR | SPERRBIT, true);
+  assert.equal(f.neueKachel, WASSER, "eine Dschunke passt durch keine Shoji");
+});
+
+test("Was keine Tuer ist, laesst sich nicht oeffnen", () => {
+  const f = tuerOeffnen(5 | SPERRBIT, false);
+  assert.equal(f.geoeffnet, false);
+  assert.deepEqual(f.text, ["DAS IST NICHT MÖGLICH"]);
+});
+
+test("Verstecken gelingt in der Haelfte der Faelle", () => {
+  assert.equal(versteckGelingt(() => 255), true, "Bit 7 gesetzt");
+  assert.equal(versteckGelingt(() => 127), false, "Bit 7 frei");
+  // Ueber alle 256 Werte: genau die Haelfte.
+  let gelungen = 0;
+  for (let i = 0; i < 256; i++) if (versteckGelingt(() => i)) gelungen++;
+  assert.equal(gelungen, 128);
+});
+
+test("Schwimmen ist Durchdringung ohne Ende", () => {
+  const h = held();
+  schwimmen(h);
+  assert.equal(h.freiKachel, WASSER);
+  assert.equal(h.freiSchritte, 255);
+});
+
+test("Nur vier Artefakte stehen unter Benutzen", () => {
+  const h = held({ artefakte: 0x3FF });       // alle zehn
+  assert.equal(benutzbareListe(h).eintraege.length, 4);
+  assert.deepEqual(benutzbareListe(h).nummern, [0, 1, 2, 3]);
+});
+
+test("Benutzen kostet eine Ladung, und ohne geht es nicht", () => {
+  const h = held({ artefakte: 0x3FF });
+  h.artefaktladung = [...GRUNDLADUNG];
+  const f = benutzen(h, STEIN_VON_TOSHI);
+  assert.equal(f.gelungen, true);
+  assert.equal(f.wirkung, "hellsicht");
+  assert.equal(h.artefaktladung[STEIN_VON_TOSHI], 4, "von fuenf auf vier");
+
+  h.artefaktladung[PERLE_VON_KI] = 0;
+  const leer = benutzen(h, PERLE_VON_KI);
+  assert.equal(leer.gelungen, false);
+  assert.deepEqual(leer.text, ["DAS ARTEFAKT IST", "OHNE ENERGIE"]);
+});
+
+test("Der Tagesanbruch fuellt auf, nimmt aber nichts weg", () => {
+  const h = held({ wit: 1, maxWit: 24, stunde: 4 });
+  h.artefaktladung = [0, 0, 0, 0, 0, 0, 0, 0];
+  h.artefaktladung[2] = 99;                   // mit Kajiboru hochgetrieben
+  tagesanbruch(h);
+  assert.equal(h.wit, 24, "die Weisheit ist voll");
+  assert.deepEqual(h.artefaktladung.slice(0, 2), [5, 1]);
+  assert.equal(h.artefaktladung[2], 99, "was darueber liegt, bleibt");
+});
+
+test("Um drei Uhr ist noch kein Morgen", () => {
+  const h = held({ wit: 1, maxWit: 24, stunde: 3 });
+  tagesanbruch(h);
+  assert.equal(h.wit, 1);
+});
+
+test("Ein Fluch nimmt den Morgen", () => {
+  const h = held({ wit: 1, maxWit: 24, stunde: 4, fluch: 8 });
+  tagesanbruch(h);
+  assert.equal(h.wit, 1, "CURSES Bit 3 haelt SUNSET auf");
+});
+
+test("Der Teleport zaehlt in halben Kacheln", () => {
+  const h = held({ artefakte: 1 << KRISTALLKUGEL });
+  h.artefaktladung[KRISTALLKUGEL] = 3;
+  const f = teleport(h, 200, 400);
+  assert.equal(f.gelungen, true);
+  assert.deepEqual([h.spalte, h.zeile], [100, 200]);
+  assert.equal(h.artefaktladung[KRISTALLKUGEL], 2);
+});
+
+test("Wer ueber den Rand zielt, landet bei null", () => {
+  const h = held({ artefakte: 1 << KRISTALLKUGEL });
+  h.artefaktladung[KRISTALLKUGEL] = 3;
+  teleport(h, FEIN_BREITE, 100);
+  assert.equal(h.spalte, 0, "ICON11H setzt auf null, es weist nicht ab");
+  assert.equal(h.zeile, 50);
+});
+
+test("Die sechs Zeitberge liegen, wo die Autorentabelle sagt", () => {
+  assert.equal(ZEITBERGE.length, 6);
+  assert.equal(zeitbergAn(271 >> 1, 306 >> 1), 0, "Dungeon of Swamp");
+  assert.equal(zeitbergAn(207 >> 1, 1012 >> 1), 5, "Dungeon of Fire");
+  assert.equal(zeitbergAn(10, 10), null);
+});
+
+test("Ein Zeitberg laesst sich nur an seinem Tag weihen", () => {
+  const b = ZEITBERGE[0]!;                    // 24.12.560
+  const sp = b.spalte >> 1, ze = b.zeile >> 1;
+
+  const falsch = held({ tag: 24, monat: 12, jahr: 1000 });
+  assert.equal(meditieren(falsch, sp, ze).art, "falscheZeit");
+  assert.equal(falsch.berge, 0);
+
+  const richtig = held({ tag: 24, monat: 12, jahr: 560 });
+  const f = meditieren(richtig, sp, ze);
+  assert.equal(f.art, "geweiht");
+  assert.equal(richtig.berge, 1, "Bit 0 steht");
+  assert.equal(meditieren(richtig, sp, ze).art, "schonGeweiht");
+});
+
+test("Wo kein Berg ist, betet man nur", () => {
+  const h = held();
+  const f = meditieren(h, 5, 5);
+  assert.equal(f.art, "gebet");
+  assert.deepEqual(f.text, ["IHR BETET ..."]);
+});
+
+test("Alle sechs Berge ergeben MOUNTAINS AND 63 = 63", () => {
+  let berge = 0;
+  for (let i = 0; i < 6; i++) berge |= 1 << i;
+  assert.equal(berge & 63, 63, "eine der beiden Schlussbedingungen");
+});
+
+test("Die neuen Meldungen passen in die Rolle", () => {
+  const alle = ["HIER IST NICHTS", "WERT DES SCHATZES:", "IHR VERSUCHT EUCH",
+    "ZU VERSTECKEN", "IHR SCHWIMMT", "INFRAVISION AN", "INFRAVISION AUS",
+    "WÄHLE ARTEFAKT", "DAS ARTEFAKT IST", "OHNE ENERGIE", "IHR SEHT WEIT",
+    "DIE FEINDE WEICHEN", "IHR BETET ...", "IHR SEID AM RICHTIGEN",
+    "ORT ZUR FALSCHEN ZEIT", "IHR WEIHT DEN BERG -", "IM TIEFSTEN SÜDEN BE-",
+    "GINNT EIN SPROSS DES", "LEBENSBAUMES WIEDER"];
+  for (const z of alle) {
+    assert.ok(z.length <= ROLLE_SPALTEN, `"${z}" ist ${z.length} Zeichen`);
+  }
+});

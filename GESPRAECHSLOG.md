@@ -5690,3 +5690,94 @@ wir keinen solchen Merker; der Spruch meldet das. Ebenso bleiben
 gehören in den Kampf.
 
 393 Tests.
+
+## Teil 46 — Die letzten acht Symbole
+
+> „jetzt die restlichen icons durchgehen"
+
+Von zwanzig fehlten noch acht: Meditieren, Schwimmen, Teleport,
+Infravision, Gold sammeln, Benutzen, Verstecken, Öffnen. Angreifen bleibt
+liegen, solange der Kampf ruht.
+
+### Zwei Symbole brauchten etwas, das es nicht gab
+
+Gold sammeln und Öffnen **ändern die Karte** — der Beutel verschwindet, die
+Tür verliert ihre Sperre. Im Original ist das ein `STA (ZPA),Y`, bei uns gab
+es dafür keine Stelle: `Bytekarte` konnte lesen und sonst nichts. Also eine
+Schreibmethode, und weil `KarteMitSchiff` sich davorschiebt, dort gleich
+mit: Geschrieben wird in die echte Karte, nicht auf das Schiff.
+
+Dabei fiel ein Unterschied auf, den wir nicht wegmachen können und auch
+nicht sollten. Das Original schreibt in den Kartenblock im Arbeitsspeicher,
+und der wird neu geladen, sobald man die Gegend verläßt. Ein gehobener
+Goldbeutel liegt beim Zurückkommen wieder da. Das ist kein Entwurf, sondern
+Speichersparsamkeit von 1986 — es gab keinen Platz, sich zu merken, welche
+Beutel schon gehoben sind. Bei uns bleibt er weg, solange die Stadt offen
+ist. Ich habe den Unterschied an der Methode notiert, statt ihn
+nachzubauen.
+
+### Was die acht wirklich tun
+
+Die meisten sind kleiner, als ihr Name verspricht.
+
+**Schwimmen** ist keine eigene Mechanik: Es setzt `FREECHR` auf Wasser und
+`FREECTR` auf 255 — dieselbe Durchdringung, die der Spruch *Mokutaku*
+benutzt, nur ohne Zähler. Es hält, bis man etwas anderes betritt.
+
+**Verstecken** war der schönste Fund. `ICON19` legt **`RANDOM`** in
+`HIDEFLG`, und gelesen wird später nur Bit 7. Das Verstecken gelingt also
+in der Hälfte der Fälle — und der Spieler erfährt nie, in welcher er ist.
+Die Meldung sagt „IHR VERSUCHT EUCH ZU VERSTECKEN", und das ist wörtlich
+gemeint. Ein Zufall, der als Zustand getarnt im Speicher liegt.
+
+**Gold sammeln** sieht auf das Feld, auf dem man **steht**, nicht auf das
+davor — `RAMPOS` ohne `RIGHTPOS`. Man läuft über den Beutel und hebt ihn
+dann. Zehn bis dreiundsiebzig Stücke, nie mehr.
+
+**Meditieren** kostet das Weihrauchstäbchen **bedingungslos**: `DEC
+INCENSE` steht als erstes, vor jeder Prüfung. Wer an der falschen Stelle
+betet, hat es trotzdem verbraucht.
+
+### Die sechs Zeitberge sind ein Zeiträtsel
+
+`ICON6` führt außerhalb der Stadt zu `ICON6BDAT`, und erst beim Nachbauen
+wurde klar, was diese Tabelle bedeutet. Jeder der sechs Berge hat **ein
+einziges Datum**, an dem er sich weihen läßt: der 24.12.560, der 7.7.777,
+der 1.1.512. Das Spiel beginnt im Jahr 682. Niemand kommt je an diese Tage
+heran — es sei denn über *Yukuri*, der die Zeit vorstellt, und die drei
+Räder aus Stein, die sie setzen.
+
+Die sechs Berge sind damit kein Suchrätsel. Man findet sie leicht; man
+steht davor und bekommt „IHR SEID AM RICHTIGEN ORT ZUR FALSCHEN ZEIT". Das
+Rätsel ist nicht, wo sie liegen, sondern wann.
+
+Über der Tabelle steht der Kommentar der Autoren: `;MONAT UND TAG MINUS 1`.
+Die Positionen selbst kommen aus `DPOSRAM`, das wir noch nicht aus den
+Disketten haben — ich habe die Werte aus der Tabelle der Autoren genommen,
+deren Datumsangaben der Quelltext Byte für Byte bestätigt (Sitzung 20).
+`DPOSRAM` steht jetzt neben `ARTPOS` und `SPELLPOS` in A40.
+
+### Der Morgen, der `SUNSET` heißt
+
+Beim Einhängen der Artefaktladungen fiel die Routine auf, die sie füllt.
+Sie heißt `SUNSET` und läuft um **vier Uhr morgens**, bei Sonnenaufgang.
+Ein Überbleibsel aus der Entwicklung, das die Autoren stehenließen und das
+nun seit vierzig Jahren das Gegenteil von dem heißt, was es tut.
+
+Sie füllt die Weisheit auf und lädt die Artefakte — es sei denn, ein Fluch
+liegt an: `LDA CURSES / AND #8 / BNE SUNSETX`. Dann bringt der Morgen
+nichts. Das Auffüllen setzt die Ladung übrigens nicht, es hebt sie nur auf
+den Grundwert; was *Kajiboru* darüber hinaus hineingelegt hat, bleibt.
+
+### Im Browser
+
+Teleport nach 200/400 brachte die Figur nach 100/200 — die Eingabe zählt in
+halben Kacheln, die Karte in ganzen. Der Spiegel der Erde meldete daraufhin
+„200 / 400", also wieder fein. Die Flöte zeigte „TOKORO CHIAN / IM OSTEN",
+und die Stadt liegt tatsächlich siebenundzwanzig Felder östlich.
+
+Der Goldbeutel in der zweiten Stadt gab fünfzehn Stücke. Beim zweiten
+Versuch auf derselben Stelle: „HIER IST NICHTS" — die Kachel ist wirklich
+überschrieben.
+
+413 Tests.
