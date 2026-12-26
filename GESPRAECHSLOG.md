@@ -5230,3 +5230,23 @@ Gestalt nicht mehr zu Fuß ist.
 Im Browser: auf Akuji gestellt, ein Druck, „IHR BETRETET AKUJI —
 BAUMALLEE". In der Stadt öffnet die Leertaste weiterhin das Menü.
 340 Tests, keiner rot.
+
+### Zwei Zeilen weniger im Testmenü
+
+> „Im cheat menü kannst du position 9 herausnehmen, das funktioniert,
+> Hinweis auf Spielstand ebenfalls. das räumt ein wenig auf"
+
+Punkt 9 war die Vorführung der Zahleneingabe aus der Schriftrolle. Sie war
+nötig, solange `rolle.zahl` nirgends im Spiel vorkam und ich sie nur
+losgelöst prüfen konnte. Seit dem Essen ist sie an der Stelle in Betrieb,
+an der sie hingehört, und damit auch dort geprüft.
+
+Der Wegweiser „SPIELSTAND: SYMBOL 7, DIE DISKETTE" stand da, weil
+Speichern und Laden einmal auf F2 lagen und ich mir die alte Taste
+abgewöhnen mußte. Auch das hat sich erledigt.
+
+Beim Durchsehen fiel auf, daß Punkt 0 — Schiff und Pferd herbeiholen — in
+[Werkzeuge.md](Dokumentation/Werkzeuge.md) nie eingetragen war. Jetzt
+nachgetragen; dafür ist die Tabelle wieder vollständig.
+
+Das Fenster hat damit sieben Zeilen statt neun. 339 Tests.

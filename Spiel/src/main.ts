@@ -664,14 +664,6 @@ async function start(): Promise<void> {
         held.waren[SKLAVEN] = w.anzahl;
         meldung = `SKLAVEN: ${w.anzahl}.`;
         break;
-      case "zahlprobe":
-        // Das Original setzt die Position in `CHEAT1` über `NINPUT` in der
-        // Rolle. Hier dient derselbe Weg zum Vorführen der Zahleneingabe.
-        void (async () => {
-          const n = await rolle.zahl("ZAHL:", 9999);
-          meldung = n === null ? "ABGEBROCHEN." : `EINGEGEBEN: ${n}`;
-        })();
-        break;
       case "startVergessen":
         startplatzVergessen();
         meldung = "START VERGESSEN.";

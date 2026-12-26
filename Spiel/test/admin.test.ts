@@ -175,9 +175,3 @@ test("Das Menü zeigt, wie viele Sklaven man hat", () => {
   assert.match(a.zeilen(HIER, null, 2).join("\n"),
                /8 SKLAVEN \(2\)/);
 });
-
-test("Die Zahlenprobe liegt jetzt auf der Neun", () => {
-  const a = new Admin();
-  a.taste("c");
-  assert.deepEqual(a.taste("9"), { art: "zahlprobe" });
-});

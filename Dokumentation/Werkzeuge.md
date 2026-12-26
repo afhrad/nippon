@@ -295,7 +295,7 @@ greift an.
 | **6** | Startplatz vergessen. |
 | **7** | Gold setzen, höchstens 65535 — im Original zwei Byte. |
 | **8** | Zahl der **Sklaven** setzen. Sie bestimmt, wie viele Waffen und Rüstungen man tragen darf (siehe [Handel.md](Handel.md), Abschnitt 5), und ist deshalb das bequemste Stellrad, um die Tragfähigkeit zu prüfen. |
-| **9** | Die Zahleneingabe der Schriftrolle vorführen. |
+| **0** | Schiff auf die eigene Stelle setzen, Pferd daneben. Spart den Weg zur Küste, wenn man Fahrt oder Flug prüfen will. |
 
 ### Zwei Fallen beim Prüfen
 

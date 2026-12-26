@@ -45,7 +45,6 @@ export type Wirkung =
   | { art: "gold"; betrag: number }
   | { art: "sklaven"; anzahl: number }
   | { art: "schiffHierher" }
-  | { art: "zahlprobe" };
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -160,9 +159,6 @@ export class Admin {
         return { art: "nichts" };
       case "0":
         return { art: "schiffHierher" };
-      case "9":
-        this.offen = false;
-        return { art: "zahlprobe" };
       case "c":
       case "C":
       case "Escape":
@@ -282,10 +278,6 @@ export class Admin {
       "5 START MERKEN   6 VERGESSEN",
       `   ${gemerkt}`,
       `7 GOLD   8 SKLAVEN (${sklaven})   0 FAHRZEUGE`,
-      "9 ZAHLENEINGABE DER ROLLE PROBEN",
-      // Kein Eintrag, sondern ein Wegweiser: Der Spielstand liegt dort, wo
-      // ihn das Original hatte — auf Symbol 7 (E-021).
-      "SPIELSTAND: SYMBOL 7, DIE DISKETTE",
     ];
   }
 }
