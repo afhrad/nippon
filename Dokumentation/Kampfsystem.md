@@ -944,3 +944,106 @@ STA SMXPOS
 In der Ruhelage kommt dabei wieder genau die Heldenposition heraus: Ecke
 plus neun ist die Mitte. Treffer und Gegnerzüge müssen mit dieser
 gerechneten Stelle arbeiten, nicht mit der gespeicherten.
+
+## Der Trefferblitz ✅
+
+In der Schriftrolle steht während des Kampfes nichts — kein „getroffen",
+kein „daneben". Daß ein Hieb gesessen hat, **sieht** man: Das getroffene
+Sprite wechselt rasch die Farbe, einmal durch die Palette, bis es wieder
+bei seiner eigenen ankommt.
+
+```asm
+HITIRQ    LDA HITIRQFLG
+          BEQ HITIRQX
+          LDX #7
+          STA IA
+HITIRQA   ASL IA              ; Bit für Bit durch die acht Sprites
+          BCC HITIRQB
+          JSR HITIRQ1
+HITIRQB   DEX
+          BPL HITIRQA
+
+HITIRQ1   INC V1+19,X         ; eine Farbe weiter
+          LDA V1+19,X
+          AND #15
+          STA IB
+          LDA SMCOL,X         ; die eigene Farbe des Sprites
+          AND #15
+          CMP IB
+          BNE HITIRQ1X        ; noch nicht dort: weiterzählen
+          LDA ZWEIERPOT,X
+          EOR #255
+          AND HITIRQFLG
+          STA HITIRQFLG       ; angekommen: das Bit löschen
+```
+
+Der Blitz endet von selbst, und zwar genau dann, wenn die Farbe einmal
+herum ist: sechzehn Rahmen, rund 320 Millisekunden. Dieselbe Technik wie
+beim Flackern der magischen Waffe (`MEQUIPIRQ`), nur einmalig statt
+immerfort.
+
+`HITIRQFLG` ist eine Bitmaske über die acht Sprites — **Bit 0 ist der
+Spieler**, die übrigen sind die Gegner. Gesetzt wird sie an zwei Stellen:
+
+```asm
+GETHITYES LDA ZWEIERPOT,Y     ; Y ist OPFER: 0 der Spieler, sonst Gegner
+          ORA HITIRQFLG
+          STA HITIRQFLG
+
+CALCABI   ...
+          CPX #3              ; die Trefferpunkte sinken
+          BNE CALCAMI
+          LDA #1              ; also blitzt der Spieler
+          ORA HITIRQFLG
+```
+
+## Was im Kampf **nicht** anders ist
+
+Zwei Dinge gelten weiter, obwohl die Karte stillsteht.
+
+**Das Gelände.** Die Grenzprüfung in `PLPOSCMP` endet nicht mit einem
+Sprung zurück, sondern **fällt durch**:
+
+```asm
+          LDA ATTACKZEI,X
+          CMP PLPOSCDAT,Y
+          BEQ PLPOSCMPX    ; am Rand: Schluss
+;                          ; sonst faellt es durch zu
+PLPOSCMPA LDA PLKOLLFL     ; der gewoehnlichen Pruefung
+```
+
+Wer kämpft, geht also so wenig über Berge und Wasser wie sonst.
+
+**Der Schatten.** `SHADERGT` rechnet nicht gegen feste Werte, sondern
+gegen den Kampfversatz:
+
+```asm
+           CPY ATTACKSPA
+SHADERGTA  CPX ATTACKZEI
+```
+
+Der Schatten geht demnach von der Stelle aus, an der die Figur gerade
+wirklich steht, nicht von der Bildmitte.
+
+## Die Rückkehr: nicht die Figur läuft, die Welt wandert
+
+Das ist der feine Punkt, den man beim ersten Lesen übersieht.
+`ATTCKEND` setzt ganz am Anfang `ATTACKFLG` auf null — damit nimmt
+`MAPMOVE2` wieder den gewöhnlichen Zweig und **scrollt**. Und genau das
+ruft die Rückkehr auf:
+
+```asm
+ATTENDEXE  JSR PLAYERB       ; ein Schritt, also ein Scrollvorgang
+           LDA SCROLLFL
+           BPL ATTENDEXE     ; warten, bis er durch ist
+           LDA PLRDIR
+           EOR #1            ; die Richtung umdrehen
+           STA PLRDIR
+           JSR SMAPCTRIN     ; und ATTACKSPA/ZEI gegenläufig zählen
+           JMP ATTCKENDA
+```
+
+Die Karte wandert in die eine Richtung, der Kampfversatz in die andere.
+Unterm Strich bleibt die Figur auf dem Schirm stehen, und die Welt
+schiebt sich unter ihr zurecht, bis die Figur rechnerisch wieder in der
+Mitte steht. Sie läuft also **nicht** zurück — das Spielfeld kommt zu ihr.

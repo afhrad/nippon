@@ -16,6 +16,7 @@ import { ROLLE_ZEILEN, type Rollenbild } from "./rolle";
 import { dreierfenster, SYMBOL_SCHRITT, viererfenster, type Symbollage }
   from "./symbole";
 import { RUHE_SPALTE, RUHE_ZEILE, type Kampfplatz } from "./kampfplatz";
+import type { Trefferblitze } from "./trefferblitz";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
 import type { Gegner, Kampfdaten } from "./kampf";
@@ -57,6 +58,10 @@ const BLINK_ZEILEN = 3;
  * genau die Strecke, die `MOVEICON` beim Blättern zurücklegt.
  */
 const ICONFENSTER: [number, number][] = [[116, 24], [148, 32], [188, 24]];
+
+/** Die Mitten der drei Kästen: 128, 164, 200 — je 36 Punkte auseinander. */
+const KASTENMITTE: readonly number[] =
+  ICONFENSTER.map(([innen, breite]) => innen + breite / 2);
 
 /**
  * Ein laufender Symbolwechsel: in welche Richtung, und wie viele der
@@ -157,6 +162,8 @@ export interface Szene {
    * `ATTACKZEI`. Fehlt außerhalb des Kampfes; dann steht sie in der Mitte.
    */
   kampfplatz?: Kampfplatz;
+  /** Wer gerade einen Treffer aufblitzen läßt — `HITIRQFLG`. */
+  blitze?: Trefferblitze;
   /** Was gerade verfügbar ist — entscheidet über die Symbole (ICONCHK). */
   lage: Symbollage;
   /**
@@ -250,8 +257,13 @@ export class Anzeige {
     if (s.uebersicht) { this.zeichneUebersicht(s.uebersicht); return; }
 
     if (s.ladenbild === undefined) {
+      // Im Kampf steht die Figur nicht in der Mitte; der Schatten geht
+      // von ihrer wirklichen Stelle aus (`SHADERGT` gegen `ATTACKSPA`).
       const verdeckt = schattenwurf(
         s.karte, s.held.spalte, s.held.zeile, s.ohneSchatten,
+        s.kampfplatz
+          ? { spalte: s.kampfplatz.spalte >> 1, zeile: s.kampfplatz.zeile >> 1 }
+          : undefined,
       );
       // Das Kartenfenster ist 6½ Kacheln hoch: die unterste Reihe und alles,
       // was darauf steht, wird an der Unterkante beschnitten.
@@ -266,8 +278,12 @@ export class Anzeige {
       if (s.spiegelbild) {
         this.zeichneFigur(s.held, s.figurfarbe, false, s.spiegelbild);
       }
-      this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false,
-        undefined, s.kampfplatz);
+      // Bit 0 von `HITIRQFLG` gehört dem Spieler.
+      const eigen = s.blitze?.farbe(0, performance.now());
+      this.zeichneFigur(s.held,
+        eigen === null || eigen === undefined
+          ? s.figurfarbe : this.paletteFarbe(eigen),
+        s.schwimmt ?? false, undefined, s.kampfplatz);
       c.restore();
     } else {
       this.zeichneLaden(s.ladenbild);
@@ -426,9 +442,13 @@ export class Anzeige {
       const art = (inStadt ? this.kampf.stadtgegner : this.kampf.gegner)[g.art];
       if (!art) continue;
       const f = art.farbe;
+      // `HITIRQ1` zählt die Sprite-Farbe weiter, solange der Treffer
+      // nachwirkt: Das getroffene Sprite blitzt durch die Palette.
+      const blitz = s.blitze?.farbe(s.gegner.indexOf(g) + 1, performance.now());
       const bild = this.gestaltMitFarbe(
         lageNr(art.gestalt, g.richtung, g.bild, inStadt),
-        `rgb(${f[0]},${f[1]},${f[2]})`,
+        blitz === null || blitz === undefined
+          ? `rgb(${f[0]},${f[1]},${f[2]})` : this.paletteFarbe(blitz),
       );
       this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
       if (g.feindlich) {
@@ -633,10 +653,15 @@ export class Anzeige {
    * Schwarz wird übersprungen — es stünde für einen Rahmen als Loch in
    * der Figur.
    */
+  /** Eine der sechzehn C64-Farben als CSS-Farbe. */
+  private paletteFarbe(n: number): string {
+    const [r, g, b] = this.status.daten.palette[n & 15] ?? [255, 255, 255];
+    return `rgb(${r},${g},${b})`;
+  }
+
   private flackerfarbe(): string {
     const n = Math.floor(performance.now() / FLACKER_MS) % 15 + 1;
-    const [r, g, b] = this.status.daten.palette[n] ?? [255, 255, 255];
-    return `rgb(${r},${g},${b})`;
+    return this.paletteFarbe(n);
   }
 
   /**
@@ -690,33 +715,34 @@ export class Anzeige {
     const weg = gleiten
       ? -gleiten.richtung * (SYMBOL_SCHRITT - gleiten.rest)
       : 0;
-    // Beim Blättern nach rechts beginnt die Reihe ein Fenster weiter links.
-    const versatz = gleiten && gleiten.richtung === -1 ? -1 : 0;
+    // Beim Blättern nach links schiebt sich das neue Symbol von links
+    // herein, die Reihe beginnt also ein Fenster weiter außen.
+    const erste = gleiten && gleiten.richtung === -1
+      ? KASTENMITTE[0]! - SYMBOL_SCHRITT : KASTENMITTE[0]!;
+
+    // **Der Beschnitt sind die drei Kästen, nicht das einzelne Symbol.**
+    // Im Original sind die Symbole Sprites, und die Schriftrolle ist
+    // Zeichengrafik davor: Ein Symbol ist nur dort zu sehen, wo ein
+    // Kasten eine Öffnung läßt, und verschwindet dazwischen hinter der
+    // Rolle. Beschnitte man statt dessen jedes Symbol für sich, erschiene
+    // das hereinkommende mitten auf der Rolle — es hat ja noch keinen
+    // Kasten, in dem es stünde.
+    c.save();
+    c.beginPath();
+    for (const [innen, breite] of ICONFENSTER) {
+      c.rect(innen, ICON_INNEN_OBEN, breite, ICON_INNEN_HOEHE);
+    }
+    c.clip();
     reihe.forEach((nr, i) => {
-      const k = i + versatz;
-      // Außerhalb der drei Kästen gibt es keinen Innenraum mehr; dort
-      // läuft das Symbol hinter die Rolle, wo der Beschnitt es schluckt.
-      const fenster = ICONFENSTER[Math.min(2, Math.max(0, k))]!;
-      const [innen, breite] = fenster;
-      const x = k < 0 ? innen - SYMBOL_SCHRITT
-              : k > 2 ? innen + SYMBOL_SCHRITT
-              : innen;
-      // Auf den Innenraum beschneiden. Die Symbole gleiten im Original
-      // seitlich durch die Fenster und verschwinden hinter der Rolle; mit
-      // dem Beschnitt ist das später nur noch eine Verschiebung von `x`.
-      c.save();
-      c.beginPath();
-      c.rect(x, ICON_INNEN_OBEN, breite, ICON_INNEN_HOEHE);
-      c.clip();
-      // Das Sprite ist 24 Punkte breit und sitzt mittig im Kasten: in den
-      // äußeren füllt es ihn genau aus, im mittleren bleibt links und
-      // rechts ein halbes Zeichen Luft.
+      // Das Sprite ist 24 Punkte breit und sitzt mittig auf seinem Platz;
+      // die Plätze stehen 36 Punkte auseinander.
+      const mitte = erste + i * SYMBOL_SCHRITT + weg;
       c.drawImage(this.symbole, (nr - 1) * SPRITE_BREITE, 0,
         SPRITE_BREITE, SPRITE_HOEHE,
-        x + (breite - SPRITE_BREITE) / 2 + weg, ICON_OBEN,
+        mitte - SPRITE_BREITE / 2, ICON_OBEN,
         SPRITE_BREITE, SPRITE_HOEHE);
-      c.restore();
     });
+    c.restore();
   }
 
   /**

@@ -32,24 +32,41 @@ export function schattenwurf(
   spielerSpalte: number,
   spielerZeile: number,
   abgeschaltet = false,
+  /**
+   * Wo die Figur **im Fenster** steht. Gewöhnlich ist das die Mitte, im
+   * Kampf aber nicht: Dort steht die Karte still und die Figur läuft, und
+   * `SHADERGT` rechnet entsprechend gegen `ATTACKSPA` und `ATTACKZEI`
+   * statt gegen feste Werte —
+   *
+   * ```asm
+   *            CPY ATTACKSPA
+   * SHADERGTA  CPX ATTACKZEI
+   * ```
+   *
+   * Der Schatten geht also von der Stelle aus, an der die Figur gerade
+   * wirklich steht, nicht von der Bildmitte.
+   */
+  quelle: { spalte: number; zeile: number }
+    = { spalte: FIGUR_SPALTE, zeile: FIGUR_ZEILE },
 ): boolean[] {
   const verdeckt = new Array<boolean>(FENSTER_SPALTEN * FENSTER_ZEILEN).fill(false);
   if (abgeschaltet) return verdeckt;
 
   const links = spielerSpalte - FIGUR_SPALTE;
   const oben = spielerZeile - FIGUR_ZEILE;
+  const { spalte: qs, zeile: qz } = quelle;
   const zeigt = (x: number, y: number): number => y * FENSTER_SPALTEN + x;
 
   /** Reihenfolge der Zeilen: von der Spielerzeile nach außen. */
   const zeilen: { y: number; phase: -1 | 1 }[] = [];
-  for (let y = FIGUR_ZEILE; y >= 0; y--) zeilen.push({ y, phase: -1 });
-  for (let y = FIGUR_ZEILE + 1; y < FENSTER_ZEILEN; y++) zeilen.push({ y, phase: 1 });
+  for (let y = qz; y >= 0; y--) zeilen.push({ y, phase: -1 });
+  for (let y = qz + 1; y < FENSTER_ZEILEN; y++) zeilen.push({ y, phase: 1 });
 
   const beschatten = (
     x: number, y: number, richtung: -1 | 1, phase: -1 | 1,
   ): void => {
-    const inSpielerspalte = x === FIGUR_SPALTE;
-    const inSpielerzeile = y === FIGUR_ZEILE;
+    const inSpielerspalte = x === qs;
+    const inSpielerzeile = y === qz;
 
     if (inSpielerspalte && inSpielerzeile) return;      // direkt unter der Figur
 
@@ -73,7 +90,7 @@ export function schattenwurf(
 
   for (const { y, phase } of zeilen) {
     for (const richtung of [1, -1] as const) {
-      for (let x = FIGUR_SPALTE; x >= 0 && x < FENSTER_SPALTEN; x += richtung) {
+      for (let x = qs; x >= 0 && x < FENSTER_SPALTEN; x += richtung) {
         if (verdeckt[zeigt(x, y)]) break;               // Zeichnen bricht ab
         if (karte.verdeckend(links + x, oben + y)) {
           beschatten(x, y, richtung, phase);

@@ -52,14 +52,15 @@ import { ausDerStadt, durchsTor, torAn } from "./versetzen";
 import {
   ANTWORTKOPF, antworten, fluchgegner, geloest, SCHON_GELOEST, verfluchen,
 } from "./raetsel";
-import { schritt, zeitSchritt } from "./bewegung";
+import { freigegeben, schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
   from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { BLOCK_KANTE, blockLage, kachelfarben } from "./landkarte";
 import type { Toranimation, Uebersicht } from "./bild";
+import { Trefferblitze } from "./trefferblitz";
 import {
-  inRuhe, kampfschritt, rueckweg, ruhelage,
+  inRuhe, kampfschritt, rueckweg, ruhelage, RUHE_SPALTE, RUHE_ZEILE,
 } from "./kampfplatz";
 import { Klang } from "./klang";
 import {
@@ -354,6 +355,8 @@ async function start(): Promise<void> {
    * Außerhalb des Kampfes bleibt sie in der Ruhelage.
    */
   let kampfplatz = ruhelage();
+  /** `HITIRQFLG` — wer gerade einen Treffer aufblitzen läßt. */
+  const blitze = new Trefferblitze();
   /** `CNTRLFLG` — der Rechner führt die Figur zurück, der Spieler wartet. */
   let kehrtZurueck = false;
 
@@ -379,14 +382,18 @@ async function start(): Promise<void> {
    * Feldern ganze. In der Ruhelage kommt dabei wieder genau die
    * Heldenposition heraus: Ecke plus neun ist die Mitte.
    */
-  function kampfstelle(): { spalte: number; zeile: number } {
-    if (inRuhe(kampfplatz)) {
-      return { spalte: held.spalte, zeile: held.zeile };
-    }
+  function kampfstelleVon(platz: { spalte: number; zeile: number }):
+      { spalte: number; zeile: number } {
     return {
-      spalte: held.spalte - FIGUR_SPALTE + (kampfplatz.spalte >> 1),
-      zeile: held.zeile - FIGUR_ZEILE + (kampfplatz.zeile >> 1),
+      spalte: held.spalte - FIGUR_SPALTE + (platz.spalte >> 1),
+      zeile: held.zeile - FIGUR_ZEILE + (platz.zeile >> 1),
     };
+  }
+
+  function kampfstelle(): { spalte: number; zeile: number } {
+    return inRuhe(kampfplatz)
+      ? { spalte: held.spalte, zeile: held.zeile }
+      : kampfstelleVon(kampfplatz);
   }
 
   /** Der Held, wie ihn die Kampfrechnungen sehen: an seiner wirklichen Stelle. */
@@ -2290,6 +2297,11 @@ async function start(): Promise<void> {
     spiegelbild = null;
     const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall);
     if (hieb.klang !== null) klang.melde(hieb.klang);
+    // `GETHITYES`: Der Getroffene blitzt. Y ist `OPFER` — null der
+    // Spieler, sonst der Gegner.
+    if (hieb.getroffen) {
+      blitze.meldeGegner(gegnerwelt.gegner.indexOf(ziel), performance.now());
+    }
     if (hieb.getoetet) gegnerwelt.entfernen(ziel);
   }
 
@@ -2313,24 +2325,70 @@ async function start(): Promise<void> {
   }
 
   /**
-   * `ATTCKEND` — die Figur geht von selbst in die Mitte zurück.
+   * `ATTCKEND` — zurück in die Mitte, aber **die Welt bewegt sich**.
    *
-   * Erst stimmt sie die Zeile ab, dann die Spalte, und der Spieler sieht
-   * dabei zu: `CNTRLFLG` nimmt ihm die Steuerung ab. Dasselbe Flag fragt
-   * `MAPMOVEC` ab und überspringt den Schrittklang — der Rückweg ist
-   * stumm.
+   * Das ist der feine Punkt, den man beim ersten Lesen übersieht. Die
+   * Routine setzt ganz am Anfang `ATTACKFLG` auf null:
+   *
+   * ```asm
+   * ATTCKEND   LDA #1
+   *            STA CNTRLFLG
+   *            ...
+   *            STA ATTACKFLG     ; der Kampf ist vorbei
+   * ```
+   *
+   * Damit nimmt `MAPMOVE2` wieder den gewöhnlichen Zweig — es **scrollt**.
+   * Und genau das ruft die Rückkehr auf:
+   *
+   * ```asm
+   * ATTENDEXE  JSR PLAYERB       ; ein Schritt, also ein Scrollvorgang
+   *            LDA SCROLLFL
+   *            BPL ATTENDEXE     ; warten, bis er durch ist
+   *            LDA PLRDIR
+   *            EOR #1            ; die Richtung umdrehen
+   *            STA PLRDIR
+   *            JSR SMAPCTRIN     ; und ATTACKSPA/ZEI gegenläufig zählen
+   *            JMP ATTCKENDA
+   * ```
+   *
+   * Die Karte wandert in die eine Richtung, der Kampfversatz in die
+   * andere — unterm Strich bleibt die Figur auf dem Schirm stehen, und
+   * die Welt schiebt sich unter ihr zurecht, bis die Figur rechnerisch
+   * wieder in der Mitte steht. Sie läuft also **nicht** zurück.
+   *
+   * Bei uns zählt `held.spalte` in ganzen Feldern, `kampfplatz` in
+   * halben. Ein Kartenschritt entspricht darum zwei Kampfplatzschritten;
+   * eine ungerade Abweichung braucht vorweg einen einzelnen.
    */
   async function zurueckInDieMitte(): Promise<void> {
     if (inRuhe(kampfplatz)) return;
     kehrtZurueck = true;
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < 80; i++) {
       const wohin = rueckweg(kampfplatz);
       if (!wohin) break;
-      held.blick = wohin;
       const naechster = kampfschritt(kampfplatz, wohin);
       if (!naechster) break;
+      // Reicht der Rest für einen ganzen Kartenschritt, dann wandert die
+      // Welt mit: Held und Kampfplatz verschieben sich gegenläufig, die
+      // Figur bleibt auf ihrem Fleck. Für das letzte halbe Feld bleibt
+      // nur der einzelne Schritt.
+      const uebrig = wohin === "oben" || wohin === "unten"
+        ? Math.abs(kampfplatz.zeile - RUHE_ZEILE)
+        : Math.abs(kampfplatz.spalte - RUHE_SPALTE);
+      if (uebrig >= 2) {
+        const zweiter = kampfschritt(naechster, wohin);
+        if (zweiter) {
+          kampfplatz = zweiter;
+          // Die Karte um ein Feld nach: Der Held steht ja fest in der
+          // Fenstermitte, also verschiebt seine Position das Fenster.
+          const [dx, dy] = VERSATZ[wohin];
+          held.spalte -= dx;
+          held.zeile -= dy;
+          await new Promise((f) => setTimeout(f, RUECKWEG_MS));
+          continue;
+        }
+      }
       kampfplatz = naechster;
-      schrittAnimieren(held);
       await new Promise((f) => setTimeout(f, RUECKWEG_MS));
     }
     kampfplatz = ruhelage();
@@ -2380,6 +2438,9 @@ async function start(): Promise<void> {
       const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall,
         (held.spruchWirkt[KAMBAN] ?? 0) > 0);
       if (hieb.klang !== null) klang.melde(hieb.klang, true);
+      // `CALCABI` mit `CPX #3`: Sinken die Trefferpunkte, blitzt der
+      // Spieler — `LDA #1 / ORA HITIRQFLG`, also Bit 0.
+      if (hieb.getroffen) blitze.meldeSpieler(performance.now());
       if (hieb.getoetet) {
         // `CALCDAM`: unter null geht es nach `GAMEEND #2`.
         void sterben("kampf");
@@ -2404,6 +2465,26 @@ async function start(): Promise<void> {
       held.blick = richtung;
       const naechster = kampfschritt(kampfplatz, richtung);
       if (!naechster) return;        // `PLPOSCDAT`: am Rand ist Schluß
+      // **Das Gelände gilt auch im Kampf.** Die Grenzprüfung in
+      // `PLPOSCMP` endet nicht mit einem Sprung zurück, sondern **fällt
+      // durch** nach `PLPOSCMPA`:
+      //
+      // ```asm
+      //           LDA ATTACKZEI,X
+      //           CMP PLPOSCDAT,Y
+      //           BEQ PLPOSCMPX    ; am Rand: Schluss
+      // ;                          ; sonst faellt es durch zu
+      // PLPOSCMPA LDA PLKOLLFL     ; der gewoehnlichen Pruefung
+      // ```
+      //
+      // Wer kämpft, geht also so wenig über Berge und Wasser wie sonst.
+      if (admin.kollisionen) {
+        const ziel = kampfstelleVon(naechster);
+        if (!k.begehbar(ziel.spalte, ziel.zeile)
+            && !freigegeben(held, k.kachelAn(ziel.spalte, ziel.zeile))) {
+          return;
+        }
+      }
       kampfplatz = naechster;
       schrittAnimieren(held);
       klang.schritt();
@@ -2559,6 +2640,7 @@ async function start(): Promise<void> {
       iconmodus,
       ...(toranimation ? { toranimation } : {}),
       ...(imKampf || !inRuhe(kampfplatz) ? { kampfplatz } : {}),
+      ...(blitze.leer ? {} : { blitze }),
       ...(gleiten ? { gleiten: { richtung: gleiten.richtung,
                                  rest: gleiten.rest } } : {}),
       // `CITYLOAD` wechselt die Diskette: In der Stadt gelten andere

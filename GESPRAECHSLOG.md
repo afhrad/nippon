@@ -6607,3 +6607,52 @@ ihrem Platz in der Mitte.
 hautfarbenen Punkte wanderte nur um fünf. Der Grund war ein Gegner in
 derselben Farbe, der mitgezählt wurde. Der linkeste Punkt allein zeigt
 die acht sauber.)
+
+## Teil 65 — Fünf Dinge, die noch fehlten
+
+Thorsten hat den neuen Kampfplatz ausprobiert und fünf Punkte gemeldet.
+Vier davon waren Fehler in meiner Umsetzung, einer eine Ergänzung — und
+bei zwei Punkten hatte ich den Quelltext schlicht zu flüchtig gelesen.
+
+**Das Gelände gilt auch im Kampf.** Ich hatte die Grenzprüfung in
+`PLPOSCMP` für den ganzen Kampffall gehalten. Sie endet aber nicht mit
+einem Sprung zurück, sondern **fällt durch** nach `PLPOSCMPA`, wo die
+gewöhnliche Prüfung steht. Wer kämpft, geht also so wenig über Berge und
+Wasser wie sonst. Mein Code hatte die Prüfung im Kampf ganz
+übersprungen.
+
+**Der Schatten auch.** `SHADERGT` rechnet gegen `ATTACKSPA` und
+`ATTACKZEI`, also gegen die wirkliche Stelle der Figur, nicht gegen die
+Bildmitte. Unsere `schattenwurf` nahm immer die Mitte an; sie bekommt
+jetzt die Lichtquelle als Parameter.
+
+**Die Rückkehr war grundfalsch gedacht.** Ich hatte `ATTCKEND` so
+gelesen, daß die Figur zurückläuft. Sie läuft aber nicht — die *Welt*
+wandert. Die Routine setzt zuerst `ATTACKFLG` auf null, damit
+`MAPMOVE2` wieder scrollt, und ruft dann `PLAYERB`, also einen
+gewöhnlichen Schritt. Anschließend dreht sie mit `EOR #1` die Richtung
+um und zählt `ATTACKSPA`/`ATTACKZEI` **gegenläufig** zurück. Karte und
+Versatz heben einander auf: Die Figur steht still, das Spielfeld schiebt
+sich unter ihr zurecht. Genau wie Thorsten es beschrieben hat.
+
+**Der Trefferblitz** war neu. `HITIRQ` ist dieselbe Technik wie beim
+Flackern der magischen Waffe, nur einmalig: Die Farbe des getroffenen
+Sprites zählt weiter, bis sie wieder bei der eigenen ankommt, und dann
+löscht die Routine ihr eigenes Bit. Sechzehn Rahmen, rund 320
+Millisekunden. `HITIRQFLG` ist eine Bitmaske über die acht Sprites, Bit
+0 ist der Spieler — gesetzt in `GETHITYES` für jeden Treffer und in
+`CALCABI`, wenn die Trefferpunkte sinken.
+
+**Und der Iconmodus** war mein frischer Fehler vom Vortag. Ich hatte
+jedes Symbol für sich beschnitten, mit einem Rechteck, das mitwanderte.
+Dadurch erschien das hereinkommende Symbol mitten auf der Rolle — es
+hatte ja noch keinen Kasten, in dem es stünde. Richtig ist das
+Gegenteil: Der Beschnitt sind die **drei Kästen**, fest, und die
+Symbole wandern darunter durch. So macht es das Original auch, nur
+umgekehrt gedacht: Dort sind die Symbole Sprites und die Rolle ist
+Zeichengrafik davor.
+
+Geprüft im Browser: Beim Blättern in beide Richtungen bleibt die Rolle
+neben den Kästen unverändert — kein Symbol erscheint darauf. Und im
+Kampf tauchen beim Zuschlagen zwei Farben auf, die vorher nicht im Bild
+waren, Weiß und Dunkelgrau: der Blitz.
