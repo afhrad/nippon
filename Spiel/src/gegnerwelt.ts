@@ -1,4 +1,4 @@
-import { erscheint, GEGNER_PLAETZE, type Gegner, type Kampfdaten, type Zufall } from "./kampf";
+import { erfahrungsrang, erscheint, GEGNER_PLAETZE, type Gegner, type Kampfdaten, type Zufall } from "./kampf";
 
 /** Was die Zauber am Gegnerzug ändern. */
 export interface Kampflage {
@@ -49,9 +49,27 @@ export class Gegnerwelt {
   erscheinenLassen(karte: Karte, held: Charakter): Gegner | undefined {
     if (this.gegner.length >= GEGNER_PLAETZE) return undefined;
 
-    const art = this.daten.gegner[this.zufall() & 31];
+    // ```asm
+    // SETENEMY  LDA FIXENEMY
+    //           BPL SETENEMYA   ; steht einer fest, dann der - ohne Wurf
+    //           JSR GETETYP
+    // SETENEMYJ BCS SETENEMYC
+    // SETENEMYA AND #31
+    // ```
+    //
+    // Der erste Fluch des Rätsels hinterläßt in `CURSETYP` eine
+    // Gegnernummer, die `MAPLOADA` nach `FIXENEMY` legt. Von da an wird
+    // nicht mehr gewürfelt: Jeder Gegner, der erscheint, ist *dieser*.
+    // Darum trifft der Fluch so hart — nicht weil der Verfolger stark
+    // ist, sondern weil er der einzige ist.
+    const verfolger = held.fluchTyp < 128;
+    const art = verfolger
+      ? this.daten.gegner[held.fluchTyp & 31]
+      : this.daten.gegner[this.zufall() & 31];
     if (!art) return undefined;
-    if (!erscheint(art, held.stufe, this.istNachtJetzt(held), this.zufall)) return undefined;
+    // Nicht `held.stufe`: `SETMENEMY` rechnet ohne den Deckel bei neun.
+    if (!verfolger && !erscheint(art, erfahrungsrang(held.erfahrung),
+        this.istNachtJetzt(held), this.zufall)) return undefined;
 
     const platz = this.freierPlatz(karte, held);
     if (!platz) return undefined;

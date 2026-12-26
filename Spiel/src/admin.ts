@@ -51,6 +51,7 @@ export type Wirkung =
   | { art: "vorraete" }
   | { art: "kachel" }
   | { art: "landkarte" }
+  | { art: "erfahrung" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -167,6 +168,11 @@ export class Admin {
         return { art: "schiffHierher" };
       case "9":
         return { art: "magieGeben" };
+      case "e":
+      case "E":
+        // Tausend Punkte Erfahrung: genau ein Stand. Zum Durchsehen der
+        // zehn Titel wäre sonst viel Kämpfen nötig.
+        return { art: "erfahrung" };
       case "l":
       case "L":
         // `ICON17C` setzt voraus, daß man in einer Stadt auf der
@@ -320,6 +326,7 @@ export class Admin {
       "V VORRÄTE UND WERKZEUG",
       "K KACHEL UNTER MIR",
       "L LANDKARTE",
+      "E TAUSEND ERFAHRUNG",
     ];
   }
 }

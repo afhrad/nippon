@@ -167,3 +167,33 @@ export function verfluchen(held: Charakter, wuerfel: () => number): number {
   }
   return -1;
 }
+
+/**
+ * `SHP14R0DT` — welcher Gegner einen verfolgt, wenn der erste Fluch trifft.
+ *
+ * ```asm
+ * SHOP14R0  LDX LEVEL
+ *           CPX #4
+ *           BCC SHOP14R0A
+ *           LDX #3
+ * SHOP14R0A LDA SHP14R0DT,X
+ *           STA CURSETYP
+ * SHP14R0DT DAT 18,22,24,27
+ * ```
+ *
+ * Riesen, Behemoth, Harpie, Tatsu — vier Gegner mit so hoher Schwelle,
+ * daß man ihnen sonst kaum begegnet. Welcher es wird, entscheidet der
+ * **Stand**: ETA bekommt die Riesen, AKINDO den Behemoth, ARTISAN die
+ * Harpie, und ab GAKUSHO ist es immer der Tatsu.
+ *
+ * Darin liegt eine stille Ironie des Originals. Der Stand ist sonst nur
+ * ein Titel — er bringt keine Vorteile, verbilligt nichts, öffnet keine
+ * Tür. Seine einzige Wirkung im ganzen Programm ist diese: **Wer weiter
+ * gekommen ist, wird schlimmer bestraft.**
+ */
+export const FLUCHGEGNER = [18, 22, 24, 27] as const;
+
+/** Der Verfolger zu einem Stand — ab dem vierten bleibt es der Tatsu. */
+export function fluchgegner(stand: number): number {
+  return FLUCHGEGNER[Math.min(3, Math.max(0, stand))]!;
+}

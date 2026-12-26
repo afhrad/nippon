@@ -47,7 +47,7 @@ import {
 } from "./zeit";
 import { ausDerStadt, durchsTor, torAn } from "./versetzen";
 import {
-  ANTWORTKOPF, antworten, geloest, SCHON_GELOEST, verfluchen,
+  ANTWORTKOPF, antworten, fluchgegner, geloest, SCHON_GELOEST, verfluchen,
 } from "./raetsel";
 import { schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
@@ -70,7 +70,7 @@ import {
 } from "./spielstand";
 import {
   gesundheitszeilen, goldzeilen, ICON5_KOPF, ICON5_MENUE, KEIN_WERKZEUG,
-  statuszeilen, werkzeugliste,
+  statuszeilen, STUFENNAMEN, werkzeugliste,
 } from "./status";
 import {
   essen, essensliste, hoechstmenge, IST_SATT, MAMPF, NICHTS_ZU_ESSEN,
@@ -81,7 +81,7 @@ import { eintragen, fundlisten, fundzeilen, IHR_FINDET, suchen, suchlage }
 import {
   ERFAHRUNGSPUNKTE, gegnerSchlaegt, GOLDSTUECKE, IHR_ERHALTET,
   IHR_KAEMPFT_MIT, kampfBeenden, maxTrefferpunkte, NIEMANDEM,
-  spielerSchlaegt, type Kampfdaten,
+  spielerSchlaegt, stand as standAus, type Kampfdaten,
 } from "./kampf";
 import type { Richtung, Weltdaten } from "./typen";
 
@@ -669,7 +669,9 @@ async function start(): Promise<void> {
           await rolle.text(lohnzeilen(schluss.wert, schluss.neu));
         } else if (schluss.art === "falsch") {
           const nr = verfluchen(held, zufall);
-          if (nr >= 0) held.fluchTyp = nr;
+          // Nur der erste Fluch setzt einen Verfolger, und `CURSETYP`
+          // nimmt die **Gegnernummer**, nicht die des Fluchs.
+          if (nr === 0) held.fluchTyp = fluchgegner(held.stufe);
           klang.melde(EXPLOSION);
         }
         return;
@@ -971,6 +973,12 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "erfahrung":
+        held.erfahrung = Math.min(65535, held.erfahrung + 1024);
+        held.stufe = standAus(held.erfahrung);
+        rolle.melde([`${held.erfahrung} PUNKTE`,
+          `STAND ${STUFENNAMEN[held.stufe] ?? ""}`]);
+        return;
       case "landkarte":
         admin.offen = false;
         void landkarteZeigen();

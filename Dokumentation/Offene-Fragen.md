@@ -155,7 +155,7 @@ aufgehoben; und das Startdatum ist der **5. Tag im Monat des Hundes**, weil
 |---|---|---|
 | A11 | Wie funktionieren Schiff und Reittier? | QT `LEAVESHIP`, ED `ship/steed` |
 | A13 | Was genau unterscheidet die Cheat-Fassung? Der Vergleich der Startdateien zeigt es. | DAT `CHEATEDA` vs. `NIPPON1A` |
-| A17 | Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie? | QT |
+| ~~A17~~ | ~~Welche **gesellschaftlichen Stände** gibt es, bei welchen Erfahrungspunkten, und was genau beeinflussen sie?~~ **Beantwortet (Sitzung 22):** Zehn Stände von ETA bis SHOGUN (`LEVELTXT`), je 1024 Erfahrungspunkte, gedeckelt bei neun (`LEVELCHK`). Beeinflussen tun sie fast nichts: Im ganzen Programm wird `LEVEL` nur zweimal gelesen — für die Anzeige (`ICON5R1`) und für `SHOP14R0`, das den Verfolger des ersten Fluchs auswählt. Die Begegnungsrate hängt **nicht** am Stand, sondern an derselben Rechnung ohne Deckel (`SETMENEMY`). Siehe [Zustaende.md](Zustaende.md). | ✅ |
 | A21 | War der **unsichtbare Spielervorteil** Absicht? Der Spieler würfelt seinen Angriff ab der Hälfte seines Wertes, Gegner ab null. | TS |
 | A22 | War die **Verzerrung in `GHRANDOM`** Absicht oder Nebenwirkung der Bitmasken-Lösung? Das entscheidet, ob wir sie als Spielregel oder als Eigenart übernehmen. | TS |
 | A27 | **Unwucht beim Heiler?** „Verjüngen" schenkt für 100 Gold zehn Lebensjahre, also fünf Schulungen. Gibt es eine Begrenzung, die ich übersehen habe? | QT, TS |

@@ -6374,3 +6374,35 @@ und alte Dateien finden gleich mit zurecht.
 
 Geprüft: Stand mit absichtlich falschem Rückweg (21/20) in AKUJI gezogen,
 Stadt verlassen — heraus kommt 124/156, die Weltposition von AKUJI.
+
+## Teil 59 — Ein Titel und sonst nichts
+
+A17 fragte, welche gesellschaftlichen Stände es gibt, ab welcher
+Erfahrung, und was sie beeinflussen. Die ersten beiden Teile waren rasch
+beantwortet: zehn Stände von ETA bis SHOGUN, je tausendvierundzwanzig
+Punkte, gedeckelt bei neun. `LEVELCHK` ist sechs Zeilen lang und wird
+bei jedem Bildaufbau neu gerechnet — der Stand wird nirgends gespeichert.
+
+Der dritte Teil war die Überraschung. Ich suchte nach Stellen, an denen
+`LEVEL` gelesen wird, und fand genau zwei: die Statusanzeige und
+`SHOP14R0`. Keine Preise, keine Türen, keine Kampfboni. **Der Stand ist
+ein Titel und sonst nichts.**
+
+Die eine Ausnahme ist dann auch noch eine Strafe. `SHOP14R0` wählt
+damit den Verfolger, den der erste Fluch des Rätsels schickt — Riesen,
+Behemoth, Harpie oder Tatsu, je nachdem, wie weit man gekommen ist. Ab
+GAKUSHO ist es immer der Tatsu. Wer aufsteigt, wird schlimmer bestraft;
+das ist die einzige Wirkung des Aufstiegs im ganzen Programm.
+
+Dabei ist mir auch aufgefallen, wie hart dieser Fluch wirkt. `FIXENEMY`
+hebelt das Auswürfeln aus: Der Verfluchte trifft nicht etwa häufiger auf
+seinen Verfolger, sondern auf **keinen anderen mehr**. Bei uns wurde
+`fluchTyp` bisher mit der Fluchnummer statt der Gegnernummer gefüllt und
+nirgends gelesen — der Fluch tat also gar nichts.
+
+Ein zweiter Fehler lag versteckter. Unsere Begegnungsrate rechnete mit
+`held.stufe`, also mit dem gedeckelten Wert. `SETMENEMY` rechnet
+dieselbe Division ohne Deckel: Wer über die 9216 Punkte des Shogun
+hinauskommt, bleibt Shogun, trifft aber weiter zunehmend auf stärkere
+Gegner. Der Titel steht still, die Welt nicht. Das ist jetzt getrennt —
+`stand` für die Anzeige, `erfahrungsrang` für die Welt.

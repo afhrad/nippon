@@ -257,7 +257,7 @@ export function kampfBeenden(held: Charakter, zuFuss = true):
   held.gold = Math.min(65535, held.gold + gold);
   held.erfahrungZaehler = 0;
   held.beuteZaehler = 0;
-  held.stufe = Math.min(9, held.erfahrung >> 10);
+  held.stufe = stand(held.erfahrung);
   return { erfahrung, gold };
 }
 
@@ -272,9 +272,52 @@ export function maxTrefferpunkte(held: Charakter): number {
  * je weiter man ist (SETMENEMY in NIPPON.asm).
  */
 export function erscheint(
-  art: Gegnerart, stufe: number, nacht: boolean, zufall: Zufall,
+  art: Gegnerart, erfahrungsrang: number, nacht: boolean, zufall: Zufall,
 ): boolean {
   if (art.nurNachts && !nacht) return false;
   if (art.schwelle === 0) return true;
-  return (art.schwelle - stufe) < zufall();
+  return (art.schwelle - erfahrungsrang) < zufall();
+}
+
+/**
+ * Der gesellschaftliche Stand — `LEVELCHK` in NIPPON.asm.
+ *
+ * ```asm
+ * LEVELCHK  LDA EXPCTR+1
+ *           LSR
+ *           LSR
+ *           CMP #10
+ *           BCC LEVELCHKB
+ *           LDA #9
+ * LEVELCHKB STA LEVEL
+ * ```
+ *
+ * Das obere Byte der Erfahrung durch vier, gedeckelt bei neun: Jeder
+ * Stand kostet 1024 Punkte, und beim Shogun ist Schluß.
+ */
+export function stand(erfahrung: number): number {
+  return Math.min(9, erfahrung >> 10);
+}
+
+/**
+ * Derselbe Wert, aber **ohne Deckel** — `SETMENEMY`.
+ *
+ * ```asm
+ * SETMENEMY LDA EXPCTR+1
+ *           LSR
+ *           LSR
+ *           STA MOMTYP
+ *           ...
+ *           SBC MOMTYP
+ *           CMP RANDOM
+ * ```
+ *
+ * Für die Begegnungsrate rechnet das Original dieselbe Division, läßt
+ * den Deckel aber weg. Wer über die 9216 Punkte des Shogun hinauskommt,
+ * trifft weiter häufiger auf Gegner, obwohl sein Titel sich nicht mehr
+ * ändert. Der Stand ist eben nur der Titel; die Welt richtet sich nach
+ * der Erfahrung selbst.
+ */
+export function erfahrungsrang(erfahrung: number): number {
+  return erfahrung >> 10;
 }

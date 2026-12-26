@@ -711,3 +711,99 @@ Charakterblock.
 Wer „ALTES SPIEL" wählt und dann doch nicht lädt, landet wieder im
 Hauptmenü (`BCS MAINMENU`), nicht im Spiel. An der Wahl führt kein Weg
 vorbei.
+
+## Die zehn Stände ✅
+
+`LEVELTXT` in TEXTE.asm nennt sie, der Endbuchstabe trägt jeweils Bit 7
+als Textende:
+
+| Stand | Name | ab Erfahrung |
+|---|---|---|
+| 0 | ETA | 0 |
+| 1 | AKINDO | 1024 |
+| 2 | ARTISAN | 2048 |
+| 3 | GAKUSHO | 3072 |
+| 4 | RONIN | 4096 |
+| 5 | SAMURAI | 5120 |
+| 6 | GOKENIN | 6144 |
+| 7 | HATAMOTO | 7168 |
+| 8 | DAIMYO | 8192 |
+| 9 | SHOGUN | 9216 |
+
+Die Rechnung ist denkbar knapp:
+
+```asm
+LEVELCHK  LDA EXPCTR+1    ; das obere Byte der Erfahrung
+          LSR
+          LSR             ; durch vier
+          CMP #10
+          BCC LEVELCHKB
+          LDA #9          ; beim Shogun ist Schluß
+LEVELCHKB STA LEVEL
+```
+
+Also `LEVEL = min(9, Erfahrung >> 10)`. `DISPLAY` ruft `LEVELCHK` bei
+jedem Bildaufbau; der Stand wird nie gespeichert, sondern immer neu
+ausgerechnet.
+
+### Was der Stand bewirkt: fast nichts
+
+Das ist der eigentliche Befund. `LEVEL` wird im gesamten Programm an
+**zwei** Stellen gelesen:
+
+1. `ICON5R1` — die Statusanzeige holt damit den Namen aus `LEVELTXT`.
+2. `SHOP14R0` — der erste Fluch des Rätsels wählt damit den Verfolger.
+
+Keine Preise, keine Türen, keine Kampfboni. Der Stand ist ein **Titel**,
+sonst nichts.
+
+### Die Ausnahme, und sie ist eine Strafe
+
+```asm
+SHOP14R0  LDX LEVEL
+          CPX #4
+          BCC SHOP14R0A
+          LDX #3
+SHOP14R0A LDA SHP14R0DT,X
+          STA CURSETYP
+SHP14R0DT DAT 18,22,24,27
+```
+
+18, 22, 24, 27 sind Gegnernummern: **Riesen, Behemoth, Harpie, Tatsu**.
+`CURSETYP` landet beim nächsten Kartenwechsel in `FIXENEMY`, und das
+hebelt das Auswürfeln aus:
+
+```asm
+SETENEMY  LDA FIXENEMY
+          BPL SETENEMYA   ; steht einer fest, dann der - ohne Wurf
+          JSR GETETYP
+SETENEMYJ BCS SETENEMYC
+```
+
+Der Verfluchte trifft also nicht nur gelegentlich auf diesen Gegner —
+er trifft auf **keinen anderen mehr**. Und welcher es wird, sagt sein
+Stand: ETA bekommt die Riesen, ab GAKUSHO ist es immer der Tatsu. Die
+einzige Wirkung des Aufstiegs im ganzen Spiel ist, daß die Strafe
+schlimmer ausfällt.
+
+### Die Begegnungsrate hängt nicht am Stand
+
+Ein feiner Unterschied, der leicht zu übersehen ist. `SETMENEMY` rechnet
+dieselbe Division — aber ohne den Deckel:
+
+```asm
+SETMENEMY LDA EXPCTR+1
+          LSR
+          LSR
+          STA MOMTYP
+          ...
+          LDA SETMENDAT,Y
+          BEQ SETMENEMX
+          SEC
+          SBC MOMTYP
+          CMP RANDOM
+```
+
+Wer über die 9216 Punkte des Shogun hinauskommt, bleibt Shogun, trifft
+aber weiter zunehmend auf stärkere Gegner. Der Titel steht still, die
+Welt nicht.
