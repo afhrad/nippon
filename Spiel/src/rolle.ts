@@ -23,6 +23,14 @@ export const ZIFFERN = 5;
 /** Spalte, ab der `NMPRNTSTR` die Zahl neben den Eintrag setzt. */
 const ZAHL_SPALTE = 16;
 
+/**
+ * Die beiden Schlußzeilen aus `NMENUTXT`. Welche gilt, entscheidet Bit 3
+ * von `NMENUFLG` (`NMGETSTRA`): Ein Menü, aus dem man etwas wählt, endet
+ * mit „NICHTS WÄHLEN", eine Liste zum Ansehen mit „KNOPF ZUM VERLASSEN".
+ */
+export const NICHTS_WAEHLEN = "    NICHTS WÄHLEN";
+export const KNOPF_ZUM_VERLASSEN = " KNOPF ZUM VERLASSEN";
+
 /** Was am Ende eines Menüs herauskommt. */
 export type Wahl =
   | { art: "gewaehlt"; nr: number }
@@ -90,7 +98,7 @@ export class Rolle {
     const kopf = vorlage.kopf === undefined ? [] : [vorlage.kopf];
     const versatz = kopf.length;
     const liste = [...kopf, ...vorlage.eintraege,
-      vorlage.schluss ?? "    NICHTS WÄHLEN"];
+      vorlage.schluss ?? NICHTS_WAEHLEN];
     const zahlen: (number | null)[] = [...kopf.map(() => null),
       ...vorlage.eintraege.map((_, i) => vorlage.zahlen?.[i] ?? null), null];
     // Ohne Bit 6 überspringt `NMSELON` die Kopfzeile.

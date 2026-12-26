@@ -28,6 +28,10 @@ import {
   schreiben as standSchreiben, speichersperre, Standmenue, uebertragen,
 } from "./spielstand";
 import {
+  gesundheitszeilen, goldzeilen, ICON5_KOPF, ICON5_MENUE, KEIN_WERKZEUG,
+  statuszeilen, werkzeugliste,
+} from "./status";
+import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
   type Kampfdaten,
 } from "./kampf";
@@ -68,9 +72,10 @@ import {
   type Startplatz,
 } from "./admin";
 
-import { Rolle, ROLLE_SPALTEN, type Rollentaste } from "./rolle";
+import { KNOPF_ZUM_VERLASSEN, Rolle, ROLLE_SPALTEN, type Rollentaste }
+  from "./rolle";
 import {
-  EINZELSTUECK, fragtNachMenge, goldkopf, kaufen, Laeden,
+  EINZELSTUECK, fragtNachMenge, goldkopf, kaufen, LADEN, Laeden,
   LADEN_HOECHSTMENGE, NAHRUNG, nahrungsplatz, RAETSEL,
   RUESTUNGSHAENDLER, TRAEGT_BEREITS, WAFFENHAENDLER, ZUVIEL_ZU_TRAGEN,
   type Haendlerdaten, type Ware,
@@ -816,11 +821,56 @@ async function start(): Promise<void> {
         kampfVerlassen(); return;
       case 2: sprechen(); return;
       case 3: void ausruesten(); return;
+      case 4: void statusfrage(); return;
       case 6: void programm(); return;
       case 14: void rolle.text(zeitzeilen(held, weltdaten.monatsnamen)); return;
       default:
         meldung = weltdaten.symbole[was.nr]?.toUpperCase() ?? "";
     }
+  }
+
+  /**
+   * Symbol 5 „Status" — `ICON5`. Der Kopf mit dem Fragezeichen.
+   *
+   * Vier Fragen (`ICON5TXT`), vier Antworten (`ICON5DAT`). Die ersten drei
+   * sind Text, die vierte eine Liste: `ICON5R3` ruft `NLIST` — denselben
+   * Einsprung wie `NMENU` — mit den sechs Werkzeugplätzen.
+   */
+  async function statusfrage(): Promise<void> {
+    const wahl = await rolle.menue({
+      kopf: ICON5_KOPF, eintraege: [...ICON5_MENUE],
+    });
+    if (wahl.art !== "gewaehlt") return;
+    switch (wahl.nr) {
+      case 0: await rolle.text(goldzeilen(held)); return;
+      case 1: await rolle.text(statuszeilen(held)); return;
+      case 2: await rolle.text(gesundheitszeilen(held)); return;
+      default: await werkzeuge(); return;
+    }
+  }
+
+  /**
+   * `ICON5R3`: die Werkzeugliste. Die Namen stehen in den Ladendaten —
+   * Laden 4 führt genau die sechs Plätze, die `TOOLS` bezeichnet.
+   *
+   * Das Original zeigt eine **leere Liste**, wenn man nichts hat; wir
+   * sagen es, sonst stünde die Rolle stumm da. Dieselbe Überlegung wie bei
+   * `NICHTS_DABEI` in der Ausrüstung.
+   */
+  async function werkzeuge(): Promise<void> {
+    const l = laeden.laden(LADEN);
+    const liste = werkzeugliste(held,
+      (platz) => l?.waren.find((w) => w.nr === platz)?.name);
+    if (liste.eintraege.length === 0) {
+      await rolle.text(KEIN_WERKZEUG);
+      return;
+    }
+    await rolle.menue({
+      kopf: ICON5_MENUE[3],
+      eintraege: liste.eintraege,
+      zahlen: liste.zahlen,
+      schluss: KNOPF_ZUM_VERLASSEN,
+    });
   }
 
   /**

@@ -5000,3 +5000,68 @@ Die Kampfsperre ließ sich im Browser nicht auslösen — das Kampfsystem ruht
 noch (`KAMPF_AKTIV = false`). Sie steht im Test.
 
 311 Tests, keiner rot.
+
+---
+
+## Sitzung 22, achtunddreißigster Teil — der Kopf mit dem Fragezeichen
+
+> „nein, wir gehen die icons weiter durch. gehen, ausrüstung funktioniert.
+> jetzt Status"
+
+`ICON5` ist das erste Symbol, das nicht eine Sache tut, sondern vier. Es
+fragt zuerst: „ FRAGEN ZU " — GOLD, STATUS, GESUNDHEIT, WERKZEUG. Alle vier
+sind jetzt da.
+
+### Drei Stellen, an denen ich nicht nachgebaut habe
+
+**Der harte Umbruch.** Das Original schreibt zeichenweise und bricht um,
+sobald `NPSPALTE` 21 erreicht — gleichgültig, ob mitten im Wort. Bei der
+Gesundheit fällt das auf: `ICON5R2PR` hängt „ UND" an die laufende Zeile,
+und „IHR SEID VERFLUCHT UND" sind zweiundzwanzig Zeichen. Das letzte D
+stünde allein in der nächsten Zeile. Ich breche an Wortgrenzen um.
+
+**Der fremde Wert.** `ICON5R1` liest `DAMAGECTR,X` ohne zu prüfen, ob
+überhaupt etwas angelegt ist. Mit bloßer Hand steht in `MOMWEAPON` die 19,
+und `DAMAGECTR+19` ist der Abnutzungszähler der vierten Rüstung; ohne
+Rüstung fällt die Rechnung auf `STEEDSTAT`, den Zustand des Pferdes. Das
+Original zeigt dort also den Zustand eines anderen Dings. Bei uns steht
+„KEINE".
+
+**Die stumme Rolle.** Wer kein Werkzeug hat, bekommt im Original eine leere
+Liste. Das sieht nach einem Fehler aus, also sagen wir es.
+
+### Was ich bewußt gelassen habe, wie es war
+
+Die Sklavenzeile erscheint nur mit Sklaven. Der Name der Waffe steht nicht
+dabei, nur ihr Zustand — das Stück sieht man an der Figur. Die Krankheit
+beendet die Gesundheitsprüfung, wer krank ist erfährt nichts mehr über
+seinen Widerstand. „EUCH GEHT ES GUT" kommt nur, wenn gar nichts anlag.
+Und der Hunger meldet sich schon bei null, die Müdigkeit erst darunter —
+`BMI`/`BNE` gegen `BPL`, zwei verschiedene Schwellen für zwei ähnliche
+Zähler.
+
+### Ein Nebenbefund, der mehr wert ist als die Routine selbst
+
+Beim Lesen von `NMENU` wurde klar, daß **`NLIST` und `NMENU` derselbe
+Einsprung sind** — beide `PR+$2A`. Was ein Menü von einer Liste
+unterscheidet, sind allein die Flagbits. Die sind jetzt vollständig
+beschrieben: Besitzprüfung, Schlußzeile, Zahl je Eintrag, Kopfzeile
+sichtbar, Kopfzeile wählbar. Damit ist jedes weitere Symbol, das eine Liste
+zeigt, nur noch eine Frage der richtigen Flags.
+
+### Geprüft
+
+Im Browser alle vier Antworten durchgegangen, mit einem eigens gebauten
+Spielstand: 4242 Goldstücke, Alter 23, Stand RONIN, drei Sklaven, Waffe
+abgenutzt, Rüstung intakt. Die Werkzeugliste zeigte genau die drei Plätze,
+auf denen etwas lag — Säcke 2, Uhren 1, Tor-Symbole 4 —, mit der Stückzahl
+rechts und „KNOPF ZUM VERLASSEN" darunter. Dann derselbe Held hungrig, müde
+und verflucht: drei Zeilen, sauber an den Wortgrenzen getrennt. Und ohne
+Werkzeug die neue Meldung.
+
+Meine eigene Blindnavigation hat mehr Zeit gekostet als die Sache: Ich
+zählte 5→7 als zwei Schritte, obwohl `NEXTICON` die gesperrten überspringt
+und es einer ist. Und die Tastendrücke kamen zu schnell hintereinander, so
+daß das Menü sie verschluckte.
+
+325 Tests, keiner rot.

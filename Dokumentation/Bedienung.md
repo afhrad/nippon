@@ -191,6 +191,37 @@ Magie und Fortbewegung: Spruch wählen, Zaubern, Schwimmen, Teleport, Infravisio
 Zeit, Verstecken. Aus dem Quelltext geklärt → [Magiesystem.md](Magiesystem.md)
 Abschnitt 4, **Frage D6 ist beantwortet**. ✅
 
+## Symbol 5 „Status" ✅
+
+**Sitzung 22.** `ICON5` zeigt ein Menü mit der Kopfzeile „ FRAGEN ZU " und
+vier Einträgen (`ICON5TXT`), dann springt `ICON5JMP` über `ICON5DAT` in die
+gewählte Routine.
+
+| Eintrag | Routine | Was dasteht |
+|---|---|---|
+| GOLD | `ICON5R0` | „IHR BESITZT JETZT" und die Zahl mit „ GOLDSTÜCKE" |
+| STATUS | `ICON5R1` | Alter, Stand, Sklaven (nur wenn welche da sind), Zustand von Waffe und Rüstung |
+| GESUNDHEIT | `ICON5R2` | was einen plagt, mit „ UND" verbunden |
+| WERKZEUG | `ICON5R3` | die sechs Plätze ab `TOOLS`, nur was man trägt, mit Stückzahl |
+
+**Die zehn Stände** stehen in `LEVELTXT`, Index ist `LEVEL`:
+ETA, AKINDO, ARTISAN, GAKUSHO, RONIN, SAMURAI, GOKENIN, HATAMOTO, DAIMYO,
+SHOGUN.
+
+**Die vier Zustände** eines Ausrüstungsstücks stehen in `NTEXTTXT` 12–15:
+INTAKT, ABGENUTZT, BESCHÄDIGT, ZERSTÖRT. `ICON5R1` holt sie mit
+`DAMAGECTR,X` plus 12. Der **Name** der Waffe steht nicht dabei — das Stück
+selbst sieht man an der Ausrüstungsfigur.
+
+**Die Gesundheit** prüft fünf Dinge in fester Reihenfolge und meldet jedes
+als „IHR SEID …" (`STATPRINT` mit `STATTXT`): Hunger (`HUNGERCTR` bei null
+oder darunter), Müdigkeit (`SLEEPCTR` unter null), Flüche (`CURSES`),
+Krankheit (`SICKPTR`) und ein Widerstand unter 10 („IHR KÖNNTET
+ERKRANKEN"). Die **Krankheit beendet die Prüfung** — `JMP STATPRINT` statt
+`JSR`. „EUCH GEHT ES GUT" kommt nur, wenn gar nichts anlag.
+
+Drei Abweichungen unserer Fassung stehen in [E-022](Entscheidungen.md).
+
 ## Symbol 7 „Programm" ✅
 
 **Sitzung 22.** Das Handbuch nennt das Symbol, erklärt es aber nicht.
@@ -930,7 +961,7 @@ zwanzig Einträge.
 | 2 | Gehen | löscht `ATTACKFLG` — beendet den Angriffsmodus |
 | 3 | Sprechen | das Gespräch, siehe [Gespraeche.md](Gespraeche.md) |
 | 4 | Ausrüstung | Menü mit vier Punkten, dann die Warenliste aus `EQUIPLIST`; setzt `MOMWEAPON`/`MOMARMOR` und ruft `SETWPNSHP`/`SETARMSHP` |
-| 5 | Status | Menü mit vier Punkten und Kopfzeile (Gold, Stand, Gesundheit, Werkzeuge) |
+| 5 | Status | Menü mit vier Punkten und Kopfzeile (siehe unten) |
 | 6 | Meditieren | `DEC INCENSE`; in der Stadt der Buddha, draußen die Zeitberge |
 | 7 | Programm | Menü mit drei Punkten — **oder neun**, siehe unten |
 | 8 | Spruch lernen | Menü mit Kopfzeile aus `ICON8TXT` |

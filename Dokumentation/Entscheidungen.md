@@ -698,3 +698,97 @@ sperren wir nicht — es ist der Ausweg, nicht die Falle.
   das andere, statt es aus der Belegung des Platzes zu erraten.
 - Der **Cheatcode des Originals** (Essen, Gehen, Schlafen) ist noch nicht
   umgesetzt; unser Testmenü liegt weiter auf Taste C.
+
+---
+
+## E-022 — Symbol 5 „Status": vier Fragen, und wo wir vom Original abweichen
+
+**Sitzung 22.** `ICON5` fragt zuerst, worum es geht (`ICON5TXT`: „ FRAGEN ZU "
+mit GOLD, STATUS, GESUNDHEIT, WERKZEUG) und springt dann in eine von vier
+Routinen (`ICON5DAT`). Alle vier sind übernommen. Drei Stellen weichen ab,
+und jede hat einen Grund.
+
+### 1. Der Umbruch geschieht an Wortgrenzen
+
+Das Original schreibt zeichenweise. `NPRINTC` prüft vor jedem Zeichen, ob
+`NPSPALTE` schon 21 erreicht hat, und bricht dann um — **mitten im Wort**:
+
+```
+NPRINTC         LDX NPSPALTE
+                CPX #21
+                BCC NPRINTCA
+                JSR NPRINT2      ; Zeilenumbruch
+```
+
+Bei der Gesundheit fällt das auf. `ICON5R2PR` hängt vor jede weitere
+Meldung ein „ UND" an die laufende Zeile, und „IHR SEID VERFLUCHT UND" sind
+zweiundzwanzig Zeichen — das letzte D stünde allein in der nächsten Zeile.
+Wir brechen statt dessen an Wortgrenzen um. Dieselbe Breite, derselbe
+Inhalt, nur ohne den zerrissenen Wortrest.
+
+### 2. „KEINE" statt eines fremden Wertes
+
+`ICON5R1` liest den Zustand der Ausrüstung, ohne zu prüfen, ob überhaupt
+etwas angelegt ist:
+
+```
+                LDX MOMWEAPON
+                LDA DAMAGECTR,X
+                CLC
+                ADC #12
+                JSR NORMTEXT
+```
+
+Mit bloßer Hand steht in `MOMWEAPON` die 19 — `DAMAGECTR+19` ist aber der
+Abnutzungszähler der vierten **Rüstung**. Ohne Rüstung steht in `MOMARMOR`
+die 9, und `DAMAGECTR+16+9` fällt auf `STEEDSTAT`, den Zustand des Pferdes.
+Das Original zeigt dort also den Zustand eines ganz anderen Dings.
+
+Wir schreiben „KEINE". Das ist kein Eingriff ins Spiel: Es gibt keinen
+Zustand anzuzeigen, wenn nichts angelegt ist.
+
+### 3. Eine Meldung, wo das Original schweigt
+
+Hat man kein Werkzeug, zeigt `NLIST` eine leere Liste — Kopfzeile,
+Schlußzeile, nichts dazwischen. Wir sagen „IHR TRAGT KEINERLEI WERKZEUG BEI
+EUCH.", wie schon bei der Ausrüstung (`NICHTS_DABEI`). Eine stumme Rolle
+sieht nach einem Fehler aus.
+
+### Was unverändert bleibt
+
+- **Die Sklavenzeile erscheint nur mit Sklaven** (`LDA SLAVE / BEQ`).
+- **Der Name der Waffe steht nicht dabei**, nur ihr Zustand — das Stück
+  selbst sieht man an der Ausrüstungsfigur.
+- **Die Krankheit beendet die Gesundheitsprüfung** (`JMP STATPRINT` statt
+  `JSR`): Wer krank ist, erfährt nichts mehr über seinen Widerstand.
+- **„EUCH GEHT ES GUT" kommt nur, wenn gar nichts anlag** — `ICON5R2E`
+  prüft `FOUNDVAR`.
+- **Hunger meldet sich bei null**, Müdigkeit erst darunter: `LDA HUNGERCTR
+  / BMI … / BNE …` gegen `LDA SLEEPCTR / BPL …`.
+- **Die Werkzeugliste zeigt nur, was man besitzt** (`NMENUFLG` Bit 2,
+  `NMGETSTR3`), mit der Stückzahl rechts (Bit 4) und „KNOPF ZUM VERLASSEN"
+  als Schlußzeile (Bit 3).
+
+### Nebenbefund: die Bits von `NMENUFLG`
+
+Beim Lesen von `NMENU` sind sie vollständig geworden. `NLIST` und `NMENU`
+sind **derselbe Einsprung** (beide `PR+$2A`); nur die Flags unterscheiden
+Menü und Liste.
+
+| Bit | Wirkung | geprüft in |
+|---|---|---|
+| 0 | alle Einträge zeigen, ohne Besitzprüfung | `NMGETSTRC` |
+| 1 | zweite Quelle für die Einträge | `NMGETSTRC` |
+| 2 | nur zeigen, was man besitzt (`NMENUWPTR`) | `NMGETSTR3` |
+| 3 | Schlußzeile „KNOPF ZUM VERLASSEN" statt „NICHTS WÄHLEN" | `NMGETSTRA` |
+| 4–5 | eine Zahl je Eintrag: ein Byte (16) oder ein Wort (32) | `NMPRNTSTR` |
+| 6 | die Kopfzeile ist mitwählbar | `NMSELON` |
+| 7 | die Kopfzeile wird gezeigt | `NMENU` |
+
+### Folgen
+
+- `Spiel/src/status.ts` hält die vier Antworten, prüfbar ohne Spieldaten.
+- `STUFENNAMEN` (`LEVELTXT`) und `ZUSTANDSNAMEN` (`NTEXTTXT` 12–15) stehen
+  dort als Konstanten, wie `ICON4_MENUE` in `ausruestung.ts`.
+- `NICHTS_WAEHLEN` und `KNOPF_ZUM_VERLASSEN` sind jetzt Konstanten in
+  `rolle.ts`.
