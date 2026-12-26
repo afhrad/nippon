@@ -38,7 +38,7 @@ Gewohnheiten zu verletzen.
 | Vorgang | Bedienung |
 |---|---|
 | **Bewegen** | Joystick in die Richtung, die Landschaft scrollt mit |
-| **Symbolmodus öffnen** | Feuerknopf — das mittlere Fenster blinkt |
+| **Symbolmodus öffnen** | Feuerknopf — das mittlere Fenster blinkt, der **Gong** schlägt |
 | **Symbol wählen** | Joystick links/rechts schiebt die Symbole weiter |
 | **Symbol auslösen** | Feuerknopf |
 | **Symbolmodus verlassen** | Joystick hoch/runter (ohne auszulösen) |
@@ -221,6 +221,46 @@ ERKRANKEN"). Die **Krankheit beendet die Prüfung** — `JMP STATPRINT` statt
 `JSR`. „EUCH GEHT ES GUT" kommt nur, wenn gar nichts anlag.
 
 Drei Abweichungen unserer Fassung stehen in [E-022](Entscheidungen.md).
+
+## Die Symbole 12, 17 und 18 ✅
+
+**Sitzung 22.**
+
+**Essen (`ICON12`).** Der eigene Vorrat als Liste, dann die Menge, dann die
+Rechnung. Drei Dinge daran sind nicht beliebig:
+
+- **Die Nährwerte** stehen in `ICON12DAT DAT 1,2,4,6,8,12` — Stunden je
+  Ration, in der Reihenfolge der Ladenliste.
+- **Der angesammelte Hunger verfällt nicht zugunsten des Spielers.** `LDX
+  HUNGERCTR / BPL / LDX #0 / STX HUNGERCTR` hebt einen negativen Zähler
+  erst auf null, **bevor** der Nährwert dazukommt. Wer zwölf Stunden
+  gehungert hat, ißt sie nicht mit einer Schale Reis weg.
+- **Ausdauer verdoppelt den Nährwert, nicht die Grenze.** `ENDUPTR` steht
+  fest auf 24; `LDX ENDURANCE / BEQ / ASL` verdoppelt die Ration.
+
+Nach jedem Bissen geht es zurück in die Liste (`ICON12B JMP ICON12E`); man
+ißt weiter, bis man abbricht oder satt ist. Höchstens neun Rationen auf
+einmal (`CPX #10 / BCC / LDX #9`).
+
+**Suchen (`ICON17`).** Es ruft `SEARCHEXE`, sieht sich aber nur vier der
+Antworten an: Artefakt (3), Zauberspruch (4), Landkarte (8) und Statue (9).
+Was `SEARCHEXE` sonst noch findet — Städte, Tore, Schiffe, Pferde —, ergibt
+beim Suchen „IHR FINDET NICHTS". Das ist kein Versehen: Diese Dinge betritt
+oder besteigt man mit dem Knopf (`PLAYERC`), man sucht sie nicht.
+
+Zwei Funde stehen als **Kachel** unter der Figur und nur in einer Stadt:
+`MAP EQU 25` und `KLBUDDHA EQU 20`. Die Kacheltabelle der Autoren nennt die
+25 **„Schriftrolle"** — die zusammengerollte Landkarte. Artefakte und
+Sprüche kommen aus `ARTPOS` und `SPELLPOS`; die fehlen uns noch
+(Frage A40).
+
+**Schlafen (`ICON18` / `ASLEEP`).** Geschlafen wird erst, wenn `SLEEPCTR`
+unter acht steht — auf Vorrat schläft niemand. Sechs Stunden vergehen,
+danach steht der Zähler auf 24, mit Ausdauer auf 48. Drei Trefferpunkte
+kommen zurück, sofern der Hungerzähler **nicht negativ** ist und keine
+Krankheit vorliegt (`BMI ASLEEPH`). Ein Wachhund (`WATCHDOG`) bringt den
+Satz „ABER EUER HUND WACHT" und läßt das Original den Schlaf in einem
+Zehntel der Zeit abspielen — am Ergebnis ändert er nichts.
 
 ## Symbol 7 „Programm" ✅
 

@@ -5065,3 +5065,93 @@ und es einer ist. Und die Tastendrücke kamen zu schnell hintereinander, so
 daß das Menü sie verschluckte.
 
 325 Tests, keiner rot.
+
+---
+
+## Sitzung 22, neununddreißigster Teil — der Gong und drei Symbole
+
+> „ein wechsel in den Icon Modus lässt den Gong ertönen, Essen, suchen und
+> schlafen als nächstes"
+
+Der Gong war keine Vermutung, sondern steht in der ersten Zeile von
+`ICONIN`: `LDA #9 / JSR SETVOICE1`. Und er schlägt **zweimal** — beim
+Aufgehen des Symbolmodus und, in `ICONJMPA`, kurz bevor das gewählte
+Symbol anspringt. Dazwischen ist es still: Blättern gibt keinen Laut. Der
+Gong rahmt die Wahl ein. Daß es gerade er ist, paßt — er ist der einzige
+zweistimmige Klang des Spiels.
+
+### Essen: die Reihenfolge ist die Regel
+
+`ICON12` sieht harmlos aus, aber in der Rechnung steckt eine Entscheidung:
+
+```
+LDX HUNGERCTR
+BPL ICON12A
+LDX #0
+STX HUNGERCTR     ; erst auf null heben
+ICON12A LDX ENDURANCE
+BEQ ICON12F
+ASL               ; dann erst verdoppeln
+ICON12F CLC
+ADC HUNGERCTR
+```
+
+Der angesammelte Hunger wird auf null gehoben, **bevor** der Nährwert
+dazukommt. Wer zwölf Stunden gehungert hat, ißt sie nicht mit einer Schale
+Reis weg. Und die Ausdauer verdoppelt den Nährwert, nicht die Grenze —
+`ENDUPTR` steht fest auf 24. Man kommt schneller an die Sättigung heran,
+nicht weiter darüber hinaus.
+
+Nach jedem Bissen geht es zurück in die Liste: `ICON12B` endet auf
+`JMP ICON12E`.
+
+### Suchen: was es absichtlich nicht findet
+
+`ICON17` ruft `SEARCHEXE`, sieht sich aber nur vier der Antworten an —
+Artefakt, Spruch, Landkarte, Statue. Städte, Tore, Schiffe und Pferde
+ergeben „IHR FINDET NICHTS", obwohl dieselbe Routine sie findet. Das ist
+kein Versehen: Diese Dinge betritt oder besteigt man mit dem Knopf, man
+sucht sie nicht.
+
+Ein Fund nebenbei: `MAP EQU 25` heißt in der Kacheltabelle der Autoren
+**„Schriftrolle"**. Die zusammengerollte Landkarte, nicht eine ausgebreitete
+Karte. Die Namen widersprechen sich nicht, sie beschreiben dasselbe Bild von
+zwei Seiten.
+
+Was hinter den Funden liegt, fehlt noch: Artefakt- und Spruchpositionen
+(`ARTPOS` bei $9C00, `SPELLPOS` bei $9C28) stehen in keiner Datei, die wir
+ausgelesen haben; die Weltkarte im Bitmapmodus und das Opfer an der Statue
+sind eigene Stücke Arbeit. Das steht jetzt als **A40** bei den offenen
+Fragen. Das Suchen selbst ist vollständig, es findet nur noch nichts außer
+der Landkarte.
+
+### Schlafen: eine Berichtigung am eigenen Code
+
+`ICON18` läßt nur schlafen, wenn `SLEEPCTR` unter acht steht — auf Vorrat
+schläft niemand. Beim Nachlesen von `ASLEEP` fiel mir auf, daß unsere
+Erholungsregel seit Sitzung 21 eine Stunde zu streng war: Das Original
+prüft `LDA HUNGERCTR / BMI`, also nur auf **negativ**. Bei null ist man
+hungrig, aber noch nicht geschwächt, und bekommt seine drei Trefferpunkte.
+Unser Code verlangte einen Zähler größer als null. Berichtigt, und der
+Test, der das alte Verhalten festhielt, gleich mit.
+
+Der Wachhund bringt den Satz „ABER EUER HUND WACHT" — und im Original
+läuft der Schlaf dann zehnmal schneller ab (`LDA #4` statt `LDA #40` als
+Wartezähler). Das ist reine Darstellung, am Ergebnis ändert der Hund
+nichts.
+
+### Geprüft
+
+Die Klangmeldungen habe ich mitgeschnitten, indem ich `postMessage`
+abgefangen habe: genau ein `{art:"melde",klang:9}` beim Öffnen des
+Symbolmodus, keines beim Blättern, keines beim Abbrechen. Dann mit echter
+Tastatur nachgefaßt, damit der Audiokontext aufwacht.
+
+Im Spiel: Vorrat „PORTIONEN REIS 5 / SOJA-BOHNEN 3", zwei Bohnen gegessen
+(Nährwert 6, Hunger von 2 auf 14), „MAMPF ... (GULP) !", zurück in der
+Liste, Bohnen jetzt 1. Suchen auf freiem Feld: „IHR FINDET NICHTS". Auf der
+Schriftrollen-Kachel in Tokoro Chian: „IHR FINDET / EINE LANDKARTE / VON
+TOKORO CHIAN". Schlafen mit Hund: beide Sätze, dann „IHR WACHT AUF", und
+beim zweiten Versuch „IHR SEID NICHT MÜDE".
+
+340 Tests, keiner rot.

@@ -116,6 +116,25 @@ Flügelschläge, keine Hufschläge.
 
 Klingen klirren, Stangen schlagen dumpf — die Zuordnung folgt dem Material.
 
+### Der Gong gehört zur Bedienung ✅
+
+**Sitzung 22.** Klang 9 ist nicht nur ein Spielgeräusch, er ist der Ton der
+Oberfläche. `ICONIN` schlägt ihn, sobald der Symbolmodus aufgeht:
+
+```
+ICONIN          INC ICONFLG
+                LDA #9
+                JSR SETVOICE1
+```
+
+und `ICONJMPA` ein zweites Mal, kurz bevor das gewählte Symbol anspringt.
+**Dazwischen bleibt es still** — Blättern (`NEXTICON`, `MOVEICON`) und
+Abbrechen geben keinen Laut. Der Gong rahmt also die Wahl ein: einmal beim
+Aufschlagen des Menüs, einmal beim Zuschlagen.
+
+Daß gerade der Gong es ist, paßt: Er ist der einzige **zweistimmige** Klang
+des Spiels (`SND9DAT` startet Stimme 2 mit) und damit der volltönendste.
+
 ## Die Automaten: was jeder Klang tut ✅
 
 Jede Routine wird mit dem Ergebnis von `DEC SNDCTR,X` im Statusregister

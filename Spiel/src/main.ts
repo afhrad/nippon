@@ -17,12 +17,16 @@ import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import { naechstes, verfuegbar, type Symbollage } from "./symbole";
-import { SACK, SCHLUESSEL, SKLAVEN, UHR, WEIHRAUCH, ZAUBERKUNDE }
+import { SACK, SCHLUESSEL, SKLAVEN, UHR, WACHHUND, WEIHRAUCH, ZAUBERKUNDE }
   from "./held";
-import { dienstAblehnung, dienstleistung } from "./dienste";
+import {
+  darfSchlafen, dienstAblehnung, dienstleistung, HUND_WACHT, NICHT_MUEDE,
+  SCHLAEFT_EIN, schlafen, WACHT_AUF,
+} from "./dienste";
 import { zeitzeilen } from "./zeit";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
+import { GONG } from "./klaenge";
 import {
   ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
   schreiben as standSchreiben, speichersperre, Standmenue, uebertragen,
@@ -31,6 +35,11 @@ import {
   gesundheitszeilen, goldzeilen, ICON5_KOPF, ICON5_MENUE, KEIN_WERKZEUG,
   statuszeilen, werkzeugliste,
 } from "./status";
+import {
+  essen, essensliste, hoechstmenge, IST_SATT, MAMPF, NICHTS_ZU_ESSEN,
+  VORRAT, WIEVIEL,
+} from "./essen";
+import { fundzeilen, suchen, suchlage } from "./suchen";
 import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
   type Kampfdaten,
@@ -788,9 +797,14 @@ async function start(): Promise<void> {
     meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
   }
 
-  /** In den Iconmodus — `ICONIN`. */
+  /**
+   * In den Iconmodus — `ICONIN`. Die Routine beginnt mit
+   * `LDA #9 / JSR SETVOICE1`: Klang 9 ist der **Gong**, und er schlägt
+   * zweimal — beim Öffnen hier und beim Auslösen in `ICONJMPA`.
+   */
   function iconmodusAn(): void {
     iconmodus = true;
+    klang.melde(GONG);
     gedrueckt.clear();
     // Steht das zuletzt Gewählte nicht mehr zur Verfügung, weiterrücken.
     if (!verfuegbar(gewaehlt + 1, symbollage())) blaettern(1);
@@ -799,6 +813,8 @@ async function start(): Promise<void> {
 
   /** Das gewählte Symbol anwenden. */
   function ausloesen(): void {
+    // `ICONJMPA` schlägt den Gong ein zweites Mal, bevor es springt.
+    klang.melde(GONG);
     // Der Ort geht vor dem Symbol — siehe knopf.ts und PLAYERC im Original.
     const was = knopfdruck(
       ort.art === "welt",
@@ -823,6 +839,9 @@ async function start(): Promise<void> {
       case 3: void ausruesten(); return;
       case 4: void statusfrage(); return;
       case 6: void programm(); return;
+      case 11: void mahlzeit(); return;
+      case 16: void suche(); return;
+      case 17: void schlafengehen(); return;
       case 14: void rolle.text(zeitzeilen(held, weltdaten.monatsnamen)); return;
       default:
         meldung = weltdaten.symbole[was.nr]?.toUpperCase() ?? "";
@@ -871,6 +890,76 @@ async function start(): Promise<void> {
       zahlen: liste.zahlen,
       schluss: KNOPF_ZUM_VERLASSEN,
     });
+  }
+
+  /**
+   * Symbol 12 „Essen" — `ICON12`. Die Schale mit den Stäbchen.
+   *
+   * Vorrat zeigen, Menge erfragen, Nährwert verrechnen — und danach
+   * **zurück ins Menü**: `ICON12B` endet auf `JMP ICON12E`, man ißt also
+   * weiter, bis man abbricht oder satt ist.
+   */
+  async function mahlzeit(): Promise<void> {
+    const l = laeden.laden(NAHRUNG);
+    for (;;) {
+      const liste = essensliste(held,
+        (platz) => l?.waren.find((w) => w.nr === platz)?.name);
+      if (liste.eintraege.length === 0) {
+        await rolle.text(NICHTS_ZU_ESSEN);
+        return;
+      }
+      const wahl = await rolle.menue({
+        kopf: VORRAT, eintraege: liste.eintraege, zahlen: liste.zahlen,
+      });
+      if (wahl.art !== "gewaehlt") return;
+      const art = liste.arten[wahl.nr];
+      if (art === undefined) return;
+      const menge = await rolle.zahl(WIEVIEL, hoechstmenge(held, art));
+      // `TXA / BEQ ICON12E`: Null bedeutet nicht Abbruch, sondern zurück
+      // in die Liste. Esc dagegen beendet.
+      if (menge === null) return;
+      if (menge === 0) continue;
+      const aus = essen(held, art, menge);
+      await rolle.text([aus.satt ? IST_SATT : MAMPF]);
+    }
+  }
+
+  /**
+   * Symbol 17 „Suchen" — `ICON17`. Die Landschaft unter der Lupe.
+   *
+   * Was `SEARCHEXE` an Städten, Toren, Schiffen und Pferden findet,
+   * interessiert das Suchen nicht — dafür ist der Knopf da. Es sieht nur
+   * nach Artefakten, Sprüchen, einer Landkarte und einer Statue.
+   */
+  async function suche(): Promise<void> {
+    const fund = suchen(suchlage(held, karte().kachelAn(held.spalte, held.zeile),
+      ort.art === "stadt" ? ort.stadt.nr : null));
+    const wo = ort.art === "stadt" ? ort.stadt.name : undefined;
+    await rolle.text(fundzeilen(fund, undefined, wo));
+    if (fund.art === "landkarte" || fund.art === "statue") {
+      // `ICON17C` zeigt danach die Weltkarte im Bitmapmodus, `ICON17D`
+      // läßt an der Statue opfern. Beides fehlt noch (Offene Frage A40).
+      meldung = `${weltdaten.symbole[16]?.toUpperCase() ?? ""}: NOCH NICHT FERTIG`;
+    }
+  }
+
+  /**
+   * Symbol 18 „Schlafen" — `ICON18` und `ASLEEP`.
+   *
+   * Sechs Stunden vergehen; danach steht `SLEEPCTR` auf 24, mit der
+   * Fertigkeit Ausdauer auf 48. Drei Trefferpunkte kommen zurück, sofern
+   * man weder hungert noch krank ist.
+   */
+  async function schlafengehen(): Promise<void> {
+    if (!darfSchlafen(held)) {
+      await rolle.text([NICHT_MUEDE]);
+      return;
+    }
+    const zeilen = [SCHLAEFT_EIN];
+    if ((held.waren[WACHHUND] ?? 0) > 0) zeilen.push(HUND_WACHT);
+    await rolle.text(zeilen);
+    schlafen(held);
+    await rolle.text([WACHT_AUF]);
   }
 
   /**

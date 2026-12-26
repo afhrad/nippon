@@ -303,8 +303,15 @@ test("Wer hungrig oder krank schläft, erholt sich nicht", () => {
   schlafen(satt);
   assert.equal(satt.tre, 1 + SCHLAF_HEILUNG);
 
+  // `LDA HUNGERCTR / BMI ASLEEPH`: Erst ein **negativer** Zaehler haelt die
+  // Erholung auf. Bei null ist man hungrig, aber noch nicht geschwaecht.
+  const knapp = held();
+  knapp.tre = 1; knapp.hunger = 0;
+  schlafen(knapp);
+  assert.equal(knapp.tre, 1 + SCHLAF_HEILUNG, "bei null wird noch geheilt");
+
   const hungrig = held();
-  hungrig.tre = 1; hungrig.hunger = 0;
+  hungrig.tre = 1; hungrig.hunger = -1;
   schlafen(hungrig);
   assert.equal(hungrig.tre, 1);
 

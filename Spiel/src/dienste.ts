@@ -349,11 +349,36 @@ export const SCHLAF_STUNDEN = 6;
 export const SCHLAF_ZAEHLER = 24;
 export const SCHLAF_HEILUNG = 3;
 
+/**
+ * `ICON18 LDA SLEEPCTR / BMI ICON18A / CMP #8 / BCC ICON18A`: Schlafen
+ * geht erst, wenn der Zähler unter acht steht. Auf Vorrat schläft niemand.
+ */
+export const SCHLAF_SCHWELLE = 8;
+
+export function darfSchlafen(held: Charakter): boolean {
+  return held.schlaf < SCHLAF_SCHWELLE;
+}
+
+/** `STATTXT` Stück 2, von `ICON18` über `STATPRINT` ausgegeben. */
+export const NICHT_MUEDE = "IHR SEID NICHT MÜDE";
+/** `SLEEPTXT`, die drei Stücke von `ASLEEPPR`. */
+export const SCHLAEFT_EIN = "IHR SCHLAFT EIN";
+export const WACHT_AUF = "IHR WACHT AUF";
+/**
+ * `ASLEEP LDA WATCHDOG / BEQ ASLEEPF`: Wer einen Wachhund hat, bekommt
+ * diesen Satz dazu — und das Original spielt den Schlaf dann in einem
+ * Zehntel der Zeit ab (`LDA #4` statt `LDA #40` als Wartezähler je
+ * Stunde). Das ist reine Darstellung; am Ergebnis ändert der Hund nichts.
+ */
+export const HUND_WACHT = "ABER EUER HUND WACHT";
+
 export function schlafen(held: Charakter): void {
   for (let i = 0; i < SCHLAF_STUNDEN; i++) stundeWeiter(held);
   held.schlaf = (held.waren[AUSDAUER] ?? 0) > 0
     ? SCHLAF_ZAEHLER * 2 : SCHLAF_ZAEHLER;
-  if (held.hunger > 0 && held.krankheit === 0) {
+  // `LDA HUNGERCTR / BMI ASLEEPH`: Nur ein **negativer** Zähler verhindert
+  // die Erholung. Bei null ist man hungrig, aber noch nicht geschwächt.
+  if (held.hunger >= 0 && held.krankheit === 0) {
     held.tre = Math.min(held.tre + SCHLAF_HEILUNG, held.maxTre);
   }
 }

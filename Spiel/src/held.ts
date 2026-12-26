@@ -14,6 +14,11 @@ export const SACK = 43;
 export const SCHLUESSEL = 44;
 export const WEIHRAUCH = 45;
 export const UHR = 46;
+/**
+ * `WATCHDOG` — der Wachhund. `ASLEEP` prüft ihn und setzt die Meldung
+ * „ABER EUER HUND WACHT" dazu.
+ */
+export const WACHHUND = 47;
 /** `SLAVE` — Sklaven tragen mit, sie erhöhen die Tragfähigkeit. */
 export const SKLAVEN = 61;
 /**
