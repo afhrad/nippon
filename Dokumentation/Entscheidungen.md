@@ -792,3 +792,62 @@ Menü und Liste.
   dort als Konstanten, wie `ICON4_MENUE` in `ausruestung.ts`.
 - `NICHTS_WAEHLEN` und `KNOPF_ZUM_VERLASSEN` sind jetzt Konstanten in
   `rolle.ts`.
+
+---
+
+## E-023 — Das Gelände wirkt, die Uhr läuft in Echtzeit
+
+**Sitzung 22.** Die Geländewirkungen aus
+[Zustaende.md](Zustaende.md), Abschnitt 5a, sind umgesetzt. Drei
+Entscheidungen waren dabei zu treffen.
+
+### 1. Die Spieluhr läuft nicht mehr pro Schritt
+
+Bis hierher zählte `schritt()` eine Spielminute je Schritt. Das Original
+macht es anders: `MINUTE` wird in `NMIROUT` hochgezählt, also **in
+Echtzeit**; `CLOCK` rechnet daraus nur Stunden, Tage und Monate. Wer
+stehenbleibt, altert trotzdem.
+
+`NMIINIT` lädt Timer A von CIA 2 aus `NMIDAT` mit `$EF42` (61250) und Timer
+B mit 8, und `CIA2+15 = %01000001` läßt B die Unterläufe von A zählen:
+61250 × 8 Takte sind bei 985248 Hz rund **0,497 Sekunden** je Spielminute.
+Ein Spieltag dauert damit zwölf Minuten.
+
+Wir rechnen den Wert im Code aus, statt ihn als Zahl hinzuschreiben —
+dann steht die Herleitung neben dem Ergebnis.
+
+**Folge:** Hunger, Müdigkeit und Alterung laufen damit auch im Stehen
+weiter. Das ist im Original so und ändert, wie sich das Spiel anfühlt:
+Trödeln kostet.
+
+### 2. Nur die Mitte, nicht die ganze Breite
+
+`PLPCMPIN` wertet beide Kacheln unter der 24 Pixel breiten Figur aus. Wir
+nehmen das Feld der Figur und seinen rechten Nachbarn — das ist dieselbe
+Überdeckung, solange man auf dem Raster steht, und das tut man bei uns
+immer. Damit kommt auch der doppelte Feuerschaden zwischen zwei
+verschiedenen Kacheln heraus.
+
+### 3. Das Feuer bekommt das Rot der Lava — die einzige Farbabweichung
+
+Die neun Feuerkacheln bilden einen Vulkan: Kachel 18 ist der Herd in der
+Mitte und flackert (`schleife`, zwei Bilder), die acht ringsum scrollen in
+ihre Himmelsrichtung — das ist die fließende Lava.
+
+Auf der Diskette trägt der Herd Farbe 8 (orange, Byte `$88`), die Lava
+Farbe 2 (rot, `$22`). **Wir zeichnen beide rot.** Das gesprenkelte Orange
+läßt den Herd im Browser wie ein Loch in der Lava aussehen statt wie ihren
+heißesten Punkt. Thorsten Sommermann hat es so angewiesen, und als Autor
+entscheidet er über solche Fragen.
+
+Die Änderung steht in `Werkzeuge/export.py` als eigene Funktion
+`feuerrot()`, damit sie auffällt und rückgängig zu machen ist. Es ist die
+**einzige** Stelle, an der wir eine Originalfarbe ändern.
+
+### Was noch fehlt
+
+Artefakte gibt es im Charakter jetzt als Bitfeld `ARTEFAKTS`, aber zu
+finden sind sie nicht: `ARTPOS` fehlt uns (Frage A40). Der Ring von Igaku
+und das Amulett von Hi schützen also korrekt — nur hat sie niemand.
+
+Nach `GAMEEND` ruht das Spiel; einen Neustart gibt es noch nicht.

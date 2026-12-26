@@ -105,6 +105,8 @@ export interface Weltdaten {
     fluch: number; fluchTyp: number;
     schiffX: number; schiffY: number;
     schiffOrt: number; schiffMerker: number;
+    fremdschiffX: number; fremdschiffY: number; fremdschiffOrt: number;
+    artefakte: number;
     pferdX: number; pferdY: number;
   };
 }
@@ -175,9 +177,33 @@ export interface Charakter {
   schiffY: number;
   schiffOrt: number;
   schiffMerker: number;
+  /**
+   * Wo ein **fremdes** Schiff zuletzt verlassen wurde; −1 heißt: keines.
+   *
+   * Das Original führt dafür kein Feld: `LEAVESHIP` schreibt die
+   * Schiffskachel über `CHRONMAP` einfach in die Kartendaten im RAM, und
+   * `MYSHIPSET` wird nur für das eigene gerufen. Beim nächsten Nachladen
+   * des Kartenblocks ist ein so versetztes fremdes Schiff wieder weg —
+   * eine Folge der Speichersparsamkeit, kein Entwurf. Wir schreiben nicht
+   * in die Karte, also merken wir uns die Stelle; das Schiff bleibt damit
+   * fremd, aber es verschwindet nicht unter den Füßen.
+   */
+  fremdschiffX: number;
+  fremdschiffY: number;
+  fremdschiffOrt: number;
   /** `PLNEPOS` — wo das Pferd steht; ab 128 heißt: es wird geflogen. */
   pferdX: number;
   pferdY: number;
+  /**
+   * `ARTEFAKTS`, im Original zwei Byte: ein Bit je Artefakt, in der
+   * Reihenfolge von `ARTEFLIST`. Zwei davon schützen vor dem Gelände —
+   * Bit 5 das **Amulett von Hi** (火, Feuer) vor dem Feuer, Bit 6 der
+   * **Ring von Igaku** (医学, Medizin) vor der Ansteckung im Sumpf. Die
+   * Autoren haben die Wirkung in die Namen gelegt.
+   *
+   * Gefunden wird noch keines: `ARTPOS` fehlt uns (Frage A40).
+   */
+  artefakte: number;
   /** `SHAPE`: 0 zu Fuß, 1 auf dem Schiff, 2 auf dem Pferd. */
   gestalt: number;
   /** `OWNSHIP`: fährt man gerade das **eigene** Schiff? */

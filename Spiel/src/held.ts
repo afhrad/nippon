@@ -71,6 +71,8 @@ export function neuerHeld(start: Weltdaten["start"]): Charakter {
     schiffX: (start.schiffX & 128) !== 0 ? NIRGENDS : start.schiffX,
     schiffY: start.schiffY,
     schiffOrt: start.schiffOrt, schiffMerker: start.schiffMerker,
+    fremdschiffX: NIRGENDS, fremdschiffY: 0, fremdschiffOrt: 0,
+    artefakte: 0,
     gestalt: 0, eigenesSchiff: false,
     pferdX: start.pferdX, pferdY: start.pferdY,
   };

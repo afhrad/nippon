@@ -303,6 +303,11 @@ Die Namen der Autoren verraten die Absicht. „Wasser o/l/r" heißt nicht
 Richtung**. Eine Strömung nach Süden gibt es nicht — `SOGFLG` kennt nur die
 Werte 0, 2 und 3.
 
+Dasselbe gilt für das Feuer: Die neun Kacheln bilden einen **Vulkan**.
+Kachel 18 ist der Herd in der Mitte und flackert (`schleife`, zwei
+Bilder), die acht ringsum scrollen in ihre Himmelsrichtung — das ist die
+fließende Lava. Alle neun richten denselben Schaden an.
+
 ### Wie oft es trifft
 
 `MAIN` ruft `PLPOSCMP` auf, sobald `POSCMPCTR` auf null steht, und setzt den

@@ -57,7 +57,9 @@ function held(): Charakter {
     hunger: 40, schlaf: 60, krankheit: 0,
     widerstand: 10, widerstandMax: 10, fluch: 0, fluchTyp: 255,
     schiffX: 255, schiffY: 255, schiffOrt: 0, schiffMerker: 0,
+    fremdschiffX: -1, fremdschiffY: 0, fremdschiffOrt: 0,
     pferdX: 255, pferdY: 255,
+    artefakte: 0,
     gestalt: 0, eigenesSchiff: false,
     staerkeZaehler: 0, alteMaxStr: 0,
   };

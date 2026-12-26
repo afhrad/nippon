@@ -160,8 +160,9 @@ test("Jeder Zeichensatz hat einen eigenen Bilderstreifen", () => {
   const stadt = readFileSync(join(daten1, "animationsbilder-stadt.png"));
   assert.notDeepEqual(welt, stadt, "die beiden Streifen sind nicht derselbe");
 
-  // Und der Grund dafuer, schwarz auf weiss: dieselbe Feuerkachel traegt im
-  // Gelaende eine andere Farbe als in der Stadt.
+  // Beide Seiten animieren ein Feuer, mit **denselben** Einzelbildern —
+  // aber unter verschiedenen Kachelnummern und aus verschiedenen
+  // Zeichensaetzen. Darum braucht jeder seinen eigenen Streifen.
   const farbenVon = (datei: string) => (JSON.parse(
     readFileSync(join(daten1, datei), "utf8"),
   ) as { zeichenfarben: number[] }).zeichenfarben;
@@ -173,8 +174,13 @@ test("Jeder Zeichensatz hat einen eigenen Bilderstreifen", () => {
   assert.ok(feuerLand && feuerStadt, "beide Seiten animieren ein Feuer");
   assert.equal(feuerLand.erstesBild, feuerStadt.erstesBild,
     "und zwar mit denselben Einzelbildern");
-  assert.notEqual(landfarben[18 * 4], stadtfarben[33 * 4],
-    "aber in verschiedenen Farben");
+  assert.notEqual(feuerLand.kachel, feuerStadt.kachel,
+    "aber an verschiedenen Plaetzen im Zeichensatz");
+  // Seit E-023 tragen beide dasselbe Rot: Das Stadtfeuer war schon immer
+  // rot, nur der Herd im Gelaende stand auf Orange.
+  assert.equal(landfarben[18 * 4], stadtfarben[33 * 4],
+    "und seit E-023 dieselbe Farbe");
+  assert.equal(landfarben[18 * 4], 2);
 });
 
 test("Die Einzelbilder tragen die Farbe ihrer Zielkachel", () => {
@@ -243,6 +249,30 @@ function farbtabellen(datei: string): { tag: number[]; nacht: number[] } {
   return { tag: j.zeichenfarben, nacht: j.nachtfarben };
 }
 
+/**
+ * Kachel 18 ist der Feuerherd mitten im Vulkan; auf der Diskette trägt er
+ * Farbe 8 (orange), die acht Lavakacheln ringsum Farbe 2 (rot). Wir
+ * zeichnen ihn im Lavarot — die einzige Farbabweichung vom Original, siehe
+ * E-023 und `feuerrot()` in Werkzeuge/export.py.
+ */
+const FEUERHERD = 18;
+const LAVA = 19;
+
+test("Der Feuerherd trägt das Rot der Lava, und nur er", () => {
+  const roh = farbbytes("NIPPON1B.D64");
+  const { tag, nacht } = farbtabellen("welt.json");
+  assert.equal(roh[FEUERHERD * 4]! & 15, 8, "auf der Diskette orange");
+  assert.equal(roh[LAVA * 4]! & 15, 2, "die Lava ist rot");
+  for (let v = 0; v < 4; v++) {
+    assert.equal(tag[FEUERHERD * 4 + v], 2, `Viertel ${v} am Tag`);
+    assert.equal(nacht[FEUERHERD * 4 + v], 2, `Viertel ${v} bei Nacht`);
+  }
+  // In der Stadt ist 18 ein Teppich und bleibt unberührt.
+  const stadt = farbtabellen("staedte.json");
+  const stadtroh = farbbytes("NIPPON2A.D64");
+  assert.equal(stadt.tag[FEUERHERD * 4], stadtroh[FEUERHERD * 4]! & 15);
+});
+
 for (const [name, datei, diskette] of [
   ["Gelände", "welt.json", "NIPPON1B.D64"],
   ["Stadt", "staedte.json", "NIPPON2A.D64"],
@@ -253,6 +283,11 @@ for (const [name, datei, diskette] of [
     assert.equal(tag.length, 256, "256 Zeichen");
     assert.equal(nacht.length, 256, "und 256 Nachtfarben");
     for (let i = 0; i < 256; i++) {
+      // Der Feuerherd ist die einzige Farbe, die wir ändern (E-023); im
+      // Stadtzeichensatz ist dieselbe Nummer ein Teppich und bleibt.
+      if (name === "Gelände" && i >= FEUERHERD * 4 && i < (FEUERHERD + 1) * 4) {
+        continue;
+      }
       const b = roh[i]!;
       assert.equal(tag[i], b & 15, `Tagfarbe von Zeichen ${i}`);
       assert.equal(nacht[i], b >> 4, `Nachtfarbe von Zeichen ${i}`);

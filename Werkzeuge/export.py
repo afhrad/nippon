@@ -161,7 +161,34 @@ def zs_block(image):
     # (ZSMCFLG = 0 in INIT).
     tag = [b & 15 for b in roh[:256]]
     nacht = [b >> 4 for b in roh[:256]]
+    if image == LANDDISKETTE:
+        tag, nacht = feuerrot(tag), feuerrot(nacht)
     return tag, nacht, roh[512:512 + 2048]
+
+
+# Die neun Feuerkacheln bilden einen Vulkan: Kachel 18 ist der Herd in der
+# Mitte und flackert (`schleife`, zwei Bilder), die acht ringsum scrollen in
+# ihre Himmelsrichtung -- das ist die fliessende Lava.
+#
+# Auf der Diskette traegt der Herd Farbe 8 (orange, Byte $88), die Lava
+# Farbe 2 (rot, $22). **Wir zeichnen beide rot.** Das ist die einzige
+# Stelle, an der wir eine Originalfarbe aendern, und sie geht auf eine
+# Anweisung von Thorsten Sommermann zurueck (Sitzung 22, E-023): das
+# gesprenkelte Orange laesst den Herd im Browser wie ein Loch in der Lava
+# aussehen statt wie ihr heissester Punkt.
+# Nur der **Gelaende**zeichensatz. In der Stadt ist Kachel 18 ein Teppich
+# und 19 eine Vase -- dort haette dieselbe Zuweisung nichts zu suchen.
+LANDDISKETTE = "NIPPON1B.D64"
+FEUERHERD = 18
+LAVA = 19
+
+
+def feuerrot(farben):
+    """Dem Feuerherd die Farbe der Lava geben (E-023)."""
+    farben = list(farben)
+    for viertel in range(4):
+        farben[FEUERHERD * 4 + viertel] = farben[LAVA * 4 + viertel]
+    return farben
 
 
 def kachelbild_echt(image):

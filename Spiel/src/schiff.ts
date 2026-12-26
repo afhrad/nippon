@@ -210,19 +210,40 @@ export function einsteigen(held: Charakter, wo: Standort): Fahrtfolge {
 }
 
 /**
- * `LEAVESHIP`. Aussteigen geht nur, wo auch ein Mensch stehen könnte —
- * `RIGHTPOS` prüft das, und schlägt es fehl, kommt Stück 1 des Textes:
- * „IHR KÖNNT EUER SCHIFF / HIER NICHT VERLASSEN.“
+ * `LEAVESHIP`.
+ *
+ * ⚠️ **Hier lag ein Denkfehler von uns** (bis Sitzung 22): Wir haben
+ * geprüft, ob das Feld unter dem Schiff begehbar ist. Das ist es nie —
+ * Schiffe stehen im Wasser, und Wasser trägt das Sperrbit. Aussteigen war
+ * damit überall unmöglich.
+ *
+ * Das Original prüft etwas ganz anderes. `RIGHTPOS` sieht gar nicht auf
+ * die Kachel, sondern auf die **Feinposition**:
+ *
+ * ```
+ * RIGHTPOS  LDA MAPCX128
+ *           CLC
+ *           ADC ATTACKSPA
+ *           LSR
+ *           PHP              ; Carry = Bit 0: steht es halb daneben?
+ *           ...
+ * ```
+ *
+ * Es verlangt, daß Schiff und Figur **genau auf dem Kachelraster** stehen,
+ * nicht zwischen zwei Feldern. Das Original scrollt pixelweise; wir
+ * bewegen uns von Feld zu Feld und sind deshalb immer ausgerichtet. Die
+ * Bedingung ist bei uns also stets erfüllt — der Parameter bleibt, damit
+ * die Stelle im Code sichtbar ist, an der das Original prüft.
  *
  * Gelingt es, bleibt die Schiffskachel an der Stelle zurück: `MSHIPCHR`
  * in der Welt, `CSHIPCHR` in der Stadt. War es das eigene Schiff, merkt
  * `MYSHIPSET` sich die neue Stelle; war es ein fremdes, kehrt der eigene
- * Schadensstand aus der Ablage zurück, und das fremde bleibt, wo es ist.
+ * Schadensstand aus der Ablage zurück.
  */
 export function aussteigen(held: Charakter, wo: Standort,
-                           darfAussteigen: boolean): Fahrtfolge {
+                           ausgerichtet = true): Fahrtfolge {
   if (held.gestalt !== AUF_SCHIFF) return { gelungen: false, text: [] };
-  if (!darfAussteigen) {
+  if (!ausgerichtet) {
     return {
       gelungen: false,
       text: ["IHR KÖNNT EUER SCHIFF", "HIER NICHT VERLASSEN"],
@@ -234,6 +255,11 @@ export function aussteigen(held: Charakter, wo: Standort,
   } else {
     held.schaeden[SCHIFF_SCHADEN] = held.schaeden[SCHIFF_SCHADEN_ABLAGE] ?? 0;
     held.schaeden[SCHIFF_ZAEHLER] = held.schaeden[SCHIFF_ZAEHLER_ABLAGE] ?? 0;
+    // `CHRONMAP` schreibt die Schiffskachel auch für ein fremdes Schiff;
+    // ohne das stünde man nach dem Aussteigen im gesperrten Wasser.
+    held.fremdschiffX = wo.spalte;
+    held.fremdschiffY = wo.zeile;
+    held.fremdschiffOrt = wo.stadt ?? NIRGENDS;
   }
   held.eigenesSchiff = false;
   return { gelungen: true, text: ["IHR VERLASST DAS", "SCHIFF"] };
@@ -304,6 +330,17 @@ export class KarteMitSchiff implements Karte {
       : this.held.schiffMerker >= 128 && this.held.schiffOrt === this.stadt;
   }
 
+  /** Ein fremdes Schiff, das wir irgendwo zurückgelassen haben. */
+  private fremdHier(spalte: number, zeile: number): boolean {
+    if (this.held.fremdschiffX < 0) return false;
+    if (this.held.gestalt === AUF_SCHIFF) return false;
+    if (this.held.fremdschiffX !== spalte) return false;
+    if (this.held.fremdschiffY !== zeile) return false;
+    return this.stadt === null
+      ? this.held.fremdschiffOrt === NIRGENDS
+      : this.held.fremdschiffOrt === this.stadt;
+  }
+
   /** `PLNEPOS` — wo das Pferd gerade grast; −1 heißt: es fliegt. */
   private pferdHier(spalte: number, zeile: number): boolean {
     if (this.stadt !== null) return false;
@@ -313,7 +350,7 @@ export class KarteMitSchiff implements Karte {
   }
 
   byteAn(spalte: number, zeile: number): number {
-    if (this.liegtHier(spalte, zeile)) {
+    if (this.liegtHier(spalte, zeile) || this.fremdHier(spalte, zeile)) {
       return this.stadt === null ? SCHIFFSKACHEL_WELT : SCHIFFSKACHEL_STADT;
     }
     // Wie beim Schiff die nackte Nummer, ohne Sperrbit.
@@ -330,14 +367,17 @@ export class KarteMitSchiff implements Karte {
   }
 
   verdeckend(spalte: number, zeile: number): boolean {
-    if (this.liegtHier(spalte, zeile) || this.pferdHier(spalte, zeile)) {
+    if (this.liegtHier(spalte, zeile) || this.fremdHier(spalte, zeile)
+        || this.pferdHier(spalte, zeile)) {
       return false;
     }
     return this.darunter.verdeckend(spalte, zeile);
   }
 
   kachelname(spalte: number, zeile: number): string {
-    if (this.liegtHier(spalte, zeile)) return "Schiff";
+    if (this.liegtHier(spalte, zeile) || this.fremdHier(spalte, zeile)) {
+      return "Schiff";
+    }
     if (this.pferdHier(spalte, zeile)) return "Pferd";
     return this.darunter.kachelname(spalte, zeile);
   }

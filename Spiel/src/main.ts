@@ -1,7 +1,6 @@
 import {
   Anzeige, bildLaden, LADEN_TYPEN, umbrechen, type Szene,
 } from "./bild";
-import { schritt } from "./bewegung";
 import { ansprechen, BESTECHUNG, inReichweite, TONFAELLE } from "./gespraech";
 import { Bytekarte, type Karte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
@@ -24,6 +23,8 @@ import {
   SCHLAEFT_EIN, schlafen, WACHT_AUF,
 } from "./dienste";
 import { zeitzeilen } from "./zeit";
+import { schritt, zeitSchritt } from "./bewegung";
+import { gelaendewirkung, todeszeilen, SOGSCHRITTE } from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
 import { GONG } from "./klaenge";
@@ -66,6 +67,25 @@ const ZUG_MS = 220;
  * Plaetze dauert damit rund 160 ms.
  */
 const TAKT_MS = 10;
+
+/**
+ * Wie lange eine **Spielminute** dauert.
+ *
+ * `NMIINIT` lädt Timer A von CIA 2 aus `NMIDAT` mit `$EF42` (61250) und
+ * Timer B mit 8, und `CIA2+15 = %01000001` läßt B die Unterläufe von A
+ * zählen. 61250 × 8 Takte sind bei 985248 Hz (PAL) rund **0,497 Sekunden**.
+ *
+ * Jeder dieser NMIs erhöht `MINUTE` — die Uhr läuft also in Echtzeit, nicht
+ * pro Schritt. Ein Spieltag dauert damit zwölf Minuten.
+ */
+const SPIELMINUTE_MS = 61250 * 8 / 985248 * 1000;
+
+/**
+ * `POSCMPCTR` wird in `MAIN` auf 10 gesetzt und in `NMIROUT` in derselben
+ * Zeile wie die Uhr heruntergezählt: Das Gelände wirkt alle zehn
+ * Spielminuten, auch im Stehen.
+ */
+const GELAENDE_MINUTEN = 10;
 
 const TASTEN: Record<string, Richtung> = {
   ArrowUp: "oben", ArrowDown: "unten", ArrowLeft: "links", ArrowRight: "rechts",
@@ -210,7 +230,18 @@ async function start(): Promise<void> {
   /** Im Kampf? Entspricht ATTACKFLG im Original. */
   let imKampf = false;
   let seitLetztemZug = 0;
-  let seitLetztemTakt = 0;
+  // Beide Zähler werden beim ersten Bild auf die Uhr gesetzt. Stünden sie
+  // auf null, holte die Schleife die ganze Zeit seit dem Laden der Seite in
+  // einem Zug nach — bei der Spieluhr wären das Dutzende Minuten auf
+  // einmal, und wer im Feuer startet, stürbe im ersten Bild.
+  let seitLetztemTakt: number | null = null;
+  let seitLetzterMinute = 0;
+  /** `POSCMPCTR`. */
+  let gelaendezaehler = GELAENDE_MINUTEN;
+  /** `SOGFLG` und `SOGCTR` — die Strömung, die das Schiff packt. */
+  let sog: { richtung: Richtung; schritte: number } | null = null;
+  /** Nach `GAMEEND` ruht alles, bis neu geladen wird. */
+  let gestorben = false;
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
 
@@ -1087,9 +1118,39 @@ async function start(): Promise<void> {
    * `LEAVESHIP`. Aussteigen geht nur dort, wo auch ein Mensch stehen
    * könnte — `RIGHTPOS`. Auf offenem Wasser bleibt man an Bord.
    */
+  /**
+   * `PLPOSCMP`, aus `MAIN` alle zehn Spielminuten gerufen.
+   *
+   * `PLPOSCMPA LDA PLKOLLFL / BEQ PLPOSCMPZ`: Wer die Kollisionen
+   * abschaltet, schaltet auch das Gelände ab — beides hängt im Original an
+   * derselben Stelle, und bei uns an derselben.
+   */
+  function gelaendeTakt(): void {
+    if (!admin.kollisionen) return;
+    const k = karte();
+    // `PLRRAM1`/`PLRRAM2`: die beiden Kacheln unter der 24 Pixel breiten
+    // Figur. Wir stehen immer auf dem Raster, also sind es das Feld selbst
+    // und sein rechter Nachbar.
+    const links = k.byteAn(held.spalte, held.zeile);
+    const rechts = k.byteAn(held.spalte + 1, held.zeile);
+    const folge = gelaendewirkung(held, links, rechts,
+      () => Math.floor(Math.random() * 256), sog !== null);
+    if (folge.sog !== null) {
+      sog = { richtung: folge.sog, schritte: SOGSCHRITTE };
+    }
+    if (folge.tod !== null) {
+      gestorben = true;
+      sog = null;
+      void rolle.text(todeszeilen(folge.tod));
+      return;
+    }
+    if (folge.text.length > 0) void rolle.text(folge.text);
+  }
+
   function vonBordGehen(): void {
-    const darf = rohkarte().begehbar(held.spalte, held.zeile);
-    const folge = aussteigen(held, standort(), darf);
+    // `RIGHTPOS` prüft die Feinposition, nicht die Kachel — und bei uns
+    // steht die Figur immer auf dem Raster. Siehe aussteigen() in schiff.ts.
+    const folge = aussteigen(held, standort());
     void rolle.text(folge.text);
   }
 
@@ -1309,8 +1370,24 @@ async function start(): Promise<void> {
     const gewollt = [...gedrueckt].at(-1);
     const richtung = gewollt
       ?? (held.gestalt === AUF_PFERD ? held.blick : undefined);
-    const ruht = rolle.offen || admin.offen || standmenue.offen || iconmodus;
-    if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
+    const ruht = rolle.offen || admin.offen || standmenue.offen || iconmodus
+      || gestorben;
+    // `COMPMOVE`: Solange eine Strömung zieht, bestimmt sie die Richtung.
+    // Wer gegensteuert, kommt je Versuch mit halber Wahrscheinlichkeit frei
+    // (`LDA RANDOM / BMI COMPMOVEZ`); wer nichts tut, treibt die vollen
+    // zwei Schritte.
+    const getrieben = sog !== null && !ruht
+      && jetzt - letzterSchritt >= SCHRITT_MS;
+    if (getrieben && sog) {
+      letzterSchritt = jetzt;
+      if (gewollt !== undefined && Math.random() < 0.5) {
+        sog = null;
+        gehen(gewollt);
+      } else {
+        gehen(sog.richtung);
+        if (--sog.schritte <= 0) sog = null;
+      }
+    } else if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
       letzterSchritt = jetzt;
       gehen(richtung);
     }
@@ -1357,6 +1434,10 @@ async function start(): Promise<void> {
     }
     // Das Original ruft ZSANI aus zwei Rasterinterrupts, also rund zweimal je
     // Rahmen; ein Platz kommt damit etwa alle 160 ms an die Reihe.
+    if (seitLetztemTakt === null) {
+      seitLetztemTakt = jetzt;
+      seitLetzterMinute = jetzt;
+    }
     while (jetzt - seitLetztemTakt >= TAKT_MS) {
       seitLetztemTakt += TAKT_MS;
       // `PAUSEGAME` setzt `ZSANIFLG` auf 255 und hält damit die
@@ -1364,6 +1445,18 @@ async function start(): Promise<void> {
       if (pause) continue;
       belebt.welt.takt();
       belebt.stadt.takt();
+    }
+    // `NMIROUT` zählt `MINUTE` hoch und `POSCMPCTR` herunter — beides steht
+    // still, solange `ICONFLG` gesetzt ist, also im Symbolmodus.
+    while (jetzt - seitLetzterMinute >= SPIELMINUTE_MS) {
+      seitLetzterMinute += SPIELMINUTE_MS;
+      if (pause || gestorben || iconmodus || rolle.offen || admin.offen) {
+        continue;
+      }
+      zeitSchritt(held);
+      if (--gelaendezaehler > 0) continue;
+      gelaendezaehler = GELAENDE_MINUTEN;
+      gelaendeTakt();
     }
     anzeige.zeichne(szene);
     requestAnimationFrame(bild);

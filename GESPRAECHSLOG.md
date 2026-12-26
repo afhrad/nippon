@@ -5376,3 +5376,97 @@ Prüfung an derselben Stelle führen. Das war Zufall, aber der richtige.
 Alles in [Zustaende.md](Dokumentation/Zustaende.md), Abschnitt 5a, mit
 Tabellen und Quelltextauszügen. Umgesetzt ist davon noch **nichts** — das
 wäre der nächste Schritt.
+
+---
+
+## Sitzung 22, zweiundvierzigster Teil — das Gelände wirkt, und ein alter Fehler
+
+> „ja, ausserdem kann ich nirgends vom schiff absteigen. überall wird gesagt,
+> es geht nicht"
+
+### Der Fehler war ein Denkfehler, kein Tippfehler
+
+Unsere Prüfung lautete: Ist das Feld unter dem Schiff begehbar? Das ist es
+**nie** — Schiffe stehen im Wasser, und Wasser trägt das Sperrbit.
+Aussteigen war damit überall unmöglich, in jeder Lage, von Anfang an.
+
+Das Original prüft etwas ganz anderes. `RIGHTPOS` sieht gar nicht auf die
+Kachel:
+
+```
+RIGHTPOS  LDA MAPCX128
+          CLC
+          ADC ATTACKSPA
+          LSR
+          PHP              ; Carry = Bit 0: steht es halb daneben?
+```
+
+Es verlangt, daß Schiff und Figur **genau auf dem Kachelraster** stehen,
+nicht zwischen zwei Feldern. Das Original scrollt pixelweise und kann
+dazwischen landen; wir bewegen uns von Feld zu Feld und sind immer
+ausgerichtet. Die Bedingung ist bei uns also stets erfüllt.
+
+Ich habe den Parameter stehenlassen statt ihn zu streichen, mit der Stelle
+aus dem Original im Kommentar. Sonst verschwindet die Spur, und in fünf
+Sitzungen fragt sich jemand, warum wir hier nichts prüfen.
+
+**Ein Folgefall fiel dabei auf:** Wer ein *fremdes* Schiff verläßt, stünde
+bei uns im gesperrten Wasser — im Original schreibt `CHRONMAP` die
+Schiffskachel für beide Fälle, nur `MYSHIPSET` unterbleibt. Das Original
+schreibt dabei in die Kartendaten im RAM, so daß ein versetztes fremdes
+Schiff beim nächsten Nachladen des Blocks wieder verschwindet. Das ist
+Speichersparsamkeit, kein Entwurf; wir merken uns die Stelle stattdessen in
+drei Feldern.
+
+### Die Geländewirkung
+
+Umgesetzt wie in Abschnitt 5a beschrieben, in `gelaende.ts` als reine
+Rechnung mit 19 Tests. Drei Dinge waren zu entscheiden, sie stehen in
+**E-023**.
+
+Das Wichtigste: **Die Spieluhr läuft jetzt in Echtzeit**, nicht mehr pro
+Schritt. Eine Spielminute ist eine halbe Sekunde, ein Spieltag zwölf
+Minuten. Den Wert rechnen wir im Code aus den Timerwerten aus, statt ihn
+hinzuschreiben — dann steht die Herleitung neben dem Ergebnis.
+
+Dabei ein Fehler, den erst der Browser zeigte: Beide Taktzähler standen auf
+null, und `jetzt` ist die Zeit seit dem Laden der Seite. Beim ersten Bild
+holte die Schleife die ganze Zwischenzeit nach — wer im Feuer startete,
+starb im ersten Bild. Jetzt werden die Zähler beim ersten Bild auf die Uhr
+gesetzt. Danach kam der Tod nach drei Takten, wie es sich gehört.
+
+Geprüft: ins Feuer gesetzt, gewartet, „IHR SEID / VOR ENTKRÄFTUNG /
+VERSTORBEN. / VERSUCHT ES ERNEUT..." — in vier Zeilen, genau wie das
+Original sie mit seinen Steuerbytes umbricht. Die Uhr stand nach sechs
+Sekunden auf 14:12 und blieb im offenen Testmenü stehen, wie `ICONFLG` es
+verlangt.
+
+### Die Farbe des Feuers
+
+> „Das Feuer und die fliessende Lava haben unterschiedliche Farben. Feuer
+> bitte in dem Rot zeichnen, wie die Lava"
+
+Nachgesehen: Auf der Diskette trägt der Herd das Byte `$88` (Farbe 8,
+orange), die acht Lavakacheln `$22` (Farbe 2, rot). Unsere Darstellung gab
+also das Original wieder — die Änderung ist eine bewußte Abweichung, und
+als Autor entscheidet Thorsten Sommermann darüber.
+
+Beim Umbauen kam ein Argument dazu, das ich vorher nicht hatte: **Das
+Stadtfeuer war immer schon rot.** Kachel 33 im Stadtzeichensatz trägt
+Farbe 2, mit denselben Einzelbildern wie das Geländefeuer. Der orange Herd
+war die einzige Ausnahme in beiden Zeichensätzen. Jetzt brennt alles
+gleich.
+
+Zwei Tests sind dabei umgefallen, beide zu Recht. Einer prüfte, daß jede
+Farbe unverändert von der Diskette kommt — er kennt jetzt die eine
+Ausnahme. Der andere belegte, warum Gelände und Stadt eigene Bilderstreifen
+brauchen, und begründete das mit der **Farbe**. Diese Begründung ist
+hinfällig; der eigentliche Grund sind die verschiedenen Kachelnummern und
+Zeichensätze, und so steht es jetzt da.
+
+Die Änderung sitzt in `export.py` als eigene Funktion `feuerrot()`, nur für
+die Landdiskette — im Stadtzeichensatz ist Kachel 18 ein Teppich und 19
+eine Vase. Beim ersten Anlauf hatte ich das übersehen und dem Teppich die
+Farbe der Vase gegeben; die Tests haben es gefangen.
+
+364 Tests.

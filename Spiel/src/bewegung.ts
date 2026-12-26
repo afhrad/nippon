@@ -60,11 +60,21 @@ export function schritt(
   held.zeile = zeile;
   // `MAPMOVECA` gibt den Stoß mit jedem Schritt wieder frei.
   stossFreigeben(held);
-  zeitSchritt(held);
   return { gegangen: true };
 }
 
-/** Eine Spielminute je Schritt; Kalender wie im Original (siehe Magiesystem.md). */
+/**
+ * Eine Spielminute weiter, mit Kalender.
+ *
+ * ⚠️ **Bis Sitzung 22 rief `schritt` das hier selbst** — eine Minute je
+ * Schritt. Das Original macht es anders: `MINUTE` wird in `NMIROUT`
+ * hochgezählt, also **in Echtzeit**, und `CLOCK` rechnet daraus nur
+ * Stunden, Tage und Monate. Wer stehenbleibt, altert trotzdem.
+ *
+ * `NMIDAT` lädt Timer A von CIA 2 mit `$EF42` (61250) und Timer B mit 8,
+ * wobei B die Unterläufe von A zählt: 61250 × 8 Takte sind bei 985248 Hz
+ * rund 0,497 Sekunden. Siehe `SPIELMINUTE_MS` in main.ts.
+ */
 export function zeitSchritt(held: Charakter): void {
   if (++held.minute < 60) return;
   held.minute = 0;
