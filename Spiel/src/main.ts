@@ -976,6 +976,11 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "jinwaffe":
+        held.waffe = held.waffe === 13 ? 14 : held.waffe === 14 ? 15 : 13;
+        rolle.melde([`WAFFE ${held.waffe}`,
+          kampfdaten.waffen[held.waffe]?.name.toUpperCase() ?? ""]);
+        return;
       case "erfahrung":
         held.erfahrung = Math.min(65535, held.erfahrung + 1024);
         held.stufe = standAus(held.erfahrung);

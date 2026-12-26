@@ -191,3 +191,31 @@ test("Ab Waffe 16 wird keine gezeichnet", () => {
   assert.equal(welt.waffenlage[OHNE_WAFFE], undefined);
   assert.equal(kampf.waffen.length, 20, "20 Waffenwerte, aber nur 16 Bilder");
 });
+
+test("Genau drei Waffen flackern — SETWSHPX", () => {
+  // `CMP #16 / BCS` und `CMP #13 / BCC` lassen nur 13, 14, 15 durch.
+  const flackernd: number[] = [];
+  for (let w = 0; w < 24; w++) if (magischeWaffe(w)) flackernd.push(w);
+  assert.deepEqual(flackernd, [13, 14, 15]);
+});
+
+test("Die drei magischen tragen Jin im Namen", () => {
+  const kampf = JSON.parse(readFileSync(
+    new URL("../public/daten/kampf.json", import.meta.url), "utf8"));
+  for (const nr of [13, 14, 15]) {
+    assert.ok(kampf.waffen[nr].name.startsWith("Jin-"),
+      `${kampf.waffen[nr].name} sollte mit Jin- beginnen`);
+  }
+  // Die Nachbarn nicht: 12 ist das gewöhnliche No-Dachi, 16 der Feuerball.
+  assert.ok(!kampf.waffen[12].name.startsWith("Jin-"));
+  assert.ok(!kampf.waffen[16].name.startsWith("Jin-"));
+});
+
+test("Jede magische Waffe teilt ihre Kenntnis mit der gewöhnlichen", () => {
+  // `SETWPNSHP` schreibt WSKILLS+5 nach +13, +12 nach +14, +2 nach +15.
+  for (const nr of [13, 14, 15]) {
+    assert.ok(magischeWaffe(nr));
+    assert.notEqual(kenntnisplatz(nr), nr,
+      `Waffe ${nr} sollte ihre Kenntnis anderswo führen`);
+  }
+});

@@ -3,7 +3,7 @@ import {
   BALKEN_UNTEN, FIGUR_SPALTE, FIGUR_X, FIGUR_Y, FIGUR_ZEILE, KACHEL,
   STATUS_HOEHE, STATUS_OBEN, type Charakter, type Waffenlage,
 } from "./typen";
-import { figurgruppe, waffenkenntnis } from "./ausruestung";
+import { figurgruppe, magischeWaffe, waffenkenntnis } from "./ausruestung";
 import { schattenwurf } from "./schatten";
 import { BLOCK_KANTE } from "./landkarte";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
@@ -76,6 +76,9 @@ export interface Gleiten {
 const ICON_INNEN_OBEN = 171;
 const ICON_INNEN_HOEHE = 19;
 const ICON_OBEN = 173;
+
+/** Ein Rahmen: So oft zählt `MEQUIPIRQ` die Farbe weiter. */
+const FLACKER_MS = 1000 / 50;
 
 // Das Händlerbild sitzt in der Vorlage auf Zeile 4, Spalte 16 — also
 // 64 × 64 Punkte in der Mitte des Ladeninneren.
@@ -488,15 +491,70 @@ export class Anzeige {
    * zweites Stück mit, das ihren Schaft oder ihre Klinge fortsetzt; es steht
    * in derselben Tabelle und wird hier mitgezeichnet.
    */
+  /**
+   * Ein Feld von Sprite-Größe, auf dem die magische Waffe eingefärbt
+   * wird, bevor sie ins Bild kommt. Einmal angelegt und wiederverwendet.
+   */
+  private readonly flackerfeld: HTMLCanvasElement = (() => {
+    const k = document.createElement("canvas");
+    k.width = SPRITE_BREITE;
+    k.height = SPRITE_HOEHE;
+    return k;
+  })();
+
   private zeichneWaffe(waffe: number): void {
     const w = this.waffenlage[waffe];
     if (!w) return;
+    // `MEQUIPIRQ` — im Quelltext überschrieben mit „MAGISCHE WAFFE
+    // FLAKERN":
+    //
+    // ```asm
+    // MEQUIPIRQ LDA MEQUIPFLG
+    //           BEQ MEQUIPIA
+    //           INC V2+19+1     ; die Farben der beiden Waffensprites
+    //           INC V2+19+2     ; eins weiter, bei jedem Rasterinterrupt
+    // ```
+    //
+    // `SETWSHPX` setzt `MEQUIPFLG`, wenn `MOMWEAPON` zwischen 13 und 15
+    // liegt: Jin-Katana, Jin-No-Dachi und Jin-Shuriken, die drei Waffen
+    // mit dem Namenszusatz *Jin*. Sie laufen durch die sechzehn Farben
+    // des C64, eine je Rahmen.
+    const flackert = magischeWaffe(waffe);
     const male = (feld: number, x: number, y: number): void => {
-      this.ctx.drawImage(this.waffenbild, feld * SPRITE_BREITE, 0,
-        SPRITE_BREITE, SPRITE_HOEHE, x, y, SPRITE_BREITE, SPRITE_HOEHE);
+      if (!flackert) {
+        this.ctx.drawImage(this.waffenbild, feld * SPRITE_BREITE, 0,
+          SPRITE_BREITE, SPRITE_HOEHE, x, y, SPRITE_BREITE, SPRITE_HOEHE);
+        return;
+      }
+      // Auf dem Hilfsfeld einfärben: erst die Waffe, dann die Farbe
+      // darüber, aber nur dort, wo schon etwas steht.
+      const g = this.flackerfeld.getContext("2d")!;
+      g.clearRect(0, 0, SPRITE_BREITE, SPRITE_HOEHE);
+      g.globalCompositeOperation = "source-over";
+      g.drawImage(this.waffenbild, feld * SPRITE_BREITE, 0,
+        SPRITE_BREITE, SPRITE_HOEHE, 0, 0, SPRITE_BREITE, SPRITE_HOEHE);
+      g.globalCompositeOperation = "source-atop";
+      g.fillStyle = this.flackerfarbe();
+      g.fillRect(0, 0, SPRITE_BREITE, SPRITE_HOEHE);
+      g.globalCompositeOperation = "source-over";
+      this.ctx.drawImage(this.flackerfeld, x, y);
     };
     male(w.feld, w.x, w.y);
     if (w.weiter) male(w.weiter.feld, w.weiter.x, w.weiter.y);
+  }
+
+  /**
+   * Welche der sechzehn C64-Farben gerade an der Reihe ist.
+   *
+   * `INC` zählt bei jedem Rasterinterrupt um eins weiter, also rund
+   * fünfzigmal je Sekunde; ein voller Durchlauf dauert damit etwa 320 ms.
+   * Schwarz wird übersprungen — es stünde für einen Rahmen als Loch in
+   * der Figur.
+   */
+  private flackerfarbe(): string {
+    const n = Math.floor(performance.now() / FLACKER_MS) % 15 + 1;
+    const [r, g, b] = this.status.daten.palette[n] ?? [255, 255, 255];
+    return `rgb(${r},${g},${b})`;
   }
 
   /**

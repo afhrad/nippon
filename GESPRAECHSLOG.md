@@ -6484,3 +6484,32 @@ dieselbe Hand, dasselbe Bein, dieselben Maße.
 Hübsch ist, daß die neuen Maße die 36 bestätigen: Die Kastenmitten
 liegen bei Punkt 128, 164 und 200 — je sechsunddreißig auseinander,
 genau die Strecke, die `MOVEICON` zurücklegt.
+
+## Teil 62 — Die Jin-Waffen flackern
+
+Der dritte Feinschliff-Punkt war schnell belegt. `MEQUIPIRQ` steht in
+INTERRUPTS.asm unter einer Überschrift, die keine Fragen offenläßt:
+„MAGISCHE WAFFE FLAKERN". Sie zählt die Farben der beiden Waffensprites
+bei jedem Rasterinterrupt um eins weiter, also rund fünfzigmal je
+Sekunde; ein voller Durchlauf durch die sechzehn C64-Farben dauert damit
+etwa 320 Millisekunden.
+
+Welche Waffen das betrifft, sagt `SETWSHPX`: `CMP #16 / BCS` und
+`CMP #13 / BCC` lassen genau drei durch — 13, 14 und 15. In der
+Waffentabelle sind das Jin-Katana, Jin-No-Dachi und Jin-Shuriken, die
+drei mit dem Zusatz *Jin* im Namen. Hübsch, daß die Daten das von sich
+aus bestätigen: Der Namenspräfix und das Flackerfeld meinen dieselben
+drei.
+
+Beim Einbauen hätte ich beinahe doppelt gearbeitet. Ich schrieb eine
+Funktion `magisch`, bevor mir auffiel, daß `magischeWaffe` längst in
+`ausruestung.ts` stand, mitsamt den Konstanten. Das Duplikat ist wieder
+heraus; geblieben ist der Beleg, der dort fehlte — die vorhandene
+Funktion trug nur den Hinweis „(MEQUIPFLG)" ohne den Quelltext dazu.
+
+Gezeichnet wird über ein Hilfsfeld von Spritegröße: erst die Waffe
+darauf, dann die Farbe mit `source-atop` darüber, damit nur trifft, wo
+auch etwas steht. Schwarz überspringe ich dabei — es stünde für einen
+Rahmen als Loch in der Figur. Im Browser ließ sich das messen: Zwischen
+zwei aufeinanderfolgenden Bildern wechseln achtundvierzig Punkte die
+Farbe, und zwar genau die der Klinge.

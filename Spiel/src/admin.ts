@@ -52,6 +52,7 @@ export type Wirkung =
   | { art: "kachel" }
   | { art: "landkarte" }
   | { art: "erfahrung" }
+  | { art: "jinwaffe" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -168,6 +169,11 @@ export class Admin {
         return { art: "schiffHierher" };
       case "9":
         return { art: "magieGeben" };
+      case "j":
+      case "J":
+        // Zum Ansehen des Flackerns: ohne eine der drei Jin-Waffen ist
+        // `MEQUIPFLG` nie gesetzt.
+        return { art: "jinwaffe" };
       case "e":
       case "E":
         // Tausend Punkte Erfahrung: genau ein Stand. Zum Durchsehen der
@@ -327,6 +333,7 @@ export class Admin {
       "K KACHEL UNTER MIR",
       "L LANDKARTE",
       "E TAUSEND ERFAHRUNG",
+      "J MAGISCHE WAFFE",
     ];
   }
 }

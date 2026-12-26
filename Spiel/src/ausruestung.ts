@@ -56,6 +56,7 @@ export const KENNTNIS_GETEILT: ReadonlyMap<number, number> =
 export const MAGISCH_VON = 13;
 export const MAGISCH_BIS = 15;
 
+
 /** Wo die Kenntnis einer Waffe wirklich steht. */
 export function kenntnisplatz(waffe: number): number {
   return KENNTNIS_GETEILT.get(waffe) ?? waffe;
@@ -70,7 +71,32 @@ export function waffenkenntnis(held: Charakter): number {
   return held.kenntnisse[kenntnisplatz(held.waffe)] ?? 0;
 }
 
-/** Trägt die Figur gerade eine magische Waffe? (`MEQUIPFLG`) */
+/**
+ * Trägt die Figur gerade eine magische Waffe? — `SETWSHPX` in PROCS.asm:
+ *
+ * ```asm
+ * SETWSHPX  LDA MOMWEAPON
+ *           CMP #16
+ *           BCS SETWSHPA    ; 16 und darüber: nein
+ *           CMP #13
+ *           BCC SETWSHPA    ; unter 13: auch nicht
+ *           LDA #1
+ *           DAT $2C
+ * SETWSHPA  LDA #0
+ *           STA MEQUIPFLG
+ * ```
+ *
+ * `MEQUIPIRQ` zählt daraufhin die Sprite-Farbe bei jedem
+ * Rasterinterrupt weiter; der Quelltext überschreibt die Routine mit
+ * „MAGISCHE WAFFE FLAKERN".
+ *
+ * ```asm
+ * MEQUIPIRQ LDA MEQUIPFLG
+ *           BEQ MEQUIPIA
+ *           INC V2+19+1
+ *           INC V2+19+2
+ * ```
+ */
 export function magischeWaffe(waffe: number): boolean {
   return waffe >= MAGISCH_VON && waffe <= MAGISCH_BIS;
 }
@@ -194,3 +220,4 @@ export const WIRKLICH = "WOLLT IHR WIRKLICH ?";
  */
 export const NICHTS_DABEI = ["DAVON HABT IHR", "NICHTS BEI EUCH."];
 export const NICHTS_ANGELEGT = ["IHR TRAGT", "NICHTS DERGLEICHEN."];
+
