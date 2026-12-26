@@ -4759,3 +4759,88 @@ Ringmodulation, und seine Hüllkurven sind linear. Es liefe über ein
 AudioWorklet mit demselben 50-Hz-Takt wie das Original. Geprüft werden kann
 es gegen die sechzehn Mitschnitte in `Referenzen/Sounds/`, deren Namen genau
 den Klängen entsprechen.
+
+---
+
+## Teil 35 — Der SID im Browser
+
+Auf die Frage, ob ich den Kern als AudioWorklet bauen und mit den Schritten
+anfangen soll, kam ein knappes „ja". Es wurden dann nicht nur die Schritte.
+
+### Was gebaut wurde
+
+Vier Dateien, die den drei Schichten des Originals folgen: `sid.ts` ist der
+Baustein, `klaenge.ts` sind die vierzehn Automaten samt `SOUNDEXE` und
+`SOUNDCOPY`, `klangwerk-worklet.ts` ist der Rasterinterrupt, und `klang.ts`
+die Browserseite. Übersetzt wurde Zeile für Zeile aus dem Assembler, nicht
+nachempfunden. Daß das Original das Filter nie beschreibt, war dabei das
+größte Geschenk: Es gibt keine Stelle, an der man raten müßte, wie ein
+bestimmtes Exemplar des Bausteins klingt.
+
+Zwei Stellen habe ich zuerst falsch gelesen. Bei `SND9` hatte ich das
+Verzweigungsziel vertauscht (`BMI SND9ON / BNE SND9X` — der Z-Fall ist das
+Ende, nicht der Nicht-Z-Fall); das fiel auf, weil die Typprüfung eine
+unbenutzte Variable meldete. Und das Stummbit der dritten Stimme setzte ich
+erst im ersten Bild statt schon beim Aufbau, so daß das Meer eine
+Fünfzigstelsekunde lang durch die Stube rauschte, bevor es verstummte.
+
+### Der Fehler, der sich hören ließ
+
+Der Baustein gibt knapp eine Million Werte je Sekunde aus, der Browser nimmt
+achtundvierzigtausend. Ich hatte anfangs einfach jeden zweiundzwanzigsten
+Wert genommen. Das faltet alles oberhalb von 22 kHz in den hörbaren Bereich
+zurück, und beim Rauschen hört man das: Gemessen am Mitschnitt `schiff.mp3`
+lag der Spektralschwerpunkt bei 6513 Hz statt 3918 — das Meer rauschte zu
+hell und zu scharf.
+
+Die Abhilfe ist keine Glättung aus Bequemlichkeit, sondern das, was im
+echten Gerät der Ausgang selbst besorgt: über alle Takte eines Abtastwerts
+mitteln. Der Schwerpunkt ging auf 3386 Hz. Die Rechenlast liegt bei knapp
+fünf Prozent eines Kerns.
+
+Mein erster Versuch, das in einem Test festzuhalten, taugte nichts: Ich maß,
+wie stark die Reihe von Wert zu Wert springt, und beide Reihen sprangen
+gleich stark. Der Grund ist lehrreich — das Rauschen des Bausteins wechselt
+viel langsamer, als wir abtasten, beim Meer nur alle paar tausend Takte.
+Zwischen den Kanten steht ein fester Wert, dort ändert Mitteln nichts.
+Entscheidend ist die Kante selbst, und die mißt man an ihrem größten Sprung.
+
+### Was die Mitschnitte hergaben
+
+Die sechzehn MP3-Dateien sind eine härtere Meßlatte, als ich erwartet hatte.
+Der Gong steht in der Aufnahme auf 130,1 Hz und in unserer Nachbildung auf
+130,1 Hz. Die Flöte spielt in beiden dieselben sieben Töne. Am schönsten ist
+der Klang des Versetzens: Seine Frequenzrampe stimmt über fünfunddreißig
+Meßfenster hinweg Wert für Wert — 1227, 1227, 1206, 1184 und so fort bis
+1292.
+
+Oberhalb von 12 kHz läßt sich nichts prüfen. Die Aufnahmen sind mit
+128 kbit/s gepreßt und tragen dort exakt keine Energie mehr. Wer das nicht
+beachtet, vergleicht die MP3-Pressung und nicht den Klang — mir ist das
+zuerst passiert, und es sah nach einem Fehler in der Nachbildung aus.
+
+### Ein Name, der nicht paßte
+
+Der Mitschnitt heißt `teleport.mp3`, der Klang stand im Quelltext aber unter
+`MAGFIELD`. Beim Messen stellte sich heraus, daß die Aufnahme genau diesen
+Klang trägt. Der Blick in `TELFIELD` löste es auf: Beim Öffnen des Tores
+klingt Klang 6, dann läuft die Zeichensatzanimation, die Stadt wird geladen,
+und beim Ankommen klingt Klang 12 — derselbe, den `MAGFIELDC` gibt, wenn das
+magische Feld den Spieler weggetragen hat. Beides ist dasselbe Ereignis.
+Klang 12 heißt darum jetzt `VERSETZEN`, und beide Mitschnitte sind richtig
+benannt gewesen; nur mein Name war aus dem falschen Blickwinkel gewählt.
+
+### Im Browser
+
+Die Prüfung im Browser lief erst ins Leere, weil ein OfflineAudioContext
+sofort rechnet, die Meldungen an das Worklet aber erst danach ankommen. Mit
+einer Pause dazwischen kam die Antwort: Spitze 0,6581 für den Gong — auf
+vier Stellen derselbe Wert wie unter Node. Dieselbe Rechnung, dasselbe
+Ergebnis.
+
+Daß der Kontext ruhen bleibt, bis eine **echte** Eingabe ihn freigibt, war
+die zweite Hürde; meine synthetischen Tastendrücke zählen nicht. Mit einer
+echten Taste lief er an. Danach: fünf Schritte zu Fuß ergaben fünfmal
+Klang 7, der Flug zehnmal Klang 8.
+
+Nach 39 Jahren macht Nippon wieder Geräusche.

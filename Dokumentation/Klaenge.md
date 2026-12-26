@@ -65,7 +65,7 @@ die SID-Register einer Stimme, das achte landet auf `SNDCTR` — denn
 | 9 | GONG | `$08B4` | — | `$11` Dreieck | `$0A` | `$00` | 50 |
 | 10 | KEY | `$2C00` | — | `$81` Rauschen | `$03` | `$00` | 2 |
 | 11 | EXPLOSION | `$0190` | — | `$81` Rauschen | `$08` | `$4A` | 10 |
-| 12 | MAGFIELD | `$4E00` | — | `$21` Sägezahn | `$88` | `$8C` | 1 |
+| 12 | VERSETZEN | `$4E00` | — | `$21` Sägezahn | `$88` | `$8C` | 1 |
 | 13 | FLÖTE | 0 | — | `$10` Dreieck, Gate zu | `$64` | `$D6` | 5 |
 
 ## Wo welcher Klang ausgelöst wird ✅
@@ -81,7 +81,7 @@ die SID-Register einer Stimme, das achte landet auf `SNDCTR` — denn
 | 9 GONG | Iconmodus an, Symbol ausgelöst, Spielende | ICONS.asm 11, 64; NIPPON.asm 3593 |
 | 10 KEY | Tür öffnen (`SDOOR`, `WDOOR`) | ICONS.asm 2427 |
 | 11 EXPLOSION | Feuerzeichen, Symbol 16 | NIPPON.asm 3484; ICONS.asm 1701 |
-| 12 MAGFIELD | Teleport angekommen, Magiefeld | NIPPON.asm 2732, 2756; ICONS.asm 1422 |
+| 12 VERSETZEN | Teleport angekommen, Magiefeld | NIPPON.asm 2732, 2756; ICONS.asm 1422 |
 | 13 FLÖTE | Symbol 16, zweite Wirkung | ICONS.asm 1708 |
 
 ### Der Schritt verrät die Gestalt
@@ -134,7 +134,7 @@ sonst ein Zwischenschritt.
 | GATE | 20 Stufen, kippt Bit 5 der Frequenz hin und her; geht danach in **KEY** über |
 | GONG | startet zusätzlich **Stimme 2** mit eigenen Werten (`SND9DAT`) — der einzige zweistimmige Klang |
 | EXPLOSION | Rauschen, 10 Bilder, dann aus |
-| MAGFIELD | Frequenzrampe über eine Bitschieberei, 64 Stufen, danach Gate zu |
+| VERSETZEN | Frequenzrampe über eine Bitschieberei, 64 Stufen, danach Gate zu |
 | **FLÖTE** | spielt eine **Melodie** aus `SND13DAT`: zehn Töne mit eigener Dauer, abwärts von `$27DF` über `$2386`, `$1FA5`, `$1DDF`, `$1A9C`, `$17B5` nach `$13EF` |
 
 ## Das Schiff rauscht ständig ✅
@@ -217,3 +217,85 @@ Schritte müssen im Takt der Bewegung kommen, das Meer moduliert endlos und
 zufällig, `CAST` greift in die Gesamtlautstärke, `GATE` geht in `KEY` über,
 und jeder Hieb hat eine andere Tonhöhe. Mit geschnittenen Dateien bekäme man
 ein starres Abspielen; der SID gibt einem das lebendige Original.
+
+---
+
+## 7. Die Umsetzung
+
+Der Klang läuft im Browser in drei Schichten, die den drei Schichten des
+Originals entsprechen:
+
+| Datei | Entspricht | Aufgabe |
+|---|---|---|
+| `Spiel/src/sid.ts` | dem Baustein 6581 | drei Stimmen, Wellenformen, Hüllkurven, Rauschregister |
+| `Spiel/src/klaenge.ts` | `SOUNDEXE` und `SND0…SND13` | die vierzehn Automaten, `SSID`, `SOUNDCOPY`, das Meeresrauschen |
+| `Spiel/src/klangwerk-worklet.ts` | dem Rasterinterrupt | ruft `bild()` alle 19656 Takte und erzeugt die Abtastwerte |
+| `Spiel/src/klang.ts` | — | die Browserseite: AudioContext, Worklet anmelden, Meldungen senden |
+
+Das Filter bleibt außen vor, weil das Original es nie beschreibt
+(Abschnitt 5). Damit ist die Nachbildung bitgenau: Es gibt keine Stelle,
+an der man raten müßte, wie der Baustein eines bestimmten Exemplars klingt.
+
+### Der Abtastwert ist ein Mittelwert
+
+Der Baustein gibt mit 985248 Werten je Sekunde aus, der Browser nimmt 44100
+oder 48000. Wer daraus jeden zweiundzwanzigsten Wert herausgreift, faltet
+alles oberhalb von 22 kHz in den hörbaren Bereich zurück. Beim Rauschen —
+Schritte, Flügel, Meer, jeder Hieb — ist das deutlich hörbar: Der Klang wird
+zu hell und zu scharf. Gemessen am Mitschnitt `schiff.mp3` lag der
+Spektralschwerpunkt bei 6513 Hz statt 3918.
+
+`Sid.takt()` summiert deshalb jeden einzelnen Takt auf, und
+`Sid.abtastwert()` gibt den Mittelwert über die Takte seit dem letzten
+Abtastwert zurück. Das ist keine Glättung aus Bequemlichkeit, sondern die
+Bandbegrenzung, die im echten Gerät der Ausgang selbst besorgt. Die
+Rechenlast bleibt bei knapp 5 % eines Kerns.
+
+### Was gegen die Mitschnitte geprüft wurde
+
+Mit `Werkzeuge/klangprobe.ts` lassen sich alle vierzehn Klänge als
+WAV-Dateien erzeugen und neben die Mitschnitte aus `Referenzen/Sounds/`
+legen:
+
+```bash
+cd Spiel && npx tsx ../Werkzeuge/klangprobe.ts /tmp/klangprobe
+```
+
+| Klang | Prüfung | Ergebnis |
+|---|---|---|
+| GONG | Grundton gegen `gong.mp3` | **130,1 Hz in beiden**; `SNDDAT` nennt $08B4 = 130,8 Hz |
+| FLÖTE | Tonfolge gegen `floete.mp3` | 604 · 538 · 485 · 455 · 405 · 359 · 304 Hz gegen 604 · 538 · 485 · 455 · 408 · 364 · 311 |
+| VERSETZEN | Frequenzrampe gegen `teleport.mp3` | über 35 Meßfenster Wert für Wert gleich: 1227 · 1227 · 1206 · 1184 … 1292 |
+| GATE | gegen `magicgate.mp3` | beide stehen auf 65 Hz |
+| SCHRITTE | Rhythmus gegen `schritte.mp3` | Doppelstoß im Abstand von 160 ms = acht Bilder, in beiden |
+| SCHRITTE, Meer | Spektrum bis 12 kHz | Bandverteilung deckungsgleich, Schwerpunkt 13 % tiefer |
+| SHURIKEN, CAST, KLIMPERN | Spitzenfrequenz | 754/754, 786/797, 1906/2013 Hz |
+
+Oberhalb von 12 kHz läßt sich nichts prüfen: Die Mitschnitte sind mit
+128 kbit/s als MP3 gepreßt und tragen dort **exakt keine Energie** mehr. Der
+Vergleich der Schwerpunkte ist deshalb auf das Band darunter beschränkt.
+
+### Zwei Namen, die nicht zusammenpaßten
+
+Der Mitschnitt heißt `teleport.mp3`, der Klang stand im Quelltext aber unter
+`MAGFIELD`. Der Grund steht in `TELFIELD` (NIPPON.asm 2701): Beim **Öffnen**
+des Tores klingt Klang 6, dann läuft die Zeichensatzanimation, die Stadt wird
+geladen, und beim **Ankommen** klingt Klang 12. `MAGFIELDC` gibt denselben
+Klang 12, wenn das magische Feld den Spieler weggetragen hat — beides ist
+dasselbe Ereignis: das Versetzen. Darum heißt Klang 12 hier `VERSETZEN`, und
+beide Mitschnitte sind richtig benannt: `magicgate.mp3` ist das Tor (Klang 6),
+`teleport.mp3` die Ankunft (Klang 12).
+
+### Wie der Klang ins Spiel kommt
+
+`main.ts` legt eine `Klang`-Instanz an und ruft `starten()` beim ersten
+Tastendruck — ein frisch erzeugter AudioContext ruht, bis eine echte Eingabe
+des Spielers ihn freigibt. In jedem Bild wandert `held.gestalt` zum
+Klangwerk; sie entscheidet über den Schrittlaut und darüber, ob das Meer zu
+hören ist. Jeder wirkliche Schritt ruft `klang.schritt()`, das nach
+`MAPMOVEC` rechnet: zu Fuß Klang 7, zu Pferd Klang 8.
+
+Im Browser gegengemessen: fünf Schritte zu Fuß ergaben fünfmal Klang 7, der
+Flug zehnmal Klang 8, und ohne Meldung bleibt es still. Dieselbe Rechnung
+liefert im Browser dieselben Zahlen wie in Node — der Gong kommt in beiden
+auf eine Spitze von 0,6581.

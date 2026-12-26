@@ -22,6 +22,7 @@ import { SACK, SCHLUESSEL, SKLAVEN, UHR, WEIHRAUCH, ZAUBERKUNDE }
 import { dienstAblehnung, dienstleistung } from "./dienste";
 import { zeitzeilen } from "./zeit";
 import { schrittAnimieren, stehen } from "./animation";
+import { Klang } from "./klang";
 import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
   type Kampfdaten,
@@ -155,6 +156,9 @@ async function start(): Promise<void> {
     ladenkoepfe, status, staedte, kampfdaten);
   const zufall = () => Math.floor(Math.random() * 256);
   const gegnerwelt = new Gegnerwelt(kampfdaten, zufall);
+  // Der Klang. Der Browser läßt ihn erst nach einer Eingabe des
+  // Spielers anlaufen, darum startet er beim ersten Tastendruck.
+  const klang = new Klang();
 
   const s = weltdaten.start;
   const held = neuerHeld(s);
@@ -593,6 +597,7 @@ async function start(): Promise<void> {
   }
 
   addEventListener("keydown", (e) => {
+    void klang.starten();
     // Das Testmenü geht vor: solange es offen ist, zieht es alle Tasten an
     // sich, damit ein getipptes "5" keine Spielfunktion auslöst.
     const w = admin.taste(e.key);
@@ -953,7 +958,12 @@ async function start(): Promise<void> {
     const ergebnis = schritt(k, held, richtung, !admin.kollisionen,
                              ort.art === "stadt");
     meldung = ergebnis.meldung;
-    if (ergebnis.gegangen) schrittAnimieren(held);
+    if (ergebnis.gegangen) {
+      schrittAnimieren(held);
+      // `MAPMOVEC`: jeder wirkliche Schritt gibt einen Laut — zu Fuß
+      // Klang 7, zu Pferd Klang 8 (`FLUEGEL`), auf dem Schiff keinen.
+      klang.schritt();
+    }
     if (ort.art === "welt") {
       const hier = staedte.stadtAn(held.spalte, held.zeile);
       if (hier) meldung = `${hier.name} — KNOPF ZUM BETRETEN`;
@@ -998,6 +1008,9 @@ async function start(): Promise<void> {
       personenzug();
     }
     if (!gewollt && held.gestalt !== AUF_PFERD) stehen(held);
+    // `SHAPE` wandert zum Klangwerk: Es entscheidet über den Schrittlaut
+    // und darüber, ob das Meer zu hören ist.
+    klang.setzeGestalt(held.gestalt);
     const szene: Szene = {
       karte: karte(),
       kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche(nacht),

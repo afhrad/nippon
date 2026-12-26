@@ -186,6 +186,27 @@ Disketten abhängt.
 
 ---
 
+## `klangprobe.ts` — die Klänge als WAV-Dateien
+
+Das einzige Werkzeug, das kein Python ist: Es benutzt den Klangkern des
+Spiels selbst und läuft darum unter `tsx`.
+
+```bash
+cd Spiel
+npx tsx ../Werkzeuge/klangprobe.ts /tmp/klangprobe
+```
+
+Es schreibt die vierzehn Klänge einzeln (`00-hieb.wav` bis `13-floete.wav`)
+sowie `gehen.wav`, `fliegen.wav` und `meer.wav`. Gedacht sind sie zum
+Vergleich mit den Mitschnitten in `Referenzen/Sounds/` — ins Projekt gehören
+sie nicht. Welche Vergleiche damit schon gezogen wurden, steht in
+[Klaenge.md](Klaenge.md), Abschnitt 7.
+
+Beim Vergleichen zu beachten: Die Mitschnitte sind mit 128 kbit/s als MP3
+gepreßt und tragen oberhalb von 12 kHz keine Energie mehr. Wer Spektren
+vergleicht, muß dort abschneiden, sonst mißt er die Pressung und nicht den
+Klang.
+
 ## Arbeitsablauf
 
 Die Originaldisketten sind bereits vollständig entpackt. Die Schritte sind nur zur
