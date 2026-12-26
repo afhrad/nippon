@@ -6250,11 +6250,14 @@ löscht, gilt das nur für diesen Besuch. Wer wiederkommt, zahlt erneut.
 Vierundzwanzig der sechsunddreißig Städte tragen so eine Statue. AKUJI
 verlangt eine KAMA, TAKEDO Fische, HAYAGAKE-DO einen Schlüssel.
 
-Der Browsertest ist diesmal nicht gelungen. Die Figur ließ sich über die
-Tastatursteuerung nicht zuverlässig auf das eine Feld bringen: Mal
-blätterte das Symbolmenü nicht, mal lief die Figur statt zu blättern,
-zweimal verhungerte sie unterwegs. Ein neuer Testpunkt „K" nennt jetzt
-die Kachel unter der Figur — damit war immerhin belegt, daß 15/1 in
-AKUJI tatsächlich „BUDDHA KLEIN" trägt. Der Gang durch das fertige Spiel
-steht aus; die Logik ist durch dreizehn Tests gegen die Diskettenwerte
-abgesichert.
+Mir selbst ist der Browsertest diesmal nicht gelungen. Die Figur ließ
+sich über die Tastatursteuerung nicht zuverlässig auf das eine Feld
+bringen: Mal blätterte das Symbolmenü nicht, mal lief die Figur statt zu
+blättern, zweimal verhungerte sie unterwegs. Ein neuer Testpunkt „K"
+nennt jetzt die Kachel unter der Figur — damit war immerhin belegt, daß
+15/1 in AKUJI tatsächlich „BUDDHA KLEIN" trägt.
+
+Thorsten hat es dann selbst ausprobiert, und es lief. Eine kleine
+Lehre nebenbei: Wo die Eingabeautomatik an der Zeitsteuerung des Spiels
+scheitert, ist der Mensch am Gerät schneller als jeder weitere Anlauf
+von mir.

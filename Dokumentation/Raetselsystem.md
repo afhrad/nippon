@@ -302,6 +302,7 @@ Jede Statuenkachel sieht gleich aus, und eine Stadt kann mehrere tragen
 etwas. Das Original verrät nicht, an welcher; man muß sie abgehen und
 suchen.
 
-**Noch nicht im Browser nachgespielt.** Logik und Daten sind durch
-dreizehn Tests gegen die Diskettenwerte belegt, der Gang durch das Spiel
-steht aus.
+Im Browser bestätigt (Sitzung 22, von Thorsten Sommermann selbst
+durchgespielt): AKUJI, Suchen auf 15/1, die Statue verlangt eine KAMA.
+Logik und Daten sind zusätzlich durch dreizehn Tests gegen die
+Diskettenwerte abgesichert.
