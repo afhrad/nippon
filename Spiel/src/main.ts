@@ -1736,13 +1736,23 @@ async function start(): Promise<void> {
     iconmodus = false;
     const stadt = geladen.stadt === null ? undefined : staedte.alle[geladen.stadt];
     if (stadt) {
-      // `betreten` setzt den Helden auf den Stadteingang; der Stand
-      // weiß es besser, also wird die Position danach zurückgeholt.
+      // `betreten` ist für den gewöhnlichen Weg gebaut: Der Held steht
+      // auf dem Stadteingang, und die Weltkarte merkt sich genau diesen
+      // Platz. Beim Laden stimmt beides nicht — der Held steht schon
+      // mitten in der Stadt, und wo die Stadt auf der Welt liegt, weiß
+      // nur der Stand. Also beides hinterher zurückholen, sonst käme man
+      // beim Verlassen irgendwo heraus.
       const sp = geladen.held.spalte;
       const ze = geladen.held.zeile;
       betreten(stadt);
       held.spalte = sp;
       held.zeile = ze;
+      // Wo die Stadt auf der Welt liegt, steht in ihren eigenen Daten.
+      // Das ist verläßlicher als der gespeicherte Rückweg und bringt
+      // auch Stände zurecht, die ihn falsch mitbekommen haben.
+      weltplatz = stadt.weltSpalte !== undefined && stadt.weltZeile !== undefined
+        ? { spalte: stadt.weltSpalte, zeile: stadt.weltZeile }
+        : { ...geladen.weltplatz };
     } else {
       ort = { art: "welt" };
       held.spalte = geladen.held.spalte;

@@ -6350,3 +6350,27 @@ Geprüft: Das Ziehen lädt, auch aus dem Hauptmenü heraus — „PROBE IST
 DA.", Gold 4711, Position 200/300, genau wie in der Datei. Den
 Menüpunkt belegen Tests; sein Dateiwähler ist ein Systemdialog, den ich
 nicht fernsteuern kann.
+
+## Teil 58 — Wo die Stadt lag
+
+Thorsten hat das Ziehen ausprobiert und gleich einen Fehler gefunden:
+Lädt man einen Stand, der in einer Stadt spielt, und verläßt die Stadt,
+steht man irgendwo auf der Weltkarte.
+
+Die Ursache ist eine jener Stellen, an denen eine Funktion stillschweigend
+voraussetzt, wie sie gerufen wird. `betreten` merkt sich den Rückweg als
+`weltplatz = { held.spalte, held.zeile }` — und das stimmt, solange der
+Held tatsächlich auf der Stadtkachel steht und gerade hineingeht. Beim
+Laden stimmt es nicht: Da steht er schon mitten in der Stadt, auf etwa
+21/20, und genau diese Zahlen wurden zum Rückweg. Beim Hinausgehen
+setzte das Spiel ihn dann auf Weltkoordinate 21/20 — mitten ins Nichts.
+
+Der erste Griff wäre gewesen, nach `betreten` einfach `weltplatz` aus
+dem Stand zurückzuholen. Das behebt den Fall, trägt aber einen Fehler
+weiter: Stände, die mit dem falschen Rückweg gespeichert wurden, blieben
+falsch. Besser ist, gar nicht zu fragen — wo eine Stadt auf der Welt
+liegt, steht in ihren eigenen Daten. Jetzt kommt der Rückweg von dort,
+und alte Dateien finden gleich mit zurecht.
+
+Geprüft: Stand mit absichtlich falschem Rückweg (21/20) in AKUJI gezogen,
+Stadt verlassen — heraus kommt 124/156, die Weltposition von AKUJI.

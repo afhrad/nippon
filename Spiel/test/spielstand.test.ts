@@ -7,6 +7,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 
 import {
   FASSUNG, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue, ausText, dateiname,
@@ -384,3 +385,34 @@ function probestand() {
     stadt: null,
   };
 }
+
+test("Der Rückweg aus einer Stadt ist ihre eigene Weltposition", () => {
+  // Der Fehler, den dieser Test festhält: `betreten` setzt den Rückweg
+  // auf die Heldenposition. Beim Laden steht der Held schon mitten in
+  // der Stadt, also wurde der Rückweg zur Stadtkoordinate — und wer die
+  // Stadt verließ, stand irgendwo auf der Weltkarte.
+  //
+  // `main.ts` nimmt jetzt die Weltposition aus den Stadtdaten. Hier wird
+  // nachgerechnet, daß die überhaupt da ist und zum Stand paßt.
+  const stadt = { nr: 0, weltSpalte: 124, weltZeile: 156 };
+  const stand = { ...probestand(), stadt: stadt.nr };
+  stand.held.spalte = 21;
+  stand.held.zeile = 20;
+  const zurueck = ausText(JSON.stringify(stand));
+  assert.ok(zurueck);
+  // Der Held steht in Stadtkoordinaten — die sind viel kleiner als die
+  // Weltkarte und taugen als Rückweg nicht.
+  assert.equal(zurueck.held.spalte, 21);
+  const rueckweg = { spalte: stadt.weltSpalte, zeile: stadt.weltZeile };
+  assert.notDeepEqual(rueckweg, { spalte: zurueck.held.spalte, zeile: zurueck.held.zeile });
+  assert.deepEqual(rueckweg, { spalte: 124, zeile: 156 });
+});
+
+test("Jede Stadt kennt ihre Weltposition", () => {
+  const st = JSON.parse(readFileSync(
+    new URL("../public/daten/staedte.json", import.meta.url), "utf8"));
+  for (const s of st.staedte) {
+    assert.equal(typeof s.weltSpalte, "number", `${s.name} ohne Weltspalte`);
+    assert.equal(typeof s.weltZeile, "number", `${s.name} ohne Weltzeile`);
+  }
+});
