@@ -41,6 +41,7 @@ Begründung und verworfene Alternativen: [Dokumentation/Entscheidungen.md](Dokum
 | [Dokumentation/Magiesystem.md](Dokumentation/Magiesystem.md) | Zaubersprüche, Artefakte, Zeit, Alterung, Regeneration |
 | [Dokumentation/Handel.md](Dokumentation/Handel.md) | Händler, Preise, Dienstleistungen, Lebenszeit als Währung |
 | [Dokumentation/Zustaende.md](Dokumentation/Zustaende.md) | Hunger, Müdigkeit, Krankheit, Flüche, Startcharakter |
+| [Dokumentation/Klaenge.md](Dokumentation/Klaenge.md) | Die vierzehn Klänge, der SID, das Meeresrauschen |
 | [Dokumentation/Raetselsystem.md](Dokumentation/Raetselsystem.md) | Rätsel als zentraler Fortschrittsmechanismus |
 | [Dokumentation/Gegnerverhalten.md](Dokumentation/Gegnerverhalten.md) | Begegnungsraten, Gegnerverhalten, Geländebits |
 | [Dokumentation/Gespraeche.md](Dokumentation/Gespraeche.md) | Gespräche, die sieben Tonfälle, Personendaten |

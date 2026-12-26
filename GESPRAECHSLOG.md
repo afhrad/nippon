@@ -4721,3 +4721,41 @@ aber die Weiche steht nun richtig.
 Im Browser besucht: HAYASHI-TORI bei 182/106, die Stadt mit den meisten
 betroffenen Figuren. Der Buddha sitzt golden in seinem Tempel, zwei graue
 Wachen flankieren das Tor, und der Philosoph ist ein Mensch in brauner Robe.
+
+### Teil 34: Wo die Geräusche herkommen
+
+Thorsten fragte, wo im Quelltext Klänge erzeugt werden und ob ich sie im
+Browser eins zu eins wiedergeben kann. Die Analyse steht jetzt in
+[Dokumentation/Klaenge.md](Dokumentation/Klaenge.md).
+
+Kurz: vierzehn Klänge, alle zur Laufzeit im SID erzeugt, keine Samples.
+`SETVOICE1`/`SETVOICE2` melden nur an — das Spielen besorgen vierzehn kleine
+Zustandsautomaten `SND0` bis `SND13` im Rasterinterrupt, einmal je Bild. Sie
+schreiben nie direkt in den SID, sondern in ein Schattenregister `SSID`, das
+`SOUNDCOPY` überträgt. Eine Rangfolge `SNDPRIOR` entscheidet, welcher Klang
+welchen verdrängen darf.
+
+Zwei Funde, die über den Klang hinausgehen. Erstens `MAPMOVEC`: `LDA SHAPE /
+LSR / ADC #7` — zu Fuß Klang 7 (Schritte), zu Pferd Klang 8, und der heißt
+im Quelltext **FLUEGEL**. Das Pferd macht Flügelschläge. Nach `PLNEPOS` und
+`PLPOSCMPC` ist das der dritte unabhängige Beleg fürs Fliegen, und der
+hübscheste.
+
+Zweitens das Meer. Auf dem Schiff ist der Schritt stumm, weil dort etwas
+anderes läuft: Stimme 3 rauscht seit dem Programmstart ununterbrochen, nur
+abgeschaltet durch Bit 7 von `$D418`. Genau eine Lage hebt das auf —
+`SOUNDCOPY` prüft `SHAPE = 1`. Und `SHIPSND` läßt die Frequenz in einem
+langsamen Zufallslauf zwischen `$2000` und `$2F00` wogen. Wellen.
+
+Zur Frage der Wiedergabe: Ja, eins zu eins ist möglich, und der Grund dafür
+ist eine Lücke, die ich erst beim Durchsuchen fand — **kein einziger
+Schreibzugriff auf die Filterregister**. Der analoge Filter ist der eine
+Teil des SID, der von Chip zu Chip verschieden klingt. Wo er ausbleibt, ist
+der Baustein rein digital: Phasenakkumulator, vier Wellenformen, ein LFSR
+fürs Rauschen, Ringmodulation, ADSR. Das läßt sich bitgenau nachbauen.
+
+Web Audio allein reicht nicht — es kennt das SID-Rauschen nicht, keine
+Ringmodulation, und seine Hüllkurven sind linear. Es liefe über ein
+AudioWorklet mit demselben 50-Hz-Takt wie das Original. Geprüft werden kann
+es gegen die sechzehn Mitschnitte in `Referenzen/Sounds/`, deren Namen genau
+den Klängen entsprechen.
