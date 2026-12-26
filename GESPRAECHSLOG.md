@@ -6513,3 +6513,42 @@ auch etwas steht. Schwarz überspringe ich dabei — es stünde für einen
 Rahmen als Loch in der Figur. Im Browser ließ sich das messen: Zwischen
 zwei aufeinanderfolgenden Bildern wechseln achtundvierzig Punkte die
 Farbe, und zwar genau die der Klinge.
+
+## Teil 63 — Das Tor geht auf
+
+Der letzte der drei Feinschliff-Punkte war im Gesprächslog seit
+Sitzungen als „Toranimation aus acht Takten" vermerkt, und der
+Assembler dazu stand längst in Magiesystem.md. Was fehlte, war die
+Antwort auf die Frage, **was** da eigentlich animiert wird:
+
+```asm
+ASL ZSRAM1+1944,X
+LSR ZSRAM1+1968,X
+```
+
+Rechnen hilft. `ZSRAM1` liegt auf $C800, ein Zeichen umfaßt acht Bytes.
+1944 durch acht ist 243, 1968 ist 246. Bei vier Zeichen je Kachel ist
+243 das untere rechte Viertel von Kachel 60, und 246 das untere linke
+von Kachel 61. Ein Blick in die Kacheltabelle, und die Sache ist klar:
+Die beiden heißen **„Zeittor l" und „Zeittor r"**. Es sind genau die
+zwei Hälften, die unten in der Mitte aneinanderstoßen — die Torflügel.
+`ASL` schiebt den linken nach links aus dem Zeichen heraus, `LSR` den
+rechten nach rechts, einen Punkt je Takt.
+
+Die Karte bestätigt es doppelt. Kachel 60 kommt auf der Weltkarte genau
+dreizehnmal vor, und dreizehn Tore gibt es; rechts daneben steht jedesmal
+die 61. Und die Paare liegen immer eine Zeile **über** der Torposition —
+man steht darunter und geht hindurch. Die Umgebung des ersten Tors liest
+sich als `[7, 60, 61, 7]`: Baum, Flügel, Flügel, Baum.
+
+Die Dauer ließ sich wie beim Symbolblättern ausrechnen. `LTIMER` mit 1
+lädt Timer B mit eins und Timer A mit $FFFF, wobei B die Unterläufe von A
+zählt: 65536 Takte je Schritt, also 66,5 ms, und acht davon sind eine
+gute halbe Sekunde.
+
+Im Browser ließ es sich messen. Ich habe nach dem Knopfdruck die hellen
+Punkte der Kartenfläche gezählt, Bild für Bild: 1817, 1803, 1787, 1771,
+1755, 1739, 1723, 1711, 1699 — und dann der Sprung auf 5840, die Ankunft
+in der Stadt. Hundertachtzehn Punkte verschwinden über acht Takte; bei
+zwei Zeichen von acht mal acht sind höchstens hundertachtundzwanzig
+möglich. Das Tor geht auf.

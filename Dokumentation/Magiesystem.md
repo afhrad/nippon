@@ -885,6 +885,7 @@ Zwischen Prüfung und Ankunft liegt eine Animation von acht Takten, die
 Zeichensatzbits nach links und rechts schiebt — ein Tor, das aufgeht:
 
 ```asm
+           LDY #8
 TELFIELDD  LDX #7
 TELFIELDE  ASL ZSRAM1+1944,X
            LSR ZSRAM1+1968,X
@@ -892,6 +893,25 @@ TELFIELDE  ASL ZSRAM1+1944,X
            LDA #1 / JSR LTIMER
            DEY / BNE TELFIELDD
 ```
+
+**Welche Zeichen das sind** (Sitzung 22): `ZSRAM1` liegt auf $C800, ein
+Zeichen umfaßt acht Bytes. 1944 geteilt durch acht ergibt 243, 1968
+ergibt 246. Bei vier Zeichen je Kachel ist 243 das **untere rechte**
+Viertel von Kachel 60 und 246 das **untere linke** von Kachel 61 — und
+diese beiden Kacheln heißen in der Tabelle „Zeittor l" und „Zeittor r".
+Es sind also genau die zwei Hälften, die unten in der Mitte
+aneinanderstoßen: die Torflügel. `ASL` schiebt den linken nach links aus
+dem Zeichen heraus, `LSR` den rechten nach rechts, einen Punkt je Takt.
+Nach acht Takten steht das Tor offen.
+
+Auf der Weltkarte stehen genau **dreizehn** solcher Kachelpaare, eines
+je Tor, und zwar immer eine Zeile **über** dem Feld, auf dem der Knopf
+fällt: Man steht darunter und geht hindurch.
+
+**Wie lange es dauert:** `LTIMER` mit 1 lädt Timer B der CIA 1 mit eins
+und Timer A mit $FFFF, wobei B die Unterläufe von A zählt. Ein Takt sind
+also 65536 Prozessortakte, bei 985248 Hz rund 66,5 Millisekunden; die
+ganze Animation läuft in gut einer halben Sekunde ab.
 
 Klang 6 (`GATE`) gehört zum Öffnen, Klang 12 (`VERSETZEN`) zur Ankunft.
 

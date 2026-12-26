@@ -57,7 +57,7 @@ import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
   from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { BLOCK_KANTE, blockLage, kachelfarben } from "./landkarte";
-import type { Uebersicht } from "./bild";
+import type { Toranimation, Uebersicht } from "./bild";
 import { Klang } from "./klang";
 import {
   BETRUEGEN, durchgang, ERWACHT, IN_FRIEDEN, statueAnreden,
@@ -123,6 +123,15 @@ const TAKT_MS = 10;
  * pro Schritt. Ein Spieltag dauert damit zwölf Minuten.
  */
 const SPIELMINUTE_MS = 61250 * 8 / 985248 * 1000;
+
+/**
+ * Die acht Takte der Toranimation und wie lange einer dauert.
+ *
+ * `LTIMER` mit 1 wartet einen vollen Durchlauf von Timer A der CIA 1,
+ * der mit $FFFF geladen ist: 65536 Takte, bei 985248 Hz also 66,5 ms.
+ */
+const TOR_TAKTE = 8;
+const TOR_TAKT_MS = 65536 / 985248 * 1000;
 
 /**
  * `POSCMPCTR` wird in `MAIN` auf 10 gesetzt und in `NMIROUT` in derselben
@@ -331,6 +340,8 @@ async function start(): Promise<void> {
   let standKam = false;
   /** `ICON17C`: Solange die Landkarte offen ist, liegt sie über allem. */
   let landkarte: Uebersicht | null = null;
+  /** Ein Zeittor, das gerade aufgeht — `TELFIELDD`. */
+  let toranimation: Toranimation | null = null;
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
 
@@ -1306,9 +1317,26 @@ async function start(): Promise<void> {
    * `TELFIELD` — durch ein Tor der Weltkarte in eine Stadt.
    *
    * Klang 6 (`GATE`) gehört zum Öffnen, Klang 12 (`VERSETZEN`) zur
-   * Ankunft. Dazwischen liegt im Original eine Animation aus acht Takten,
-   * die Zeichensatzbits nach links und rechts schiebt — ein Tor, das
-   * aufgeht. Die haben wir noch nicht.
+   * Ankunft. Dazwischen liegen acht Takte, in denen das Tor aufgeht:
+   *
+   * ```asm
+   *           LDA #6
+   *           JSR SETVOICE1      ; der Klang des Tors
+   *           LDY #8
+   * TELFIELDD LDX #7
+   * TELFIELDE ASL ZSRAM1+1944,X
+   *           LSR ZSRAM1+1968,X
+   *           DEX / BPL TELFIELDE
+   *           LDA #1 / JSR LTIMER
+   *           DEY / BNE TELFIELDD
+   *           ...
+   *           LDA #12
+   *           JSR SETVOICE1      ; und der der Ankunft
+   * ```
+   *
+   * `LTIMER` mit 1 wartet einen vollen Durchlauf von Timer A, der mit
+   * $FFFF geladen ist: 65536 Takte, bei 985248 Hz also 66,5 ms. Die
+   * ganze Animation dauert damit rund eine halbe Sekunde.
    */
   async function torGehen(nr: number): Promise<void> {
     const was = durchsTor(held, nr, weltdaten.torziele);
@@ -1317,12 +1345,25 @@ async function start(): Promise<void> {
       return;
     }
     if (was.art !== "inStadt") return;
-    klang.melde(GATE);
     const stadt = staedte.alle[was.stadt];
     if (!stadt) return;
+    klang.melde(GATE);
+    // Das Tor steht eine Zeile über dem Feld, auf dem der Knopf fiel,
+    // und ist zwei Kacheln breit: links der Flügel 60, rechts die 61.
+    await torAufgehenLassen(held.spalte, held.zeile - 1);
     betreten(stadt);
     klang.melde(VERSETZEN);
     await alternLassen();
+  }
+
+  /** Die acht Takte, in denen die Flügel auseinandergehen. */
+  async function torAufgehenLassen(spalte: number, zeile: number):
+      Promise<void> {
+    for (let takt = 1; takt <= TOR_TAKTE; takt++) {
+      toranimation = { spalte, zeile, takt };
+      await new Promise((f) => setTimeout(f, TOR_TAKT_MS));
+    }
+    toranimation = null;
   }
 
   /** `MAGFIELD` — vom magischen Feld einer Stadt zurück auf die Karte. */
@@ -2421,6 +2462,7 @@ async function start(): Promise<void> {
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       lage: symbollage(),
       iconmodus,
+      ...(toranimation ? { toranimation } : {}),
       ...(gleiten ? { gleiten: { richtung: gleiten.richtung,
                                  rest: gleiten.rest } } : {}),
       // `CITYLOAD` wechselt die Diskette: In der Stadt gelten andere

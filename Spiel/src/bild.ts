@@ -61,6 +61,20 @@ const ICONFENSTER: [number, number][] = [[116, 24], [148, 32], [188, 24]];
  * Ein laufender Symbolwechsel: in welche Richtung, und wie viele der
  * sechsunddreißig Punkte noch zu gehen sind.
  */
+/**
+ * Die beiden Kacheln des Zeittors. Sie stehen auf der Weltkarte stets
+ * nebeneinander, dreizehnmal — einmal je Tor.
+ */
+export const ZEITTOR_LINKS = 60, ZEITTOR_RECHTS = 61;
+
+/** Ein aufgehendes Zeittor: wo es steht und wie weit es offen ist. */
+export interface Toranimation {
+  spalte: number;
+  zeile: number;
+  /** Null bis acht: um so viele Punkte sind die Flügel auseinander. */
+  takt: number;
+}
+
 export interface Gleiten {
   richtung: 1 | -1;
   /** Verbleibende Punkte, von 36 herunter auf 0. */
@@ -135,6 +149,8 @@ export interface Szene {
   iconmodus?: boolean;
   /** Läuft gerade ein Symbolwechsel, dann wie weit er noch zu gehen hat. */
   gleiten?: Gleiten;
+  /** Ein Zeittor, das gerade aufgeht. */
+  toranimation?: Toranimation;
   /** Was gerade verfügbar ist — entscheidet über die Symbole (ICONCHK). */
   lage: Symbollage;
   /**
@@ -238,6 +254,7 @@ export class Anzeige {
       c.rect(0, 0, BILD_BREITE, FENSTER_HOEHE);
       c.clip();
       this.zeichneKarte(s, verdeckt);
+      if (s.toranimation) this.zeichneTor(s, s.toranimation);
       this.zeichnePersonen(s, verdeckt);
       this.zeichneGegner(s, verdeckt);
       if (s.spiegelbild) {
@@ -313,6 +330,58 @@ export class Anzeige {
         );
       }
     }
+  }
+
+  /**
+   * Das Zeittor, das aufgeht — `TELFIELD` in NIPPON.asm.
+   *
+   * ```asm
+   *           LDY #8
+   * TELFIELDD LDX #7
+   * TELFIELDE ASL ZSRAM1+1944,X    ; Zeichen 243: Bits nach links
+   *           LSR ZSRAM1+1968,X    ; Zeichen 246: Bits nach rechts
+   *           DEX
+   *           BPL TELFIELDE
+   *           LDA #1
+   *           JSR LTIMER
+   *           DEY
+   *           BNE TELFIELDD
+   * ```
+   *
+   * Die Routine rührt nicht die Karte an, sondern den **Zeichensatz**:
+   * Zeichen 243 ist das untere rechte Viertel von Kachel 60 („Zeittor
+   * l"), Zeichen 246 das untere linke von Kachel 61 („Zeittor r") — die
+   * beiden Hälften, die unten in der Mitte aneinanderstoßen. Acht Takte
+   * lang schiebt sie deren Bits auseinander, und das Tor steht offen.
+   *
+   * Auf der Weltkarte stehen genau dreizehn solcher Paare, eines je Tor,
+   * und zwar immer eine Zeile **über** dem Feld, auf dem man den Knopf
+   * drückt: Man geht von unten hindurch.
+   */
+  private zeichneTor(s: Szene, t: Toranimation): void {
+    const links = s.held.spalte - FIGUR_SPALTE;
+    const oben = s.held.zeile - FIGUR_ZEILE;
+    const x = (t.spalte - links) * KACHEL;
+    const y = (t.zeile - oben) * KACHEL;
+    const halb = KACHEL / 2;
+    // Nur die beiden inneren unteren Viertel bewegen sich. Erst den
+    // Grund schwarz setzen, sonst bliebe das Weggeschobene stehen.
+    const c = this.ctx;
+    c.fillStyle = "#000";
+    c.fillRect(x + halb, y + halb, KACHEL, halb);
+    const flügel = (kachel: number, viertelX: number, zielX: number,
+                    weg: number): void => {
+      c.save();
+      c.beginPath();
+      c.rect(zielX, y + halb, halb, halb);
+      c.clip();
+      c.drawImage(s.kacheln, kachel * KACHEL + viertelX, halb, halb, halb,
+        zielX + weg, y + halb, halb, halb);
+      c.restore();
+    };
+    // `ASL` schiebt nach links, `LSR` nach rechts — je einen Punkt je Takt.
+    flügel(ZEITTOR_LINKS, halb, x + halb, -t.takt);
+    flügel(ZEITTOR_RECHTS, 0, x + KACHEL, t.takt);
   }
 
   private zeichnePersonen(s: Szene, verdeckt: readonly boolean[]): void {
