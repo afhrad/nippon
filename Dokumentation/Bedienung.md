@@ -1112,19 +1112,68 @@ Stellen des Quelltextes lassen zusammen aber keinen anderen Schluß zu:
 | Startrichtung | `WAITSTICK` | Das Spiel wartet; nur der Knopf ohne Richtung steigt sofort wieder ab |
 | Fliegen | `STEEDDIR` | **Ohne Eingabe fliegt es weiter.** Erst eine andere Taste lenkt um |
 | Landen | `LEAVESTED` | „DAS PFERD LANDET", `SHADEFL = 0`, dann `STEEDEXE` |
-| Auslauf | `STEEDEXE` | bis zu 96 Felder in Flugrichtung, **jedes davon offenes Land** |
-| | | alle 96 geschafft → kurze Pause (`LTIMER 5`), heil gelandet |
+| Auslauf | `STEEDEXE` | **zwölf** Felder in Flugrichtung, jedes davon offenes Land |
+| | | alle zwölf geschafft → kurze Pause (`LTIMER 5`), heil gelandet |
 | | | ein Hindernis → `STEEDSTAT = 1`, „DAS PFERD IST LAHM" |
 
 Weil `PLAYERB` in `STEEDEXE` ein **wirklicher** Schritt ist, versetzt
 auch die mißlungene Landung: Man steht dort, wo der Lauf abriß.
 
-### Die Landung ist schwer
+### `LDY #96` sind zwölf Felder, nicht sechsundneunzig
+
+Die Zahl im Quelltext führt in die Irre. `STEEDEXE` zählt keine Felder,
+sondern **Aufrufe von `PLAYERB`**, und ein Kachelschritt braucht derer acht:
+
+```
+STEEDEXE   LDY #96
+           LDX PLRDIR
+           INX              ; MAPMOVE beginnt mit DEX
+STEEDEXEA  ... JSR PLAYERB ...
+           DEY
+           BNE STEEDEXEA
+```
+
+`PLAYERB` ruft `MAPMOVE`, und das sieht als erstes nach, ob noch gescrollt
+wird:
+
+| `SCROLLFL` | Was `MAPMOVE` tut |
+|---|---|
+| negativ | `DEX / BPL MAPMOVEA` — **Positionswechsel**, `PLPOSIT`, `PLPOSCMP`, dann `LDA #7 / STA SCROLLFL`, und noch im selben Aufruf der erste Scrollschritt |
+| 0 bis 7 | sofort `MAPMOVE2` — nur eine Pixelreihe scrollen, `DEC SCROLLFL` |
+| fällt unter 0 | `MAPSWITCH` übernimmt die Kachelgrenze |
+
+Von 7 bis −1 sind es acht `DEC SCROLLFL`, also **acht Aufrufe je Kachel**.
+`STEEDEXE` beginnt immer mit leerem Scrollpuffer, denn `PLAYERC` — und damit
+`LEAVESTED` — wird nur über `LDA SCROLLFL / BPL PLAYERB` hinweg erreicht.
+96 geht glatt durch 8 auf: **zwölf Kachelschritte.**
+
+### Wie schwer die Landung wirklich ist
 
 Offenes Land (`LAND EQU 2`) macht 7,1 % der Weltkarte aus, und die
 längste Reihe davon mißt 116 Felder — Zeile 197, Spalte 108 bis 223.
-96 Felder am Stück gibt es also an einer Handvoll Stellen. Ob das so
-gemeint war, steht in [Offene-Fragen.md](Offene-Fragen.md) als A38.
+
+| Auslauf | Startfelder mit tauglicher Richtung | Anteil der Karte |
+|---|---|---|
+| zwölf Felder (so steht es da) | 5520 | 3,37 % |
+| 96 Felder (so hatten wir es gelesen) | 212 | 0,13 % |
+
+Mit zwölf Feldern ist die Landung eine Aufgabe, aber keine Schikane: Man
+sucht sich eine Ebene und zählt. Mit 96 wäre sie an ganzen vier Stellen
+der Welt möglich gewesen. Das war A38 — die Frage ist damit beantwortet,
+es war unser Lesefehler, keine Härte von 1986.
+
+### Zwei Kacheln breit
+
+`CMP PLRRAM2` verlangt, daß **beide** Kacheln des Zielfeldes byteweise
+gleich sind. `PLPOSIT` setzt die beiden aus `PLPOSDATX/Y/S/Z`: Die Figur
+des Originals ist zwei Kacheln breit und zwei hoch, die Landebahn muß es
+also auch sein. Dieselbe Doppelprüfung macht `PLPOSCMPC` beim Fliegen,
+dort gegen `VOID`.
+
+Unsere Figur wird eine Kachel breit geführt — die Vereinfachung steckt
+schon in `bewegung.ts` — und wir prüfen entsprechend eine Kachel. Es
+kostet wenig: mit der strengen Prüfung wären es 5167 statt 5520
+Landeplätze, 6 % weniger.
 
 ### Wo das Pferd steht
 

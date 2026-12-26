@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 
 import { neuerHeld } from "../src/held";
 import {
-  aufsteigen, fliegbar, landen, LANDEKACHEL, LANDEWEG, pferdLahm,
+  aufsteigen, AUFRUFE_JE_KACHEL, fliegbar, landen, LANDEKACHEL, LANDEWEG,
+  pferdLahm,
   PFERD_ZUSTAND, VOID,
 } from "../src/pferd";
 import { AUF_PFERD, AUF_SCHIFF, KarteMitSchiff, ZU_FUSS }
@@ -89,7 +90,7 @@ test("Ein lahmes Pferd traegt niemanden", () => {
 
 // --- Die Landung --------------------------------------------------------
 
-test("Die Landung gelingt nur ueber 96 Feldern offenem Land", () => {
+test("Die Landung gelingt nur ueber zwoelf Feldern offenem Land", () => {
   const k = landbahn(LANDEWEG + 2);
   const h = held();
   h.spalte = 0; h.zeile = 1;
@@ -99,27 +100,27 @@ test("Die Landung gelingt nur ueber 96 Feldern offenem Land", () => {
   assert.ok(folge.gelungen);
   assert.equal(folge.weg, LANDEWEG);
   assert.deepEqual(folge.text, ["DAS PFERD LANDET"]);
-  assert.equal(h.spalte, LANDEWEG, "96 Felder weiter");
+  assert.equal(h.spalte, LANDEWEG, "zwoelf Felder weiter");
   assert.equal(h.gestalt, ZU_FUSS);
   assert.ok(!pferdLahm(h), "heil geblieben");
 });
 
 test("Ein Hindernis im Auslauf macht das Pferd lahm", () => {
-  // Nur 20 Felder Land, dann Berge.
-  const k = landbahn(20);
+  // Sieben Felder Land, dann Berge — fünf zu wenig.
+  const k = landbahn(LANDEWEG - 5);
   const h = held();
   h.spalte = 0; h.zeile = 1;
   h.gestalt = AUF_PFERD;
 
   const folge = landen(k, h, "rechts");
   assert.ok(!folge.gelungen);
-  assert.equal(folge.weg, 20, "bis zum Berg gelaufen");
+  assert.equal(folge.weg, LANDEWEG - 5, "bis zum Berg gelaufen");
   assert.match(folge.text.join(" "), /LAHM/);
   assert.equal(h.gestalt, ZU_FUSS);
   assert.ok(pferdLahm(h));
   // `PLAYERB` ist ein wirklicher Schritt: Die mißlungene Landung
   // versetzt einen trotzdem.
-  assert.equal(h.spalte, 20);
+  assert.equal(h.spalte, LANDEWEG - 5);
 });
 
 test("Der leere Rand stoppt den Auslauf sofort", () => {
@@ -137,13 +138,15 @@ test("Der leere Rand stoppt den Auslauf sofort", () => {
   assert.ok(pferdLahm(h));
 });
 
-test("Die Landung setzt das Pferd nie ueber 96 Felder hinaus", () => {
+test("Die Landung setzt das Pferd nie ueber zwoelf Felder hinaus", () => {
   const k = landbahn(LANDEWEG + 50);
   const h = held();
   h.spalte = 0; h.zeile = 1;
   h.gestalt = AUF_PFERD;
   const folge = landen(k, h, "rechts");
   assert.equal(folge.weg, LANDEWEG, "`LDY #96` ist die Obergrenze");
+  assert.equal(LANDEWEG * AUFRUFE_JE_KACHEL, 96,
+    "zwoelf Kacheln zu acht Aufrufen sind die 96 aus `LDY #96`");
   assert.ok(folge.gelungen);
 });
 

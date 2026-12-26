@@ -28,8 +28,23 @@ export const LANDEKACHEL = 2;
 /** `VOID` — der leere Rand, das einzige, was den Flug aufhält. */
 export const VOID = 62;
 
-/** `LDY #96` — so weit läuft das Pferd aus, bevor es wirklich steht. */
-export const LANDEWEG = 96;
+/**
+ * `LDY #96` zählt **Aufrufe von `PLAYERB`**, nicht Felder. Ein Kachelschritt
+ * braucht derer acht: Der erste rückt die Position vor und setzt
+ * `SCROLLFL = 7`, die sieben folgenden scrollen das Bild Pixelreihe um
+ * Pixelreihe herunter, bis `DEC SCROLLFL` unter null fällt und `MAPSWITCH`
+ * die Kachelgrenze übernimmt. Solange `SCROLLFL` nicht negativ ist, springt
+ * `MAPMOVE` sofort nach `MAPMOVE2` und läßt `DEX / BPL MAPMOVEA` — den
+ * Positionswechsel — ganz aus.
+ *
+ * `STEEDEXE` beginnt immer mit leerem Scrollpuffer, denn `PLAYERC` wird nur
+ * über `LDA SCROLLFL / BPL PLAYERB` hinweg erreicht. 96 Aufrufe sind also
+ * genau **12 Kachelschritte**.
+ */
+export const LANDEWEG = 12;
+
+/** `MAPMOVED`: `LDA #7 / STA SCROLLFL` — acht Aufrufe je Kachel. */
+export const AUFRUFE_JE_KACHEL = 8;
 
 /**
  * `STEEDSTAT EQU DAMAGECTR+25` — 0 heil, 1 lahm. Derselbe Platz, den der
@@ -100,9 +115,9 @@ export interface Landefolge {
  * `LEAVESTED` mit `STEEDEXE`.
  *
  * Das Pferd landet nicht auf der Stelle: Es läuft in Flugrichtung aus,
- * bis zu 96 Felder weit, und **jedes** davon muß offenes Land sein.
- * Kommt ein Berg, ein Wald, ein Fluß dazwischen, bricht der Lauf ab —
- * dann ist das Tier lahm und muß in den Stall:
+ * zwölf Felder weit, und **jedes** davon muß offenes Land sein. Kommt ein
+ * Berg, ein Wald, ein Fluß dazwischen, bricht der Lauf ab — dann ist das
+ * Tier lahm und muß in den Stall:
  *
  * ```
  * STEEDEXE   LDY #96
@@ -115,14 +130,23 @@ export interface Landefolge {
  *            BNE STEEDEXEX    ; nicht offenes Land → SEC
  *            DEY
  *            BNE STEEDEXEA
- *            CLC              ; alle 96 geschafft
+ *            CLC              ; alle 96 Aufrufe = 12 Kacheln geschafft
  * ```
  *
- * Weil `PLAYERB` ein wirklicher Schritt ist, bleibt die Figur dort
- * stehen, wo der Lauf abriß — die mißlungene Landung versetzt einen
- * also trotzdem. Nur 7,1 % der Weltkarte sind offenes Land, und die
- * längste Reihe davon mißt 116 Felder: Die Landung gelingt an sehr
- * wenigen Stellen. Siehe Offene-Fragen.md, A34.
+ * Weil `PLAYERB` den Schritt wirklich ausführt, bleibt die Figur dort
+ * stehen, wo der Lauf abriß — die mißlungene Landung versetzt einen also
+ * trotzdem.
+ *
+ * Nur 7,1 % der Weltkarte sind offenes Land. Mit zwölf Feldern gibt es
+ * 5520 Felder, von denen aus die Landung in wenigstens einer Richtung
+ * glückt (3,4 % der Karte); mit 96 wären es 212 (0,13 %) gewesen. Die
+ * Landung bleibt also etwas, das man sucht, aber keine Nadel im Heuhaufen.
+ *
+ * `CMP PLRRAM2` verlangt obendrein, daß **beide** Kacheln des Zielfeldes
+ * byteweise gleich sind: Die Figur des Originals ist zwei Kacheln breit,
+ * die Landebahn muß es also auch sein. Unsere Figur wird eine Kachel breit
+ * geführt, wir prüfen darum nur eine. Der Unterschied ist klein — mit der
+ * strengen Prüfung wären es 5167 statt 5520 Felder, also 6 % weniger.
  */
 export function landen(
   karte: Karte, held: Charakter, richtung: Richtung,

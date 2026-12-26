@@ -4628,3 +4628,52 @@ aus), selbständiges Weiterfliegen ohne Taste, Flug über Berge, die zu
 Fuß sperren, die mißlungene Landung samt Lahmheit, der abgewiesene
 Aufsitzversuch danach — und zuletzt die geglückte Landung auf der langen
 Bahn in Zeile 197, wo „DAS PFERD LANDET" ohne den zweiten Satz kommt.
+
+### Teil 32: `LDY #96` sind zwölf Felder
+
+„Das Landen", sagte Thorsten — also noch einmal an `STEEDEXE`, und
+diesmal nicht nur an die Schleife, sondern an das, was in ihr steckt.
+
+Ich hatte dreimal nachgezählt und war jedesmal zum selben Schluß
+gekommen: 96 Felder offenes Land am Stück, sonst ist das Pferd lahm.
+Gezählt hatte ich richtig. Nur zählt `LDY #96` keine Felder.
+
+`JSR PLAYERB` ist kein Schritt, sondern ein Durchlauf der Hauptschleife.
+`PLAYERB` ruft `MAPMOVE`, und dessen erste Frage lautet, ob gerade
+gescrollt wird. Ist `SCROLLFL` negativ, rückt die Position vor und das
+Bild beginnt zu wandern (`LDA #7 / STA SCROLLFL`). Ist `SCROLLFL` null
+bis sieben, springt `MAPMOVE` sofort nach `MAPMOVE2` und schiebt nur
+eine Pixelreihe nach — der Positionswechsel `DEX / BPL MAPMOVEA` wird
+dabei gar nicht erst erreicht. Von sieben bis unter null sind es acht
+Dekremente: **acht Aufrufe je Kachel.**
+
+Daß `STEEDEXE` immer mit leerem Scrollpuffer beginnt, steht zwei
+Routinen weiter oben: `PLAYERC` — und damit `LEAVESTED` — wird nur
+erreicht, wenn `LDA SCROLLFL / BPL PLAYERB` nicht greift. 96 geht glatt
+durch acht auf, und das Pferd läuft **zwölf Felder** aus.
+
+Der Unterschied entscheidet über das Spiel. Mit zwölf Feldern gibt es
+5520 Stellen, von denen aus die Landung in wenigstens einer Richtung
+glückt — 3,4 % der Welt. Mit 96 wären es 212 gewesen, 0,13 %, praktisch
+nur die eine lange Bahn in Zeile 197. Rüdiger und ich haben das Pferd
+1986 offenbar nicht als Falle gebaut, sondern als etwas, wofür man sich
+eine Ebene sucht. A38 ist damit beantwortet, und die Antwort lautet:
+unser Lesefehler, keine Härte von damals.
+
+Dabei fiel noch auf, was `CMP PLRRAM2` eigentlich prüft. `PLPOSIT` holt
+über `PLPOSDATX/Y/S/Z` **zwei** Kacheln — die Figur des Originals ist
+zwei Kacheln breit und zwei hoch —, und beide müssen byteweise gleich
+sein. Die Landebahn muß also zwei Kacheln breit sein. Unsere Figur wird
+seit jeher eine Kachel breit geführt; wir prüfen entsprechend eine. Ich
+habe nachgerechnet, was die Vereinfachung kostet: 5167 statt 5520
+Landeplätze, sechs Prozent. Das ist vertretbar, und es steht jetzt im
+Quelltext und in der Bedienung.
+
+Im Browser nachgespielt, und es war mühsamer als nötig: Das Pferd fliegt
+selbständig weiter, während ich zwischen zwei Tastendrücken sekundenlang
+überlege. Zweimal landete es deshalb im Wald und im Wasser — beides
+korrekte Fehlschläge, nur nicht die, die ich prüfen wollte. Erst als ich
+Aufsitzen und Landen in einen einzigen Tastenlauf legte, kam der Satz,
+auf den es ankam: **„DAS PFERD LANDET"**, allein, auf einer gewöhnlichen
+Ebene bei 204/176 — einer Stelle, an der die alte Lesart niemals
+funktioniert hätte.
