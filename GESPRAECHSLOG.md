@@ -6552,3 +6552,58 @@ Punkte der Kartenfläche gezählt, Bild für Bild: 1817, 1803, 1787, 1771,
 in der Stadt. Hundertachtzehn Punkte verschwinden über acht Takte; bei
 zwei Zeichen von acht mal acht sind höchstens hundertachtundzwanzig
 möglich. Das Tor geht auf.
+
+## Teil 64 — Der Kampfplatz
+
+A37 stand seit dem Handbuchkapitel offen: Im Kampf soll sich die Figur
+aus der Bildmitte lösen und frei über eine Fläche laufen, das Bild soll
+nicht mehr scrollen. Ich hatte das nie im Quelltext nachgeschlagen,
+weil ich eine größere Mechanik dahinter vermutete.
+
+Es ist **eine Zeile**:
+
+```asm
+MAPMOVE2  JSR PLSPRANI
+          LDA ATTACKFLG
+          BEQ MAPMOVE2A    ; kein Kampf: die Karte scrollen
+          JMP ATTCKMOVE    ; Kampf: statt dessen das Sprite bewegen
+```
+
+Derselbe Tastendruck, dieselbe Richtung, nur das Ziel der Bewegung ist
+ein anderes. Außerhalb des Kampfes wandert die Karte unter der Figur
+durch; im Kampf wandert die Figur über die Karte. `ATTCKMOVE` besteht
+aus vier Routinen von je zwei Zeilen, die nichts tun als `V1+3` und
+`V1+4` hoch- und herunterzuzählen.
+
+Beim Weiterlesen fiel mir etwas Hübsches auf. `ATTACKZEI` liegt auf $70
+und `ATTACKSPA` gleich dahinter auf $71 — und das ist Absicht:
+`SMAPCTRIN` greift beide mit **einem** indizierten Zugriff ab,
+`LDA ATTACKZEI,Y` mit Y = Richtung >> 1. Oben und unten ergeben Y = 0,
+links und rechts Y = 1. Zwei Variablen, eine Routine.
+
+Die Grenzen stehen als vier Zahlen da: `PLPOSCDAT DAT 0,11,0,36`. In
+halben Feldern gerechnet ist der Kampfplatz also 37 mal 12 groß, in
+ganzen 18,5 mal 6 — und das Kartenfenster zeigt 20 mal 6,5 Kacheln. Die
+Fläche *ist* der Aktionsbereich, wörtlich wie im Handbuch.
+
+Auch die Ruhelage paßte sofort: `SETPLRSPR` setzt 18 und 6, und
+halbiert sind das genau unsere `FIGUR_SPALTE` = 9 und `FIGUR_ZEILE` = 3.
+Die Zahlen, die ich vor Sitzungen am Bildschirm ausgemessen hatte,
+stehen so im Quelltext.
+
+Eine Stelle verlangte Nachdenken. Weil die Karte stillsteht, ist
+`held.spalte` nicht mehr die Stelle, an der die Figur zu sehen ist —
+Treffer und Gegnerzüge müssen mit der gerechneten Position arbeiten.
+Das Original macht es in `PLRHIT` vor: Fensterecke plus `ATTACKSPA`,
+dann `LSR` für ganze Felder. In der Ruhelage kommt dabei wieder genau
+die Heldenposition heraus, was die Formel gleich mitbestätigt.
+
+Im Browser nachgemessen: Der linke Rand der Figur wandert bei jedem
+Tastendruck um acht Punkte — 10, 18, 26, 34, 42 —, also um ein halbes
+Feld, während die Karte steht. Nach dem Kampf steht sie wieder auf
+ihrem Platz in der Mitte.
+
+(Eine Messung führte mich kurz in die Irre: Der Schwerpunkt aller
+hautfarbenen Punkte wanderte nur um fünf. Der Grund war ein Gegner in
+derselben Farbe, der mitgezählt wurde. Der linkeste Punkt allein zeigt
+die acht sauber.)

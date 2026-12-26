@@ -829,3 +829,118 @@ Zwei Wirkungen aus einem Byte, und beide fallen beim Lesen fast nicht auf.
 *Mukeru* ist der einzige, den man **nicht** im Kampf wirken kann (`LDA
 ATTACKFLG / ORA MAPFLG / BNE SPELL5C`). Das ergibt Sinn: Wer schon
 angegriffen hat, kann sich die Freundschaft nicht zurückzaubern.
+
+## Der Kampfplatz ✅
+
+Das Handbuch beschreibt es so: Im Kampf löst sich die Figur aus der
+Bildmitte und läuft frei über eine Fläche von der Größe des
+Aktionsbereichs; das Bild scrollt nicht mehr. Im Quelltext hängt das an
+**einer einzigen Verzweigung**:
+
+```asm
+MAPMOVE2  JSR PLSPRANI
+          LDA ATTACKFLG
+          BEQ MAPMOVE2A    ; kein Kampf: die Karte scrollen
+          JMP ATTCKMOVE    ; Kampf: statt dessen das Sprite bewegen
+```
+
+`ATTCKMOVE` rührt die Karte nicht an. Es zählt die Sprite-Koordinaten
+`V1+3` und `V1+4` hoch und herunter, in vier kurzen Routinen:
+
+```asm
+ATTMOV1   DEC V1+4     ; nach oben
+ATTMOV2   INC V1+4     ; nach unten
+ATTMOV3   DEC V1+3     ; nach links  (mit dem X-Hi-Bit in V1+1)
+ATTMOV4   INC V1+3     ; nach rechts
+```
+
+### Wo die Figur steht
+
+`ATTACKZEI` liegt auf $70, `ATTACKSPA` gleich dahinter auf $71 — kein
+Zufall: `SMAPCTRIN` greift beide mit demselben indizierten Zugriff ab,
+`LDA ATTACKZEI,Y` mit Y = Richtung >> 1.
+
+Gezählt wird in **halben Feldern**, wie bei den Personendaten. Die
+Ruhelage setzt `SETPLRSPR`:
+
+```asm
+SETPLRSPR LDA #0
+          STA ATTACKFLG
+          LDA #18
+          STA ATTACKSPA
+          LDA #6
+          STA ATTACKZEI
+```
+
+Achtzehn halbe Spalten sind neun ganze, sechs halbe Zeilen sind drei —
+genau der Platz, auf dem die Figur auch außerhalb des Kampfes steht.
+
+### Wie weit sie kommt
+
+```asm
+PLPOSCMP  BCS PLPCMPIN
+          LDA ATTACKFLG
+          BEQ PLPOSCMPA    ; kein Kampf: die gewöhnliche Prüfung
+          LDA PLRDIR
+          TAY
+          LSR
+          TAX
+          LDA ATTACKZEI,X
+          CMP PLPOSCDAT,Y
+          BEQ PLPOSCMPX    ; am Rand: der Schritt fällt aus
+
+PLPOSCDAT DAT 0,11,0,36
+```
+
+Die vier Zahlen sind die Grenzen in der Reihenfolge der Richtungen:
+oben 0, unten 11, links 0, rechts 36. Der Kampfplatz mißt also **37 mal
+12 halbe Felder**, in ganzen gerechnet 18,5 mal 6 — und das Kartenfenster
+zeigt 20 mal 6,5 Kacheln. Die Fläche ist der Aktionsbereich, wie das
+Handbuch sagt.
+
+### Die Rückkehr
+
+Ist der Kampf vorbei, geht die Figur von selbst in die Mitte zurück:
+
+```asm
+ATTCKEND   LDA #1
+           STA CNTRLFLG      ; von hier an steuert der Rechner
+           ...
+ATTCKENDA  LDX #1
+           LDA ATTACKZEI
+           CMP #6
+           BEQ ATTCKENDB     ; Zeile stimmt: jetzt die Spalte
+           BCC ATTENDEXE     ; darüber: nach unten
+ATTCKENDC  INX
+           JMP ATTENDEXE     ; darunter: nach oben
+
+ATTCKENDB  LDX #3
+           LDA ATTACKSPA
+           CMP #18
+           BEQ ATTCKENDX     ; angekommen
+           BCC ATTENDEXE     ; links davon: nach rechts
+           BCS ATTCKENDC     ; rechts davon: nach links
+```
+
+Erst die Zeile, dann die Spalte, und der Spieler sieht dabei zu —
+`CNTRLFLG` nimmt ihm die Steuerung ab. Dasselbe Flag fragt `MAPMOVEC`
+ab und überspringt den Schrittklang: Der Rückweg ist stumm.
+
+### Wo die Figur auf der Karte steht
+
+Weil die Karte stillsteht, ist die Heldenposition nicht mehr die Stelle,
+an der die Figur zu sehen ist. `PLRHIT` rechnet sie aus:
+
+```asm
+LDA MAPCX128
+CLC
+ADC ATTACKSPA
+LSR              ; halbe Felder, also durch zwei
+AND #63
+STA SMXPOS
+```
+
+`MAPCX128` ist die Fensterecke, das `LSR` macht aus halben Feldern ganze.
+In der Ruhelage kommt dabei wieder genau die Heldenposition heraus: Ecke
+plus neun ist die Mitte. Treffer und Gegnerzüge müssen mit dieser
+gerechneten Stelle arbeiten, nicht mit der gespeicherten.

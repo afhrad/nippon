@@ -58,6 +58,9 @@ import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
 import { schrittAnimieren, stehen } from "./animation";
 import { BLOCK_KANTE, blockLage, kachelfarben } from "./landkarte";
 import type { Toranimation, Uebersicht } from "./bild";
+import {
+  inRuhe, kampfschritt, rueckweg, ruhelage,
+} from "./kampfplatz";
 import { Klang } from "./klang";
 import {
   BETRUEGEN, durchgang, ERWACHT, IN_FRIEDEN, statueAnreden,
@@ -86,7 +89,8 @@ import {
   IHR_KAEMPFT_MIT, kampfBeenden, maxTrefferpunkte, NIEMANDEM,
   spielerSchlaegt, stand as standAus, type Kampfdaten,
 } from "./kampf";
-import type { Richtung, Weltdaten } from "./typen";
+import { FIGUR_SPALTE, FIGUR_ZEILE } from "./typen";
+import type { Charakter, Richtung, Weltdaten } from "./typen";
 
 /**
  * Der Kampf.
@@ -130,6 +134,9 @@ const SPIELMINUTE_MS = 61250 * 8 / 985248 * 1000;
  * `LTIMER` mit 1 wartet einen vollen Durchlauf von Timer A der CIA 1,
  * der mit $FFFF geladen ist: 65536 Takte, bei 985248 Hz also 66,5 ms.
  */
+/** Wie rasch die Figur nach dem Kampf in die Mitte zurückläuft. */
+const RUECKWEG_MS = 40;
+
 const TOR_TAKTE = 8;
 const TOR_TAKT_MS = 65536 / 985248 * 1000;
 
@@ -342,6 +349,52 @@ async function start(): Promise<void> {
   let landkarte: Uebersicht | null = null;
   /** Ein Zeittor, das gerade aufgeht — `TELFIELDD`. */
   let toranimation: Toranimation | null = null;
+  /**
+   * Wo die Figur im Kampf steht — `ATTACKSPA` und `ATTACKZEI`.
+   * Außerhalb des Kampfes bleibt sie in der Ruhelage.
+   */
+  let kampfplatz = ruhelage();
+  /** `CNTRLFLG` — der Rechner führt die Figur zurück, der Spieler wartet. */
+  let kehrtZurueck = false;
+
+  /**
+   * Wo die Figur im Kampf **auf der Karte** steht.
+   *
+   * Außerhalb des Kampfes ist das `held.spalte`/`held.zeile`, denn die
+   * Figur sitzt fest in der Fenstermitte und die Karte wandert unter ihr
+   * durch. Im Kampf ist es umgekehrt: Die Karte steht, und `ATTACKSPA`
+   * sagt, wie weit die Figur von der linken Fensterkante entfernt ist.
+   * Das Original rechnet es genauso aus, in `PLRHIT`:
+   *
+   * ```asm
+   * LDA MAPCX128
+   * CLC
+   * ADC ATTACKSPA
+   * LSR              ; halbe Felder, also durch zwei
+   * AND #63
+   * STA SMXPOS
+   * ```
+   *
+   * `MAPCX128` ist die Fensterecke, und das `LSR` macht aus den halben
+   * Feldern ganze. In der Ruhelage kommt dabei wieder genau die
+   * Heldenposition heraus: Ecke plus neun ist die Mitte.
+   */
+  function kampfstelle(): { spalte: number; zeile: number } {
+    if (inRuhe(kampfplatz)) {
+      return { spalte: held.spalte, zeile: held.zeile };
+    }
+    return {
+      spalte: held.spalte - FIGUR_SPALTE + (kampfplatz.spalte >> 1),
+      zeile: held.zeile - FIGUR_ZEILE + (kampfplatz.zeile >> 1),
+    };
+  }
+
+  /** Der Held, wie ihn die Kampfrechnungen sehen: an seiner wirklichen Stelle. */
+  function imKampfStehend(): Charakter {
+    const wo = kampfstelle();
+    return wo.spalte === held.spalte && wo.zeile === held.zeile
+      ? held : { ...held, spalte: wo.spalte, zeile: wo.zeile };
+  }
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
 
@@ -2230,7 +2283,7 @@ async function start(): Promise<void> {
       rolle.melde([IHR_KAEMPFT_MIT, ...namen]);
       return;
     }
-    const [zs, zz] = zielfeld(held);
+    const [zs, zz] = zielfeld(imKampfStehend());
     const ziel = gegnerwelt.an(zs, zz);
     if (!ziel) return;             // ins Leere zu schlagen sagt das Spiel nicht
     // `PLRHIT STX MIRRORFLG` mit X=0: der eigene Hieb löst das Trugbild auf.
@@ -2256,6 +2309,32 @@ async function start(): Promise<void> {
     if (zuFuss) zeilen.push(`${lohn.gold}${GOLDSTUECKE}`);
     zeilen.push(`${lohn.erfahrung}${ERFAHRUNGSPUNKTE}`);
     rolle.melde(zeilen);
+    void zurueckInDieMitte();
+  }
+
+  /**
+   * `ATTCKEND` — die Figur geht von selbst in die Mitte zurück.
+   *
+   * Erst stimmt sie die Zeile ab, dann die Spalte, und der Spieler sieht
+   * dabei zu: `CNTRLFLG` nimmt ihm die Steuerung ab. Dasselbe Flag fragt
+   * `MAPMOVEC` ab und überspringt den Schrittklang — der Rückweg ist
+   * stumm.
+   */
+  async function zurueckInDieMitte(): Promise<void> {
+    if (inRuhe(kampfplatz)) return;
+    kehrtZurueck = true;
+    for (let i = 0; i < 64; i++) {
+      const wohin = rueckweg(kampfplatz);
+      if (!wohin) break;
+      held.blick = wohin;
+      const naechster = kampfschritt(kampfplatz, wohin);
+      if (!naechster) break;
+      kampfplatz = naechster;
+      schrittAnimieren(held);
+      await new Promise((f) => setTimeout(f, RUECKWEG_MS));
+    }
+    kampfplatz = ruhelage();
+    kehrtZurueck = false;
   }
 
   /** Die beweglichen Stadtleute ziehen umher (FIXPMART Bit 7). */
@@ -2285,7 +2364,8 @@ async function start(): Promise<void> {
   /** Ein Zug der Gegner, samt ihrer Angriffe. */
   function gegnerzug(): void {
     if (!KAMPF_AKTIV || ort.art !== "welt") return;
-    const angreifer = gegnerwelt.ziehen(weltkarte, held, held.versteckt, {
+    const angreifer = gegnerwelt.ziehen(weltkarte, imKampfStehend(),
+      held.versteckt, {
       furcht: (held.spruchWirkt[KYOFU] ?? 0) > 0,
       spiegel: spiegelbild,
     });
@@ -2314,6 +2394,21 @@ async function start(): Promise<void> {
 
   function gehen(richtung: Richtung): void {
     const k = karte();
+    // **Im Kampf scrollt die Karte nicht.** `MAPMOVE2` verzweigt bei
+    // gesetztem `ATTACKFLG` nach `ATTCKMOVE`, und das rührt die Karte
+    // nicht an, sondern verschiebt die Sprite-Koordinaten der Figur.
+    // Sie läuft also frei über eine Fläche von 37 mal 12 halben Feldern,
+    // genau wie es das Handbuch beschreibt.
+    if (imKampf) {
+      if (kehrtZurueck) return;      // `CNTRLFLG`: der Rechner führt
+      held.blick = richtung;
+      const naechster = kampfschritt(kampfplatz, richtung);
+      if (!naechster) return;        // `PLPOSCDAT`: am Rand ist Schluß
+      kampfplatz = naechster;
+      schrittAnimieren(held);
+      klang.schritt();
+      return;
+    }
     if (ort.art === "stadt") {
       const ziel = { oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0] }[richtung];
       if (rohkarte().draussenAn(held.spalte + ziel[0]!, held.zeile + ziel[1]!)) {
@@ -2463,6 +2558,7 @@ async function start(): Promise<void> {
       lage: symbollage(),
       iconmodus,
       ...(toranimation ? { toranimation } : {}),
+      ...(imKampf || !inRuhe(kampfplatz) ? { kampfplatz } : {}),
       ...(gleiten ? { gleiten: { richtung: gleiten.richtung,
                                  rest: gleiten.rest } } : {}),
       // `CITYLOAD` wechselt die Diskette: In der Stadt gelten andere

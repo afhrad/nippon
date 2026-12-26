@@ -15,6 +15,7 @@ import {
 import { ROLLE_ZEILEN, type Rollenbild } from "./rolle";
 import { dreierfenster, SYMBOL_SCHRITT, viererfenster, type Symbollage }
   from "./symbole";
+import { RUHE_SPALTE, RUHE_ZEILE, type Kampfplatz } from "./kampfplatz";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
 import type { Gegner, Kampfdaten } from "./kampf";
@@ -151,6 +152,11 @@ export interface Szene {
   gleiten?: Gleiten;
   /** Ein Zeittor, das gerade aufgeht. */
   toranimation?: Toranimation;
+  /**
+   * Wo die Figur im Kampf steht, in halben Feldern — `ATTACKSPA` und
+   * `ATTACKZEI`. Fehlt außerhalb des Kampfes; dann steht sie in der Mitte.
+   */
+  kampfplatz?: Kampfplatz;
   /** Was gerade verfügbar ist — entscheidet über die Symbole (ICONCHK). */
   lage: Symbollage;
   /**
@@ -260,7 +266,8 @@ export class Anzeige {
       if (s.spiegelbild) {
         this.zeichneFigur(s.held, s.figurfarbe, false, s.spiegelbild);
       }
-      this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false);
+      this.zeichneFigur(s.held, s.figurfarbe, s.schwimmt ?? false,
+        undefined, s.kampfplatz);
       c.restore();
     } else {
       this.zeichneLaden(s.ladenbild);
@@ -477,11 +484,17 @@ export class Anzeige {
    * entstanden ist, während die Figur weiterläuft.
    */
   private zeichneFigur(held: Charakter, farbe: string, schwimmt: boolean,
-                       wo?: { spalte: number; zeile: number }): void {
+                       wo?: { spalte: number; zeile: number },
+                       platz?: Kampfplatz): void {
     const sp = wo ? FIGUR_SPALTE + wo.spalte - held.spalte : FIGUR_SPALTE;
     const ze = wo ? FIGUR_ZEILE + wo.zeile - held.zeile : FIGUR_ZEILE;
-    const x = sp * KACHEL - 4;
-    const y = ze * KACHEL - 3;
+    // Im Kampf steht die Figur nicht mehr fest in der Mitte: `ATTCKMOVE`
+    // verschiebt statt der Karte ihre Sprite-Koordinaten. Die Zählung
+    // geht in halben Feldern, ein halbes Feld sind also acht Punkte.
+    const versatzX = platz ? (platz.spalte - RUHE_SPALTE) * (KACHEL / 2) : 0;
+    const versatzY = platz ? (platz.zeile - RUHE_ZEILE) * (KACHEL / 2) : 0;
+    const x = sp * KACHEL - 4 + versatzX;
+    const y = ze * KACHEL - 3 + versatzY;
     // Auf Schiff oder Pferd tritt eine andere Gestalt an die Stelle der
     // Figur — `PLRONSCR` setzt dafür bloss den Spritezeiger auf eine
     // andere Basis (`PONSCRDTA`). Sie trägt ihre eigene Farbe und braucht
