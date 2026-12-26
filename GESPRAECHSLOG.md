@@ -5194,3 +5194,39 @@ dahinter `CITYNAME`.
 
 Auf der Weltkarte gegen Wasser und Berge gerannt: Die Rolle zeigt
 unverändert „NIPPON". 340 Tests, keiner rot.
+
+### Der Knopf lag einen Druck zu spät
+
+> „bei ‚stadt betreten' sollte dann nach dem Knopf auch die stadt betreten
+> werden"
+
+Richtig, und mein Fehler war ein feiner: Die Ortsprüfung aus `PLAYERC`
+hatte ich zwar gebaut — `knopf.ts` bildet sie seit Sitzung 18 nach —, aber
+an der falschen Stelle aufgerufen. Sie saß in `ausloesen()`, also **hinter**
+dem Symbolmenü. Damit brauchte es zwei Drücke: einen, der das Menü
+aufschlug, und einen zweiten, der es wieder zuschlug und die Stadt betrat.
+
+Im Original steht die Prüfung davor:
+
+```
+PLAYERC   JSR SEARCHEXE
+          BMI PLAYERCA      ; nichts gefunden → Symbolmenü
+          BEQ PLAYERCB      ; Stadt → CITYLOAD
+          CMP #1 ...        ; Tor → TELFIELD, usw.
+PLAYERCA  JMP ICONMAIN
+```
+
+`ICONMAIN` — und damit `ICONIN` mit dem Gong — wird nur erreicht, wenn
+`SEARCHEXE` nichts gefunden hat. Wer auf einer Stadt steht, betritt sie mit
+einem Druck, und es bleibt still: Der Gong gehört dem Menü, nicht dem Knopf.
+
+Die Prüfung ist jetzt eine eigene Funktion `knopf()`, die an der Leertaste
+und am mittleren Kasten hängt; `ausloesen()` wendet nur noch das Symbol an.
+Dasselbe gilt damit für Schiff und Pferd: Man steht darauf und drückt, statt
+erst ein Symbol zu suchen. Daß man an Bord trotzdem ins Menü kommt, besorgen
+`aufSchiffskachel()` und `aufPferdekachel()` — beide geben auf, sobald die
+Gestalt nicht mehr zu Fuß ist.
+
+Im Browser: auf Akuji gestellt, ein Druck, „IHR BETRETET AKUJI —
+BAUMALLEE". In der Stadt öffnet die Leertaste weiterhin das Menü.
+340 Tests, keiner rot.

@@ -737,7 +737,7 @@ async function start(): Promise<void> {
     }
     const r = TASTEN[e.key];
     if (r) { gedrueckt.add(r); e.preventDefault(); return; }
-    if (e.key === "Enter" || e.key === " ") { iconmodusAn(); e.preventDefault(); }
+    if (e.key === "Enter" || e.key === " ") { knopf(); e.preventDefault(); }
   });
   addEventListener("keyup", (e) => {
     const r = TASTEN[e.key];
@@ -763,8 +763,8 @@ async function start(): Promise<void> {
       ausloesen();
       return;
     }
-    if (!iconmodus) iconmodusAn();
-    blaettern(was === "vor" ? 1 : -1);
+    if (!iconmodus) knopf();
+    if (iconmodus) blaettern(was === "vor" ? 1 : -1);
   });
 
   /**
@@ -802,20 +802,23 @@ async function start(): Promise<void> {
    * `LDA #9 / JSR SETVOICE1`: Klang 9 ist der **Gong**, und er schlägt
    * zweimal — beim Öffnen hier und beim Auslösen in `ICONJMPA`.
    */
-  function iconmodusAn(): void {
-    iconmodus = true;
-    klang.melde(GONG);
-    gedrueckt.clear();
-    // Steht das zuletzt Gewählte nicht mehr zur Verfügung, weiterrücken.
-    if (!verfuegbar(gewaehlt + 1, symbollage())) blaettern(1);
-    else meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
-  }
-
-  /** Das gewählte Symbol anwenden. */
-  function ausloesen(): void {
-    // `ICONJMPA` schlägt den Gong ein zweites Mal, bevor es springt.
-    klang.melde(GONG);
-    // Der Ort geht vor dem Symbol — siehe knopf.ts und PLAYERC im Original.
+  /**
+   * Der Feuerknopf — `PLAYERC`.
+   *
+   * ```
+   * PLAYERC   JSR SEARCHEXE
+   *           BMI PLAYERCA      ; nichts gefunden → Symbolmenü
+   *           BEQ PLAYERCB      ; Stadt → CITYLOAD
+   *           CMP #1 ...        ; Tor → TELFIELD, usw.
+   * PLAYERCA  JMP ICONMAIN
+   * ```
+   *
+   * **Der Ort geht vor dem Symbol.** Wer auf einer Stadt steht, betritt sie
+   * mit einem Druck; das Symbolmenü geht gar nicht erst auf, und der Gong
+   * bleibt stumm, weil `ICONIN` nie erreicht wird. Dasselbe gilt für
+   * Schiff und Pferd.
+   */
+  function knopf(): void {
     const was = knopfdruck(
       ort.art === "welt",
       ort.art === "welt" ? staedte.stadtAn(held.spalte, held.zeile) : undefined,
@@ -826,8 +829,28 @@ async function start(): Promise<void> {
     if (was.art === "stadt") { betreten(was.stadt); return; }
     if (was.art === "schiff") { anBordGehen(); return; }
     if (was.art === "pferd") { aufsPferd(); return; }
+    iconmodusAn();
+  }
 
-    switch (was.nr) {
+  function iconmodusAn(): void {
+    iconmodus = true;
+    klang.melde(GONG);
+    gedrueckt.clear();
+    // Steht das zuletzt Gewählte nicht mehr zur Verfügung, weiterrücken.
+    if (!verfuegbar(gewaehlt + 1, symbollage())) blaettern(1);
+    else meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
+  }
+
+  /**
+   * Das gewählte Symbol anwenden — `ICONJMPA`.
+   *
+   * Den Ort hat `knopf()` längst geprüft; hierher kommt nur, wer wirklich
+   * ein Symbol gewählt hat.
+   */
+  function ausloesen(): void {
+    // `ICONJMPA` schlägt den Gong ein zweites Mal, bevor es springt.
+    klang.melde(GONG);
+    switch (gewaehlt) {
       case 0: angreifen(); return;
       // `ICON2B`: Das Symbol „Gehen“ ist zugleich das Absteigen. Wer auf
       // dem Schiff steht und es wählt, geht von Bord.
@@ -844,7 +867,7 @@ async function start(): Promise<void> {
       case 17: void schlafengehen(); return;
       case 14: void rolle.text(zeitzeilen(held, weltdaten.monatsnamen)); return;
       default:
-        meldung = weltdaten.symbole[was.nr]?.toUpperCase() ?? "";
+        meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
     }
   }
 
