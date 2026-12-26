@@ -6751,3 +6751,24 @@ oberste sichtbare Zeile.
 Geprüft im Browser: Am Kai ist ohne Schiff wirklich Schluß, ganz links
 stehen die beiden Statuen in ihrer beleuchteten Nische, und der Knopf
 dort bringt ins Spiel.
+
+## Teil 68 — Zwei Nachbesserungen an der Einleitung
+
+Die Figur lief links aus dem Bild heraus. Der Grund war ein Fehler, den
+man nur macht, wenn man in einer Sprache mit großen Zahlen schreibt:
+**`PLRPOSX` ist ein Byte.** Nach links zählt es über null hinaus
+zurück, 255, 254, bis 246 — und 246 ist die −10, auf die `SPRMOVLFT`
+prüft. Ich hatte mit Vorzeichen weitergerechnet, da traf der Vergleich
+nie zu, und die Figur lief immer weiter. Dasselbe gilt für den rechten
+Anschlag bei 15. Beide Werte stehen im Quelltext, ich hatte nur den
+Datentyp nicht beachtet.
+
+Dazu fehlte die Meldung. Sie steht in TEXTE.asm, aus zwei Stücken
+zusammengesetzt: `NTEXTTXT` hat „IHR BETRETET", `MAINMTXT` die
+Fortsetzung „DIE WELT VON NIPPON". Daß sie getrennt stehen, hat seinen
+Grund — dasselbe „IHR BETRETET" meldet auch jede Region, die man
+betritt, und bekommt seine Fortsetzung erst beim Ausgeben.
+
+Ein Test war übrigens falsch, nicht der Code: Ich hatte erwartet, daß
+die Figur nach rechts bis zum Anschlag läuft, aber bei Spalte 221 liegt
+eine Schiffsmarke, und ohne Schiff ist dort zu Recht Schluß.

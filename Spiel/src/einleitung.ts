@@ -266,16 +266,41 @@ export function schritt(
     } else if (stand.mapspalte > 0) { stand.mapspalte--; return true; }
   }
 
-  // `SPRMOV`: Die Figur läuft, zwischen 15 und 246.
+  // `SPRMOV`: Die Figur läuft — aber nur bis zu ihren beiden Anschlägen.
+  //
+  // ```asm
+  // SPRMOVRGT  LDA PLRPOSX
+  //            CMP #15
+  //            BNE SPMOVRGTA
+  //            RTS              ; rechts ist bei 15 Schluss
+  // SPRMOVLFT  LDA PLRPOSX
+  //            CMP #246
+  //            BNE SPMOVLFTA
+  //            RTS              ; und links bei 246
+  // ```
+  //
+  // **`PLRPOSX` ist ein Byte.** Nach links zählt es über null hinaus
+  // zurück: 255, 254, … bis 246, und das ist −10. Rechnete man statt
+  // dessen mit Vorzeichen weiter, träfe der Vergleich mit 246 nie zu
+  // und die Figur liefe links aus dem Bild heraus.
   if (nachRechts) {
-    if (stand.posx === 15) return false;
-    stand.posx++;
+    if (stand.posx === RECHTS_ANSCHLAG) return false;
+    stand.posx = (stand.posx + 1) & 255;
   } else {
-    if (stand.posx === 246) return false;
-    stand.posx--;
+    if (stand.posx === LINKS_ANSCHLAG) return false;
+    stand.posx = (stand.posx - 1) & 255;
   }
   return true;
 }
+
+/** `SPRMOVRGT`: weiter nach rechts als fünfzehn geht die Figur nicht. */
+export const RECHTS_ANSCHLAG = 15;
+
+/**
+ * `SPRMOVLFT`: und nach links nicht weiter als 246, also zehn Zeichen
+ * über den linken Rand hinaus. Dort stehen die Statuen.
+ */
+export const LINKS_ANSCHLAG = 246;
 
 /**
  * Ist die Szene vorbei? — `EMAINA`.
@@ -304,3 +329,24 @@ export function amUebergang(stand: Einleitungsstand): boolean {
 
 /** Der Kai mit dem Anleger — die Marken bei 109 und 110. */
 export const KAI = 110;
+
+/**
+ * Was die Schriftrolle sagt, wenn man zwischen den Statuen hindurch
+ * ist. Der Satz steht in TEXTE.asm, aus zwei Stücken zusammengesetzt:
+ *
+ * ```asm
+ * MAINMTXT   DAT 'WILLKOMMEN IN NIPPO' 206
+ *            DAT 'ALTES SPIE' 204
+ *            DAT 'NEUES SPIE' 204
+ *            DAT 'DIE' 1 'WELT VON NIPPON' 129
+ *
+ * NTEXTTXT   ...
+ *            DAT 0 'IHR BETRETET' 160
+ * ```
+ *
+ * Dasselbe Paar meldet auch jede Region, die man betritt — darum steht
+ * „IHR BETRETET" für sich und bekommt seine Fortsetzung erst beim
+ * Ausgeben. Die 1 in der Mitte ist ein Zeilenumbruch, und die Rolle
+ * faßt 21 Zeichen je Zeile.
+ */
+export const ANKUNFT = "IHR BETRETET DIE WELT VON NIPPON";

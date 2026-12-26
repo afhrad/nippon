@@ -60,7 +60,7 @@ import { BLOCK_KANTE, blockLage, kachelfarben } from "./landkarte";
 import type { Toranimation, Uebersicht } from "./bild";
 import { Trefferblitze } from "./trefferblitz";
 import {
-  amUebergang, beginn, schritt as einleitungsschritt,
+  amUebergang, ANKUNFT, beginn, schritt as einleitungsschritt,
   type Einleitungsdaten,
 } from "./einleitung";
 import { Einleitungsbild } from "./einleitungsbild";
@@ -2761,6 +2761,10 @@ async function start(): Promise<void> {
   }
 
   await einleitungSpielen();
+  // Angekommen. Der Satz steht in TEXTE.asm, aus zwei Stücken
+  // zusammengesetzt: `NTEXTTXT` hat „IHR BETRETET", `MAINMTXT` die
+  // Fortsetzung „DIE WELT VON NIPPON".
+  rolle.melde(ANKUNFT);
   requestAnimationFrame(bild);
 }
 

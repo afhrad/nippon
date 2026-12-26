@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  amUebergang, ANFPOS, AUF_SCHIFF, beginn, ENDEPOS, KAI, KEIN_SCHIFF,
-  markeAn, SCREENEND, schritt, spalteVon, SPOS, STATUEN, zielspalteVon,
-  ZU_FUSS, type Einleitungsdaten,
+  amUebergang, ANFPOS, ANKUNFT, AUF_SCHIFF, beginn, ENDEPOS, KAI,
+  KEIN_SCHIFF, LINKS_ANSCHLAG, markeAn, RECHTS_ANSCHLAG, SCREENEND,
+  schritt, spalteVon, SPOS, STATUEN, zielspalteVon, ZU_FUSS,
+  type Einleitungsdaten,
 } from "../src/einleitung";
 
 const daten = JSON.parse(readFileSync(
@@ -148,4 +149,30 @@ test("Die Karte benutzt wirklich den eigenen Zeichensatz", () => {
   // 239 verschiedene Zeichen: Das ist kein Gelände-Kachelsatz mit 64.
   const verschieden = new Set(daten.karte).size;
   assert.ok(verschieden > 200, `nur ${verschieden} verschiedene Zeichen`);
+});
+
+test("PLRPOSX ist ein Byte und hält links bei 246 — SPRMOVLFT", () => {
+  // Rechnete man mit Vorzeichen weiter, träfe der Vergleich nie zu und
+  // die Figur liefe aus dem Bild.
+  const s = beginn();
+  s.mapspalte = 0;
+  s.posx = 0;
+  for (let i = 0; i < 40; i++) schritt(daten, s, false);
+  assert.equal(s.posx, LINKS_ANSCHLAG, "weiter geht es nicht");
+  assert.equal(spalteVon(s), STATUEN, "und das ist zwischen den Statuen");
+});
+
+test("Nach rechts hält die Figur bei fünfzehn — SPRMOVRGT", () => {
+  // Auf dem Schiff steht keine Marke im Weg: Die Figur läuft bis an
+  // ihren rechten Anschlag und bleibt dort.
+  const s = beginn(true);
+  s.gestalt = AUF_SCHIFF;
+  s.mapspalte = SCREENEND;
+  s.posx = 0;
+  for (let i = 0; i < 40; i++) schritt(daten, s, true);
+  assert.equal(s.posx, RECHTS_ANSCHLAG);
+});
+
+test("Die Ankunft steht so in TEXTE.asm", () => {
+  assert.equal(ANKUNFT, "IHR BETRETET DIE WELT VON NIPPON");
 });

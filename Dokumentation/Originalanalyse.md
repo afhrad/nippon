@@ -1081,6 +1081,41 @@ nicht, und `POSCHK` rechnet `MAPSPALTE + 18 + PLRPOSX` — ganz links
 steht der Held also auf **Spalte 8**. Genau dort, zwischen den beiden
 Statuen, hört die Szene auf.
 
+Die beiden Anschläge stehen ebenfalls im Quelltext:
+
+```asm
+SPRMOVRGT  LDA PLRPOSX
+           CMP #15
+           BNE SPMOVRGTA
+           RTS              ; rechts ist bei 15 Schluss
+SPRMOVLFT  LDA PLRPOSX
+           CMP #246
+           BNE SPMOVLFTA
+           RTS              ; und links bei 246
+```
+
+`PLRPOSX` ist dabei ein **Byte**: Nach links zählt es über null hinaus
+zurück, 255, 254, … bis 246. Rechnete man statt dessen mit Vorzeichen
+weiter, träfe der Vergleich nie zu und die Figur liefe links aus dem
+Bild heraus.
+
+### Was die Rolle beim Übergang sagt
+
+```asm
+MAINMTXT   DAT 'WILLKOMMEN IN NIPPO' 206
+           DAT 'ALTES SPIE' 204
+           DAT 'NEUES SPIE' 204
+           DAT 'DIE' 1 'WELT VON NIPPON' 129
+
+NTEXTTXT   ...
+           DAT 0 'IHR BETRETET' 160
+```
+
+Zusammengesetzt: **„IHR BETRETET DIE WELT VON NIPPON"**, so wie es
+`Referenzen/Bilder/nipland.PNG` zeigt. Dasselbe Paar meldet auch jede
+Region, die man betritt — darum steht „IHR BETRETET" für sich und
+bekommt seine Fortsetzung erst beim Ausgeben.
+
 ### Der Lader-Text
 
 Nebenbei gefunden, in der Datei `NIPPON` der Spieldiskette: der
