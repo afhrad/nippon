@@ -254,52 +254,280 @@ ausspricht.
 
 ---
 
-## 5a. Schaden durch das Gelände 🟡
+## 5a. Was das Gelände mit dem Wanderer macht ✅
 
-Das Handbuch nennt einen Mechanismus, der bisher nirgends erfasst war:
+**Vollständig entschlüsselt in Sitzung 22.** Das Handbuch nennt den
+Mechanismus:
 
 > „... es gibt Situationen, in denen das weitere Vordringen viel Kraft kostet.
 > Mit jedem Schritt wird dann eine bestimmte ‚Menge' Stärke verbraucht. ... Oft
 > geht ein Verlust an Stärke einher mit einer gesundheitlichen Verschlechterung."
 
-Und weiter, zu Sumpf- und Lavafeldern: sie seien „zwar begehbar, aber
-körperlichen Schaden verursachend, der schnell zum Tode führen kann."
+Und zu Sumpf- und Lavafeldern: sie seien „zwar begehbar, aber körperlichen
+Schaden verursachend, der schnell zum Tode führen kann."
 
-**Im Quelltext gefunden** (Sitzung 19): Das Gelände wirkt nicht über die
-Stundenprüfung, sondern **positionsabhängig**. `MAIN` ruft alle zehn Durchläufe
-`PLPOSCMP` auf; dort ordnet `PLPOSC1` jeder Kachel über die untere Hälfte von
-`ZSKOLDAT` eine **Wirkungsklasse 0–7** zu und springt über `PLPOSDAT` in eine von
-sieben Routinen:
+### Der Weg vom Feld zur Wirkung
+
+`PLPOSC1` nimmt die Kachel unter der Figur, schlägt in `ZSKOLDAT` ihre
+**Wirkungsklasse 0–7** nach und springt über `PLPOSDAT` in eine von sieben
+Routinen:
 
 ```
 PLPOSDAT  DAT PLPOSC1X,PLKOL0,PLKOL1,PLKOL2,PLKOL3,PLKOL4,PLKOL5,PLKOL6
 ```
 
-Klasse 0 tut nichts, die Klassen 1 bis 7 führen nach `PLKOL0` bis `PLKOL6`.
+Klasse 0 tut nichts; die Klassen 1 bis 7 führen nach `PLKOL0` bis `PLKOL6`.
+**Die Nummern sind also um eins verschoben** — `PLKOL0` gehört zu Klasse 1.
 
-**Entschlüsselt ist bisher nur `PLKOL0`** — und das ist genau der im Handbuch
-beschriebene Kraftverbrauch. Er greift **nur zu Fuß** (`SHAPE = 0`) und nur, wenn
-**beide Kachelhälften** Bit 6 tragen (das Bit „unpassierbar" aus
-[Gegnerverhalten.md](Gegnerverhalten.md)):
+`ZSKOLDAT` liegt bei `$0370`, mitten in den Zeichensatzdaten, die `ZSDATCPY`
+von Spur 35 Sektor 7 verteilt — in derselben Ladung wie Farben und
+Animationen. Ein Byte je Kachel, die untere Hälfte zählt.
 
-| Wert | Änderung je Prüfung |
-|---|---|
-| Stärke (`CALCABI` Index 0) | **−2** |
-| Gesundheit (Index 2) | **−2** |
-| Trefferpunkte (Index 3) | **−1** |
+### Die Tabelle: welche Kachel was tut
 
-Damit ist auch die Beobachtung des Handbuchs belegt, Stärkeverlust gehe „oft mit
-einer gesundheitlichen Verschlechterung einher" — es sind dieselben drei Zeilen
-Code. Der Abzug auf die Trefferpunkte setzt über `CALCABI` zugleich
-`HITIRQFLG`, und das ist das **Aufflackern der Figur**, das das Handbuch als
-Treffermeldung beschreibt. Verletzung durch Gelände und Verletzung durch einen
-Gegner sehen für den Spieler also absichtlich gleich aus.
+| Kachel | Name | Klasse | Routine | Wirkung |
+|---|---|---|---|---|
+| 0 | Wasser | 1 | `PLKOL0` | Schwimmen: −2 STR, −2 GES, −1 TRE |
+| 6 | Sumpf | 2 | `PLKOL1` | Ansteckung |
+| 15 | Wasser o | 3 | `PLKOL2` | Strömung nach **Norden**, dann `PLKOL0` |
+| 16 | Wasser l | 4 | `PLKOL3` | Strömung nach **Westen**, dann `PLKOL0` |
+| 17 | Wasser r | 5 | `PLKOL4` | Strömung nach **Osten**, dann `PLKOL0` |
+| 18–26 | Feuer, in neun Formen | 6 | `PLKOL5` | −3 TRE, −3 GES |
+| 62 | VOID | 7 | `PLKOL6` | **Sofortiger Tod** |
 
-🟡 **Offen:** Welche Kachel welche Klasse trägt (`ZSKOLDAT`) und was `PLKOL1` bis
-`PLKOL6` tun. Ein erster Blick auf `PLKOL1` zeigt eine Wahrscheinlichkeitsprüfung
-gegen `RESISTCTR`, abgeschaltet durch Artefakt-Bit 6 und durch eine bestehende
-Krankheit — das sieht nach **Ansteckung durch Gelände** aus. Siehe Frage A36 in
-[Offene-Fragen.md](Offene-Fragen.md).
+Alle übrigen 51 Kacheln tragen Klasse 0 und sind folgenlos. Das Gelände ist
+also sparsam gefährlich: Wasser, Sumpf und Feuer, mehr nicht.
+
+Die Namen der Autoren verraten die Absicht. „Wasser o/l/r" heißt nicht
+„Wasser oben/links/rechts" als Bildvariante, sondern **Strömung in diese
+Richtung**. Eine Strömung nach Süden gibt es nicht — `SOGFLG` kennt nur die
+Werte 0, 2 und 3.
+
+### Wie oft es trifft
+
+`MAIN` ruft `PLPOSCMP` auf, sobald `POSCMPCTR` auf null steht, und setzt den
+Zähler dann auf 10 zurück. Heruntergezählt wird er in `NMIROUT` — **in
+derselben Zeile wie die Spieluhr**:
+
+```
+NMIROUT  PHA
+         LDA CIA2+13
+         LDA ICONFLG
+         BNE NMIROUTX      ; im Symbolmodus steht alles still
+         INC MINUTE
+         LDA POSCMPCTR
+         BEQ NMIROUTX
+         DEC POSCMPCTR
+```
+
+Das Gelände wirkt also **alle zehn Spielminuten**, und zwar auch dann, wenn
+man stehenbleibt. Nicht pro Schritt, wie das Handbuch nahelegt — Stillstand
+im Feuer ist genauso teuer wie Vorankommen.
+
+Nebenbei fällt hier die Taktrate des Spiels ab: `NMIDAT` lädt Timer A von
+CIA 2 mit `$EF42` (61250) und Timer B mit 8, wobei B die Unterläufe von A
+zählt. 61250 × 8 Takte sind bei 985248 Hz rund **0,497 Sekunden** — eine
+Spielminute ist eine halbe Sekunde, ein Spieltag zwölf Minuten Echtzeit, und
+eine Geländewirkung trifft alle fünf Sekunden.
+
+### Die Figur steht auf zwei Feldern
+
+`PLPCMPIN` wertet **beide** Kacheln unter der Figur aus, und nur wenn sie
+gleich sind, einmal:
+
+```
+PLPCMPIN  LDA PLRRAM1
+          CMP PLRRAM2
+          BEQ PLPCMPA       ; gleich? dann genügt einmal
+          LDX #0
+          JSR PLPOSC1       ; sonst wirkt auch die linke Hälfte
+PLPCMPA   LDA PLRRAM2
+          LDX #1
+          JSR PLPOSC1
+```
+
+Wer **zwischen zwei verschiedenen** Feuerkacheln steht, nimmt also den
+doppelten Schaden: −6 TRE und −6 GES je Takt statt −3. Wer genau auf einer
+steht, kommt mit der Hälfte davon. Das ist keine Nachlässigkeit, sondern
+folgt daraus, daß die Figur 24 Pixel breit ist und zwei Kacheln überdeckt.
+
+### `PLKOL0` — das Schwimmen
+
+Greift **nur zu Fuß** (`SHAPE = 0`) und nur, wenn **beide** Kachelhälften
+Bit 6 tragen, das Bit „unpassierbar":
+
+```
+PLKOL0  LDA SHAPE
+        BNE PLKOL0X
+        LDA PLRRAM1
+        AND PLRRAM2
+        AND #64
+        BEQ PLKOL0X
+```
+
+| Wert | `CALCABI` | Änderung |
+|---|---|---|
+| Stärke | Index 0 | **−2** |
+| Gesundheit | Index 2 | **−2** |
+| Trefferpunkte | Index 3 | **−1** |
+
+Damit ist belegt, was das Handbuch beobachtet: Stärkeverlust gehe „oft mit
+einer gesundheitlichen Verschlechterung einher" — es sind dieselben drei
+Zeilen Code. Der Abzug auf die Trefferpunkte setzt über `CALCABI` zugleich
+`HITIRQFLG`, das **Aufflackern der Figur**. Verletzung durch Gelände und
+Verletzung durch einen Gegner sehen für den Spieler absichtlich gleich aus.
+
+**Die zwanzig Felder, auf denen das überhaupt möglich ist.** Wasser ist auf
+der Weltkarte durchweg gesperrt — mit genau zwanzig Ausnahmen. Sie bilden
+eine zusammenhängende Linie von 17/238 nach 24/247:
+
+```
+237 ~~~~~~~~~~##.....######
+238 ~~~~~~~WWWW..##########
+239 ~~~~~~~W~~~..#######~~~
+240 ~~~~~~~W~~#########~~~~
+241 ~~~~~~~W~~########~~~~~
+242 ~~~~~~~W~~~~#####~~~~~~
+243 ~~~~~~~WW~~~~###~~~~~~~
+244 ~~~~~~~~WW~~~~~~~~~~~~~
+245 ~~~~~~~~~WWW~~~~~~~~~~~
+246 ~~~~~~~~~~~WWWW~~~~~~~~
+247 ~~~~~~~~~~~~~~W...##~~~
+      (Spalten 10–32; W = begehbares Wasser, ~ = gesperrt, # = Land)
+```
+
+Das ist eine **Furt zwischen zwei Inseln**. Wer kein Schiff hat, watet
+hinüber und bezahlt mit Kraft, Gesundheit und Trefferpunkten — bei zehn
+Feldern Weg und einer Wirkung alle zehn Spielminuten ein ernsthafter Preis.
+Es ist der einzige Ort der Welt, an dem man zu Fuß ins Wasser kommt.
+
+### `PLKOL1` — der Sumpf steckt an
+
+```
+PLKOL1  LDA ARTEFAKTS
+        AND #%01000000      ; der Ring von Igaku schützt
+        BNE PLKOL1X
+        LDA SICKPTR
+        BNE PLKOL1X         ; wer krank ist, wird nicht kränker
+        LDA RANDOM
+        CMP #64
+        BCS PLKOL1X         ; 64 von 256: jedes vierte Mal
+        LDA RESISTCTR
+        SEC
+        SBC #5
+```
+
+Jedes vierte Mal kostet der Sumpf **fünf Punkte Widerstandskraft**. Reicht
+sie nicht mehr, wird `RESISTCTR` auf null gesetzt, `SICKPTR` auf 1 — man ist
+krank — und `STATPRINT #5` meldet „IHR SEID KRANK". Bleibt die Kraft unter
+zehn, kommt die Warnung aus `ICN5R2TXT` Stück 1: „IHR KÖNNTET ERKRANKEN".
+Dieselbe Warnung zeigt Symbol 5 unter „GESUNDHEIT".
+
+Artefakt-Bit 6 ist der **Ring von Igaku**. *Igaku* (医学) heißt Medizin.
+
+### `PLKOL2` bis `PLKOL4` — die Strömung
+
+Drei Einsprünge in denselben Code, über den alten Trick mit `DAT $2C`
+(`BIT absolut` verschluckt die zwei folgenden Bytes):
+
+```
+PLKOL2  LDA #0
+        DAT $2C
+PLKOL3  LDA #2
+        DAT $2C
+PLKOL4  LDA #3
+        LDX SOGCTR
+        BEQ PLKOL4A
+        BPL PLKOL4X         ; eine laufende Strömung wird nicht erneuert
+PLKOL4A STA SOGFLG
+        LDA #2
+        STA SOGCTR
+PLKOL4X JMP PLKOL0
+```
+
+`SOGFLG` bekommt 0, 2 oder 3, `SOGCTR` wird auf 2 gesetzt: **zwei erzwungene
+Schritte**. `COMPMOVE` führt sie aus, und `LDX SOGFLG / INX` ergibt die
+Richtung in der Zählweise von `JOYSTICK` (1 hoch, 2 runter, 3 links, 4
+rechts) — also Norden, Westen, Osten.
+
+Entkommen kann man:
+
+```
+COMPMOVE  ...
+          JSR JOYSTICK
+          DEX
+          BMI COMPMOVEA     ; kein Steuerbefehl: es zieht weiter
+          LDA RANDOM
+          BMI COMPMOVEZ     ; mit Steuerbefehl: jedes zweite Mal frei
+```
+
+Wer gegensteuert, kommt **mit halber Wahrscheinlichkeit je Versuch** frei;
+wer nichts tut, treibt die vollen zwei Schritte. Da alle Strömungsfelder
+gesperrt sind, trifft das in der Praxis nur das **Schiff** — `PLKOL0` am
+Ende läuft wegen `SHAPE ≠ 0` ins Leere, der Sog selbst aber wirkt.
+
+Das beantwortet zugleich die Frage, was `COMPMOVE` erzwingt (Teil von A35):
+die Meeresströmung.
+
+### `PLKOL5` — das Feuer
+
+```
+PLKOL5  LDA ARTEFAKTS
+        AND #%00100000      ; das Amulett von Hi schützt
+        BNE PLKOL5X
+        LDA #3 / LDX #3 / SEC / JSR CALCABI   ; −3 Trefferpunkte
+        LDA #3 / LDX #2 / SEC / JSR CALCABI   ; −3 Gesundheit
+```
+
+Kein Zufall, keine Bedingung außer dem Artefakt: **−3 und −3, jedesmal.**
+Mit 9453 Feuerfeldern auf der Weltkarte ist das die häufigste Gefahr des
+Geländes. Und weil `CALCABI` bei Index 3 unter null nach `GAMEEND #3`
+springt, ist das Handbuch wörtlich zu nehmen: Feuer „kann schnell zum Tode
+führen".
+
+Artefakt-Bit 5 ist das **Amulett von Hi**. *Hi* (火) heißt Feuer. Die
+Autoren haben die Schutzwirkung in den Namen gelegt.
+
+### `PLKOL6` — das Nichts
+
+```
+PLKOL6  LDA #4
+        JMP GAMEEND
+```
+
+Kein Schaden, keine Warnung: Wer auf `VOID` steht, ist tot. `GAMEEND` setzt
+alle Werte auf null und schreibt „IHR SEID" + Grund + „VERSTORBEN." Die
+Gründe stehen in `GAMENDTXT`:
+
+| Nummer | Text | Woher |
+|---|---|---|
+| 0 | „VERSTORBEN. / VERSUCHT ES ERNEUT..." | der gemeinsame Schluß |
+| 1 | „AN ALTERSSCHWÄCHE" | das Alter |
+| 2 | „IM KAMPF" | — |
+| 3 | „VOR ENTKRÄFTUNG" | `CALCABI`, Trefferpunkte unter null |
+| 4 | „IM NICHTS" | `PLKOL6` |
+| 5 | „IM LAUFE DER ZEIT" | — |
+
+Bemerkenswert: Wer im Feuer oder beim Schwimmen stirbt, stirbt **nicht** „im
+Kampf", sondern „vor Entkräftung" — `CALCABI` meldet `GAMEEND #3`. Das
+Gelände hat seine eigene Todesursache.
+
+Und `GAMEEND` schlägt dabei den **Gong** (`LDA #9 / JSR SETVOICE1`),
+denselben Klang, mit dem der Symbolmodus aufgeht.
+
+### Was `PLKOLLFL` damit zu tun hat
+
+`PLPOSCMP` steigt gleich zu Beginn aus, wenn `PLKOLLFL` null ist:
+
+```
+PLPOSCMPA  LDA PLKOLLFL
+           BEQ PLPOSCMPZ
+```
+
+Das ist der Schalter, den `CHEAT3` umlegt. Wer im Testmenü der Autoren die
+Kollisionen abschaltet, schaltet damit **auch alle Geländewirkungen ab** —
+beides hängt an derselben Stelle. In unserem Testmenü gilt dasselbe, weil
+wir die Prüfung an derselben Stelle führen.
 
 ---
 

@@ -5278,3 +5278,101 @@ Das Pferd steht nun auf dem ersten begehbaren Nachbarfeld statt stur auf
 
 Im Browser: „SCHIFF 2 FELDER ENTFERNT, PFERD DANEBEN.", hingelaufen, ein
 Druck, „IHR BETRETET EUER SCHIFF", und es fährt. 344 Tests.
+
+---
+
+## Sitzung 22, einundvierzigster Teil — was das Gelände mit dem Wanderer macht
+
+> „analysiere bitte ob bestimmte zeichen auf denen der spieler geht, effekte
+> auf ihn haben (schaden, krankheiten, etc)"
+
+Das war offene Frage **A36**, seit Sitzung 19 halb beantwortet. Jetzt ist sie
+ganz beantwortet — und A35 zur Hälfte gleich mit.
+
+### Der fehlende Schlüssel lag in den Zeichensatzdaten
+
+Woran es bisher scheiterte: `ZSKOLDAT` liegt bei `$0370` und ist nirgends im
+Quelltext aufgeschrieben, sondern wird von Diskette geladen. Diesmal habe ich
+nachgesehen, **wohin**: `ZSDATCPY` holt zehn Blöcke ab Spur 35 Sektor 6 nach
+`TEXTRAM` und verteilt sie auf `ZS1FARBDT` ($0200), `ZSANIDAT` ($0300) und den
+Zeichensatz. `ZSKOLDAT` liegt mit `$0370` **mitten in** `ZSANIDAT` — also im
+zweiten Block, 112 Byte hinein. Dieselbe Ladung, aus der wir längst Farben und
+Animationen beziehen. Ein Zweizeiler, und die Tabelle lag da.
+
+Nur sechs Geländearten wirken überhaupt, die übrigen 51 Kacheln sind
+folgenlos: Wasser, Sumpf, drei Strömungen, Feuer und das Nichts. Sparsam —
+und genau deshalb wirksam.
+
+### Die Namen der Autoren waren die ganze Zeit die Antwort
+
+Dreimal hat sich die Kacheltabelle als besser lesbar erwiesen als der Code:
+
+- **„Wasser o/l/r"** heißt nicht „oben/links/rechts" als Bildvariante,
+  sondern **Strömung in diese Richtung**. Eine nach Süden gibt es nicht —
+  `SOGFLG` kennt nur 0, 2 und 3.
+- Artefakt-Bit 6 schützt vor Krankheit; es ist der **Ring von Igaku**.
+  *Igaku* (医学) heißt Medizin.
+- Artefakt-Bit 5 schützt vor Feuer; es ist das **Amulett von Hi**.
+  *Hi* (火) heißt Feuer.
+
+Wer japanisch kann, hätte die Schutzwirkungen aus der Artefaktliste ablesen
+können, ohne eine Zeile Assembler zu lesen.
+
+### Drei Dinge, die ich falsch erwartet hatte
+
+**Erstens: Es trifft im Stehen.** Ich hatte eine Prüfung je Schritt erwartet,
+wie das Handbuch es nahelegt („mit jedem Schritt"). Tatsächlich zählt
+`POSCMPCTR` in `NMIROUT` herunter — **in derselben Zeile wie die Spieluhr**:
+
+```
+INC MINUTE
+LDA POSCMPCTR
+BEQ NMIROUTX
+DEC POSCMPCTR
+```
+
+Alle zehn Spielminuten, ob man geht oder nicht. Im Feuer stehenbleiben kostet
+genausoviel wie weitergehen.
+
+**Zweitens: Es trifft doppelt.** `PLPCMPIN` wertet beide Kacheln unter der
+Figur aus und nur dann einmal, wenn sie gleich sind. Zwischen zwei
+verschiedenen Feuerkacheln verliert man **−6 TRE und −6 GES** statt −3. Das
+folgt daraus, daß die Figur 24 Pixel breit ist.
+
+**Drittens: Man stirbt nicht „im Kampf".** `CALCABI` springt bei
+Trefferpunkten unter null nach `GAMEEND #3`, und das ist Stück 3 von
+`GAMENDTXT` — „VOR ENTKRÄFTUNG". „IM KAMPF" ist Stück 2 und kommt von
+woanders. Das Gelände hat seine eigene Todesursache. `VOID` hat noch eine:
+„IM NICHTS".
+
+### Die Furt
+
+Die Rechnung in `PLKOL0` greift nur, wenn **beide** Kachelhälften das Bit
+„unpassierbar" tragen — man muß ganz im Wasser stehen. Da Wasser gesperrt
+ist, fragte ich mich, wie man überhaupt hineinkommt, und habe die Weltkarte
+durchgezählt: Von 94.592 Wasserfeldern sind genau **zwanzig** begehbar. Und
+sie liegen nicht verstreut, sondern bilden eine zusammenhängende Linie von
+17/238 nach 24/247 — eine **Furt zwischen zwei Inseln**.
+
+Wer kein Schiff hat, watet hinüber und bezahlt mit Stärke, Gesundheit und
+Trefferpunkten. Es ist der einzige Ort der Welt, an dem das Schwimmen
+überhaupt stattfindet. Zwanzig von Hand gesetzte Bits, und daraus wird eine
+Entscheidung: Schiff kaufen oder Kraft lassen.
+
+### Zwei Nebenbefunde
+
+**Die Taktrate des Spiels.** `NMIDAT` lädt Timer A von CIA 2 mit `$EF42`
+(61250), Timer B mit 8, und B zählt die Unterläufe von A. 61250 × 8 Takte
+sind bei 985248 Hz rund **0,497 Sekunden**. Eine Spielminute ist eine halbe
+Sekunde, ein Spieltag zwölf Minuten Echtzeit. Das steht quer zu unserer
+Umsetzung, die eine Minute je **Schritt** zählt — ein Punkt, den wir uns
+ansehen sollten.
+
+**Der Cheat schaltet mehr ab als gedacht.** `PLPOSCMP` steigt bei
+`PLKOLLFL = 0` sofort aus. Wer die Kollisionen abschaltet, schaltet damit
+**alle Geländewirkungen** ab — in unserem Testmenü genauso, weil wir die
+Prüfung an derselben Stelle führen. Das war Zufall, aber der richtige.
+
+Alles in [Zustaende.md](Dokumentation/Zustaende.md), Abschnitt 5a, mit
+Tabellen und Quelltextauszügen. Umgesetzt ist davon noch **nichts** — das
+wäre der nächste Schritt.
