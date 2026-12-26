@@ -6225,3 +6225,36 @@ obwohl sie sonst nur Aufbereitung ist.
 Beantwortet ist damit auch A34: `STR EQU 1` in `LABEL.asm`, aber im
 `MOMABIL`-Array ist die Stärke Index 0. `SHOP14`s `CPX #STR` trifft das
 Geschick. Ein echter Fehler im Original — wir bilden ihn nach.
+
+## Teil 54 — Was die Statue verlangt
+
+Nach dem Rätselsystem lag der zweite Weg zur Buddhastatue nahe: das
+Opfer. Er führt nicht übers Meditieren, sondern übers **Suchen** —
+`ICON17` sieht nach, welche Kachel unter der Figur liegt, und bei
+`KLBUDDHA` springt es nach `ICON17D`.
+
+Dort steht ein hübsch gebauter Fallstrick. Jede Stadt hat mehrere
+Statuenkacheln, aber `CBUDDAT` nennt genau einen Platz. Wer anderswo
+sucht, hört nur: „ABER IHR ENTDECKT NICHTS AUSSERGEWÖHNLICHES." Wer
+richtig steht, dem sagt die Statue, was sie will — und prüft erst
+*danach*, ob er es überhaupt dabei hat. Hat er es nicht: „WOLLT IHR MICH
+BETRÜGEN ?"
+
+Das Schönste steckt in `STATUEEXE`: Das Opfer schreibt eine Reihe
+Kacheln in die Stadtkarte. Ein Durchgang öffnet sich, wo vorher eine
+Mauer war. Die Richtung steht in Bit 7 des fünften Bytes — Schritt 1
+nach rechts, Schritt 64 nach unten, weil die Stadtkarte vierundsechzig
+breit ist. Und weil `MAPLOADD` beim Betreten jeder Stadt `STATUEFLG`
+löscht, gilt das nur für diesen Besuch. Wer wiederkommt, zahlt erneut.
+
+Vierundzwanzig der sechsunddreißig Städte tragen so eine Statue. AKUJI
+verlangt eine KAMA, TAKEDO Fische, HAYAGAKE-DO einen Schlüssel.
+
+Der Browsertest ist diesmal nicht gelungen. Die Figur ließ sich über die
+Tastatursteuerung nicht zuverlässig auf das eine Feld bringen: Mal
+blätterte das Symbolmenü nicht, mal lief die Figur statt zu blättern,
+zweimal verhungerte sie unterwegs. Ein neuer Testpunkt „K" nennt jetzt
+die Kachel unter der Figur — damit war immerhin belegt, daß 15/1 in
+AKUJI tatsächlich „BUDDHA KLEIN" trägt. Der Gang durch das fertige Spiel
+steht aus; die Logik ist durch dreizehn Tests gegen die Diskettenwerte
+abgesichert.

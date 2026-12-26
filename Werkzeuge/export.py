@@ -1222,6 +1222,7 @@ def staedte():
                 "schiffplatz": s["schiffplatz"],
                 "tavernenplatz": s["tavernenplatz"],
                 "magischesFeld": s["magischesFeld"],
+            "opferstatue": s["opferstatue"],
                 "personen": [{
                     "name": p["name"],
                     "spalte": p["spalte"], "zeile": p["zeile"],

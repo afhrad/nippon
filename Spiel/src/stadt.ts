@@ -1,3 +1,4 @@
+import type { Opferstatue } from "./statue";
 import { Bytekarte } from "./karte";
 
 export interface Person {
@@ -76,6 +77,8 @@ export interface Stadtdaten {
    * nimmt sowohl UBAMACHI als auch FUNATABI auf.
    */
   magischesFeld: [number, number, number] | null;
+  /** `CBUDDAT` — die Opferstatue, an der sich ein Durchgang öffnet. */
+  opferstatue: Opferstatue | null;
   personen: Person[];
 }
 

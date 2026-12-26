@@ -54,6 +54,10 @@ import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
   from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
+import {
+  BETRUEGEN, durchgang, ERWACHT, IN_FRIEDEN, statueAnreden,
+  NICHTS_BESONDERES, opfern, ZUM_GEBEN,
+} from "./statue";
 import { CAST, EXPLOSION, FLOETE, GATE, GONG, KEY, KLIMPERN, VERSETZEN }
   from "./klaenge";
 import {
@@ -69,7 +73,7 @@ import {
   essen, essensliste, hoechstmenge, IST_SATT, MAMPF, NICHTS_ZU_ESSEN,
   VORRAT, WIEVIEL,
 } from "./essen";
-import { eintragen, fundlisten, fundzeilen, suchen, suchlage }
+import { eintragen, fundlisten, fundzeilen, IHR_FINDET, suchen, suchlage }
   from "./suchen";
 import {
   ERFAHRUNGSPUNKTE, gegnerSchlaegt, GOLDSTUECKE, IHR_ERHALTET,
@@ -936,6 +940,12 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "kachel": {
+        const k = karte().kachelAn(held.spalte, held.zeile);
+        rolle.melde([`${held.spalte}/${held.zeile}`,
+          `KACHEL ${k}`, karte().kachelname(held.spalte, held.zeile)]);
+        return;
+      }
       case "vorraete":
         held.waren[RATIONEN_VON] = 20;
         // Weihrauch gehört dazu: Ohne ihn fehlt das Symbol „Meditieren",
@@ -1605,11 +1615,15 @@ async function start(): Promise<void> {
     const fund = suchen(suchlage(held, karte().kachelAn(held.spalte, held.zeile),
       ort.art === "stadt" ? ort.stadt.nr : null,
       fundlisten(weltdaten.artefaktorte, weltdaten.spruchorte)));
-    if (fund.art === "landkarte" || fund.art === "statue") {
+    if (fund.art === "statue") {
+      await statueAnsprechen();
+      return;
+    }
+    if (fund.art === "landkarte") {
       const wo = ort.art === "stadt" ? ort.stadt.name : undefined;
       rolle.melde(fundzeilen(fund, undefined, wo));
-      // `ICON17C` zeigt danach die Weltkarte im Bitmapmodus, `ICON17D`
-      // läßt an der Statue opfern. Beides fehlt noch (Offene Frage A40).
+      // `ICON17C` zeigt danach die Weltkarte im Bitmapmodus. Das fehlt
+      // noch (Offene Frage A40).
       rolle.melde(`${weltdaten.symbole[16]?.toUpperCase() ?? ""}: NOCH NICHT FERTIG`);
       return;
     }
@@ -1618,6 +1632,53 @@ async function start(): Promise<void> {
     if (folge.art !== "nichts") klang.melde(KLIMPERN);
     rolle.melde(folge.text);
     if (folge.art === "zeituhr") await raederStellen();
+  }
+
+  /** Der Name einer Ware, über alle Läden hinweg — `EQUIPTEXT`. */
+  function warenname(nr: number): string {
+    for (const l of haendlerdaten.laeden) {
+      const w = l.waren?.find((x) => x.nr === nr);
+      if (w) return w.name;
+    }
+    return `WARE ${nr}`;
+  }
+
+  /**
+   * `ICON17D` — die Statue, die ein Opfer verlangt.
+   *
+   * Jede Stadt hat viele Buddhakacheln und höchstens eine Statue, hinter
+   * der etwas steckt. Steht man woanders, bleibt es bei „IHR ENTDECKT
+   * NICHTS AUSSERGEWÖHNLICHES" — das Original sagt nicht, wo zu suchen
+   * wäre.
+   */
+  async function statueAnsprechen(): Promise<void> {
+    await rolle.text([IHR_FINDET, "EINE STATUE"]);
+    const statue = ort.art === "stadt" ? ort.stadt.opferstatue : null;
+    const was = statueAnreden(statue, held.spalte, held.zeile);
+    if (was.art !== "verlangt") {
+      rolle.melde(NICHTS_BESONDERES);
+      return;
+    }
+    // `WAITSTICK` fragt nicht „ja oder nein", sondern wartet: Der Knopf
+    // gibt, jede Richtung geht weiter.
+    const wahl = await rolle.menue({
+      kopf: [...ERWACHT, warenname(was.ware)].join(" "),
+      eintraege: [ZUM_GEBEN],
+    });
+    if (wahl.art !== "gewaehlt") return;
+    const folge = opfern(held, statue!);
+    if (folge.art === "fehlt") {
+      rolle.melde(BETRUEGEN);
+      return;
+    }
+    // `STATUEEXE` schreibt die Kacheln, `STATUEFLG` merkt es sich für
+    // diesen Stadtbesuch. Bei uns bleibt die Karte ohnehin stehen, bis
+    // die Stadt verlassen wird — damit deckt es sich.
+    for (const f of durchgang(statue!)) {
+      karte().setzeByte(f.spalte, f.zeile, statue!.kachel);
+    }
+    klang.melde(KEY);
+    rolle.melde(IN_FRIEDEN);
   }
 
   /**

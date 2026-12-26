@@ -281,6 +281,16 @@
     6,
     2
    ],
+   "opferstatue": {
+    "spalte": 30,
+    "zeile": 2,
+    "zielSpalte": 17,
+    "zielZeile": 3,
+    "waagerecht": true,
+    "anzahl": 1,
+    "kachel": 3,
+    "ware": 1
+   },
    "personen": [
     {
      "name": "WUSHI-SAN",
@@ -774,6 +784,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 50,
+    "zeile": 58,
+    "zielSpalte": 30,
+    "zielZeile": 30,
+    "waagerecht": true,
+    "anzahl": 3,
+    "kachel": 7,
+    "ware": 25
+   },
    "personen": [
     {
      "name": "AISATSU-SAN",
@@ -1186,6 +1206,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 66,
+    "zeile": 124,
+    "zielSpalte": 39,
+    "zielZeile": 62,
+    "waagerecht": true,
+    "anzahl": 3,
+    "kachel": 1,
+    "ware": 27
+   },
    "personen": [
     {
      "name": "TOSASAGE",
@@ -1682,6 +1712,7 @@
     10
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "KORYO",
@@ -2064,6 +2095,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 114,
+    "zeile": 12,
+    "zielSpalte": 60,
+    "zielZeile": 6,
+    "waagerecht": false,
+    "anzahl": 2,
+    "kachel": 1,
+    "ware": 44
+   },
    "personen": [
     {
      "name": "ANIWOJI",
@@ -2558,6 +2599,7 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "RYOYOJO",
@@ -2877,6 +2919,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 108,
+    "zeile": 60,
+    "zielSpalte": 60,
+    "zielZeile": 35,
+    "waagerecht": false,
+    "anzahl": 3,
+    "kachel": 1,
+    "ware": 44
+   },
    "personen": [
     {
      "name": "SUKKUU",
@@ -3290,6 +3342,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 42,
+    "zeile": 94,
+    "zielSpalte": 21,
+    "zielZeile": 47,
+    "waagerecht": true,
+    "anzahl": 5,
+    "kachel": 31,
+    "ware": 45
+   },
    "personen": [
     {
      "name": "KOCHI-SAN",
@@ -3776,6 +3838,16 @@
     38
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 90,
+    "zeile": 16,
+    "zielSpalte": 57,
+    "zielZeile": 10,
+    "waagerecht": false,
+    "anzahl": 21,
+    "kachel": 15,
+    "ware": 29
+   },
    "personen": [
     {
      "name": "TEKITO-NA",
@@ -4260,6 +4332,7 @@
     44
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "KAJI",
@@ -4702,6 +4775,16 @@
     36,
     1
    ],
+   "opferstatue": {
+    "spalte": 92,
+    "zeile": 68,
+    "zielSpalte": 51,
+    "zielZeile": 34,
+    "waagerecht": true,
+    "anzahl": 2,
+    "kachel": 1,
+    "ware": 8
+   },
    "personen": [
     {
      "name": "SIMSALA-BIM",
@@ -5198,6 +5281,7 @@
     48,
     9
    ],
+   "opferstatue": null,
    "personen": [
     {
      "name": "TAKE-SAN",
@@ -5635,6 +5719,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 98,
+    "zeile": 64,
+    "zielSpalte": 52,
+    "zielZeile": 31,
+    "waagerecht": true,
+    "anzahl": 5,
+    "kachel": 1,
+    "ware": 18
+   },
    "personen": [
     {
      "name": "JO-ACHIM",
@@ -6138,6 +6232,16 @@
     34,
     0
    ],
+   "opferstatue": {
+    "spalte": 114,
+    "zeile": 26,
+    "zielSpalte": 56,
+    "zielZeile": 15,
+    "waagerecht": true,
+    "anzahl": 3,
+    "kachel": 1,
+    "ware": 48
+   },
    "personen": [
     {
      "name": "OKAMI-SAN",
@@ -6603,6 +6707,16 @@
     54,
     7
    ],
+   "opferstatue": {
+    "spalte": 62,
+    "zeile": 92,
+    "zielSpalte": 28,
+    "zielZeile": 44,
+    "waagerecht": true,
+    "anzahl": 3,
+    "kachel": 1,
+    "ware": 48
+   },
    "personen": [
     {
      "name": "SHURI-SAN",
@@ -7096,6 +7210,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 82,
+    "zeile": 48,
+    "zielSpalte": 38,
+    "zielZeile": 23,
+    "waagerecht": false,
+    "anzahl": 4,
+    "kachel": 6,
+    "ware": 16
+   },
    "personen": [
     {
      "name": "TAY-NO-SONGO",
@@ -7480,6 +7604,7 @@
     32
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "DUBI-DOO",
@@ -7827,6 +7952,7 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "HIFUKA-I",
@@ -8326,6 +8452,16 @@
     28,
     5
    ],
+   "opferstatue": {
+    "spalte": 32,
+    "zeile": 28,
+    "zielSpalte": 17,
+    "zielZeile": 15,
+    "waagerecht": true,
+    "anzahl": 3,
+    "kachel": 0,
+    "ware": 5
+   },
    "personen": [
     {
      "name": "MANABU-SAN",
@@ -8815,6 +8951,16 @@
     20,
     1
    ],
+   "opferstatue": {
+    "spalte": 12,
+    "zeile": 46,
+    "zielSpalte": 9,
+    "zielZeile": 15,
+    "waagerecht": false,
+    "anzahl": 5,
+    "kachel": 5,
+    "ware": 0
+   },
    "personen": [
     {
      "name": "WAKAMONO",
@@ -9287,6 +9433,7 @@
     56,
     9
    ],
+   "opferstatue": null,
    "personen": [
     {
      "name": "BUDDHA",
@@ -9554,6 +9701,16 @@
     106,
     12
    ],
+   "opferstatue": {
+    "spalte": 124,
+    "zeile": 46,
+    "zielSpalte": 61,
+    "zielZeile": 22,
+    "waagerecht": false,
+    "anzahl": 8,
+    "kachel": 3,
+    "ware": 47
+   },
    "personen": [
     {
      "name": "MIWAKUTEKI-NO",
@@ -9876,6 +10033,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 114,
+    "zeile": 80,
+    "zielSpalte": 57,
+    "zielZeile": 42,
+    "waagerecht": false,
+    "anzahl": 9,
+    "kachel": 6,
+    "ware": 29
+   },
    "personen": [
     {
      "name": "URIBA",
@@ -10368,6 +10535,7 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "KAIJKOBA",
@@ -10862,6 +11030,7 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "KIREI-NA",
@@ -11360,6 +11529,7 @@
     90,
     4
    ],
+   "opferstatue": null,
    "personen": [
     {
      "name": "KASAI-HOCHIKI",
@@ -11617,6 +11787,7 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "YOKUJO",
@@ -11999,6 +12170,16 @@
     18,
     6
    ],
+   "opferstatue": {
+    "spalte": 12,
+    "zeile": 60,
+    "zielSpalte": 6,
+    "zielZeile": 28,
+    "waagerecht": false,
+    "anzahl": 5,
+    "kachel": 31,
+    "ware": 26
+   },
    "personen": [
     {
      "name": "SHOCHOTEKI",
@@ -12494,6 +12675,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 106,
+    "zeile": 68,
+    "zielSpalte": 55,
+    "zielZeile": 32,
+    "waagerecht": true,
+    "anzahl": 5,
+    "kachel": 3,
+    "ware": 46
+   },
    "personen": [
     {
      "name": "FUKANO-NA",
@@ -12902,6 +13093,7 @@
     94,
     6
    ],
+   "opferstatue": null,
    "personen": [
     {
      "name": "UNSO",
@@ -13400,6 +13592,16 @@
     82
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 40,
+    "zeile": 4,
+    "zielSpalte": 7,
+    "zielZeile": 33,
+    "waagerecht": true,
+    "anzahl": 7,
+    "kachel": 1,
+    "ware": 8
+   },
    "personen": [
     {
      "name": "GARAKUTA",
@@ -13898,6 +14100,7 @@
     76,
     8
    ],
+   "opferstatue": null,
    "personen": [
     {
      "name": "KOMBO",
@@ -14393,6 +14596,7 @@
     22,
     11
    ],
+   "opferstatue": null,
    "personen": [
     {
      "name": "AKKAN",
@@ -14884,6 +15088,16 @@
     90,
     3
    ],
+   "opferstatue": {
+    "spalte": 76,
+    "zeile": 100,
+    "zielSpalte": 53,
+    "zielZeile": 29,
+    "waagerecht": true,
+    "anzahl": 4,
+    "kachel": 6,
+    "ware": 29
+   },
    "personen": [
     {
      "name": "MANIAN",
@@ -15377,6 +15591,7 @@
     70,
     0
    ],
+   "opferstatue": null,
    "personen": [
     {
      "name": "IZAKAJA",
@@ -15873,6 +16088,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 42,
+    "zeile": 22,
+    "zielSpalte": 21,
+    "zielZeile": 7,
+    "waagerecht": false,
+    "anzahl": 3,
+    "kachel": 2,
+    "ware": 17
+   },
    "personen": [
     {
      "name": "FURASUKO",
@@ -16306,6 +16531,16 @@
     88,
     10
    ],
+   "opferstatue": {
+    "spalte": 10,
+    "zeile": 60,
+    "zielSpalte": 5,
+    "zielZeile": 30,
+    "waagerecht": false,
+    "anzahl": 1,
+    "kachel": 25,
+    "ware": 1
+   },
    "personen": [
     {
      "name": "GURU-GURU",
@@ -16802,6 +17037,16 @@
     52,
     9
    ],
+   "opferstatue": {
+    "spalte": 70,
+    "zeile": 68,
+    "zielSpalte": 36,
+    "zielZeile": 29,
+    "waagerecht": true,
+    "anzahl": 3,
+    "kachel": 1,
+    "ware": 46
+   },
    "personen": [
     {
      "name": "BAG-WAHNI",
@@ -17176,6 +17421,16 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": {
+    "spalte": 34,
+    "zeile": 94,
+    "zielSpalte": 42,
+    "zielZeile": 58,
+    "waagerecht": false,
+    "anzahl": 6,
+    "kachel": 0,
+    "ware": 14
+   },
    "personen": [
     {
      "name": "BUDDHA",
@@ -17406,6 +17661,7 @@
     255
    ],
    "magischesFeld": null,
+   "opferstatue": null,
    "personen": [
     {
      "name": "MOON",

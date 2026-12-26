@@ -112,6 +112,18 @@ def lies_stadt(d, nr):
                 # anlegt und wo man nach einer Nacht in der Taverne aufwacht.
                 schiffplatz=[cdat[0x28], cdat[0x29]],
                 tavernenplatz=[cdat[0x2A], cdat[0x2B]],
+                # CBUDDAT ($1C, sieben Bytes): die Opferstatue. `ICON17D` vergleicht
+                # die ersten beiden mit der Spielerposition; +2/+3 ist der Fleck der
+                # Karte, den `STATUEEXE` überschreibt; +4 sagt Richtung und Länge
+                # (Bit 7 gesetzt = waagerecht, sonst senkrecht; die unteren sieben
+                # Bits sind die Anzahl minus eins); +5 die Kachel, die dort
+                # erscheint; +6 der Warenindex, den die Statue verlangt.
+                opferstatue=(None if cdat[0x1C] in (0, 255) else dict(
+                    spalte=cdat[0x1C], zeile=cdat[0x1D],
+                    zielSpalte=cdat[0x1E], zielZeile=cdat[0x1F],
+                    waagerecht=bool(cdat[0x20] & 128),
+                    anzahl=(cdat[0x20] & 127) + 1,
+                    kachel=cdat[0x21], ware=cdat[0x22])),
                 # CMFPOS ($2C, drei Bytes): das magische Feld. X, Y und
                 # der Index ins GPOSRAM, also welches Tor der Weltkarte
                 # es wieder ausspuckt. Ein X mit Bit 7 heisst: Diese

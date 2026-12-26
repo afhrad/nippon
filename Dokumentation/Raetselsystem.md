@@ -230,3 +230,78 @@ WOLLT IHR ZUHÖREN ?" → „ES IST EIN RÄTSEL:" → die Frage nach dem „Pfer
 der Götter" → vier Antworten → HACHIMAN → „ICH SEGNE EUCH, TOSHIRO !" →
 **„EURE WEISHEIT STEHT NUN AUF 12."** Die erste Stufe der Staffel
 (12/24/36/47) sitzt.
+
+## Das Opfer an der Statue — `ICON17D` ✅
+
+Neben den sechzehn Rätseln gibt es einen zweiten Weg, an dem eine
+Buddhastatue steht: das Opfer. Wer in einer Stadt auf der Kachel
+`KLBUDDHA` (20) **sucht** (nicht meditiert), bekommt „IHR FINDET EINE
+STATUE". Was dann folgt, hängt daran, ob er auf dem einen Platz steht,
+den `CBUDDAT` nennt.
+
+### `CBUDDAT` — sieben Bytes je Stadt
+
+`CBUDDAT EQU CDATRAM+$1C`, in vierundzwanzig der sechsunddreißig Städte
+belegt:
+
+| Byte | Bedeutung |
+|---|---|
+| +0, +1 | Platz der Statue, in **halben Feldern** wie alle Stadtkoordinaten |
+| +2, +3 | wo `STATUEEXE` schreibt, in ganzen Feldern |
+| +4 | Bit 7 gesetzt: waagerecht (Schritt 1), sonst senkrecht (Schritt 64). Die unteren sieben Bits sind die Anzahl minus eins |
+| +5 | die Kachel, die dort erscheint |
+| +6 | der Warenindex, den die Statue verlangt |
+
+### Der Ablauf
+
+```asm
+ICON17D   LDA #5 / JSR ICON17PR    ; "EINE STATUE"
+          JSR WAITBUTTN
+          JSR MAPPOS
+          LDA PLRPOSX / CMP CBUDDAT / BNE ICON17DX
+          LDA PLRPOSY / CMP CBUDDAT+1 / BEQ ICON17DA
+ICON17DX  LDA #2                   ; ". ABER IHR ENTDECKT NICHTS ..."
+```
+
+Steht der Held richtig, erwacht sie: „DIE STATUE ERWACHT UND SPRICHT:
+GIB MIR DEINE <Ware>", darunter „KNOPF ZUM GEBEN." Die Prüfung, ob er
+die Ware überhaupt hat, kommt **erst nach dem Knopfdruck** — die Statue
+nennt ihren Wunsch auch dem, der ihn nicht erfüllen kann, und wirft ihm
+danach „WOLLT IHR MICH BETRÜGEN ?" vor.
+
+Beim Opfern (`ICON17DB`) zieht `DEC WAREN,X` ein Stück ab. Liegt der
+Index unter 16, ist es eine Waffe; trägt der Held gerade diese, setzt
+`LDA #19 / STA MOMWEAPON` ihn auf „keine Waffe". Zwischen 16 und 23
+dasselbe für die Rüstung (`SBC #16`, dann `LDA #9 / STA MOMARMOR`). Ab
+24 bleibt die Ausrüstung unberührt.
+
+### Was das Opfer bewirkt
+
+```asm
+STATUEEXE LDX CBUDDAT+2 / LDY CBUDDAT+3
+          JSR CTRTORAM
+          LDX #1
+          LDA CBUDDAT+4 / BMI STATEXEA
+          LDX #64
+```
+
+`STATUEEXE` schreibt `anzahl` mal dieselbe Kachel in die Stadtkarte —
+meist eine begehbare, wo vorher eine Mauer stand. **Das Opfer öffnet
+einen Durchgang.** Die Stadtkarte ist 64 Kacheln breit, darum ist 64 der
+Schritt nach unten und 1 der nach rechts.
+
+`SETSTATUE` ruft das bei jedem Bildschirmaufbau erneut, solange
+`STATUEFLG` steht. Beim Betreten einer Stadt löscht `MAPLOADD` die
+Fahne: **Das Opfer gilt nur für diesen Besuch.** Wer die Stadt verläßt
+und wiederkommt, muß erneut geben.
+
+### Was daran reizvoll ist
+
+Jede Statuenkachel sieht gleich aus, und eine Stadt kann mehrere tragen
+— AKUJI etwa hat zwei, auf 15/1 und 42/20, aber nur an der ersten hängt
+etwas. Das Original verrät nicht, an welcher; man muß sie abgehen und
+suchen.
+
+**Noch nicht im Browser nachgespielt.** Logik und Daten sind durch
+dreizehn Tests gegen die Diskettenwerte belegt, der Gang durch das Spiel
+steht aus.

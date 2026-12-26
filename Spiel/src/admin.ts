@@ -49,6 +49,7 @@ export type Wirkung =
   | { art: "sterben" }
   | { art: "torsymbole" }
   | { art: "vorraete" }
+  | { art: "kachel" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -165,6 +166,12 @@ export class Admin {
         return { art: "schiffHierher" };
       case "9":
         return { art: "magieGeben" };
+      case "k":
+      case "K":
+        // Welche Kachel liegt unter der Figur? Beim Suchen und bei den
+        // Geländewirkungen hängt alles daran, und von außen sieht man
+        // der Figur nicht an, worauf sie steht.
+        return { art: "kachel" };
       case "v":
       case "V":
         // Der Startcharakter hat nichts zu essen, und wer hungert, stirbt
@@ -305,6 +312,7 @@ export class Admin {
       "T STERBEN",
       "G ZEHN TORSYMBOLE",
       "V VORRÄTE UND WERKZEUG",
+      "K KACHEL UNTER MIR",
     ];
   }
 }
