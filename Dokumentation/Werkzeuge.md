@@ -295,7 +295,7 @@ greift an.
 | **6** | Startplatz vergessen. |
 | **7** | Gold setzen, höchstens 65535 — im Original zwei Byte. |
 | **8** | Zahl der **Sklaven** setzen. Sie bestimmt, wie viele Waffen und Rüstungen man tragen darf (siehe [Handel.md](Handel.md), Abschnitt 5), und ist deshalb das bequemste Stellrad, um die Tragfähigkeit zu prüfen. |
-| **0** | Schiff auf die eigene Stelle setzen, Pferd daneben. Spart den Weg zur Küste, wenn man Fahrt oder Flug prüfen will. |
+| **0** | Schiff aufs **nächstgelegene offene Wasser** setzen, Pferd auf ein begehbares Nachbarfeld. Die Meldung nennt die Entfernung. Steht man tief im Binnenland, kommt „HIER IST KEIN WASSER IN DER NÄHE". Spart den Weg nach Watashibune und die 1.500 Gold. |
 
 ### Zwei Fallen beim Prüfen
 

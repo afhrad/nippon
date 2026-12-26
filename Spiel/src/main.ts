@@ -9,7 +9,7 @@ import { neuerHeld } from "./held";
 import {
   aussteigen, AUF_PFERD, einsteigen, KarteMitSchiff, schiffAblegen,
   SCHIFFSKACHEL_STADT,
-  SCHIFFSKACHEL_WELT, ZU_FUSS, type Standort,
+  SCHIFFSKACHEL_WELT, wasserInDerNaehe, ZU_FUSS, type Standort,
 } from "./schiff";
 import { aufsteigen, landen, PFERDEKACHEL, PFERD_ZUSTAND } from "./pferd";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
@@ -650,16 +650,38 @@ async function start(): Promise<void> {
         held.gold = w.betrag;
         meldung = `GOLD: ${w.betrag}.`;
         break;
-      case "schiffHierher":
+      case "schiffHierher": {
         // Ohne diesen Punkt müßte man für jede Probe der Schiffsfahrt
         // erst nach Watashibune reisen und 1.500 Gold ausgeben; das
         // Pferd wiederum grast am anderen Ende der Welt, bei 149/93.
-        schiffAblegen(held, standort());
-        held.pferdX = held.spalte + 1;
-        held.pferdY = held.zeile;
+        //
+        // Das Schiff gehört aufs Wasser: Stünde es neben der Figur im
+        // Binnenland, käme man zwar an Bord, aber keinen Schritt weit —
+        // `PLPOSCMPB` läßt nur befahrbare Kacheln durch.
+        const k = karte();
+        const nass = wasserInDerNaehe(
+          (sp, z) => k.kachelAn(sp, z), held.spalte, held.zeile);
+        if (nass === null) {
+          meldung = "HIER IST KEIN WASSER IN DER NÄHE.";
+          break;
+        }
+        schiffAblegen(held, { ...standort(), ...nass });
+        // Das Pferd dagegen grast an Land. Das erste begehbare Nachbarfeld
+        // tut es; notfalls steht es unter der Figur selbst.
+        const nachbar = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+          .map(([ds, dz]) => ({ spalte: held.spalte + ds!, zeile: held.zeile + dz! }))
+          .find((f) => k.begehbar(f.spalte, f.zeile))
+          ?? { spalte: held.spalte, zeile: held.zeile };
+        held.pferdX = nachbar.spalte;
+        held.pferdY = nachbar.zeile;
         held.schaeden[PFERD_ZUSTAND] = 0;
-        meldung = `SCHIFF HIER, PFERD DANEBEN.`;
+        const weg = Math.max(Math.abs(nass.spalte - held.spalte),
+                             Math.abs(nass.zeile - held.zeile));
+        meldung = weg === 0
+          ? "SCHIFF HIER, PFERD DANEBEN."
+          : `SCHIFF ${weg} FELD${weg === 1 ? "" : "ER"} ENTFERNT, PFERD DANEBEN.`;
         break;
+      }
       case "sklaven":
         held.waren[SKLAVEN] = w.anzahl;
         meldung = `SKLAVEN: ${w.anzahl}.`;

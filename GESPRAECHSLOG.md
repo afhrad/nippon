@@ -5250,3 +5250,31 @@ Beim Durchsehen fiel auf, daß Punkt 0 — Schiff und Pferd herbeiholen — in
 nachgetragen; dafür ist die Tabelle wieder vollständig.
 
 Das Fenster hat damit sieben Zeilen statt neun. 339 Tests.
+
+### Das Schiff gehört aufs Wasser
+
+> „das schiff solltest du auf das nächste freie wasserfeld in der nähe des
+> spielers setzen"
+
+Der Punkt setzte das Schiff bisher auf die Stelle der Figur. Zum Prüfen der
+Schiffsfahrt habe ich dabei immer an der Küste gestanden, so daß es nie
+auffiel — stünde man im Binnenland, käme man zwar an Bord, aber keinen
+Schritt weit: `PLPOSCMPB` läßt nur befahrbare Kacheln durch.
+
+Die Suche geht ringweise nach außen, und innerhalb eines Kranzes
+entscheidet die wirkliche Entfernung, damit nicht eine Ecke vor einer Seite
+gewinnt. So landet das Schiff an der Küste vor den Füßen und nicht
+irgendwo im Meer.
+
+Dabei fiel eine Unterscheidung auf, die ich bisher nicht gebraucht hatte:
+`BEFAHRBAR_WELT` (`PPCMPBDTA`) ist **weiter** als Wasser. Darin stehen auch
+Burgen, Schlösser, der Schrein, der Einsiedler, Städte und das Dorf — weil
+man sie **vom Wasser aus anläuft**. Zum Abstellen taugen sie nicht; man
+käme nicht wieder los. Dafür gibt es jetzt `OFFENES_WASSER` mit den vier
+Wasserkacheln, und ein Test hält beides auseinander.
+
+Das Pferd steht nun auf dem ersten begehbaren Nachbarfeld statt stur auf
+`spalte + 1` — das konnte Wasser oder Fels sein.
+
+Im Browser: „SCHIFF 2 FELDER ENTFERNT, PFERD DANEBEN.", hingelaufen, ein
+Druck, „IHR BETRETET EUER SCHIFF", und es fährt. 344 Tests.

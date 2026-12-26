@@ -56,6 +56,55 @@ export function befahrbar(kachel: number, inStadt: boolean): boolean {
 }
 
 /**
+ * Offenes Wasser — die vier Wasserkacheln, mehr nicht.
+ *
+ * `BEFAHRBAR_WELT` ist weiter gefaßt: Dort stehen auch Burgen, Städte und
+ * Brücken, weil man sie **vom Wasser aus anläuft**. Zum Abstellen eines
+ * Schiffes taugen sie nicht — man käme nicht los. Und `VOID` (62) liegt
+ * außerhalb der Karte.
+ */
+export const OFFENES_WASSER: ReadonlySet<number> = new Set([0, 15, 16, 17]);
+
+export function offenesWasser(kachel: number): boolean {
+  return OFFENES_WASSER.has(kachel);
+}
+
+/**
+ * Das nächstgelegene offene Wasser um eine Stelle herum.
+ *
+ * Für das Testmenü: Ringweise nach außen, zuerst der engste Kranz, darin
+ * die Reihenfolge der Himmelsrichtungen. So landet das Schiff an der Küste
+ * vor den Füßen und nicht irgendwo im Meer. Findet sich im Umkreis von
+ * `weite` Feldern kein Wasser, liefert die Funktion `null` — dann steht man
+ * mitten im Binnenland.
+ */
+export function wasserInDerNaehe(
+  kachelAn: (spalte: number, zeile: number) => number,
+  spalte: number, zeile: number, weite = 24,
+): { spalte: number; zeile: number } | null {
+  if (offenesWasser(kachelAn(spalte, zeile))) return { spalte, zeile };
+  for (let r = 1; r <= weite; r++) {
+    let bestes: { spalte: number; zeile: number } | null = null;
+    let kuerzeste = Infinity;
+    for (let dz = -r; dz <= r; dz++) {
+      for (let ds = -r; ds <= r; ds++) {
+        // Nur der äußerste Kranz: alles Innere war schon dran.
+        if (Math.max(Math.abs(ds), Math.abs(dz)) !== r) continue;
+        if (!offenesWasser(kachelAn(spalte + ds, zeile + dz))) continue;
+        // Innerhalb eines Kranzes die wirkliche Entfernung entscheiden
+        // lassen, damit nicht die Ecken vor den Seiten kommen.
+        const d = ds * ds + dz * dz;
+        if (d >= kuerzeste) continue;
+        kuerzeste = d;
+        bestes = { spalte: spalte + ds, zeile: zeile + dz };
+      }
+    }
+    if (bestes) return bestes;
+  }
+  return null;
+}
+
+/**
  * Kein Schiff abgestellt — es wird gefahren, oder es gibt keines.
  *
  * Im Original ist das Bit 7 der gemerkten Spalte, und `SHOP6EX` fragt

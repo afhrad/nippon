@@ -7,8 +7,12 @@ import {
   einsteigen, KarteMitSchiff, meinSchiff, ohneSchiff, SCHIFF_SCHADEN,
   SCHIFF_SCHADEN_ABLAGE, SCHIFF_ZAEHLER, SCHIFF_ZAEHLER_ABLAGE,
   SCHIFFSKACHEL_STADT, SCHIFFSKACHEL_WELT, schiffAblegen, schiffsstoss,
-  STADT_JEDES_SCHIFF, stossFreigeben, ZU_FUSS,
+  offenesWasser, STADT_JEDES_SCHIFF, stossFreigeben, wasserInDerNaehe,
+  ZU_FUSS,
 } from "../src/schiff";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Bytekarte } from "../src/karte";
 import { schritt } from "../src/bewegung";
 import { START } from "./startwerte";
@@ -241,4 +245,64 @@ test("Ein Schiff jenseits von Spalte 127 bleibt sichtbar", () => {
   const k = new KarteMitSchiff(
     new Bytekarte(f, 200, 100, ["Wasser"]), h, null);
   assert.equal(k.kachelAn(149, 93), SCHIFFSKACHEL_WELT);
+});
+
+/**
+ * Das Schiff des Testmenüs gehört aufs Wasser — stünde es im Binnenland,
+ * käme man zwar an Bord, aber keinen Schritt weit.
+ */
+test("Das nächste offene Wasser wird ringweise gesucht", () => {
+  // Eine kleine Landschaft: Wasser (0) nur in der oberen Reihe.
+  const feld = (_sp: number, z: number) => (z === 0 ? 0 : 20);
+  assert.deepEqual(wasserInDerNaehe(feld, 5, 3), { spalte: 5, zeile: 0 });
+  assert.deepEqual(wasserInDerNaehe(feld, 5, 0), { spalte: 5, zeile: 0 },
+    "steht man schon im Wasser, bleibt es dabei");
+});
+
+test("Im Kranz entscheidet die wirkliche Entfernung, nicht die Ecke", () => {
+  // Wasser an zwei Stellen desselben Kranzes: schräg und gerade.
+  const nass = new Set(["7,5", "5,3"]);
+  const feld = (sp: number, z: number) => (nass.has(`${sp},${z}`) ? 0 : 20);
+  // Von 5/5 aus liegen beide im zweiten Kranz: 7/5 ist zwei Felder
+  // gerade (4), 5/3 ebenso (4) — hier gewinnt die zuerst gefundene Zeile.
+  const gefunden = wasserInDerNaehe(feld, 5, 5);
+  assert.ok(gefunden && (gefunden.zeile === 3 || gefunden.spalte === 7));
+
+  // Eine Ecke darf nicht vor einer Seite kommen.
+  const nurEcke = new Set(["7,7", "5,7"]);
+  const feld2 = (sp: number, z: number) => (nurEcke.has(`${sp},${z}`) ? 0 : 20);
+  assert.deepEqual(wasserInDerNaehe(feld2, 5, 5), { spalte: 5, zeile: 7 },
+    "die Seite liegt näher als die Ecke");
+});
+
+test("Burgen und Städte zählen nicht als Wasser", () => {
+  // `BEFAHRBAR_WELT` enthält sie, weil man sie anlaufen kann — zum
+  // Abstellen taugen sie nicht.
+  for (const k of [47, 48, 51, 52, 53, 56, 57, 58, 59, 9, 10, 62]) {
+    assert.equal(offenesWasser(k), false, `Kachel ${k}`);
+    assert.equal(befahrbar(k, false), true, `Kachel ${k} ist aber befahrbar`);
+  }
+  for (const k of [0, 15, 16, 17]) assert.equal(offenesWasser(k), true);
+});
+
+test("Mitten im Binnenland findet sich nichts", () => {
+  const feld = () => 20;
+  assert.equal(wasserInDerNaehe(feld, 100, 100, 5), null);
+});
+
+test("Auf der wirklichen Weltkarte liegt Wasser in Reichweite", () => {
+  const hier = dirname(fileURLToPath(import.meta.url));
+  const daten = join(hier, "..", "public", "daten");
+  const b = JSON.parse(readFileSync(join(daten, "welt.json"), "utf8"));
+  const welt = new Bytekarte(
+    new Uint8Array(readFileSync(join(daten, "weltkarte.bin"))),
+    b.breite, b.hoehe, b.kacheln.map((k: { name: string }) => k.name),
+  );
+  // Der Startplatz des Spiels, 121/135: Nippon ist eine Inselkette, weit
+  // ist es nirgends bis zur Küste.
+  const gefunden = wasserInDerNaehe(
+    (sp, z) => welt.kachelAn(sp, z), 121, 135);
+  assert.ok(gefunden, "kein Wasser in Reichweite des Startplatzes");
+  assert.equal(offenesWasser(welt.kachelAn(gefunden.spalte, gefunden.zeile)),
+               true);
 });
