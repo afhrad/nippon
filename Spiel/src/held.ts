@@ -20,6 +20,14 @@ export const UHR = 46;
  * „ABER EUER HUND WACHT" dazu.
  */
 export const WACHHUND = 47;
+/**
+ * `GATSYMBL` (`WAREN+48`) — die Torsymbole.
+ *
+ * Jeder Durchgang durch ein Tor der Weltkarte verbraucht eines
+ * (`TELFIELD ... DEC GATSYMBL`). Wer keines hat, liest „IHR BESITZT
+ * KEIN / PASSENDES TORSYMBOL" und bleibt stehen.
+ */
+export const TORSYMBOL = 48;
 /** `SLAVE` — Sklaven tragen mit, sie erhöhen die Tragfähigkeit. */
 export const SKLAVEN = 61;
 /**

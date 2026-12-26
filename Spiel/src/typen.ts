@@ -92,6 +92,10 @@ export interface Weltdaten {
   artefaktorte: (Fundstelle | null)[];
   spruchorte: (Fundstelle | null)[];
   zeitberge: (Fundstelle | null)[];
+  /** `GPOSRAM` — die dreizehn Tore der Weltkarte. */
+  tore: Fundstelle[];
+  /** `TELFLDDAT` — in welche Stadt jedes Tor führt. */
+  torziele: number[];
   symbole: string[];
   figurfarben: [number, number, number][];
   /**

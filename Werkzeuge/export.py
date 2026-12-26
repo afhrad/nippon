@@ -1184,6 +1184,7 @@ def staedte():
                 # der Taverne aufwacht (`SHOP13`).
                 "schiffplatz": s["schiffplatz"],
                 "tavernenplatz": s["tavernenplatz"],
+                "magischesFeld": s["magischesFeld"],
                 "personen": [{
                     "name": p["name"],
                     "spalte": p["spalte"], "zeile": p["zeile"],
@@ -1616,6 +1617,14 @@ if __name__ == "__main__":
             "artefaktorte": artefaktorte,
             "spruchorte": spruchorte,
             "zeitberge": zeitberge,
+            # GPOSRAM: die dreizehn Tore der Weltkarte. Wer mit einem
+            # Torsymbol darauf drueckt, landet in der Stadt, die
+            # TELFLDDAT an derselben Stelle nennt -- und altert dabei
+            # null bis sieben Jahre (TELFAGE).
+            "tore": [{"spalte": t["x"] >> 1, "zeile": t["y"] >> 1}
+                     for t in tore],
+            # TELFLDDAT aus NIPPON.asm: wohin jedes Tor fuehrt.
+            "torziele": [34, 19, 0, 33, 25, 18, 29, 14, 31, 11, 36, 32, 21],
             "symbole": SYMBOLNAMEN,
             # ARMCOLDTB aus PROCS.asm: Farbe der Spielfigur je Rüstung
             "figurfarben": [list(C64[f]) for f in (11, 9, 2, 12, 11, 9, 2, 12, 10)],

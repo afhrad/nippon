@@ -1016,6 +1016,75 @@
    "zeile": 506
   }
  ],
+ "tore": [
+  {
+   "spalte": 67,
+   "zeile": 196
+  },
+  {
+   "spalte": 124,
+   "zeile": 111
+  },
+  {
+   "spalte": 62,
+   "zeile": 60
+  },
+  {
+   "spalte": 250,
+   "zeile": 35
+  },
+  {
+   "spalte": 165,
+   "zeile": 188
+  },
+  {
+   "spalte": 223,
+   "zeile": 141
+  },
+  {
+   "spalte": 131,
+   "zeile": 321
+  },
+  {
+   "spalte": 145,
+   "zeile": 343
+  },
+  {
+   "spalte": 60,
+   "zeile": 301
+  },
+  {
+   "spalte": 171,
+   "zeile": 403
+  },
+  {
+   "spalte": 26,
+   "zeile": 250
+  },
+  {
+   "spalte": 133,
+   "zeile": 177
+  },
+  {
+   "spalte": 71,
+   "zeile": 510
+  }
+ ],
+ "torziele": [
+  34,
+  19,
+  0,
+  33,
+  25,
+  18,
+  29,
+  14,
+  31,
+  11,
+  36,
+  32,
+  21
+ ],
  "symbole": [
   "Angreifen",
   "Gehen",

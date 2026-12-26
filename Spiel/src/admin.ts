@@ -47,6 +47,7 @@ export type Wirkung =
   | { art: "schiffHierher" }
   | { art: "magieGeben" }
   | { art: "sterben" }
+  | { art: "torsymbole" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -163,6 +164,11 @@ export class Admin {
         return { art: "schiffHierher" };
       case "9":
         return { art: "magieGeben" };
+      case "g":
+      case "G":
+        // Ohne Torsymbole bleiben die dreizehn Tore der Weltkarte zu,
+        // und ohne sie ist die Zeitkette nicht zu begehen.
+        return { art: "torsymbole" };
       case "t":
       case "T":
         // Der Tod ist seit `GAMEEND` kein Stillstand mehr, sondern führt
@@ -290,6 +296,7 @@ export class Admin {
       `7 GOLD   8 SKLAVEN (${sklaven})   0 FAHRZEUGE`,
       "9 ALLE SPRÜCHE UND ARTEFAKTE",
       "T STERBEN",
+      "G ZEHN TORSYMBOLE",
     ];
   }
 }

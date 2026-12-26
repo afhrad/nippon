@@ -16,7 +16,7 @@ const akuji: Stadtdaten = {
   startSpalte: 16, startZeile: 64,
   weltSpalte: 124, weltZeile: 156, personen: [],
   wechselkachel: null, fuellkachel: 1,
-  schiffplatz: [255, 255], tavernenplatz: [255, 255],
+  schiffplatz: [255, 255], tavernenplatz: [255, 255], magischesFeld: null,
 };
 
 test("Auf einer Stadt öffnet der Knopf die Stadt", () => {

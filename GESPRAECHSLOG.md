@@ -6113,3 +6113,62 @@ WIRKLICH ?", dann der Status: **ALTER 20, STAND ETA, WAFFE KEINE**. Der
 Startcharakter steht.
 
 456 Tests.
+
+## Teil 52 — Das Alter als Währung, jetzt begehbar
+
+> „die zeitkette schließen"
+
+In der Doku stand seit Sitzung 21 der Satz, die Zeitberg-Kette sei
+„gerechnet, nicht gespielt". Der Jungbrunnen war gebaut, `TIMESET` auch
+— aber die Tore fehlten ganz, und damit das Stück, das Alter überhaupt
+erst kostet.
+
+### Zwei Felder, nicht eines
+
+Ich hatte in der Doku von „Zeittoren" geschrieben. Der Quelltext kennt
+zwei verschiedene Dinge, und `SEARCHEXE` unterscheidet sie: `TELFIELD`
+für die dreizehn **Tore der Weltkarte**, `MAGFIELD` für das **magische
+Feld** einer Stadt. Beide enden auf `JMP TELFAGE`.
+
+Die Tore stehen in `GPOSRAM` und führen je in eine feste Stadt, die
+`TELFLDDAT` nennt. Das kostet ein **Torsymbol** (`GATSYMBL`, `WAREN+48`),
+und zwar vor der Reise: `DEC GATSYMBL` steht gleich nach der Prüfung. Wer
+keines hat, liest „IHR BESITZT KEIN / PASSENDES TORSYMBOL".
+
+Das magische Feld fand ich in den Stadtdaten bei `CDATRAM+$2C`, drei
+Bytes: Spalte, Zeile und der Index ins `GPOSRAM`. Bit 7 im ersten heißt:
+keines vorhanden.
+
+**Achtzehn Städte haben ein Feld, aber es gibt nur dreizehn Tore.** Die
+Rückwege bilden also ein Netz, kein Paar — Tor 1 nimmt sowohl UBAMACHI
+als auch FUNATABI auf. Das hätte ich bei einem Paar nie vermutet.
+
+Und das `SBC #1` beim Hinausgehen ist kein Schönheitsfehler: Stünde der
+Held auf dem Tor, stünde er sofort wieder auf einem Versetzungsfeld. Ein
+Feld darüber ist er frei.
+
+### Die Währung
+
+`TELFAGE` nimmt null bis sieben Jahre, **ohne daß das Datum vorrückt**.
+Nur `AGE` wächst. Ab achtzig ist es vorbei, „AN ALTERSSCHWÄCHE". Wer
+durch ein Tor geht, kommt im selben Augenblick an und ist doch älter.
+
+Das trägt die ganze Kette: Das Alter ist eine Währung, die `TIMESET` in
+Jahreszahlen tauscht, der Jungbrunnen zurückkauft und `SHOP12R4` wieder
+verkauft.
+
+### Gespielt
+
+Testmenü „G ZEHN TORSYMBOLE" dazu, dann auf Tor 2 bei 62/60 gestellt. Im
+Bild stand ein grünes Torii mit lila Pfosten — die Kachel hatte ich nie
+beachtet. Knopf: **„IHR BETRETET AKUJI – BAUMALLEE"**, genau was
+`TELFLDDAT[2] = 0` verspricht.
+
+Dann AKUJIs magisches Feld bei 38/6, Knopf — zurück auf der Weltkarte,
+**62/59**. Ein Feld über dem Tor, das `SBC #1` sitzt.
+
+Und der Status danach: **ALTER 27**. Angefangen mit zwanzig, zwei
+Versetzungen, sieben Jahre fort — bei einem Datum, das unverändert auf
+dem 5.11.682 stand.
+
+466 Tests.

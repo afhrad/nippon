@@ -4,7 +4,8 @@ import {
 import { ansprechen, BESTECHUNG, inReichweite, TONFAELLE } from "./gespraech";
 import { Bytekarte, type Karte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
-import { FERTIGKEIT_AB, FERTIGKEITEN, neuerHeld } from "./held";
+import { FERTIGKEIT_AB, FERTIGKEITEN, neuerHeld, TORSYMBOL }
+  from "./held";
 import {
   aussteigen, AUF_PFERD, einsteigen, KarteMitSchiff, schiffAblegen,
   SCHIFFSKACHEL_STADT,
@@ -42,14 +43,15 @@ import {
 } from "./dienste";
 import {
   DREI_RAEDER_NAME, FRAGE_JAHR, FRAGE_MONAT, FRAGE_TAG, HOECHSTER_TAG,
-  HOECHSTES_JAHR, zeitSprung, zeitzeilen,
+  HOECHSTES_JAHR, telfage, zeitSprung, zeitzeilen,
 } from "./zeit";
+import { ausDerStadt, durchsTor, torAn } from "./versetzen";
 import { schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
   from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
-import { CAST, EXPLOSION, FLOETE, GONG, KEY, KLIMPERN, VERSETZEN }
+import { CAST, EXPLOSION, FLOETE, GATE, GONG, KEY, KLIMPERN, VERSETZEN }
   from "./klaenge";
 import {
   ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
@@ -865,6 +867,10 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "torsymbole":
+        held.waren[TORSYMBOL] = 10;
+        rolle.melde("ZEHN TORSYMBOLE.");
+        return;
       case "sterben":
         admin.offen = false;
         void sterben("kampf");
@@ -1058,17 +1064,77 @@ async function start(): Promise<void> {
    * Schiff und Pferd.
    */
   function knopf(): void {
+    const feld = ort.art === "stadt" ? ort.stadt.magischesFeld : null;
+    const aufFeld = feld !== null
+      && held.spalte === feld[0] && held.zeile === feld[1];
     const was = knopfdruck(
       ort.art === "welt",
       ort.art === "welt" ? staedte.stadtAn(held.spalte, held.zeile) : undefined,
       gewaehlt,
       aufSchiffskachel(),
       aufPferdekachel(),
+      ort.art === "welt"
+        ? torAn(weltdaten.tore, held.spalte, held.zeile) : -1,
+      aufFeld && feld ? feld[2] : null,
     );
     if (was.art === "stadt") { betreten(was.stadt); return; }
     if (was.art === "schiff") { anBordGehen(); return; }
     if (was.art === "pferd") { aufsPferd(); return; }
+    if (was.art === "tor") { void torGehen(was.nr); return; }
+    if (was.art === "magfeld") { void feldGehen(was.index); return; }
     iconmodusAn();
+  }
+
+  /**
+   * `TELFIELD` — durch ein Tor der Weltkarte in eine Stadt.
+   *
+   * Klang 6 (`GATE`) gehört zum Öffnen, Klang 12 (`VERSETZEN`) zur
+   * Ankunft. Dazwischen liegt im Original eine Animation aus acht Takten,
+   * die Zeichensatzbits nach links und rechts schiebt — ein Tor, das
+   * aufgeht. Die haben wir noch nicht.
+   */
+  async function torGehen(nr: number): Promise<void> {
+    const was = durchsTor(held, nr, weltdaten.torziele);
+    if (was.art === "nichts") {
+      rolle.melde(was.text);
+      return;
+    }
+    if (was.art !== "inStadt") return;
+    klang.melde(GATE);
+    const stadt = staedte.alle[was.stadt];
+    if (!stadt) return;
+    betreten(stadt);
+    klang.melde(VERSETZEN);
+    await alternLassen();
+  }
+
+  /** `MAGFIELD` — vom magischen Feld einer Stadt zurück auf die Karte. */
+  async function feldGehen(index: number): Promise<void> {
+    const was = ausDerStadt(weltdaten.tore, index);
+    if (was.art === "nichts") {
+      rolle.melde(was.text);
+      return;
+    }
+    if (was.art !== "aufKarte") return;
+    klang.melde(VERSETZEN);
+    ort = { art: "welt" };
+    held.spalte = was.spalte;
+    held.zeile = was.zeile;
+    weltplatz = { spalte: was.spalte, zeile: was.zeile };
+    gegnerwelt.leeren();
+    await alternLassen();
+  }
+
+  /**
+   * `TELFAGE` — die Jahre, die jede Versetzung kostet.
+   *
+   * Sie werden stumm abgebucht: Das Original schreibt dazu keinen Satz,
+   * man merkt es erst beim nächsten Blick in den Status. Nur wenn es
+   * tödlich endet, steht es da.
+   */
+  async function alternLassen(): Promise<void> {
+    const folge = telfage(held, zufall);
+    if (folge.tod) await sterben("alter");
   }
 
   function iconmodusAn(): void {

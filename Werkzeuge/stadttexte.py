@@ -111,7 +111,13 @@ def lies_stadt(d, nr):
                 # CSHIPPOS ($28) und CTAVPOS ($2A): wo ein gekauftes Schiff
                 # anlegt und wo man nach einer Nacht in der Taverne aufwacht.
                 schiffplatz=[cdat[0x28], cdat[0x29]],
-                tavernenplatz=[cdat[0x2A], cdat[0x2B]])
+                tavernenplatz=[cdat[0x2A], cdat[0x2B]],
+                # CMFPOS ($2C, drei Bytes): das magische Feld. X, Y und
+                # der Index ins GPOSRAM, also welches Tor der Weltkarte
+                # es wieder ausspuckt. Ein X mit Bit 7 heisst: Diese
+                # Stadt hat keines (`CSEARCHA LDA CMFPOS / BMI CECHKB`).
+                magischesFeld=(None if cdat[0x2C] & 128 else
+                               [cdat[0x2C], cdat[0x2D], cdat[0x2E]]))
 
 
 TONNAMEN = ["untertänig", "fromm", "normal", "freundlich",

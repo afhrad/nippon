@@ -28,6 +28,10 @@ export type Knopfdruck =
   | { art: "stadt"; stadt: Stadtdaten }
   | { art: "schiff" }
   | { art: "pferd" }
+  /** `SEARCHEXE` = 1: ein Tor der Weltkarte, `PLAYERCC`. */
+  | { art: "tor"; nr: number }
+  /** `SEARCHEXE` = 5: das magische Feld einer Stadt, `PLAYERCE`. */
+  | { art: "magfeld"; index: number }
   | { art: "symbol"; nr: number };
 
 export function knopfdruck(
@@ -36,6 +40,10 @@ export function knopfdruck(
   gewaehltesSymbol: number,
   aufSchiffskachel = false,
   aufPferdekachel = false,
+  /** Auf welchem Tor der Weltkarte die Figur steht, sonst −1. */
+  torNr = -1,
+  /** Der Index aus `CMFPOS+2`, wenn sie in der Stadt auf dem Feld steht. */
+  magfeld: number | null = null,
 ): Knopfdruck {
   if (aufSchiffskachel) return { art: "schiff" };
   // `SEARCHEXE` liefert 7 für das Pferd, und `PLAYERC` springt damit
@@ -43,6 +51,12 @@ export function knopfdruck(
   if (aufPferdekachel) return { art: "pferd" };
   if (aufWeltkarte && stadtHier) {
     return { art: "stadt", stadt: stadtHier };
+  }
+  // Die Stadt geht vor dem Tor: `SEARCHEXE` durchsucht `CPOSRAM` vor
+  // `GPOSRAM`, und auf demselben Feld liegt ohnehin nie beides.
+  if (aufWeltkarte && torNr >= 0) return { art: "tor", nr: torNr };
+  if (!aufWeltkarte && magfeld !== null) {
+    return { art: "magfeld", index: magfeld };
   }
   return { art: "symbol", nr: gewaehltesSymbol };
 }

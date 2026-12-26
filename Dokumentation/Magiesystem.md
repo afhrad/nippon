@@ -844,6 +844,97 @@ Rätsel, und aus dem Alter eine Währung. Das ist, soweit wir die
 Originalanalyse überblicken, der eleganteste Mechanismus des ganzen
 Spiels.
 
-**Noch offen:** `TELFAGE` und der Jungbrunnen sind im Quelltext belegt,
-aber noch nicht beide umgesetzt; ob die Kette im fertigen Spiel wirklich
-aufgeht, ist damit gerechnet, nicht gespielt.
+✅ **Seit Sitzung 22 gebaut und gespielt.** Die Kette ist geschlossen:
+Tore, magische Felder und `TELFAGE` stehen im Spiel. Ein Durchgang von
+Tor 2 nach AKUJI und über AKUJIs Feld zurück kostete sieben Jahre
+(Alter 20 → 27), während das Datum unverändert auf dem 5.11.682 blieb.
+
+## Die beiden Versetzungsfelder ✅
+
+**Sitzung 22.** `PLAYERC` kennt zwei Felder, die den Helden versetzen,
+und `SEARCHEXE` unterscheidet sie:
+
+```asm
+PLAYERCC  JMP TELFIELD      ; SEARCHEXE = 1, auf der Weltkarte
+PLAYERCE  JMP MAGFIELD      ; SEARCHEXE = 5, in einer Stadt
+```
+
+### `TELFIELD`: die dreizehn Tore der Weltkarte
+
+Sie stehen in `GPOSRAM` (dreizehn Einträge nach `MECHKDTB`). Jedes führt
+in **eine feste Stadt**, die `TELFLDDAT` an derselben Stelle nennt:
+
+```asm
+TELFLDDAT  DAT 34,19,0,33,25,18,29,14,31,11,36,32,21
+```
+
+| Tor | Weltkarte | Ziel |
+|---|---|---|
+| 0 | 67/196 | 34 ATATAKAMI |
+| 1 | 124/111 | 19 FUNATABI |
+| 2 | 62/60 | 0 AKUJI |
+| 3 | 250/35 | 33 ARFNI-DO |
+| 4 | 165/188 | 25 YOGAN-HAIKYO |
+
+Ein Tor kostet ein **Torsymbol** (`GATSYMBL`, `WAREN+48`), und es wird
+**vor** der Reise verbraucht (`DEC GATSYMBL` steht gleich nach der
+Prüfung). Ohne eines liest man „IHR BESITZT KEIN / PASSENDES TORSYMBOL"
+und bleibt stehen.
+
+Zwischen Prüfung und Ankunft liegt eine Animation von acht Takten, die
+Zeichensatzbits nach links und rechts schiebt — ein Tor, das aufgeht:
+
+```asm
+TELFIELDD  LDX #7
+TELFIELDE  ASL ZSRAM1+1944,X
+           LSR ZSRAM1+1968,X
+           DEX / BPL TELFIELDE
+           LDA #1 / JSR LTIMER
+           DEY / BNE TELFIELDD
+```
+
+Klang 6 (`GATE`) gehört zum Öffnen, Klang 12 (`VERSETZEN`) zur Ankunft.
+
+### `MAGFIELD`: das magische Feld einer Stadt
+
+`CMFPOS` steht in den **Stadtdaten** ab `CDATRAM+$2C`, drei Bytes:
+Spalte, Zeile und der Index ins `GPOSRAM`. Ein Byte mit Bit 7 heißt: Diese
+Stadt hat keines (`CSEARCHA LDA CMFPOS / BMI CECHKB`).
+
+**Achtzehn der Städte haben ein solches Feld, aber es gibt nur dreizehn
+Tore.** Die Rückwege bilden also ein Netz, kein Paar: Tor 1 nimmt sowohl
+UBAMACHI als auch FUNATABI auf.
+
+Beim Hinausgehen setzt `SBC #1` den Helden **ein Feld über** das Tor:
+
+```asm
+           LDA PLRPOSY
+           SBC #1
+           STA PLRPOSY
+```
+
+Kein Schönheitsfehler, sondern Notwendigkeit — stünde er auf dem Tor,
+stünde er sofort wieder auf einem Versetzungsfeld. Und der Rückweg ist
+umsonst: Er braucht kein Torsymbol, nur die Jahre kostet er.
+
+### `TELFAGE`: was jede Versetzung kostet
+
+```asm
+TELFAGE    LDA RANDOM
+           AND #7          ; null bis sieben Jahre
+           CLC
+           ADC AGE
+           STA AGE
+           CMP #80
+           BCC TELFAGEX
+           LDA #1
+           JMP GAMEEND     ; AN ALTERSSCHWÄCHE
+```
+
+**Das Datum rückt dabei nicht vor.** Nur `AGE` wächst; Tag, Monat und
+Jahr bleiben, wo sie waren. Wer durch ein Tor geht, kommt im selben
+Augenblick an und ist doch älter geworden.
+
+Genau das trägt die Zeitkette: Das Alter ist eine Währung. Die drei Räder
+aus Stein (`TIMESET`) tauschen sie in Jahreszahlen, der Jungbrunnen
+(`SHOP12R3`) kauft zehn Jahre zurück, und `SHOP12R4` verkauft zehn.

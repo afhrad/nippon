@@ -67,6 +67,15 @@ export interface Stadtdaten {
   schiffplatz: [number, number];
   /** `CTAVPOS`: wo man nach der Nacht aufwacht. 255 = keine Taverne. */
   tavernenplatz: [number, number];
+  /**
+   * `CMFPOS` — das magische Feld dieser Stadt, oder `null`.
+   *
+   * Drei Bytes: Spalte, Zeile und der Index ins `GPOSRAM`, also durch
+   * welches Tor der Weltkarte man wieder herauskommt. Achtzehn der
+   * Städte haben eines; die Rückwege bilden ein Netz, kein Paar — Tor 1
+   * nimmt sowohl UBAMACHI als auch FUNATABI auf.
+   */
+  magischesFeld: [number, number, number] | null;
   personen: Person[];
 }
 

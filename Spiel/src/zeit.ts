@@ -200,3 +200,43 @@ export function zeitSprung(held: Charakter, jahr: number, monat: number,
   held.alter = neuesAlter;
   return { gesprungen: true, tod: null, alter: neuesAlter, text: [SO_SEI_ES] };
 }
+
+/**
+ * `TELFAGE` — wer sich versetzen läßt, altert.
+ *
+ * ```asm
+ * TELFAGE    LDA RANDOM
+ *            AND #7          ; null bis sieben Jahre
+ *            CLC
+ *            ADC AGE
+ *            STA AGE
+ *            CMP #80
+ *            BCC TELFAGEX
+ *            LDA #1
+ *            JMP GAMEEND     ; #1: AN ALTERSSCHWÄCHE
+ * TELFAGEX   RTS
+ * ```
+ *
+ * **Das Datum rückt dabei nicht vor.** Nur `AGE` wächst — Tag, Monat und
+ * Jahr bleiben, wo sie waren. Wer durch ein Tor geht, kommt also im
+ * selben Augenblick an und ist doch älter geworden. Genau das macht die
+ * Zeitkette möglich: Das Alter ist eine Währung, die man mit den drei
+ * Rädern aus Stein (`TIMESET`) wieder in Jahreszahlen tauschen kann.
+ *
+ * Beide Versetzungsarten rufen es, `TELFIELD` wie `MAGFIELD`.
+ */
+export const HOECHSTES_TELALTER = 80;
+export const TELALTER_SPANNE = 8;
+
+export interface Alterung {
+  /** Wieviel Jahre es gekostet hat. */
+  jahre: number;
+  /** Ab achtzig ist es vorbei. */
+  tod: boolean;
+}
+
+export function telfage(held: Charakter, wuerfel: () => number): Alterung {
+  const jahre = wuerfel() & (TELALTER_SPANNE - 1);
+  held.alter += jahre;
+  return { jahre, tod: held.alter >= HOECHSTES_TELALTER };
+}
