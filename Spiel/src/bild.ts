@@ -102,6 +102,11 @@ export interface Szene {
    * Der Wert ist der Ladentyp 0 bis 15.
    */
   ladenbild?: number;
+  /**
+   * Steht der Held in einer Stadt? Entscheidet über den Spriteblock, den
+   * `WSPRLOAD` dort nachlädt, und über die Gegnerwerte der Stadtdiskette.
+   */
+  inStadt?: boolean;
   /** Das Testmenü (Taste C) — kein Teil des Spiels, darum ein Fenster. */
   testfenster?: { titel: string; zeilen: string[] };
 }
@@ -233,7 +238,8 @@ export class Anzeige {
       if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
       if (verdeckt[y * FENSTER_SPALTEN + x]) continue;
       const bild = this.gestaltMitFarbe(
-        lageNr(p.gestalt, p.richtung ?? 1, p.bild ?? 0),
+        // Stadtleute stehen in der Stadt: immer die nachgeladene Fassung.
+        lageNr(p.gestalt, p.richtung ?? 1, p.bild ?? 0, true),
         this.staedte.farbeFuer(p.art),
       );
       this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
@@ -252,11 +258,14 @@ export class Anzeige {
       const y = g.zeile - oben;
       if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
       if (verdeckt[y * FENSTER_SPALTEN + x]) continue;
-      const art = this.kampf.gegner[g.art];
+      // `WSPRLOAD` holt Sprites **und** Gegnerwerte vom selben Block: In
+      // der Stadt gilt die Tabelle der Stadtdiskette, nicht die der Karte.
+      const inStadt = s.inStadt ?? false;
+      const art = (inStadt ? this.kampf.stadtgegner : this.kampf.gegner)[g.art];
       if (!art) continue;
       const f = art.farbe;
       const bild = this.gestaltMitFarbe(
-        lageNr(art.gestalt, g.richtung, g.bild),
+        lageNr(art.gestalt, g.richtung, g.bild, inStadt),
         `rgb(${f[0]},${f[1]},${f[2]})`,
       );
       this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);

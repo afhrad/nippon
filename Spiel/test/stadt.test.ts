@@ -313,3 +313,28 @@ test("Jede Stadt nennt ein Fuellzeichen", () => {
   const mit61 = b.staedte.filter((s) => s.fuellkachel === 61);
   assert.equal(mit61.length, 8, "acht Staedte fuellen mit ihrer Landschaft");
 });
+
+// --- Die Farben der Stadtleute ------------------------------------------
+
+test("Die Artfarben stammen von der Stadtdiskette, nicht aus dem Binary", () => {
+  // `ECOL` liegt bei `EDATRAM+$A0`. Im Spiel-Binary steht dort nur ein
+  // veralteter Abzug; `WSPRLOAD` überschreibt ihn zur Laufzeit mit Spur 34,
+  // Sektor 13 der Diskette, die `CITYLOAD` gerade einlegen ließ.
+  const C64 = [
+    [0, 0, 0], [255, 255, 255], [136, 57, 50], [103, 182, 189],
+    [139, 63, 150], [85, 160, 73], [64, 49, 141], [191, 206, 114],
+    [139, 84, 41], [87, 66, 0], [184, 105, 98], [80, 80, 80],
+    [120, 120, 120], [148, 224, 137], [120, 105, 196], [159, 159, 159],
+  ];
+  // So steht es auf NIPPON2A und 2B, Spur 34/13, Feld 5.
+  const stadtdiskette = [12, 11, 9, 5, 8, 14, 11, 2, 0, 9, 1, 4, 11, 6, 9, 3,
+                         15, 6, 8, 2, 8, 5, 11, 0, 0, 9, 11, 3, 1, 11, 9, 7];
+  assert.equal(b.artfarben.length, 32);
+  for (let i = 0; i < 32; i++) {
+    assert.deepEqual(b.artfarben[i], C64[stadtdiskette[i]!],
+      `Art ${i} traegt C64-Farbe ${stadtdiskette[i]}`);
+  }
+  // Der alte Abzug sagte für Art 2 die Farbe 14 statt 9 — die Probe darauf,
+  // daß wir nicht wieder ins Binary greifen.
+  assert.notDeepEqual(b.artfarben[2], C64[14]);
+});

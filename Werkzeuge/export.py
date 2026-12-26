@@ -271,8 +271,27 @@ STADT_KANTE = 64
 
 # Die 16 Gestalten liegen als Sprites in enemy 1 bis enemy 4,
 # je Gestalt 8 Lagen (vier Richtungen à zwei Bildern).
-GESTALT_DATEIEN = ["enemy 1", "enemy 2", "enemy 3", "enemy 4"]
+# Die 16 Gestalten liegen als vier Dateien zu je 32 Sprites im Speicher, von
+# $D000 bis $EFFF — Spriteblock 64 bis 191, wie `MESETJOBK` sie errechnet:
+# `MOMTYP AND #15`, mal acht, plus 64. Jede Datei deckt vier Gestalten ab.
+#
+# **Die dritte Datei wird nachgeladen.** `WSPRLOAD` holt von Spur 34,
+# Sektor 13 zwei Blöcke Gegnerwerte nach `EDATRAM` und acht Blöcke Sprites
+# nach `WSPRRAM` ($E000) — und $E000 ist Block 128, also Gestalt 8. Weil
+# `CITYLOAD` vorher die Diskette wechseln läßt (`DISKWAIT` mit 5 oder 6),
+# kommt in der Stadt etwas anderes als auf der Weltkarte: Auf NIPPON1B
+# steht dort Byte für Byte `enemy 3`, auf NIPPON2A und 2B `enemy 3a`.
+#
+# Die Stadtfassung der Gestalten 8 bis 11 hängen wir als Gestalt 16 bis 19
+# hinten an, damit ein einziges Bild beide Fälle trägt.
+GESTALT_DATEIEN = ["enemy 1", "enemy 2", "enemy 3", "enemy 4", "enemy 3a"]
 LAGEN_JE_GESTALT = 8
+#: Erste Gestalt des nachgeladenen Blocks ($E000 = Spriteblock 128).
+STADTBLOCK_AB = 8
+#: Wie viele Gestalten der Block trägt (32 Sprites zu 8 Lagen).
+STADTBLOCK_ZAHL = 4
+#: Wo die Stadtfassung im erzeugten Bild beginnt.
+STADTGESTALT_AB = 16
 
 # Standardfarben des C64
 C64 = [(0, 0, 0), (255, 255, 255), (136, 57, 50), (103, 182, 189),
@@ -327,7 +346,11 @@ def kachelbild_aus(zeichensatz, tabelle):
 
 
 def gestaltbild():
-    """Alle 128 Sprite-Lagen aus enemy 1 bis 4, als Multicolor-Doppelebene."""
+    """160 Sprite-Lagen: enemy 1 bis 4, dann enemy 3a als Gestalt 16 bis 19.
+
+    Siehe `GESTALT_DATEIEN`: Die letzten 32 Lagen sind die Stadtfassung der
+    Gestalten 8 bis 11, die `WSPRLOAD` in der Stadt nach $E000 lädt.
+    """
     roh = b"".join(lies(os.path.join(REF, "Editor1b", f)) for f in GESTALT_DATEIEN)
     anzahl = len(roh) // 64
     breite, hoehe = anzahl * 24, 21
@@ -711,18 +734,23 @@ def waffenlage():
 
 
 def gegnerfarben():
-    """ECOL aus dem Spiel-Binary: eine Farbe je Art (0–31). Siehe Kampfsystem.md."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from d64 import directory, read_chain
+    """`ECOL` der **Stadtdiskette**: eine Farbe je Art (0–31).
 
-    d = open(os.path.join(REF, "NIPPON1A (V2).D64"), "rb").read()
-    _, _, _, dateien = directory(d)
-    eintrag = next(f for f in dateien if f["name"] == "A")
-    inhalt = read_chain(d, eintrag["t"], eintrag["s"])
-    basis = inhalt[0] | inhalt[1] << 8
-    rumpf = inhalt[2:]
-    ecol = 0x7C00 + 0xA0 - basis           # EDATRAM + $A0
-    return [rumpf[ecol + i] & 15 for i in range(32)]
+    Diese Tabelle färbt die Leute in den Städten (`SETENEMYF`:
+    `LDA ECOL,Y / STA SMCOL,X` mit `Y = FIXPTYP AND 31`).
+
+    Bis Sitzung 22 stand hier der Abzug bei $7C00 im Spiel-Binary. Der ist
+    **veraltet** — es ist nur, was beim Speichern der Datei zufällig im
+    Speicher lag, und `WSPRLOAD` überschreibt ihn zur Laufzeit vom
+    Diskettenblock 34/13. Die beiden Stände gehen weit auseinander: Art 2
+    etwa ist dort 14 (hellblau) statt 9 (braun). Alle Stadtleute trugen
+    deshalb falsche Farben.
+
+    Und weil `CITYLOAD` die Diskette wechseln läßt, ist es nicht derselbe
+    Block wie auf der Weltkarte: Die Arten 8–11 und 24–27 tragen auf der
+    Stadtdiskette andere Werte — andere Farbe, Waffe, Abwehr, alles.
+    """
+    return [f & 15 for f in gegnerblock("NIPPON2A.D64")["farbe"]]
 
 
 def dat_bytes(zahlen):
@@ -1370,7 +1398,8 @@ if __name__ == "__main__":
     fest, eigen, b, h, anzahl = gestaltbild()
     png(os.path.join(ZIEL, "gestalten.png"), b, h, fest)
     png(os.path.join(ZIEL, "gestalten-eigen.png"), b, h, eigen)
-    print(f"gestalten.png   {b} × {h}  ({anzahl} Lagen, multicolor)")
+    print(f"gestalten.png   {b} × {h}  ({anzahl} Lagen, multicolor; "
+          f"{anzahl - STADTGESTALT_AB * LAGEN_JE_GESTALT} davon Stadtfassung)")
 
     zeilen, b, h, stadtfarben = kachelbild_echt("NIPPON2A.D64")
     stadtTag, stadtNacht = stadtfarben
@@ -1453,6 +1482,12 @@ if __name__ == "__main__":
             "lagenJeGestalt": LAGEN_JE_GESTALT,
             "bilderJeRichtung": 2,
             "artfarben": [list(C64[f]) for f in gegnerfarben()],
+            # `WSPRLOAD` lädt in der Stadt `enemy 3a` nach $E000: Die
+            # Gestalten 8 bis 11 sehen dort anders aus. Im Bild liegen sie
+            # als Gestalt 16 bis 19.
+            "stadtgestaltAb": STADTBLOCK_AB,
+            "stadtgestaltZahl": STADTBLOCK_ZAHL,
+            "stadtgestaltVersatz": STADTGESTALT_AB,
         }, f, ensure_ascii=False, indent=1)
     print(f"staedte.json    {sum(len(s['personen']) for s in liste)} Personen")
 

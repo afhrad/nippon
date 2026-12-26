@@ -524,6 +524,13 @@ Die Stadtdisketten tragen an derselben Stelle (Spur 34 / Sektor 13) eine
 **eigene Tabelle**. `NIPPON2A` und `NIPPON2B` sind dabei Byte für Byte
 identisch — beide Stadtseiten teilen sich einen Figurensatz.
 
+**Und nicht nur die Werte wechseln, sondern auch die Sprites.** `WSPRLOAD`
+holt von derselben Stelle zehn Blöcke: zwei für diese Tabelle, acht für die
+Gestalten 8 bis 11 nach `$E000`. Wer in der Stadt die Landsprites zeigt,
+macht aus dem Buddha eine Harpie. Einzelheiten in
+[Datenformate.md](Datenformate.md), „Vier Gestalten wechseln beim Betreten
+der Stadt".
+
 | Nr. | Figur | TP | Waffe | Treffer | Erf. | Schaden | Merkmale |
 |---|---|---|---|---|---|---|---|
 | 0 | Fledermaus | 6 | Biß | 20 | 10 | 30 |  |

@@ -1010,6 +1010,9 @@ async function start(): Promise<void> {
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       lage: symbollage(),
       iconmodus,
+      // `CITYLOAD` wechselt die Diskette: In der Stadt gelten andere
+      // Sprites und andere Gegnerwerte (`WSPRLOAD`).
+      inStadt: ort.art === "stadt",
     };
     if (admin.offen) {
       szene.testfenster = {

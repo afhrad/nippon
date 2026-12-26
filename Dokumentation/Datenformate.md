@@ -557,8 +557,8 @@ genau dasselbe Feld. ✅
 **Gestalt und Farbe einer Person** ✅
 
 ```
-Gestalt = FIXPTYP & 15      →  eine von 16 Sprite-Gestalten
-Farbe   = ECOL[FIXPTYP & 31] →  aus der Gegnertabelle im Spiel-Binary
+Gestalt = FIXPTYP & 15       →  eine von 16 Sprite-Gestalten
+Farbe   = ECOL[FIXPTYP & 31] →  aus der Gegnertabelle der eingelegten Diskette
 Händler = FIXPTYP & 128
 ```
 
@@ -570,6 +570,51 @@ Dass nur 16 Gestalten für 32 Arten zur Verfügung stehen, ist Absicht: Je zwei
 Arten teilen sich eine Gestalt und unterscheiden sich allein durch die Farbe —
 Fledermaus und Vampir, Spinne und Weiße Spinne, Bushi und Pilger. Auf einem
 Rechner mit 64 KB war das die naheliegende Ersparnis.
+
+### Vier Gestalten wechseln beim Betreten der Stadt ✅
+
+Die 128 Sprites stehen von `$D000` bis `$EFFF`, vier Dateien zu je vier
+Gestalten. Die dritte davon steht **nicht** fest im Speicher:
+
+```
+WSPRLOAD   LDA #34          ; Spur 34
+           LDY #13          ; Sektor 13
+           LDX #EDATRAM<    ; 2 Blöcke Gegnerwerte nach $7C00
+           LDA #2
+           JSR NLOAD
+           LDX #WSPRRAM<    ; 8 Blöcke Sprites nach $E000
+           LDA #8
+           JSR NLOAD
+```
+
+`$E000` ist Spriteblock 128, und `64 + Gestalt × 8 = 128` heißt **Gestalt 8**.
+Der Block trägt 32 Sprites, also die Gestalten **8 bis 11**.
+
+`MAPLOADR1` ruft `WSPRLOAD` jedesmal, wenn eine Karte geladen wird — und
+`CITYLOAD` läßt vorher die Diskette wechseln (`DISKWAIT` mit 5 für die Städte
+0–19, mit 6 für 20–39). Spur 34, Sektor 13 trägt darum nicht überall dasselbe.
+Byteweise nachgeprüft:
+
+| Diskette | was dort steht |
+|---|---|
+| NIPPON1B (Weltkarte) | `Editor1b/enemy 3` — Wani, Dargon … |
+| NIPPON2A und 2B (Städte) | `Editor1b/enemy 3a` — Philosoph, Wache, Geisha |
+
+Daher liegt in `Referenzen/` neben `landsprites/` auch `townsprites/`, und die
+beiden Sätze unterscheiden sich an genau den Plätzen 9, 10, 11 und 24, 25, 26,
+27 — also bei den Gestalten 8 bis 11, einmal direkt und einmal über `& 15`.
+`Editor1b` hat dafür die fünfte Datei `enemy 3a`.
+
+**Die Gegnerwerte wechseln mit.** Dieselben zehn Blöcke tragen vorn die zwei
+Blöcke für `EDATRAM`. Die Arten 8–11 und 24–27 haben in der Stadt darum
+durchweg andere Werte: Waffe, Treffer, Abwehr, Erfahrung, Schaden, Farbe,
+Tempo, Wesen.
+
+⚠️ **Der Abzug im Spiel-Binary ist wertlos.** Bei `$7C00` steht in der Datei `A`
+nur, was beim Speichern zufällig im Speicher lag; `WSPRLOAD` überschreibt es
+sofort. Die Farben gehen weit auseinander — Art 2 etwa ist dort 14 statt 9.
+Bis Sitzung 22 zog `export.py` die Farben der Stadtleute aus diesem Abzug,
+weshalb **alle** Personen in den Städten falsch gefärbt waren.
 
 ### Stadtpositionen auf der Weltkarte ✅
 

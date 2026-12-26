@@ -4677,3 +4677,47 @@ Aufsitzen und Landen in einen einzigen Tastenlauf legte, kam der Satz,
 auf den es ankam: **„DAS PFERD LANDET"**, allein, auf einer gewöhnlichen
 Ebene bei 204/176 — einer Stelle, an der die alte Lesart niemals
 funktioniert hätte.
+
+### Teil 33: Der Buddha war eine Harpie
+
+Thorsten meldete, in den Städten stünden falsche Sprites bei den Leuten. Er
+hatte recht, und der Grund lag tiefer, als ich erwartet hatte.
+
+Die 16 Gestalten liegen von `$D000` bis `$EFFF`, vier Dateien zu je vier.
+Die dritte steht nicht fest im Speicher: `WSPRLOAD` lädt sie von Spur 34,
+Sektor 13 nach `WSPRRAM` — und `$E000` ist Spriteblock 128, also Gestalt 8.
+Vier Gestalten passen hinein, 8 bis 11.
+
+Entscheidend ist, **wann** das geschieht. `MAPLOADR1` ruft `WSPRLOAD` bei
+jedem Kartenwechsel, und `CITYLOAD` läßt vorher die Diskette tauschen:
+`DISKWAIT` mit 5 für die Städte 0–19, mit 6 für 20–39. Spur 34, Sektor 13
+trägt also nicht überall dasselbe. Ich habe die Bytes verglichen: Auf
+NIPPON1B steht dort Zeichen für Zeichen `Editor1b/enemy 3`, auf NIPPON2A und
+2B `enemy 3a`. Daher liegen in `Referenzen/` zwei Spritesätze nebeneinander,
+und daher gibt es in `Editor1b` eine fünfte Datei, die ich bisher für einen
+Zwischenstand gehalten hatte.
+
+Die beiden Sätze unterscheiden sich an den Plätzen 9, 10, 11 und 24, 25, 26,
+27 — einmal die Gestalten selbst, einmal dieselben über `& 15`. Draußen sind
+das Wani und Dargon, drinnen Philosoph, Wache und Geisha. Wir zeigten
+überall die Landfassung, und so saß in HAYASHI-TORI statt des Buddha ein
+geflügeltes Ungeheuer.
+
+Beim Nachprüfen fiel ein zweiter Fehler auf, der mehr Figuren betraf als der
+erste. Dieselben zehn Blöcke tragen vorn die Gegnerwerte für `EDATRAM`, und
+`ECOL` daraus färbt jede Person in der Stadt. Unser `export.py` las diese
+Farben aber aus dem Abzug bei `$7C00` im Spiel-Binary — und der ist wertlos,
+nur das, was beim Speichern der Datei zufällig im Speicher lag. `WSPRLOAD`
+überschreibt ihn in der ersten Sekunde. Die Stände gehen weit auseinander;
+Art 2 ist dort 14 statt 9. **Alle** Stadtleute trugen falsche Farben, nicht
+nur die vier ausgetauschten Gestalten.
+
+Umgesetzt mit einem Bild von 160 Lagen: die 128 der Weltkarte, dahinter die
+32 der Stadt als Gestalt 16 bis 19. `gestaltFuerOrt` schaltet um, und weil
+`WSPRLOAD` Sprites und Werte gemeinsam holt, nimmt `zeichneGegner` in der
+Stadt jetzt auch `stadtgegner`. Gegner erscheinen dort bisher ohnehin nicht,
+aber die Weiche steht nun richtig.
+
+Im Browser besucht: HAYASHI-TORI bei 182/106, die Stadt mit den meisten
+betroffenen Figuren. Der Buddha sitzt golden in seinem Tempel, zwei graue
+Wachen flankieren das Tor, und der Philosoph ist ein Mensch in brauner Robe.

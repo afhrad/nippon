@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  BILDER_JE_RICHTUNG, LAGEN_JE_GESTALT, RICHTUNG_NR, lage, lageNr,
-  schrittAnimieren, stehen,
+  BILDER_JE_RICHTUNG, gestaltFuerOrt, LAGEN_JE_GESTALT, RICHTUNG_NR, lage,
+  lageNr, schrittAnimieren, STADTGESTALT_VERSATZ, stehen,
 } from "../src/animation";
 import { richtungAus } from "../src/gegnerwelt";
 
@@ -79,4 +79,42 @@ test("lageNr und lage stimmen überein", () => {
 test("Die Richtungsnummer wird auf vier begrenzt", () => {
   assert.equal(lageNr(0, 4, 0), lageNr(0, 0, 0), "4 verhält sich wie 0");
   assert.equal(lageNr(0, 0, 2), lageNr(0, 0, 0), "Bild 2 verhält sich wie 0");
+});
+
+// --- Der nachgeladene Spriteblock ---------------------------------------
+
+test("In der Stadt tragen die Gestalten 8 bis 11 die Fassung von enemy 3a", () => {
+  // `WSPRLOAD` lädt acht Blöcke nach WSPRRAM ($E000). Das ist Spriteblock
+  // 128, und `MESETJOBK` rechnet `64 + Gestalt * 8`: also Gestalt 8.
+  // Vier Gestalten passen in den Block, 8 bis 11.
+  for (let g = 0; g < 16; g++) {
+    const drinnen = gestaltFuerOrt(g, true);
+    const draussen = gestaltFuerOrt(g, false);
+    assert.equal(draussen, g, `auf der Karte bleibt Gestalt ${g}`);
+    if (g >= 8 && g <= 11) {
+      assert.equal(drinnen, STADTGESTALT_VERSATZ + (g - 8),
+        `Gestalt ${g} wird in der Stadt ausgetauscht`);
+    } else {
+      assert.equal(drinnen, g, `Gestalt ${g} bleibt auch in der Stadt`);
+    }
+  }
+});
+
+test("Der Lagenzeiger folgt dem Ort", () => {
+  // Gestalt 9, Blick nach links (2), zweites Bild.
+  assert.equal(lageNr(9, 2, 1, false), 9 * 8 + 2 * 2 + 1);
+  assert.equal(lageNr(9, 2, 1, true), 17 * 8 + 2 * 2 + 1);
+  // Ohne Angabe gilt die Weltkarte.
+  assert.equal(lageNr(9, 2, 1), lageNr(9, 2, 1, false));
+  // Eine Gestalt außerhalb des Blocks ist überall dieselbe.
+  assert.equal(lageNr(13, 0, 0, true), lageNr(13, 0, 0, false));
+});
+
+test("Das Gestaltenbild traegt 160 Lagen, die letzten 32 fuer die Stadt", async () => {
+  const bild = await import("node:fs/promises")
+    .then((fs) => fs.readFile("public/daten/gestalten.png"));
+  // PNG-Kopf: Breite steht als 32-Bit-Zahl ab Byte 16.
+  const breite = bild.readUInt32BE(16);
+  assert.equal(breite / 24, 160, "160 Lagen zu je 24 Punkten");
+  assert.equal(STADTGESTALT_VERSATZ * 8, 128, "die Stadtfassung beginnt bei 128");
 });

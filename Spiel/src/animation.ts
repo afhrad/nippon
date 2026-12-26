@@ -28,6 +28,34 @@ export const RICHTUNG_NR: Record<Richtung, number> = {
 /** Sprite 251 — die Figur schwimmt (`SWIMSHP`). */
 export const SCHWIMM_LAGE = 251;
 
+/**
+ * **In der Stadt sehen vier Gestalten anders aus.**
+ *
+ * Die 16 Gestalten liegen im Original von $D000 bis $EFFF, vier Dateien zu
+ * je vier Gestalten. Die dritte davon wird nachgeladen: `WSPRLOAD` holt acht
+ * Blöcke von Spur 34, Sektor 13 nach `WSPRRAM` — und $E000 ist Spriteblock
+ * 128, also Gestalt 8.
+ *
+ * Weil `CITYLOAD` vorher die Diskette wechseln läßt (`DISKWAIT` mit 5 für die
+ * Städte 0–19, 6 für 20–39), ist es in der Stadt ein anderer Block: Auf
+ * NIPPON1B steht dort Byte für Byte `enemy 3` (Wani, Dargon …), auf NIPPON2A
+ * und 2B `enemy 3a` — Philosoph, Wache, Geisha. Dieselben zehn Blöcke tragen
+ * auch die Gegnerwerte, weshalb die Arten 8–11 und 24–27 in der Stadt
+ * durchweg andere Werte haben.
+ *
+ * Im erzeugten Bild liegt die Stadtfassung als Gestalt 16 bis 19.
+ */
+export const STADTGESTALT_AB = 8;
+export const STADTGESTALT_BIS = 11;
+export const STADTGESTALT_VERSATZ = 16;
+
+/** Welche Gestalt zu zeichnen ist — in der Stadt die nachgeladene Fassung. */
+export function gestaltFuerOrt(gestalt: number, inStadt: boolean): number {
+  if (!inStadt) return gestalt;
+  if (gestalt < STADTGESTALT_AB || gestalt > STADTGESTALT_BIS) return gestalt;
+  return STADTGESTALT_VERSATZ + (gestalt - STADTGESTALT_AB);
+}
+
 export interface Lauf {
   /** Welches der beiden Bilder gerade gilt. */
   bild: 0 | 1;
@@ -39,10 +67,15 @@ export function lage(gestalt: number, richtung: Richtung, bild: number): number 
     + (bild & 1);
 }
 
-/** Dasselbe für eine bereits als Zahl vorliegende Richtung (0–3). */
-export function lageNr(gestalt: number, richtungNr: number, bild: number): number {
-  return gestalt * LAGEN_JE_GESTALT + (richtungNr & 3) * BILDER_JE_RICHTUNG
-    + (bild & 1);
+/**
+ * Dasselbe für eine bereits als Zahl vorliegende Richtung (0–3).
+ *
+ * `inStadt` wählt den nachgeladenen Spriteblock — siehe `gestaltFuerOrt`.
+ */
+export function lageNr(gestalt: number, richtungNr: number, bild: number,
+                       inStadt = false): number {
+  return gestaltFuerOrt(gestalt, inStadt) * LAGEN_JE_GESTALT
+    + (richtungNr & 3) * BILDER_JE_RICHTUNG + (bild & 1);
 }
 
 /** Einen Schritt weiter: das Bild wechselt (`EOR #1` im Original). */
