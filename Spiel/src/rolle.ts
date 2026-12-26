@@ -49,6 +49,13 @@ export interface Menuvorlage {
   zahlen?: readonly (number | null)[];
   /** Die Schlußzeile; ohne Angabe „NICHTS WÄHLEN" wie `NMENUTXT`. */
   schluss?: string;
+  /**
+   * `NMENUFLG` ohne das Abbruchbit: Es gibt keinen Weg hinaus.
+   *
+   * Das Hauptmenü nach `GAMEEND` ist das einzige solche: Man **muß**
+   * wählen, ob man lädt oder neu anfängt.
+   */
+  ohneAbbruch?: boolean;
 }
 
 /** Was gerade in der Rolle steht, zum Zeichnen. */
@@ -139,10 +146,13 @@ export class Rolle {
     this.abbrechen();
     const kopf = vorlage.kopf === undefined ? [] : [vorlage.kopf];
     const versatz = kopf.length;
-    const liste = [...kopf, ...vorlage.eintraege,
-      vorlage.schluss ?? NICHTS_WAEHLEN];
+    // Ohne Abbruch gibt es auch keine Schlußzeile: Das Hauptmenü des
+    // Originals hat genau zwei Punkte und keinen Weg daran vorbei.
+    const schluss = vorlage.ohneAbbruch ? [] : [vorlage.schluss ?? NICHTS_WAEHLEN];
+    const liste = [...kopf, ...vorlage.eintraege, ...schluss];
     const zahlen: (number | null)[] = [...kopf.map(() => null),
-      ...vorlage.eintraege.map((_, i) => vorlage.zahlen?.[i] ?? null), null];
+      ...vorlage.eintraege.map((_, i) => vorlage.zahlen?.[i] ?? null),
+      ...schluss.map(() => null)];
     // Ohne Bit 6 überspringt `NMSELON` die Kopfzeile.
     const zeiger = versatz && !vorlage.kopfWaehlbar ? 1 : 0;
     return new Promise((loesen) => {
@@ -226,14 +236,18 @@ export class Rolle {
       case "links":
       case "rechts":
       case "esc":
+        // Aus einem Menü ohne Abbruchbit führt keine Taste hinaus.
+        if (z.vorlage.ohneAbbruch) return true;
         this.zustand = { art: "leer" };
         z.loesen({ art: "abbruch" });
         return true;
       case "feuer": {
-        this.zustand = { art: "leer" };
         const nr = z.zeiger - z.versatz;
+        const hinaus = nr >= z.vorlage.eintraege.length;
+        if (hinaus && z.vorlage.ohneAbbruch) return true;
+        this.zustand = { art: "leer" };
         if (z.versatz && z.zeiger === 0) z.loesen({ art: "kopf" });
-        else if (nr >= z.vorlage.eintraege.length) z.loesen({ art: "abbruch" });
+        else if (hinaus) z.loesen({ art: "abbruch" });
         else z.loesen({ art: "gewaehlt", nr });
         return true;
       }

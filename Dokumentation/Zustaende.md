@@ -630,3 +630,84 @@ Drei Dinge sollten unverändert übernommen werden:
 
 Offen bleibt der genaue Wert von `ENDUPTR` und `RESISTPTR` zu Spielbeginn sowie
 die Startwerte eines neuen Charakters (Frage A31).
+
+## `GAMEEND`: was der Tod mitnimmt ✅
+
+**Sitzung 22.** Das Spielende ist keine bloße Textausgabe. `GAMEEND`
+räumt gründlicher auf, als man erwartet:
+
+```asm
+GAMEEND    PHA
+           JSR ESTOP / JSR LOADSTOP    ; Klang und Nachladen aus
+           LDA #255 / STA FREECHR      ; Durchdringung zurück
+           LDA #0 / STA SHAPE / STA FREECTR
+           LDX #7
+GAMEENDC   STA MOMABIL,X               ; die acht Fertigkeiten
+           DEX / BPL GAMEENDC
+           STX ICONFLG
+           ...
+           LDA #9 / JSR SETVOICE1      ; Klang 9: der Gong
+           ...
+GAMEENDB   JSR WAITSTICK
+GAMEENDA   JMP WARMSTART
+```
+
+**Die Fertigkeiten sind fort.** `MOMABIL` sind acht Bytes am Stück
+(Ausdauer, Schwimmen, Verstecken, Infravision, Zauberkunde und drei
+weitere, `LABEL.asm` 72–79). Wer stirbt, verliert, was er gelernt hat —
+auch wenn er gleich darauf einen alten Spielstand lädt, denn der bringt
+seine eigenen Werte mit.
+
+### Der Fluch, der den Zeichensatz vertauscht
+
+Eine Eigenheit zum Schluß:
+
+```asm
+GAMEENDIN  LDA CURSES
+           AND #4
+           BEQ GAMEENDB
+           LDA #34 / LDY #8
+           STA NTRACK / STY NSECTOR
+           LDX #ZSRAM2< / LDY #ZSRAM2>
+           LDA #1 / JSR NLOAD
+```
+
+Trägt man den dritten der vier Flüche, lädt das Spielende erst noch Spur
+34, Sektor 8 nach `ZSRAM2` — das **Zeichensatz-RAM**. Dieser Fluch
+vertauscht also den Zeichensatz (`SHOP14R2` ruft `CURSELOAD` mit `$CCA0`),
+und zum Spielende wird der richtige zurückgeholt, damit der Abschiedstext
+lesbar bleibt.
+
+### Die vier Flüche
+
+`SHOP14E` wählt beim Verfluchen eines der vier freien Bits aus
+`ZWEIERPOT` und ruft die zugehörige Routine aus `SHOP14DAT`:
+
+| Bit | Routine | Was sie tut |
+|---|---|---|
+| 0 | `SHOP14R0` | setzt `CURSETYP` nach `LEVEL`: 18, 22, 24 oder 27 |
+| 1 | `SHOP14R1` | `RTS` — wirkt nur als Flag, nicht beim Setzen |
+| 2 | `SHOP14R2` | lädt einen anderen Zeichensatz (`CURSELOAD`) |
+| 3 | `SHOP14R3` | `RTS` — der Fluch ohne Morgen (`SUNSET`) |
+
+Sind alle vier gesetzt (`AND #15 / CMP #15`), geschieht nichts mehr.
+
+## `WARMSTART`: „WILLKOMMEN IN NIPPON"
+
+Nach dem Knopfdruck beginnt das Spiel von vorn — mit dem Hauptmenü, nicht
+mit einem neuen Charakter:
+
+```
+WILLKOMMEN IN NIPPON
+ALTES SPIEL
+NEUES SPIEL
+```
+
+Zwei Punkte, kein dritter: `NMENUFLG` trägt hier kein Abbruchbit. Und
+`NEUES SPIEL` fragt zurück (`LDA #20 / JSR NORMTEXT` — „WOLLT IHR
+WIRKLICH ?"), denn `NEWGAME` löscht mit `STA CHDT,X` den ganzen
+Charakterblock.
+
+Wer „ALTES SPIEL" wählt und dann doch nicht lädt, landet wieder im
+Hauptmenü (`BCS MAINMENU`), nicht im Spiel. An der Wahl führt kein Weg
+vorbei.

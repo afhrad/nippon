@@ -41,6 +41,10 @@ export const PLAETZE = 5;
  */
 export const ICON7_MENUE = ["SPIEL SPEICHERN", "SPIEL LADEN", "PAUSE"] as const;
 
+/** `MAINMTXT` — das Hauptmenü nach `WARMSTART`. */
+export const WILLKOMMEN = "WILLKOMMEN IN NIPPON";
+export const HAUPTMENUE = ["ALTES SPIEL", "NEUES SPIEL"] as const;
+
 /**
  * Mokuteki, die Zielstadt — `CMP #38 ; MOKUTEKI` in `SAVEGAME`. Dort und
  * im Kampf verweigert das Original das Speichern.

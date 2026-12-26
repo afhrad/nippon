@@ -46,6 +46,7 @@ export type Wirkung =
   | { art: "sklaven"; anzahl: number }
   | { art: "schiffHierher" }
   | { art: "magieGeben" }
+  | { art: "sterben" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -162,6 +163,12 @@ export class Admin {
         return { art: "schiffHierher" };
       case "9":
         return { art: "magieGeben" };
+      case "t":
+      case "T":
+        // Der Tod ist seit `GAMEEND` kein Stillstand mehr, sondern führt
+        // ins Hauptmenü. Ohne diesen Punkt müßte man sich dafür jedesmal
+        // erschlagen lassen.
+        return { art: "sterben" };
       case "c":
       case "C":
       case "Escape":
@@ -282,6 +289,7 @@ export class Admin {
       `   ${gemerkt}`,
       `7 GOLD   8 SKLAVEN (${sklaven})   0 FAHRZEUGE`,
       "9 ALLE SPRÜCHE UND ARTEFAKTE",
+      "T STERBEN",
     ];
   }
 }

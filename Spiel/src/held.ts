@@ -42,6 +42,12 @@ export const SCHWIMMEN = 73;
 export const VERSTECKEN = 74;
 export const INFRAVISION = 75;
 export const ZAUBERKUNDE = 76;
+/**
+ * `MOMABIL` — die acht Fertigkeitsplätze am Stück. `GAMEEND` löscht sie
+ * mit `LDX #7 / STA MOMABIL,X`: Wer stirbt, verliert, was er gelernt hat.
+ */
+export const FERTIGKEIT_AB = 72;
+export const FERTIGKEITEN = 8;
 
 /**
  * Ein neuer Charakter mit den Startwerten aus `Editor1a/chardat.beginner`.

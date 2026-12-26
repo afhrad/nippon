@@ -6058,3 +6058,58 @@ Daß er sich weigert, ist selbst der Befund — wer schon angegriffen hat,
 kann sich die Freundschaft nicht zurückzaubern.
 
 450 Tests.
+
+## Teil 51 — Der Tod war ein Stillstand
+
+> „und jetzt?" → Neustart nach dem Tod
+
+Seit der Kampf läuft, stirbt man wirklich. Bei uns blieb danach alles
+stehen: Der Abschiedstext kam, und dann half nur noch das Neuladen der
+Seite. Im Original geht es weiter.
+
+### `GAMEEND` nimmt mehr mit, als ich dachte
+
+Die Routine ist keine Textausgabe. Sie stoppt Klang und Nachladen, nimmt
+die Durchdringung zurück, setzt die Gestalt auf null, schlägt den Gong —
+und löscht die **acht Fertigkeiten** mit `LDX #7 / STA MOMABIL,X`. Wer
+stirbt, verliert, was er gelernt hat: Ausdauer, Schwimmen, Verstecken,
+Infravision, Zauberkunde.
+
+Dann `WAITSTICK`, dann `WARMSTART`, dann das Hauptmenü:
+„WILLKOMMEN IN NIPPON / ALTES SPIEL / NEUES SPIEL". Zwei Punkte und kein
+dritter — `NMENUFLG` trägt hier kein Abbruchbit. Dafür habe ich der Rolle
+ein `ohneAbbruch` gegeben, das auch die Schlußzeile wegläßt.
+
+### Der Fluch, der den Zeichensatz vertauscht
+
+Beim Lesen von `GAMEENDIN` fiel ein Nebenzweig auf: Trägt man `CURSES`
+Bit 2, lädt das Spielende erst noch Spur 34, Sektor 8 nach `ZSRAM2` — das
+Zeichensatz-RAM. Der Blick auf `SHOP14R2` bestätigte es: Dieser Fluch
+**vertauscht den Zeichensatz**, und zum Spielende wird der richtige
+zurückgeholt, damit der Abschied lesbar bleibt. Damit sind alle vier
+Flüche beieinander.
+
+### Zwei eigene Fehler
+
+Erst fror der Browser ein. Meine `for(;;)`-Schleife im Hauptmenü rief
+`rolle.menue` und sprang bei allem außer „gewählt" per `continue` zurück
+— und `menue` ruft als erstes `abbrechen`, das ein wartendes Versprechen
+sofort auflöst. Eine Schleife ohne Pause, und der Renderer stand. Der Tab
+war nicht mehr zu retten.
+
+Dann fand ich beim Prüfen die zweite Lücke, diesmal eine im Entwurf: Wer
+„ALTES SPIEL" wählte und das Ladefenster dann mit Esc verließ, spielte
+mit dem toten Charakter weiter. Das Original kennt das nicht —
+`MAINMENUB` endet auf `BCS MAINMENU`, und an der Wahl führt kein Weg
+vorbei. Jetzt bei uns auch nicht.
+
+### Geprüft
+
+Testmenü „T STERBEN" ist dazugekommen; ohne den Punkt müßte man sich für
+jede Probe erschlagen lassen. Der Weg: Tod („IHR SEID IM KAMPF /
+VERSTORBEN. / VERSUCHT ES ERNEUT..."), Knopf, Hauptmenü mit genau zwei
+Punkten, Esc ohne Wirkung, „NEUES SPIEL", Rückfrage „WOLLT IHR
+WIRKLICH ?", dann der Status: **ALTER 20, STAND ETA, WAFFE KEINE**. Der
+Startcharakter steht.
+
+456 Tests.

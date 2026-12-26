@@ -4,7 +4,7 @@ import {
 import { ansprechen, BESTECHUNG, inReichweite, TONFAELLE } from "./gespraech";
 import { Bytekarte, type Karte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
-import { neuerHeld } from "./held";
+import { FERTIGKEIT_AB, FERTIGKEITEN, neuerHeld } from "./held";
 import {
   aussteigen, AUF_PFERD, einsteigen, KarteMitSchiff, schiffAblegen,
   SCHIFFSKACHEL_STADT,
@@ -45,14 +45,16 @@ import {
   HOECHSTES_JAHR, zeitSprung, zeitzeilen,
 } from "./zeit";
 import { schritt, zeitSchritt } from "./bewegung";
-import { gelaendewirkung, todeszeilen, SOGSCHRITTE } from "./gelaende";
+import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
+  from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
 import { CAST, EXPLOSION, FLOETE, GONG, KEY, KLIMPERN, VERSETZEN }
   from "./klaenge";
 import {
   ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
-  schreiben as standSchreiben, speichersperre, Standmenue, uebertragen,
+  HAUPTMENUE, schreiben as standSchreiben, speichersperre, Standmenue,
+  uebertragen, WILLKOMMEN,
 } from "./spielstand";
 import {
   gesundheitszeilen, goldzeilen, ICON5_KOPF, ICON5_MENUE, KEIN_WERKZEUG,
@@ -285,6 +287,14 @@ async function start(): Promise<void> {
   let sog: { richtung: Richtung; schritte: number } | null = null;
   /** Nach `GAMEEND` ruht alles, bis neu geladen wird. */
   let gestorben = false;
+  /**
+   * Das Ladefenster steht gerade für `OLDGAME`, also nach dem Tod.
+   *
+   * `MAINMENUB LDA #3 / JSR DISKWAIT / BCS MAINMENU`: Wer im Hauptmenü
+   * „ALTES SPIEL" wählt und dann doch nicht lädt, kommt ins Hauptmenü
+   * zurück, nicht ins Spiel. Es gibt keinen Weg an der Wahl vorbei.
+   */
+  let ladenAusHauptmenue = false;
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
 
@@ -310,6 +320,112 @@ async function start(): Promise<void> {
       stadt: ort.art === "stadt" ? ort.stadt.nr : null,
     };
   }
+  /**
+   * `GAMEEND` — das Spiel ist aus.
+   *
+   * Die Routine räumt gründlicher auf, als man erwartet: Sie löscht die
+   * **Fertigkeiten** (`MOMABIL`, acht Bytes), setzt die Gestalt auf null,
+   * nimmt jede Durchdringung zurück und schlägt den Gong.
+   *
+   * ```asm
+   * GAMEEND    PHA
+   *            JSR ESTOP / JSR LOADSTOP
+   *            LDA #255 / STA FREECHR
+   *            LDA #0 / STA SHAPE / STA FREECTR
+   *            LDX #7
+   * GAMEENDC   STA MOMABIL,X
+   *            DEX / BPL GAMEENDC
+   *            ...
+   *            LDA #9 / JSR SETVOICE1      ; der Gong
+   *            ...
+   * GAMEENDB   JSR WAITSTICK
+   * GAMEENDA   ...
+   *            JMP WARMSTART
+   * ```
+   *
+   * Danach wartet es auf den Knopf und beginnt von vorn — mit dem
+   * Hauptmenü, nicht mit einem neuen Charakter. Wer gespeichert hat,
+   * kommt dorthin zurück.
+   *
+   * Eine Eigenheit zum Schluß: Trägt man den Fluch `CURSES` Bit 2, lädt
+   * `GAMEENDIN` erst noch Spur 34, Sektor 8 nach `ZSRAM2` — den
+   * **Zeichensatz**. Dieser Fluch vertauscht ihn also (`SHOP14R2` ruft
+   * `CURSELOAD`), und zum Spielende wird er zurückgeholt, damit der
+   * Abschiedstext lesbar bleibt.
+   */
+  async function sterben(art: Todesart): Promise<void> {
+    gestorben = true;
+    sog = null;
+    imKampf = false;
+    gegnerwelt.leeren();
+    spiegelbild = null;
+    // `LDX #7 / STA MOMABIL,X`: die Fertigkeiten sind fort.
+    held.waren.fill(0, FERTIGKEIT_AB, FERTIGKEIT_AB + FERTIGKEITEN);
+    held.gestalt = ZU_FUSS;
+    held.freiKachel = 255;
+    held.freiSchritte = 0;
+    klang.setzeGestalt(ZU_FUSS);
+    klang.melde(GONG);
+    // `WAITSTICK`: Der Abschied steht, bis jemand drückt.
+    await rolle.text(todeszeilen(art));
+    await hauptmenue();
+  }
+
+  /**
+   * `WARMSTART` und `MAINMENU` — „WILLKOMMEN IN NIPPON".
+   *
+   * Zwei Punkte, und der zweite fragt zurück: `LDA #20 / JSR NORMTEXT`
+   * ist „WOLLT IHR WIRKLICH ?". Ein neues Spiel löscht den Charakter, und
+   * das Original will sichergehen.
+   */
+  async function hauptmenue(): Promise<void> {
+    // Die Schleife darf nie heiß drehen: `menue` ruft zuerst `abbrechen`,
+    // und ein Versprechen, das sofort mit „abbruch" zurückkommt, würde
+    // sonst den Bildschirm festhalten. Darum wird jeder Durchgang, der
+    // nichts gewählt hat, erst einmal vertagt.
+    for (let runde = 0; runde < 100; runde++) {
+      if (runde > 0) await new Promise((r) => setTimeout(r, 50));
+      const wahl = await rolle.menue({
+        kopf: WILLKOMMEN, eintraege: [...HAUPTMENUE], ohneAbbruch: true,
+      });
+      if (wahl.art !== "gewaehlt") continue;
+      if (wahl.nr === 0) {
+        gestorben = false;
+        ladenAusHauptmenue = true;
+        standmenue.oeffnen("laden");
+        return;
+      }
+      const sicher = await rolle.menue({
+        kopf: WIRKLICH, eintraege: ["JA"], schluss: "    NEIN",
+      });
+      if (sicher.art !== "gewaehlt") continue;
+      neuAnfangen();
+      return;
+    }
+    // Kommt man hier an, ist etwas grundlegend schief: lieber neu
+    // anfangen als mit leerem Bildschirm stehenbleiben.
+    neuAnfangen();
+  }
+
+  /** `NEWGAME`: `STA CHDT,X` über den ganzen Charakterblock. */
+  function neuAnfangen(): void {
+    uebertragen(held, neuerHeld(weltdaten.start));
+    held.spalte = weltdaten.start.spalte;
+    held.zeile = weltdaten.start.zeile;
+    ort = { art: "welt" };
+    weltplatz = { spalte: held.spalte, zeile: held.zeile };
+    gegnerwelt.leeren();
+    imKampf = false;
+    spiegelbild = null;
+    hellsicht = false;
+    iconmodus = false;
+    gewaehlt = 1;
+    klang.setzeGestalt(held.gestalt);
+    gestorben = false;
+    ladenAusHauptmenue = false;
+    rolle.melde("NIPPON");
+  }
+
   function personen(): Person[] {
     return ort.art === "stadt" ? ort.personen : [];
   }
@@ -686,6 +802,8 @@ async function start(): Promise<void> {
         }
         klang.setzeGestalt(held.gestalt);
         standmenue.schliessen();
+        ladenAusHauptmenue = false;
+        gestorben = false;
         rolle.melde(geladen.name === "" ? "GELADEN." : `${geladen.name.toUpperCase()} IST DA.`);
         break;
       }
@@ -697,6 +815,12 @@ async function start(): Promise<void> {
         rolle.melde(w.text);
         break;
       case "schliessen":
+        // `BCS MAINMENU`: aus `OLDGAME` ohne Spielstand geht es zurück.
+        if (ladenAusHauptmenue) {
+          ladenAusHauptmenue = false;
+          void hauptmenue();
+        }
+        break;
       case "nichts":
         break;
     }
@@ -741,6 +865,10 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "sterben":
+        admin.offen = false;
+        void sterben("kampf");
+        return;
       case "schiffHierher": {
         // Ohne diesen Punkt müßte man für jede Probe der Schiffsfahrt
         // erst nach Watashibune reisen und 1.500 Gold ausgeben; das
@@ -1363,8 +1491,7 @@ async function start(): Promise<void> {
 
     const folge = zeitSprung(held, jahr, monat.nr + 1, tag);
     if (folge.tod !== null) {
-      gestorben = true;
-      rolle.melde(todeszeilen(folge.tod));
+      void sterben(folge.tod);
       return;
     }
     klang.melde(VERSETZEN);
@@ -1499,9 +1626,8 @@ async function start(): Promise<void> {
       sog = { richtung: folge.sog, schritte: SOGSCHRITTE };
     }
     if (folge.tod !== null) {
-      gestorben = true;
       sog = null;
-      rolle.melde(todeszeilen(folge.tod));
+      void sterben(folge.tod);
       return;
     }
     if (folge.text.length > 0) rolle.melde(folge.text);
@@ -1669,8 +1795,7 @@ async function start(): Promise<void> {
       if (hieb.klang !== null) klang.melde(hieb.klang, true);
       if (hieb.getoetet) {
         // `CALCDAM`: unter null geht es nach `GAMEEND #2`.
-        gestorben = true;
-        rolle.melde(todeszeilen("kampf"));
+        void sterben("kampf");
         return;
       }
     }
