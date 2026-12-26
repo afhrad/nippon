@@ -5531,3 +5531,76 @@ weiteren Stufen und das Sinken sind durch Tests gedeckt, nicht durch
 Augenschein. Das ist der ehrliche Stand.
 
 369 Tests.
+
+---
+
+## Sitzung 22, vierundvierzigster Teil — das Warten und die zehn Artefakte
+
+> „nach Ausgabe bspw. Status oder suchen muss man noch mal mit dem Knopf
+> raus, was unnötig ist"
+
+Stimmt, und das Original macht es auch nicht so. `ICON5` und `ICON17`
+rufen `PRSTRING` und kehren zurück — kein `WAITBUTTN`. Der Text bleibt in
+der Rolle stehen, das Spiel läuft weiter. Die sechzehn `WAITBUTTN` im
+ganzen Band stehen fast alle bei Händlern und bei der Ausrüstung, also
+dort, wo gleich ein Menü nachkommt und den Text sonst sofort überschriebe.
+Beim Essen wartet es sogar ausdrücklich (`ICON12C`), bevor es ins Menü
+zurückgeht — sonst sähe man „MAMPF" nie.
+
+Also eine zweite Art, die Rolle zu beschreiben: `melde()` statt `text()`.
+Sie hält keine Tasten fest.
+
+**Dabei kam ein alter Entwurfsfehler ans Licht.** Es gab zwei Textquellen:
+die Rolle und daneben eine `meldung`-Variable, und der Bildschirm zeigte
+die Rolle, wenn sie etwas hielt, sonst die Meldung. Das ging gut, solange
+die Rolle immer nur kurz offen war. Mit `melde()` hätte eine stehende
+Meldung jede spätere verdeckt. Statt die Vorrangregel zu verfeinern, habe
+ich die zweite Quelle abgeschafft: Die Rolle hält jetzt allen Text, 35
+Zuweisungen sind umgestellt, und `bild.ts` hat nur noch einen Zweig.
+
+Ein Fehler steckte noch darin: Die Szene bekam die Rolle nur bei
+`rolle.offen`, und eine Meldung ist nicht „offen". Die Rolle blieb leer.
+`beschrieben` ist jetzt die Frage fürs Zeichnen, `offen` die für die
+Tasten — zwei Fragen, die vorher eine waren.
+
+Geprüft: Status gewählt, er steht da, und im selben Augenblick läuft die
+Figur weiter.
+
+### „Hast Du alle Artefakte schon analysiert?"
+
+Nein — und beim Nachsehen fand ich in der Doku gleich zwei falsche Sätze
+aus Sitzung 20. Beide stammen daher, daß ich damals die **Autorentabelle**
+gelesen hatte und nicht den Quelltext.
+
+**Erstens** stand dort, die Artefakte 4, 5 und 6 müßten mit *Kajiboru*
+geladen werden, weil sie sich nicht von selbst aufladen. Falsch: Der
+Spruch lädt nur die ersten vier. Die drei haben keine Ladung, weil sie
+keine brauchen — Amulett und Ring wirken ununterbrochen, die drei Räder
+im Augenblick des Findens. Eine Null in der Tabelle heißt nicht „schwer zu
+laden", sondern „kein Verbrauchsgegenstand". Ich hatte die Null gesehen
+und eine Geschichte dazu erfunden, die gut klang.
+
+**Zweitens** stand „Stein von Toshi: 1× am Tag". Es sind fünf. Die Eins
+gehört der Perle von Ki.
+
+### Was wirklich dasteht
+
+Die zehn zerfallen sauber in drei Gruppen. **Vier** sind Werkzeuge unter
+Symbol 15: Der Stein nimmt den Sichtschatten, die Perle räumt alle acht
+Gegnerplätze leer, die Flöte zeigt zur nächsten Stadt, der Spiegel sagt,
+wo man ist. **Die Kristallkugel** hat ein eigenes Symbol, den Teleport,
+zählt aber aus demselben Vorrat. **Zwei** wirken, ohne daß man sie
+anfaßt — Amulett und Ring werden mitten in der Geländeprüfung abgefragt,
+genau dort, wo Feuer und Sumpf wehtun. **Das Spruchbuch** ist ein
+Schlüssel: Ohne es verfällt jede gefundene Schriftrolle, und das Symbol
+„Spruch wählen" bleibt dunkel. **Die drei Räder und die Inschrift** sind
+Rätselteile; die Räder wandern nicht einmal ins Gepäck, sondern stellen
+beim Finden die Zeit.
+
+Die Preise des Aufladens verraten die Absicht der Autoren besser als jede
+Beschreibung: Flöte 4, Stein 10, Spiegel 10, **Perle 30**. Wer ein Feld
+leerräumen will, zahlt das Siebenfache dessen, was ein Wegweiser kostet.
+Und über fünf Ladungen geht nichts, auch nicht mit Magie — der Spruch ist
+ein Notvorrat, kein Ersatz für den Morgen.
+
+Als nächstes das Zaubern.

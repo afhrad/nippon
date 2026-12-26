@@ -12,6 +12,8 @@
  * Zeile so schreiben wie `ICON3`.
  */
 
+import { umbrechen } from "./fenster";
+
 /** Die Richtungen, die `JOYSTICK` liefert, plus Esc als Zugabe. */
 export type Rollentaste = "hoch" | "runter" | "links" | "rechts" | "feuer" | "esc";
 
@@ -63,6 +65,7 @@ const LEER: Rollenbild = { zeilen: [], wartet: false };
 type Zustand =
   | { art: "leer" }
   | { art: "text"; zeilen: string[]; erste: number; loesen: () => void }
+  | { art: "meldung"; zeilen: string[] }
   | {
       art: "menue"; vorlage: Menuvorlage; liste: string[]; zahlen: (number | null)[];
       /** 1, wenn Listenplatz 0 die Kopfzeile ist, sonst 0. */
@@ -77,8 +80,47 @@ type Zustand =
 export class Rolle {
   private zustand: Zustand = { art: "leer" };
 
+  /**
+   * Hält die Rolle gerade die Tasten fest? Eine **Meldung** tut das nicht:
+   * Sie steht nur da, und das Spiel läuft weiter.
+   */
   get offen(): boolean {
+    return this.zustand.art !== "leer" && this.zustand.art !== "meldung";
+  }
+
+  /** Steht überhaupt etwas in der Rolle? Fürs Zeichnen. */
+  get beschrieben(): boolean {
     return this.zustand.art !== "leer";
+  }
+
+  /**
+   * Text zeigen und **nicht** warten — so macht es das Original bei Status
+   * und Suchen. `ICON5` und `ICON17` rufen `PRSTRING` und kehren zurück;
+   * kein `WAITBUTTN`. Der Text bleibt in der Rolle stehen, bis etwas
+   * anderes ihn ersetzt, und jede Taste geht weiter ans Spiel.
+   *
+   * `WAITBUTTN` steht im Original fast nur bei Händlern und Ausrüstung —
+   * dort, wo es gleich mit einem Menü weitergeht und der Text sonst sofort
+   * überschrieben würde. Unsere Rolle hat das Warten zu lange überall
+   * gemacht.
+   *
+   * Mehr als fünf Zeilen werden abgeschnitten: Ohne Knopfdruck gibt es
+   * kein Blättern. Wer mehr zu sagen hat, nimmt `text()`.
+   */
+  melde(was: string | string[]): void {
+    this.abbrechen();
+    const zeilen = typeof was === "string"
+      ? (was ? umbrechen(was, ROLLE_SPALTEN) : []) : was;
+    this.zustand = { art: "meldung", zeilen };
+  }
+
+  /**
+   * Was gerade als Meldung dasteht, als eine Zeile. Zum Prüfen, nicht zum
+   * Zeichnen — etwa um einen Stadthinweis wieder wegzuräumen, wenn man
+   * weitergegangen ist.
+   */
+  get meldungstext(): string {
+    return this.zustand.art === "meldung" ? this.zustand.zeilen.join(" ") : "";
   }
 
   /**
@@ -145,6 +187,7 @@ export class Rolle {
     const z = this.zustand;
     switch (z.art) {
       case "leer":
+      case "meldung":
         return false;
       case "text":
         return this.textTaste(z, t);
@@ -236,6 +279,8 @@ export class Rolle {
     switch (z.art) {
       case "leer":
         return LEER;
+      case "meldung":
+        return { zeilen: z.zeilen.slice(0, ROLLE_ZEILEN), wartet: false };
       case "text":
         return {
           zeilen: z.zeilen.slice(z.erste, z.erste + ROLLE_ZEILEN),

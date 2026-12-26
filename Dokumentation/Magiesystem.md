@@ -113,16 +113,30 @@ und zeigt seinen Text, Symbol 9 **wirkt** ihn.
 
 ## 3. Die acht Artefakte als Magiequelle ✅
 
-`ARTEFCTR` führt je Artefakt eine Ladung. Bei Tagesanbruch werden die Ladungen
-aufgefüllt, aber nur bis zu einem festen Grundwert:
+`ARTEFCTR` führt je Artefakt eine Ladung. Bei Tagesanbruch (`SUNSET`, um
+4 Uhr) werden sie aufgefüllt, aber nur bis zu einem festen Grundwert —
+und nur bis dorthin: Wer mehr hat, behält es.
+
+```
+ARTEFSET  LDX #7
+ARTEFSETA LDA ARTEFSTDT,X
+          CMP ARTEFCTR,X
+          BCC ARTEFSETB      ; schon mehr: so lassen
+          STA ARTEFCTR,X
+```
 
 | Artefakt | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
 | Tägliche Ladung (`ARTEFSTDT`) | 5 | 1 | 10 | 5 | **0** | **0** | **0** | 3 |
 
-Die Artefakte 4, 5 und 6 laden sich **nicht von selbst auf** — sie müssen mit
-*Kajiboru* geladen werden. Das verbindet die beiden Systeme: Wer diese drei
-Artefakte nutzen will, braucht Magie.
+> **Berichtigung (Sitzung 22).** Hier stand, die Artefakte 4, 5 und 6
+> müßten mit *Kajiboru* geladen werden, weil sie sich nicht von selbst
+> aufladen. Das stimmt nicht: Der Spruch lädt **nur die ersten vier**
+> (`LDA #4 / JSR NMENU / CMP #4 / BCS SPELL2X`). Die drei bekommen
+> deshalb keine Ladung, weil sie **gar keine brauchen** — das Amulett
+> und der Ring wirken ununterbrochen, und die drei Räder wirken im
+> Augenblick des Findens. Eine Null in dieser Tabelle heißt nicht
+> „schwer zu laden", sondern „kein Verbrauchsgegenstand".
 
 Artefakt 7 treibt den **Teleport** an (Symbol 11).
 
@@ -146,16 +160,117 @@ Abweichend von der Autorentabelle nennt der Quelltext das vierte Artefakt
 
 | Nr. | Artefakt | Xp | Yp | Wirkung |
 |---|---|---|---|---|
-| 0 | Stein von Toshi | 0 | 0 | Schaltet die Schattierung aus (1× am Tag) |
-| 1 | Perle von Ki | — | — | **Tötet alle Feinde** (1× am Tag) |
-| 2 | Flöte | — | — | Zeigt die Richtung zur nächsten Stadt |
-| 3 | Spiegel der Erde | — | — | Zeigt die momentane X/Y-Position an |
-| 4 | Rad der Zeit | — | — | Beeinflußt die Zeit |
-| 5 | Amulet von Hi | 188 | 350 | **Durch Feuer gehen** |
-| 6 | Ring von Igaku | 270 | 178 | **Durch Sumpf gehen** |
-| 7 | Kristallkugel | 354 | 578 | **Teleporter** |
-| 8 | Spruchbuch | — | — | **Ermöglicht Zaubern** |
+| 0 | Stein von Toshi | 0 | 0 | Schaltet die Schattierung aus (5× am Tag) |
+| 1 | Perle von Ki | — | — | **Räumt alle Feinde vom Feld** (1× am Tag) |
+| 2 | Flöte | — | — | Zeigt die Richtung zur nächsten Stadt (10×) |
+| 3 | Spiegel der Erde | — | — | Zeigt die momentane X/Y-Position an (5×) |
+| 4 | Drei Räder aus Stein | — | — | Stellt beim Finden die Zeit (`TIMESET`) |
+| 5 | Amulet von Hi | 188 | 350 | **Durch Feuer gehen** (dauernd) |
+| 6 | Ring von Igaku | 270 | 178 | **Durch Sumpf gehen** (dauernd) |
+| 7 | Kristallkugel | 354 | 578 | **Teleporter**, Symbol 11 (3× am Tag) |
+| 8 | Spruchbuch | — | — | **Ermöglicht Zaubern** (dauernd) |
 | 9 | Inschrift | — | — | Hinweis auf die Zeremonie am Ziel |
+
+### Vier sind Werkzeuge, sechs sind es nicht ✅
+
+Die Zehn zerfallen in drei Gruppen, und der Quelltext zieht die Grenzen
+scharf.
+
+**Vier liegen unter Symbol 15 „Benutzen" (`ICON16`).** Das Menü zeigt
+genau vier Einträge, und was darüber hinaus gewählt würde, fällt durch:
+
+```
+ICON16    ...
+          LDA #4
+          JSR NMENU
+          CMP #4
+          BCS ICON16X        ; mehr als vier gibt es nicht
+          TAX
+          ASL
+          TAY
+          LDA ARTEFCTR,X
+          BEQ ICON16PR       ; "DAS ARTEFAKT IST OHNE ENERGIE"
+          DEC ARTEFCTR,X     ; eine Ladung weniger
+ICON16JMP JSR ICON16R0       ; die Sprungadresse wurde eingesetzt
+```
+
+| Wahl | Artefakt | Routine | Was geschieht |
+|---|---|---|---|
+| 0 | Stein von Toshi | `ICON16R0` | `SHADEFL = 255`, die Karte ohne Sichtschatten, bis man drückt |
+| 1 | Perle von Ki | `ICON16R1` | Klang 11, `ESTOP`: alle acht Gegnerplätze auf 255 — das Feld ist leer |
+| 2 | Flöte | `ICON16R2` | Klang 13, rechnet Richtung und Abstand zu den Städten (`KRAMP`, `KRAMX`, `KRAMY`) |
+| 3 | Spiegel der Erde | `ICON16R3` | Nennt den Stadtnamen, oder draußen die beiden Koordinaten |
+
+Das Symbol erscheint nur, wenn man wenigstens eines davon hat —
+`ICONCHKG` prüft `ARTEFAKTS AND #%00001111`, also genau die unteren vier
+Bits.
+
+**Die Kristallkugel hat ein eigenes Symbol.** `ICON11` ist der Teleport
+(Symbol 11), und er zählt seinen Vorrat an derselben Stelle:
+`LDA ARTEFCTR+7 / BNE ICON11I / JMP ICON16PR` — dieselbe Meldung „ohne
+Energie". Danach stellt man vier Ziffern ein, wie bei einer
+Zahleneingabe. Freigeschaltet wird das Symbol von `ICONCHKD`:
+`LDA ARTEFAKTS / BPL` prüft Bit 7, und `MAPFLG` muß null sein — in der
+Stadt teleportiert niemand.
+
+**Zwei wirken, ohne daß man sie anfaßt.** Das Amulett von Hi (Bit 5)
+und der Ring von Igaku (Bit 6) werden von `PLKOL5` und `PLKOL1`
+abgefragt, also mitten in der Geländeprüfung. Sie haben keinen Zähler
+und kein Symbol; man trägt sie, und das Feuer oder der Sumpf läßt einen
+in Ruhe ([Zustaende.md](Zustaende.md), Abschnitt 5a).
+
+**Das Spruchbuch ist ein Schlüssel.** `ICON17B` prüft sein Bit, bevor
+ein gefundener Spruch überhaupt ins Buch kommt:
+
+```
+ICON17B   LDA ARTEFAKTS+1
+          LSR
+          BCC ICON17BA       ; kein Spruchbuch: der Fund verfällt
+```
+
+Dasselbe Bit schaltet `ICONCHKB` das Symbol 7 („Spruch wählen") frei.
+Ohne das Buch kann man Schriftrollen finden, so viele man will — sie
+nützen nichts.
+
+**Die drei Räder und die Inschrift sind Rätselteile.** Die Räder werden
+gar nicht erst aufgenommen: `ICON17A CPX #4 / BNE ICON17AC / JMP
+TIMESET` — wer sie findet, stellt damit die Zeit. Und die Inschrift ist
+die einzige, die man **mehrfach** finden darf (`CPY #9 / BCC ICON17X`
+läßt nur Nummern unter 9 am Doppelfund scheitern); sie ist der
+Hinweistext zur Schlußzeremonie, den `ICON6C` zusammen mit allen sechs
+Zeitbergen (`MOUNTAINS AND 63 = 63`) abfragt.
+
+### Aufladen: der Spruch *Kajiboru* ✅
+
+`SPELL2` zeigt dasselbe Vierermenü und verlangt **Weisheit**:
+
+```
+SPELL2DAT DAT 10,30,4,10
+```
+
+| Artefakt | Stein von Toshi | Perle von Ki | Flöte | Spiegel der Erde |
+|---|---|---|---|---|
+| Kosten an `WIT` | 10 | **30** | 4 | 10 |
+
+Der Preis folgt dem Nutzen: Die Perle, die ein Feld leerräumt, kostet
+das Siebenfache der Flöte. Reicht die Weisheit nicht, springt es nach
+`ICON9IN` — der Spruch mißlingt.
+
+Gelingt er, steigt der Zähler um **eins**, und mehr als fünf nimmt kein
+Artefakt auf:
+
+```
+SPELL2A   LDA ARTEFCTR,X
+          CMP #5
+          BCS SPELL2X        ; voll
+          INC ARTEFCTR,X
+```
+
+Das ergibt ein geschlossenes Bild: Die Flöte hat von selbst zehn
+Ladungen und läßt sich nicht über fünf aufladen — wer sie leert, muß
+auf den Morgen warten. Die Perle hat nur eine, läßt sich aber bis fünf
+treiben, wenn man 150 Punkte Weisheit dafür ausgibt. Der Spruch ist
+kein Ersatz für den Tagesanbruch, sondern ein Vorrat für den Notfall.
 
 Das klärt mehrere Fäden auf einmal:
 

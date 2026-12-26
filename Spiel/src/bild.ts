@@ -93,7 +93,6 @@ export interface Szene {
   iconmodus?: boolean;
   /** Was gerade verfügbar ist — entscheidet über die Symbole (ICONCHK). */
   lage: Symbollage;
-  meldung: string;
   /**
    * Was die Rolle gerade zeigt, wenn sie bedient wird: Gesprächstext, Menü
    * oder Zahleneingabe. Steht hier nichts, zeigt sie die Meldung.
@@ -342,24 +341,23 @@ export class Anzeige {
    */
   private zeichneStatus(s: Szene): void {
     const c = this.ctx;
-    this.dreheRolle(s.rolle?.zeilen.join("\n") || s.meldung);
+    this.dreheRolle(s.rolle?.zeilen.join("\n") ?? "");
     c.fillStyle = "#000";
     c.fillRect(0, STATUS_OBEN, BILD_BREITE, STATUS_HOEHE);
     this.status.zeichneVorlage(c, STATUS_OBEN);
 
     // Vier Zeilen Meldung, die fünfte trägt Zeit, Datum und Gold. Unten in
     // der Rolle sitzt im Original der Iconkasten — dort ist kein Platz dafür.
-    const d = this.status.daten;
+    //
+    // Es gibt nur **eine** Textquelle: die Rolle. Bis Sitzung 22 lag
+    // daneben noch eine eigene `meldung`, und wer eine Meldung schrieb,
+    // während die Rolle etwas hielt, schrieb ins Leere. Uhrzeit, Datum
+    // und Gold standen im Original nicht ständig da — sie kommen auf
+    // Verlangen (Symbol 15 und 5) und im Testmenü.
     if (s.rolle && s.rolle.zeilen.length) {
       const zeilen = s.rolle.zeilen.slice(0, ROLLE_ZEILEN);
       while (zeilen.length < ROLLE_ZEILEN) zeilen.push("");
       this.status.zeichneText(c, zeilen, STATUS_OBEN, undefined, s.rolle.hervor);
-    } else {
-      // Die Rolle gehört ganz der Meldung. Uhrzeit, Datum und Gold standen
-      // im Original nicht ständig da — sie kommen auf Verlangen (Symbol 15
-      // und 5) und im Testmenü.
-      const zeilen = s.meldung ? umbrechen(s.meldung, d.textSpalten) : [];
-      this.status.zeichneText(c, zeilen, STATUS_OBEN);
     }
 
     // Die Rüstungssprites sitzen über dem Zeichenkörper. Wo genau, sagt der

@@ -215,6 +215,9 @@ async function start(): Promise<void> {
   const standmenue = new Standmenue();
   const gemerkt = startplatzLesen();
   const rolle = new Rolle();
+  // Die Rolle hält allen Text, den der Bildschirm zeigt — Meldungen,
+  // Menüs, Eingaben. Zu Beginn der Name des Spiels.
+  rolle.melde("NIPPON");
   let gewaehlt = 1;
   /**
    * Der Iconmodus (`ICONFLG`): Das mittlere Fenster blinkt, a und d
@@ -227,7 +230,6 @@ async function start(): Promise<void> {
    * `ZSANIFLG` setzt und den Interruptzähler stehen läßt.
    */
   let pause = false;
-  let meldung = "NIPPON";
   /** Im Kampf? Entspricht ATTACKFLG im Original. */
   let imKampf = false;
   let seitLetztemZug = 0;
@@ -284,7 +286,7 @@ async function start(): Promise<void> {
     held.spalte = stadt.startSpalte >> 1;
     held.zeile = stadt.startZeile >> 1;
     wechselzeichenSetzen(stadt);
-    meldung = `IHR BETRETET ${stadt.name} — ${stadt.region}`;
+    rolle.melde(`IHR BETRETET ${stadt.name} — ${stadt.region}`);
   }
 
   /**
@@ -307,7 +309,7 @@ async function start(): Promise<void> {
 
   function verlassen(): void {
     if (ort.art !== "stadt") return;
-    meldung = `IHR VERLASST ${ort.stadt.name}`;
+    rolle.melde(`IHR VERLASST ${ort.stadt.name}`);
     ort = { art: "welt" };
     held.spalte = weltplatz.spalte;
     held.zeile = weltplatz.zeile;
@@ -316,12 +318,12 @@ async function start(): Promise<void> {
   /** Symbol 3: Sprechen. Nur in Städten und nur neben jemandem. */
   function sprechen(): void {
     if (ort.art !== "stadt") {
-      meldung = "HIER IST NIEMAND.";
+      rolle.melde("HIER IST NIEMAND.");
       return;
     }
     const gegenueber = ort.personen.find((p) => inReichweite(p, held.spalte, held.zeile));
     if (!gegenueber) {
-      meldung = "HIER IST NIEMAND.";
+      rolle.melde("HIER IST NIEMAND.");
       return;
     }
     void gespraech(gegenueber);
@@ -379,20 +381,20 @@ async function start(): Promise<void> {
         i === 4 ? `${ton} ${BESTECHUNG}G` : ton),
     });
     if (wahl.art !== "gewaehlt") {
-      meldung = "SAYONARA.";
+      rolle.melde("SAYONARA.");
       return;
     }
 
     const ausgang = ansprechen(person, held, wahl.nr);
     if (ausgang.art !== "text") {
       await rolle.text(stadttext(ausgang.text));
-      meldung = ausgang.text.slice(0, ROLLE_SPALTEN * 4);
+      rolle.melde(ausgang.text.slice(0, ROLLE_SPALTEN * 4));
       return;
     }
 
     await rolle.text(stadttext(person.text));
     await fragenstellen(person, wahl.nr);
-    meldung = "SAYONARA.";
+    rolle.melde("SAYONARA.");
   }
 
   /**
@@ -448,7 +450,7 @@ async function start(): Promise<void> {
   async function ladenBetreten(person: Person): Promise<void> {
     const l = laeden.laden(person.laden);
     if (!l || person.laden === RAETSEL) {
-      meldung = "HIER GIBT ES NICHTS ZU KAUFEN.";
+      rolle.melde("HIER GIBT ES NICHTS ZU KAUFEN.");
       return;
     }
     // Das Bild kommt auch dann, wenn nichts zu kaufen ist: `SHOPPICON`
@@ -611,15 +613,15 @@ async function start(): Promise<void> {
           name: w.name,
           held, weltplatz: platz, stadt: stadtNr,
         });
-        meldung = geschrieben === null
+        rolle.melde(geschrieben === null
           ? "SPEICHERN GING NICHT."
-          : `IN PLATZ ${w.platz + 1} GESPEICHERT.`;
+          : `IN PLATZ ${w.platz + 1} GESPEICHERT.`);
         break;
       }
       case "laden": {
         const geladen = standLesen(w.platz);
         if (!geladen) {
-          meldung = "DER PLATZ IST LEER.";
+          rolle.melde("DER PLATZ IST LEER.");
           break;
         }
         uebertragen(held, geladen.held);
@@ -644,15 +646,15 @@ async function start(): Promise<void> {
         }
         klang.setzeGestalt(held.gestalt);
         standmenue.schliessen();
-        meldung = geladen.name === "" ? "GELADEN." : `${geladen.name.toUpperCase()} IST DA.`;
+        rolle.melde(geladen.name === "" ? "GELADEN." : `${geladen.name.toUpperCase()} IST DA.`);
         break;
       }
       case "loeschen":
         standLoeschen(w.platz);
-        meldung = `PLATZ ${w.platz + 1} IST LEER.`;
+        rolle.melde(`PLATZ ${w.platz + 1} IST LEER.`);
         break;
       case "meldung":
-        meldung = w.text;
+        rolle.melde(w.text);
         break;
       case "schliessen":
       case "nichts":
@@ -669,18 +671,18 @@ async function start(): Promise<void> {
         held.zeile = w.zeile;
         gegnerwelt.leeren();
         imKampf = false;
-        meldung = `GESETZT AUF ${w.spalte}/${w.zeile}`;
+        rolle.melde(`GESETZT AUF ${w.spalte}/${w.zeile}`);
         break;
       case "startMerken": {
         const hier = hierJetzt();
-        meldung = startplatzSchreiben(hier)
+        rolle.melde(startplatzSchreiben(hier)
           ? `START GEMERKT: ${hier.spalte}/${hier.zeile}`
-          : "KONNTE NICHT MERKEN.";
+          : "KONNTE NICHT MERKEN.");
         break;
       }
       case "gold":
         held.gold = w.betrag;
-        meldung = `GOLD: ${w.betrag}.`;
+        rolle.melde(`GOLD: ${w.betrag}.`);
         break;
       case "schiffHierher": {
         // Ohne diesen Punkt müßte man für jede Probe der Schiffsfahrt
@@ -694,7 +696,7 @@ async function start(): Promise<void> {
         const nass = wasserInDerNaehe(
           (sp, z) => k.kachelAn(sp, z), held.spalte, held.zeile);
         if (nass === null) {
-          meldung = "HIER IST KEIN WASSER IN DER NÄHE.";
+          rolle.melde("HIER IST KEIN WASSER IN DER NÄHE.");
           break;
         }
         schiffAblegen(held, { ...standort(), ...nass });
@@ -709,18 +711,18 @@ async function start(): Promise<void> {
         held.schaeden[PFERD_ZUSTAND] = 0;
         const weg = Math.max(Math.abs(nass.spalte - held.spalte),
                              Math.abs(nass.zeile - held.zeile));
-        meldung = weg === 0
+        rolle.melde(weg === 0
           ? "SCHIFF HIER, PFERD DANEBEN."
-          : `SCHIFF ${weg} FELD${weg === 1 ? "" : "ER"} ENTFERNT, PFERD DANEBEN.`;
+          : `SCHIFF ${weg} FELD${weg === 1 ? "" : "ER"} ENTFERNT, PFERD DANEBEN.`);
         break;
       }
       case "sklaven":
         held.waren[SKLAVEN] = w.anzahl;
-        meldung = `SKLAVEN: ${w.anzahl}.`;
+        rolle.melde(`SKLAVEN: ${w.anzahl}.`);
         break;
       case "startVergessen":
         startplatzVergessen();
-        meldung = "START VERGESSEN.";
+        rolle.melde("START VERGESSEN.");
         break;
       case "zeit":
         // Die Uhr mitstellen, damit Anzeige und Zustand zusammenpassen.
@@ -728,7 +730,7 @@ async function start(): Promise<void> {
         else if (w.lage === "nacht") held.stunde = 23;
         break;
       case "meldung":
-        meldung = w.text;
+        rolle.melde(w.text);
         break;
       default:
         break;
@@ -840,7 +842,7 @@ async function start(): Promise<void> {
    */
   function blaettern(richtung: 1 | -1): void {
     gewaehlt = naechstes(gewaehlt + 1, richtung, symbollage()) - 1;
-    meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
+    rolle.melde(weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "");
   }
 
   /**
@@ -884,7 +886,7 @@ async function start(): Promise<void> {
     gedrueckt.clear();
     // Steht das zuletzt Gewählte nicht mehr zur Verfügung, weiterrücken.
     if (!verfuegbar(gewaehlt + 1, symbollage())) blaettern(1);
-    else meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
+    else rolle.melde(weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "");
   }
 
   /**
@@ -911,9 +913,9 @@ async function start(): Promise<void> {
       case 11: void mahlzeit(); return;
       case 16: void suche(); return;
       case 17: void schlafengehen(); return;
-      case 14: void rolle.text(zeitzeilen(held, weltdaten.monatsnamen)); return;
+      case 14: rolle.melde(zeitzeilen(held, weltdaten.monatsnamen)); return;
       default:
-        meldung = weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "";
+        rolle.melde(weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "");
     }
   }
 
@@ -930,9 +932,9 @@ async function start(): Promise<void> {
     });
     if (wahl.art !== "gewaehlt") return;
     switch (wahl.nr) {
-      case 0: await rolle.text(goldzeilen(held)); return;
-      case 1: await rolle.text(statuszeilen(held)); return;
-      case 2: await rolle.text(gesundheitszeilen(held)); return;
+      case 0: rolle.melde(goldzeilen(held)); return;
+      case 1: rolle.melde(statuszeilen(held)); return;
+      case 2: rolle.melde(gesundheitszeilen(held)); return;
       default: await werkzeuge(); return;
     }
   }
@@ -950,7 +952,7 @@ async function start(): Promise<void> {
     const liste = werkzeugliste(held,
       (platz) => l?.waren.find((w) => w.nr === platz)?.name);
     if (liste.eintraege.length === 0) {
-      await rolle.text(KEIN_WERKZEUG);
+      rolle.melde(KEIN_WERKZEUG);
       return;
     }
     await rolle.menue({
@@ -974,7 +976,7 @@ async function start(): Promise<void> {
       const liste = essensliste(held,
         (platz) => l?.waren.find((w) => w.nr === platz)?.name);
       if (liste.eintraege.length === 0) {
-        await rolle.text(NICHTS_ZU_ESSEN);
+        rolle.melde(NICHTS_ZU_ESSEN);
         return;
       }
       const wahl = await rolle.menue({
@@ -1004,11 +1006,11 @@ async function start(): Promise<void> {
     const fund = suchen(suchlage(held, karte().kachelAn(held.spalte, held.zeile),
       ort.art === "stadt" ? ort.stadt.nr : null));
     const wo = ort.art === "stadt" ? ort.stadt.name : undefined;
-    await rolle.text(fundzeilen(fund, undefined, wo));
+    rolle.melde(fundzeilen(fund, undefined, wo));
     if (fund.art === "landkarte" || fund.art === "statue") {
       // `ICON17C` zeigt danach die Weltkarte im Bitmapmodus, `ICON17D`
       // läßt an der Statue opfern. Beides fehlt noch (Offene Frage A40).
-      meldung = `${weltdaten.symbole[16]?.toUpperCase() ?? ""}: NOCH NICHT FERTIG`;
+      rolle.melde(`${weltdaten.symbole[16]?.toUpperCase() ?? ""}: NOCH NICHT FERTIG`);
     }
   }
 
@@ -1021,14 +1023,14 @@ async function start(): Promise<void> {
    */
   async function schlafengehen(): Promise<void> {
     if (!darfSchlafen(held)) {
-      await rolle.text([NICHT_MUEDE]);
+      rolle.melde([NICHT_MUEDE]);
       return;
     }
     const zeilen = [SCHLAEFT_EIN];
     if ((held.waren[WACHHUND] ?? 0) > 0) zeilen.push(HUND_WACHT);
     await rolle.text(zeilen);
     schlafen(held);
-    await rolle.text([WACHT_AUF]);
+    rolle.melde([WACHT_AUF]);
   }
 
   /**
@@ -1097,7 +1099,7 @@ async function start(): Promise<void> {
   /** `ENTERSTED`. */
   function aufsPferd(): void {
     const folge = aufsteigen(held, imKampf);
-    if (folge.text.length > 0) void rolle.text(folge.text);
+    if (folge.text.length > 0) rolle.melde(folge.text);
   }
 
   /**
@@ -1106,13 +1108,13 @@ async function start(): Promise<void> {
    */
   function landenUndAbsteigen(): void {
     const folge = landen(rohkarte(), held, held.blick);
-    void rolle.text(folge.text);
+    rolle.melde(folge.text);
   }
 
   /** `ENTERSHIP`. */
   function anBordGehen(): void {
     const folge = einsteigen(held, standort());
-    if (folge.gelungen) void rolle.text(folge.text);
+    if (folge.gelungen) rolle.melde(folge.text);
   }
 
   /**
@@ -1142,17 +1144,17 @@ async function start(): Promise<void> {
     if (folge.tod !== null) {
       gestorben = true;
       sog = null;
-      void rolle.text(todeszeilen(folge.tod));
+      rolle.melde(todeszeilen(folge.tod));
       return;
     }
-    if (folge.text.length > 0) void rolle.text(folge.text);
+    if (folge.text.length > 0) rolle.melde(folge.text);
   }
 
   function vonBordGehen(): void {
     // `RIGHTPOS` prüft die Feinposition, nicht die Kachel — und bei uns
     // steht die Figur immer auf dem Raster. Siehe aussteigen() in schiff.ts.
     const folge = aussteigen(held, standort());
-    void rolle.text(folge.text);
+    rolle.melde(folge.text);
   }
 
   /**
@@ -1183,7 +1185,7 @@ async function start(): Promise<void> {
     const liste = ruestung ? besesseneRuestungen(held) : besesseneWaffen(held);
     const laden = laeden.laden(ruestung ? RUESTUNGSHAENDLER : WAFFENHAENDLER);
     if (!liste.length || !laden) {
-      await rolle.text(NICHTS_DABEI);
+      rolle.melde(NICHTS_DABEI);
       return;
     }
     const wahl = await rolle.menue({
@@ -1200,7 +1202,7 @@ async function start(): Promise<void> {
     const angelegt = ruestung
       ? held.ruestung < RUESTUNG_ZAHL : held.waffe < WAFFEN_ZAHL;
     if (!angelegt) {
-      await rolle.text(NICHTS_ANGELEGT);
+      rolle.melde(NICHTS_ANGELEGT);
       return;
     }
     // `ICON4C` fragt mit einem Knopfdruck nach. Den haben wir nicht, also
@@ -1216,16 +1218,16 @@ async function start(): Promise<void> {
   /** Symbol 1: Angreifen. Nur auf dem Land, und nur wenn Gegner da sind. */
   function angreifen(): void {
     if (!KAMPF_AKTIV) {
-      meldung = "DER KAMPF RUHT NOCH.";
+      rolle.melde("DER KAMPF RUHT NOCH.");
       return;
     }
     if (ort.art !== "welt") {
-      meldung = "HIER NICHT.";
+      rolle.melde("HIER NICHT.");
       return;
     }
     if (!imKampf) {
       if (gegnerwelt.gegner.length === 0) {
-        meldung = "HIER IST NIEMAND ZU BEKÄMPFEN.";
+        rolle.melde("HIER IST NIEMAND ZU BEKÄMPFEN.");
         return;
       }
       // Wie im Original macht der Angriff alle Umstehenden feindselig.
@@ -1233,17 +1235,17 @@ async function start(): Promise<void> {
       imKampf = true;
       held.erfahrungZaehler = 0;
       held.beuteZaehler = 0;
-      meldung = "ZUM ANGRIFF !";
+      rolle.melde("ZUM ANGRIFF !");
       return;
     }
     const [zs, zz] = zielfeld(held);
     const ziel = gegnerwelt.an(zs, zz);
     if (!ziel) {
-      meldung = "IHR SCHLAGT INS LEERE.";
+      rolle.melde("IHR SCHLAGT INS LEERE.");
       return;
     }
     const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall);
-    meldung = hieb.meldung;
+    rolle.melde(hieb.meldung);
     if (hieb.getoetet) gegnerwelt.entfernen(ziel);
   }
 
@@ -1252,9 +1254,9 @@ async function start(): Promise<void> {
     if (!KAMPF_AKTIV || !imKampf) return;
     imKampf = false;
     const lohn = kampfBeenden(held);
-    meldung = lohn.erfahrung || lohn.gold
+    rolle.melde(lohn.erfahrung || lohn.gold
       ? `${lohn.erfahrung} ERFAHRUNG, ${lohn.gold} GOLD.`
-      : "IHR ZIEHT WEITER.";
+      : "IHR ZIEHT WEITER.");
   }
 
   /** Die beweglichen Stadtleute ziehen umher (FIXPMART Bit 7). */
@@ -1287,9 +1289,9 @@ async function start(): Promise<void> {
     const angreifer = gegnerwelt.ziehen(weltkarte, held, false);
     for (const g of angreifer) {
       const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall);
-      if (hieb.getroffen || hieb.meldung !== "VERFEHLT.") meldung = hieb.meldung;
+      if (hieb.getroffen || hieb.meldung !== "VERFEHLT.") rolle.melde(hieb.meldung);
       if (hieb.getoetet) {
-        void rolle.text(["IHR SEID IM KAMPF", "GEFALLEN.", "",
+        rolle.melde(["IHR SEID IM KAMPF", "GEFALLEN.", "",
           "VERSUCHT ES ERNEUT..."]);
         return;
       }
@@ -1329,7 +1331,7 @@ async function start(): Promise<void> {
     // `PLAYER` ruft `SHIPCHK` bei jedem Durchlauf; der Zähler ändert sich
     // aber allein beim Stoß, und der kommt nur von hier.
     const schiff = schiffspruefung(held);
-    if (schiff.text.length > 0) void rolle.text(schiff.text);
+    if (schiff.text.length > 0) rolle.melde(schiff.text);
     // Gehen schreibt nichts in die Rolle: Im Original bleibt stehen, was
     // zuletzt dort stand, bis eine Handlung es ersetzt.
     if (ergebnis.gegangen) {
@@ -1343,8 +1345,8 @@ async function start(): Promise<void> {
     // Kachel steht, und räumt sich beim Weitergehen selbst weg.
     if (ort.art === "welt") {
       const hier = staedte.stadtAn(held.spalte, held.zeile);
-      if (hier) meldung = `${hier.name} — KNOPF ZUM BETRETEN`;
-      else if (meldung.endsWith("KNOPF ZUM BETRETEN")) meldung = "";
+      if (hier) rolle.melde(`${hier.name} — KNOPF ZUM BETRETEN`);
+      else if (rolle.meldungstext.endsWith("KNOPF ZUM BETRETEN")) rolle.melde("");
     }
   }
 
@@ -1363,7 +1365,7 @@ async function start(): Promise<void> {
     held.spalte = gemerkt.spalte;
     held.zeile = gemerkt.zeile;
     weltplatz = { spalte: gemerkt.spalte, zeile: gemerkt.zeile };
-    meldung = `TESTSTART ${gemerkt.spalte}/${gemerkt.zeile}`;
+    rolle.melde(`TESTSTART ${gemerkt.spalte}/${gemerkt.zeile}`);
   }
 
   function bild(jetzt: number): void {
@@ -1408,7 +1410,7 @@ async function start(): Promise<void> {
     const szene: Szene = {
       karte: karte(),
       kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche(nacht),
-      held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt, meldung,
+      held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       // `ENTERSTED` setzt `SHADEFL = 255`: Von oben sieht man alles.
       ohneSchatten: !admin.schattierung || held.gestalt === AUF_PFERD,
@@ -1434,7 +1436,9 @@ async function start(): Promise<void> {
           held.waren[SKLAVEN] ?? 0),
         fuss: stand(),
       };
-    } else if (rolle.offen) {
+    } else if (rolle.beschrieben) {
+      // `beschrieben`, nicht `offen`: Eine Meldung hält keine Tasten fest,
+      // steht aber sehr wohl in der Rolle.
       szene.rolle = rolle.bild();
     }
     // Das Original ruft ZSANI aus zwei Rasterinterrupts, also rund zweimal je
