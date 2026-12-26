@@ -1764,7 +1764,7 @@ async function start(): Promise<void> {
     gestorben = false;
     standKam = true;
     rolle.melde(geladen.name === ""
-      ? "GELADEN." : `${geladen.name.toUpperCase()} IST DA.`);
+      ? "GELADEN." : `${geladen.name.toUpperCase()} IST GELADEN.`);
   }
 
   /**
