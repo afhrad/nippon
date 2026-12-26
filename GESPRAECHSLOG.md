@@ -6406,3 +6406,36 @@ dieselbe Division ohne Deckel: Wer über die 9216 Punkte des Shogun
 hinauskommt, bleibt Shogun, trifft aber weiter zunehmend auf stärkere
 Gegner. Der Titel steht still, die Welt nicht. Das ist jetzt getrennt —
 `stand` für die Anzeige, `erfahrungsrang` für die Welt.
+
+## Teil 60 — Über die Gegner hinweg
+
+Thorsten hat das fliegende Pferd ausprobiert und blieb an Gegnern
+hängen. Der Quelltext gab die Antwort überraschend deutlich. `PLPOSCMP`
+hat drei Zweige, und ich hatte bisher nur den Geländeteil nachgebaut.
+Entscheidend ist, wie die Zweige **enden**: Der Fußgänger fällt nach
+`PLPCMPIN` durch, wo die Sprites geprüft werden, und das Schiff springt
+nach seiner Wasserprüfung mit `BMI PLPCMPIN` ausdrücklich dorthin
+zurück. Der Pferdezweig — den die Autoren mit `;STUTE` kommentiert
+haben — endet mit `CLC / RTS` und kommt dort nie an.
+
+Im Flug hält also einzig `VOID` auf, der leere Rand der Karte. Unser
+Fehler lag nicht in `schritt`, wo das längst richtig stand, sondern eine
+Ebene darüber: Die Gegner- und Personensperre saß in `gehen` und fragte
+die Gestalt nicht.
+
+Beim Prüfen kam mir die Anschlußfrage, und Thorsten hat sie gleich
+selbst beantwortet, bevor ich sie stellen konnte: Gegner sollen während
+des Fluges nicht angreifen können.
+
+Hier mußte ich ihm sagen, daß der Quelltext das nicht hergibt. `PLAYER`
+ruft `KOLLISION` ohne jede Rücksicht auf `SHAPE`, und `KOLL1EXE` schlägt
+zu, sobald die Sprites sich berühren — auch beim Reiter. Im Original
+fiel das bloß nie auf, weil der Reiter den Gegnern auswich und es zur
+Berührung kaum kam. Erst mit dem behobenen Überfliegen entsteht die
+Merkwürdigkeit: über einen Gegner hinwegfliegen und dabei einen Schlag
+abbekommen.
+
+Das ist einer der wenigen Fälle, in denen wir gegen den Buchstaben des
+Originals entscheiden, um seinem Sinn zu folgen. Deshalb steht er als
+E-025 geschrieben, mit der Belegstelle dabei — damit ihn später niemand
+für einen Fehler hält und zurückbaut.

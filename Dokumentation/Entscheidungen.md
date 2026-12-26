@@ -890,3 +890,56 @@ Ergebnis durch dieselbe Schranke wie den Browserspeicher (`istStand`):
 richtige Fassung, Charakter mit allen Pflichtfeldern, Weltplatz,
 Stadtnummer. Was daran scheitert, wird nicht halb übernommen, sondern
 gar nicht — die Rolle sagt „DIESE DATEI IST KEIN SPIELSTAND."
+
+---
+
+## E-025 — Wer fliegt, bleibt unbehelligt
+
+**Sitzung 22.** Thorsten beim Spielen: „beim flug mit dem pferd stoppt
+es bei gegner kollision. das pferd sollte über die gegner rüberfliegen",
+und gleich darauf: „gegner sollten während des Fluges nicht angreifen
+können".
+
+Der erste Teil ist eine Fehlerbehebung, der zweite eine Entscheidung.
+
+**Das Überfliegen steht im Quelltext.** `PLPOSCMP` hat drei Zweige, und
+nur zwei davon sehen nach, wer auf dem Zielfeld steht. Der Fußgänger
+fällt nach `PLPCMPIN` durch, wo `PLPOSC1` die Sprites prüft; das Schiff
+springt nach seiner Geländeprüfung mit `BMI PLPCMPIN` dorthin zurück.
+Der Pferdezweig — im Quelltext mit dem Kommentar `;STUTE` versehen —
+endet mit `CLC / RTS` und erreicht diese Stelle nie:
+
+```asm
+PLPOSCMPC LDA PLRRAM1 ;STUTE
+          AND #63
+          CMP #VOID
+          BNE PLPCMPCB
+PLPCMPCA  JMP PLKOL6
+PLPCMPCB  LDA PLRRAM2
+          AND #63
+          CMP #VOID
+          BEQ PLPCMPCA
+          CLC
+          RTS
+```
+
+Im Flug hält einzig `VOID` auf, der leere Rand der Karte. Daß unser
+Spiel vor Gegnern und Leuten stehenblieb, war schlicht ein Fehler:
+Die Sperre lag in `gehen`, außerhalb von `schritt`, und fragte die
+Gestalt nicht.
+
+**Das Nichtangreifen steht dort nicht.** `PLAYER` ruft `KOLLISION` ohne
+jede Rücksicht auf `SHAPE`, und `KOLL1EXE` schlägt zu, sobald die
+Sprites einander berühren — auch beim Reiter. Im Original fiel das nie
+auf, weil der Reiter die Gegner gar nicht erst überfliegen konnte: Er
+wich ihnen aus, also berührten sich die Sprites selten.
+
+Mit dem behobenen Überfliegen wäre daraus eine Merkwürdigkeit geworden
+— man fliegt über einen Gegner hinweg und bekommt im Vorbeiflug einen
+Schlag ab. Thorsten als Autor hat entschieden: **Wer fliegt, ist außer
+Reichweite.** Die Gegner ziehen und erscheinen weiter wie bisher, nur
+ihre Hiebe bleiben aus, solange `SHAPE` auf dem Pferd steht.
+
+Das ist die seltene Entscheidung gegen den Buchstaben des Originals zugunsten seines
+Sinnes. Sie steht hier, damit sie später nicht als Fehler
+zurückgebaut wird.

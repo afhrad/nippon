@@ -2185,7 +2185,14 @@ async function start(): Promise<void> {
       furcht: (held.spruchWirkt[KYOFU] ?? 0) > 0,
       spiegel: spiegelbild,
     });
-    for (const g of angreifer) {
+    // **Wer fliegt, ist außer Reichweite.** Eine bewußte Abweichung vom
+    // Original (E-025): Dort ruft `PLAYER` die Routine `KOLLISION` ohne
+    // jede Rücksicht auf `SHAPE`, und `KOLL1EXE` schlägt zu, sobald die
+    // Sprites einander berühren. Das paßte dort, weil der Reiter die
+    // Gegner gar nicht erst überfliegen konnte — wer über ihnen steht,
+    // sollte von ihnen auch nicht getroffen werden.
+    const fliegt = held.gestalt === AUF_PFERD;
+    for (const g of fliegt ? [] : angreifer) {
       const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall,
         (held.spruchWirkt[KAMBAN] ?? 0) > 0);
       if (hieb.klang !== null) klang.melde(hieb.klang, true);
@@ -2210,7 +2217,37 @@ async function start(): Promise<void> {
         return;
       }
     }
-    if (ort.art === "welt" && admin.kollisionen) {
+    // **Wer fliegt, stößt an nichts.** `PLPOSCMP` hat drei Zweige, und
+    // nur zwei davon sehen sich an, wer auf dem Zielfeld steht:
+    //
+    // ```asm
+    // PLPOSCMPA LDA SHAPE
+    //           BNE PLPOSCMPB   ; zu Fuss faellt durch zu PLPCMPIN
+    //           ...
+    // PLPCMPIN  LDA PLRRAM1     ; <- hier werden die Sprites geprueft
+    //           ...
+    // PLPCMPBC  DEX             ; das Schiff springt hierher zurueck
+    //           BPL PLPCMPBA
+    //           BMI PLPCMPIN    ; und damit auch in die Spritepruefung
+    //
+    // PLPOSCMPC LDA PLRRAM1 ;STUTE
+    //           AND #63
+    //           CMP #VOID
+    //           BNE PLPCMPCB
+    // PLPCMPCA  JMP PLKOL6
+    // PLPCMPCB  LDA PLRRAM2
+    //           AND #63
+    //           CMP #VOID
+    //           BEQ PLPCMPCA
+    //           CLC             ; frei - und zurueck, ohne PLPCMPIN
+    //           RTS
+    // ```
+    //
+    // Der Pferdezweig — im Quelltext mit „STUTE" bezeichnet — endet mit
+    // `CLC / RTS` und erreicht `PLPCMPIN` nie. Im Flug hält einzig der
+    // leere Rand auf; Gegner und Leute fliegt man einfach über.
+    const fliegt = held.gestalt === AUF_PFERD;
+    if (ort.art === "welt" && admin.kollisionen && !fliegt) {
       const dx = richtung === "links" ? -1 : richtung === "rechts" ? 1 : 0;
       const dy = richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0;
       if (gegnerwelt.an(held.spalte + dx, held.zeile + dy)) {
@@ -2218,7 +2255,7 @@ async function start(): Promise<void> {
         return;
       }
     }
-    const belegt = admin.kollisionen && personen().some((p) =>
+    const belegt = admin.kollisionen && !fliegt && personen().some((p) =>
       p.spalte === held.spalte + (richtung === "links" ? -1 : richtung === "rechts" ? 1 : 0)
       && p.zeile === held.zeile + (richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0));
     if (belegt) {

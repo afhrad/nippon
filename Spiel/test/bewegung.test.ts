@@ -14,6 +14,8 @@ import test from "node:test";
 import { schritt, zeitSchritt } from "../src/bewegung";
 import { Bytekarte } from "../src/karte";
 import { neuerHeld } from "../src/held";
+import { fliegbar, VOID } from "../src/pferd";
+import { AUF_PFERD } from "../src/schiff";
 import type { Charakter, Weltdaten } from "../src/typen";
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -161,4 +163,48 @@ test("60 Schritte ergeben eine Spielstunde", () => {
   for (let i = 0; i < 60; i++) zeitSchritt(h);
   assert.equal(h.stunde, stunde + 1);
   assert.equal(h.minute, 0);
+});
+
+test("Im Flug trägt das Pferd über jedes Gelände", () => {
+  // `PLPOSCMPC`, der Zweig mit dem Kommentar „STUTE": Nur `VOID` hält auf.
+  const h = held();
+  h.gestalt = AUF_PFERD;
+  let geflogen = 0;
+  for (const richtung of ["oben", "unten", "links", "rechts"] as const) {
+    const vorher = { spalte: h.spalte, zeile: h.zeile };
+    if (schritt(welt, h, richtung).gegangen) geflogen++;
+    h.spalte = vorher.spalte;
+    h.zeile = vorher.zeile;
+  }
+  assert.equal(geflogen, 4);
+});
+
+test("Wo der Fußgänger steht, fliegt der Reiter weiter", () => {
+  // Ein Feld suchen, das zu Fuß versperrt ist.
+  let gefunden = false;
+  for (let s = 100; s < 200 && !gefunden; s++) {
+    for (let z = 100; z < 200; z++) {
+      if (welt.begehbar(s, z) || welt.kachelAn(s, z) === VOID) continue;
+      const zuFuss = held();
+      zuFuss.spalte = s; zuFuss.zeile = z - 1;
+      // Das Nachbarfeld muß zu Fuß erreichbar sein, sonst prüfen wir nichts.
+      if (!welt.begehbar(s, z - 1)) continue;
+      assert.equal(schritt(welt, zuFuss, "unten").gegangen, false);
+
+      const reiter = held();
+      reiter.gestalt = AUF_PFERD;
+      reiter.spalte = s; reiter.zeile = z - 1;
+      assert.equal(schritt(welt, reiter, "unten").gegangen, true);
+      gefunden = true;
+      break;
+    }
+  }
+  assert.ok(gefunden, "kein versperrtes Feld gefunden");
+});
+
+test("Der leere Rand hält auch das Pferd auf", () => {
+  assert.equal(fliegbar(VOID), false);
+  for (let k = 0; k < 64; k++) {
+    if (k !== VOID) assert.equal(fliegbar(k), true, `Kachel ${k}`);
+  }
 });
