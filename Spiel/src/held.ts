@@ -1,5 +1,6 @@
 import type { Charakter, Weltdaten } from "./typen";
 import { NIRGENDS } from "./schiff";
+import { KEIN_SPRUCH, SPRUCHZAHL } from "./zauber";
 
 /** So viele Plätze hat `WAREN` — die Summe aller 16 Ladenlisten. */
 export const WARENPLAETZE = 77;
@@ -73,6 +74,16 @@ export function neuerHeld(start: Weltdaten["start"]): Charakter {
     schiffOrt: start.schiffOrt, schiffMerker: start.schiffMerker,
     fremdschiffX: NIRGENDS, fremdschiffY: 0, fremdschiffOrt: 0,
     artefakte: 0,
+    // `ARTEFSTDT DAT 5,1,10,5,0,0,0,3` — womit der Tag anfängt. Die
+    // Plätze 4 bis 6 brauchen keine Ladung: Die drei Räder wirken beim
+    // Finden, Amulett und Ring ununterbrochen.
+    artefaktladung: [5, 1, 10, 5, 0, 0, 0, 3],
+    sprueche: 0,
+    spruch: KEIN_SPRUCH,
+    spruchWirkt: new Array<number>(SPRUCHZAHL).fill(0),
+    bezaubert: false,
+    freiKachel: 255,
+    freiSchritte: 0,
     gestalt: 0, eigenesSchiff: false,
     pferdX: start.pferdX, pferdY: start.pferdY,
   };

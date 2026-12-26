@@ -16,6 +16,13 @@ import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
+import { VERSATZ } from "./bewegung";
+import {
+  ARTEFAKTNAMEN, KAJIBORU, KEIN_GEWAEHLT, KEIN_SPRUCH, NOCH_KEINE,
+  NOCH_OHNE_KAMPF, SPRUCH_BEREIT, SPRUCH_GEWAEHLT, SPRUCHNAMEN, spruchliste,
+  WELCHES_ARTEFAKT,
+  SPRUCHZAHL, WIEVIELE_STUNDEN, YUKURI, zaubern, type Zauberlage,
+} from "./zauber";
 import { naechstes, verfuegbar, type Symbollage } from "./symbole";
 import { SACK, SCHLUESSEL, SKLAVEN, UHR, WACHHUND, WEIHRAUCH, ZAUBERKUNDE }
   from "./held";
@@ -28,7 +35,7 @@ import { schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE } from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
-import { GONG } from "./klaenge";
+import { CAST, GONG } from "./klaenge";
 import {
   ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
   schreiben as standSchreiben, speichersperre, Standmenue, uebertragen,
@@ -684,6 +691,19 @@ async function start(): Promise<void> {
         held.gold = w.betrag;
         rolle.melde(`GOLD: ${w.betrag}.`);
         break;
+      case "magieGeben": {
+        // Zum Ausprobieren: alle zehn Sprüche, alle zehn Artefakte und
+        // genug Weisheit, um sie zu wirken.
+        held.sprueche = (1 << SPRUCHZAHL) - 1;
+        held.artefakte = 0x3FF;
+        held.waren[ZAUBERKUNDE] = 1;
+        // Die Weisheit **nicht** aufblähen: Der Balken reicht nur bis 48
+        // (`BALKEN_HOECHSTWERT`), und ein künstlicher Höchstwert verdeckt
+        // gerade das, was man beim Zaubern sehen will.
+        held.wit = held.maxWit;
+        rolle.melde("MAGIE: ALLES DA.");
+        return;
+      }
       case "schiffHierher": {
         // Ohne diesen Punkt müßte man für jede Probe der Schiffsfahrt
         // erst nach Watashibune reisen und 1.500 Gold ausgeben; das
@@ -824,6 +844,12 @@ async function start(): Promise<void> {
     return {
       inStadt: ort.art !== "welt",
       magieGelernt: (held.waren[ZAUBERKUNDE] ?? 0) > 0,
+      // `ICONCHK` liest drei Stellen aus `ARTEFAKTS`: das untere Nibble
+      // für die vier benutzbaren (Symbol 16), Bit 7 für den Teleport
+      // (Symbol 11) und Bit 8 für das Spruchbuch (Symbol 8).
+      artefakteBenutzbar: (held.artefakte & 0b1111) !== 0,
+      teleportArtefakt: (held.artefakte & (1 << 7)) !== 0,
+      spruchArtefakt: (held.artefakte & (1 << 8)) !== 0,
       schwimmfaehig: false,
       imWasser: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       // Drei Symbole hängen am gekauften Besitz: `INCENSE`, `UHR` und `KEY`
@@ -909,6 +935,8 @@ async function start(): Promise<void> {
       case 2: sprechen(); return;
       case 3: void ausruesten(); return;
       case 4: void statusfrage(); return;
+      case 7: void spruchWaehlen(); return;
+      case 8: void spruchWirken(); return;
       case 6: void programm(); return;
       case 11: void mahlzeit(); return;
       case 16: void suche(); return;
@@ -926,6 +954,88 @@ async function start(): Promise<void> {
    * sind Text, die vierte eine Liste: `ICON5R3` ruft `NLIST` — denselben
    * Einsprung wie `NMENU` — mit den sechs Werkzeugplätzen.
    */
+  /**
+   * Symbol 8 „Spruch wählen" — `ICON8`.
+   *
+   * Das Menü zeigt die zehn Namen, aber `NMENUWPTR` blendet aus, was man
+   * nicht kann: `SPELLS` ist die Maske. Gewählt wird nur gemerkt, nicht
+   * gewirkt — dafür ist das nächste Symbol da.
+   */
+  async function spruchWaehlen(): Promise<void> {
+    const liste = spruchliste(held);
+    if (liste.eintraege.length === 0) { rolle.melde(NOCH_KEINE); return; }
+    const wahl = await rolle.menue({ eintraege: liste.eintraege });
+    if (wahl.art !== "gewaehlt") return;
+    const nr = liste.nummern[wahl.nr];
+    if (nr === undefined) return;
+    held.spruch = nr;
+    rolle.melde([SPRUCH_GEWAEHLT, SPRUCHNAMEN[nr] ?? "", SPRUCH_BEREIT]);
+  }
+
+  /**
+   * Symbol 9 „Zaubern" — `ICON9`.
+   *
+   * Drei Sprüche fragen vorher noch etwas: *Yukuri* nach Stunden,
+   * *Kajiboru* nach dem Artefakt. Das Original holt diese Angaben in der
+   * Spruchroutine selbst; bei uns liegt die Rechnung in `zauber.ts` und
+   * ohne Bedienung da, also werden die Angaben vorher eingesammelt.
+   */
+  async function spruchWirken(): Promise<void> {
+    const nr = held.spruch;
+    if (nr === KEIN_SPRUCH) { rolle.melde(KEIN_GEWAEHLT); return; }
+
+    const lage: Zauberlage = {
+      inStadt: ort.art === "stadt",
+      stadtNr: ort.art === "stadt" ? ort.stadt.nr : null,
+      imKampf,
+      kachelVoraus: kachelVorDerNase(),
+      durchdringung: weltdaten.durchdringung,
+    };
+
+    if (nr === YUKURI) {
+      const h = await rolle.zahl(WIEVIELE_STUNDEN, Math.min(held.wit, 99));
+      if (h === null) return;
+      lage.stunden = h;
+    }
+    if (nr === KAJIBORU) {
+      const wahl = await rolle.menue({
+        kopf: WELCHES_ARTEFAKT,
+        eintraege: ARTEFAKTNAMEN.slice(0, 4).filter((_, i) =>
+          (held.artefakte & (1 << i)) !== 0),
+      });
+      if (wahl.art !== "gewaehlt") return;
+      // Die Auswahl zeigt nur Besessenes; zurück auf die echte Nummer.
+      const besessen = [0, 1, 2, 3].filter((i) =>
+        (held.artefakte & (1 << i)) !== 0);
+      lage.artefakt = besessen[wahl.nr];
+    }
+
+    const folge = zaubern(held, lage);
+    if (folge.text.length) rolle.melde(folge.text);
+    if (!folge.gelungen) return;
+    klang.melde(CAST);
+    switch (folge.wirkung) {
+      case "verlassen":
+        if (ort.art === "stadt") verlassen();
+        return;
+      case "gegnerWenden":
+        // `SPELL6 LDA SMTYP,X / EOR #64`: Bit 6 ist der Merker, den
+        // `ICON1` beim Angreifen setzt — der Spruch kippt die Gesinnung
+        // der Gegner 1 bis 3. Solange der Kampf ruht, führen wir keinen
+        // solchen Merker; die Wirkung bleibt offen.
+        rolle.melde(NOCH_OHNE_KAMPF);
+        return;
+      default:
+        return;
+    }
+  }
+
+  /** Das Feld, auf das die Figur blickt — `PLPOSIT` mit `PLRDIR`. */
+  function kachelVorDerNase(): number {
+    const [dx, dy] = VERSATZ[held.blick];
+    return karte().kachelAn(held.spalte + dx, held.zeile + dy) & 63;
+  }
+
   async function statusfrage(): Promise<void> {
     const wahl = await rolle.menue({
       kopf: ICON5_KOPF, eintraege: [...ICON5_MENUE],

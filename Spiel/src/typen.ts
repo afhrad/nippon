@@ -75,6 +75,10 @@ export interface Weltdaten {
   hoehe: number;
   kachelPunkte: number;
   kacheln: { nr: number; name: string }[];
+  /** `ZSKOLDAT` — die Wirkungsklasse jeder Geländekachel. */
+  wirkungsklassen: number[];
+  /** `ZSCASTDAT` — was `TSURANUKU` kostet, hier hindurchzugehen. */
+  durchdringung: number[];
   symbole: string[];
   figurfarben: [number, number, number][];
   /**
@@ -106,7 +110,8 @@ export interface Weltdaten {
     schiffX: number; schiffY: number;
     schiffOrt: number; schiffMerker: number;
     fremdschiffX: number; fremdschiffY: number; fremdschiffOrt: number;
-    artefakte: number;
+    artefakte: number; artefaktladung: number[];
+    sprueche: number; spruch: number;
     pferdX: number; pferdY: number;
   };
 }
@@ -204,6 +209,29 @@ export interface Charakter {
    * Gefunden wird noch keines: `ARTPOS` fehlt uns (Frage A40).
    */
   artefakte: number;
+  /**
+   * `ARTEFCTR` — eine Ladung je Artefakt, acht Plätze. Bei Tagesanbruch
+   * füllt `ARTEFSET` sie auf den Grundwert auf, der Spruch *Kajiboru*
+   * darüber hinaus bis fünf.
+   */
+  artefaktladung: number[];
+  /** `SPELLS` — welche der zehn Sprüche im Buch stehen, als Bitfeld. */
+  sprueche: number;
+  /** `MOMSPELL` — der gewählte Spruch, 255 für keinen. */
+  spruch: number;
+  /**
+   * `SPELLCTR` — zehn Plätze, einer je Spruch: wirkt er gerade? Das
+   * Original hält sie außerhalb des Charakterblocks ($B6), sie überleben
+   * also kein Speichern — und der Stundenschlag räumt sie ohnehin weg
+   * (`SPELLSOFF`).
+   */
+  spruchWirkt: number[];
+  /** `CHARMFLG` — das nächste Gespräch läuft bezaubert ab. */
+  bezaubert: boolean;
+  /** `FREECHR` — durch welche Kachelart man gerade hindurchgehen darf. */
+  freiKachel: number;
+  /** `FREECTR` — wieviele Schritte die Freigabe noch hält. */
+  freiSchritte: number;
   /** `SHAPE`: 0 zu Fuß, 1 auf dem Schiff, 2 auf dem Pferd. */
   gestalt: number;
   /** `OWNSHIP`: fährt man gerade das **eigene** Schiff? */

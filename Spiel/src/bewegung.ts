@@ -4,8 +4,10 @@ import type { Karte } from "./karte";
 import { AUF_PFERD, AUF_SCHIFF, befahrbar, schiffsstoss, stossFreigeben }
   from "./schiff";
 import { fliegbar } from "./pferd";
+import { spruecheAus } from "./zauber";
 
-const VERSATZ: Record<Richtung, readonly [number, number]> = {
+/** Welches Feld in welcher Richtung liegt — `PLPOSIT` über `PLRDIR`. */
+export const VERSATZ: Record<Richtung, readonly [number, number]> = {
   oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0],
 };
 
@@ -28,6 +30,38 @@ export interface Schrittergebnis {
  * Kacheln (siehe schiff.ts). Wer dagegenfährt, kommt nicht durch und
  * stößt das Schiff an.
  */
+/**
+ * `FREECHK` — läßt der Spruch *Tsuranuku* hier hindurch?
+ *
+ * ```
+ * FREECHK   AND #63
+ *           TAX
+ *           CPX FREECHR        ; die freigegebene Kachelart?
+ *           BNE FREECHKB
+ *           LDY FREECTR
+ *           BEQ FREECHKB
+ *           DEC FREECTR        ; ein Schritt verbraucht
+ *           CLC                ; und durch
+ * FREECHKB  LDY #255
+ *           STY FREECHR        ; sonst erlischt die Freigabe
+ * ```
+ *
+ * Freigegeben wird eine **Kachelart**, nicht ein Feld: Wer sich durch den
+ * Berg zaubert, kommt vier Schritte weit durch Berge. Betritt er etwas
+ * anderes, erlischt der Spruch auf der Stelle — auch wenn noch Schritte
+ * übrig wären. Derselbe Mechanismus trägt das Schwimmen (`ICON10` setzt
+ * `FREECHR = WASSER` mit 255 Schritten).
+ */
+export function freigegeben(held: Charakter, kachel: number): boolean {
+  const art = kachel & 63;
+  if (art === held.freiKachel && held.freiSchritte > 0) {
+    held.freiSchritte--;
+    return true;
+  }
+  held.freiKachel = 255;
+  return false;
+}
+
 export function schritt(
   welt: Karte, held: Charakter, richtung: Richtung, ohneKollision = false,
   inStadt = false,
@@ -51,7 +85,8 @@ export function schritt(
       if (!fliegbar(welt.kachelAn(spalte, zeile))) {
         return { gegangen: false };
       }
-    } else if (!welt.begehbar(spalte, zeile)) {
+    } else if (!welt.begehbar(spalte, zeile)
+               && !freigegeben(held, welt.kachelAn(spalte, zeile))) {
       return { gegangen: false };
     }
   }
@@ -79,9 +114,13 @@ export function zeitSchritt(held: Charakter): void {
   if (++held.minute < 60) return;
   held.minute = 0;
   // Zum vollen Stundenschlag laufen die Zähler ab, die das Original in
-  // `CLOCKEXE` abarbeitet. Bisher ist nur der Stärketrank des Heilers
-  // dabei; Hunger, Schlaf und Krankheit folgen mit den Zuständen.
+  // `CLOCKEXE` abarbeitet. Bisher sind der Stärketrank des Heilers und
+  // das Ende der Spruchwirkungen dabei; Hunger, Schlaf und Krankheit
+  // folgen mit den Zuständen.
   staerketrankAblaufen(held);
+  // `CLOCKE0` ruft `SPELLSOFF` als letztes seiner sechs Aufgaben: Keine
+  // Spruchwirkung übersteht den Stundenschlag.
+  spruecheAus(held);
   if (++held.stunde < 24) return;
   held.stunde = 0;
   if (++held.tag <= 31) return;

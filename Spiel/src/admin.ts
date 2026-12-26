@@ -45,6 +45,7 @@ export type Wirkung =
   | { art: "gold"; betrag: number }
   | { art: "sklaven"; anzahl: number }
   | { art: "schiffHierher" }
+  | { art: "magieGeben" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -159,6 +160,8 @@ export class Admin {
         return { art: "nichts" };
       case "0":
         return { art: "schiffHierher" };
+      case "9":
+        return { art: "magieGeben" };
       case "c":
       case "C":
       case "Escape":
@@ -278,6 +281,7 @@ export class Admin {
       "5 START MERKEN   6 VERGESSEN",
       `   ${gemerkt}`,
       `7 GOLD   8 SKLAVEN (${sklaven})   0 FAHRZEUGE`,
+      "9 ALLE SPRÜCHE UND ARTEFAKTE",
     ];
   }
 }

@@ -16,6 +16,7 @@ import {
 import { TEXTSPALTEN, fensterzeilen, umbrechen } from "../src/fenster";
 import { ROLLE_SPALTEN } from "../src/rolle";
 import type { Charakter } from "../src/typen";
+import { held } from "./helfer";
 
 /** Ein `localStorage`, der sich merkt, was man ihm gibt. */
 class Speicher {
@@ -42,28 +43,6 @@ class Speicher {
 const speicher = new Speicher();
 (globalThis as unknown as Record<string, unknown>)["localStorage"] = speicher;
 
-function held(): Charakter {
-  return {
-    spalte: 100, zeile: 200, blick: "unten", bild: 0,
-    str: 20, bew: 18, ges: 16, tre: 30, wit: 12, treBruch: 0,
-    maxStr: 24, maxBew: 24, maxGes: 24, maxTre: 40, maxWit: 24,
-    gold: 1234, alter: 18,
-    minute: 0, stunde: 12, tag: 1, monat: 1, jahr: 682,
-    waffe: 3, ruestung: 2,
-    kenntnisse: new Array<number>(20).fill(0),
-    waren: new Array<number>(77).fill(0),
-    schaeden: new Array<number>(77).fill(0),
-    erfahrung: 500, stufe: 2, erfahrungZaehler: 0, beuteZaehler: 0,
-    hunger: 40, schlaf: 60, krankheit: 0,
-    widerstand: 10, widerstandMax: 10, fluch: 0, fluchTyp: 255,
-    schiffX: 255, schiffY: 255, schiffOrt: 0, schiffMerker: 0,
-    fremdschiffX: -1, fremdschiffY: 0, fremdschiffOrt: 0,
-    pferdX: 255, pferdY: 255,
-    artefakte: 0,
-    gestalt: 0, eigenesSchiff: false,
-    staerkeZaehler: 0, alteMaxStr: 0,
-  };
-}
 
 test("Ein Stand geht durch JSON und kommt gleich zurueck", () => {
   speicher.clear();

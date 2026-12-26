@@ -5604,3 +5604,89 @@ Und über fünf Ladungen geht nichts, auch nicht mit Magie — der Spruch ist
 ein Notvorrat, kein Ersatz für den Morgen.
 
 Als nächstes das Zaubern.
+
+---
+
+## Sitzung 22, fünfundvierzigster Teil — zaubern
+
+> „zaubern umsetzen"
+
+### Was der Quelltext hergab
+
+Das Entscheidende zuerst: **Zaubern ist zweistufig**, und das ist kein
+Umweg. `ICON8` wählt den Spruch und merkt ihn in `MOMSPELL`, `ICON9`
+führt aus, was dort liegt. Wer im Kampf steht, hat längst gewählt und
+braucht einen Druck. Zwei Symbole für eine Handlung sehen nach
+Umständlichkeit aus, bis man sieht, wofür sie gedacht sind.
+
+Die Kostentabelle `ICON9DAT` hat eine Eigenheit, die ich fast falsch
+gelesen hätte: Drei Sprüche tragen dort **255**. Das sieht nach
+„unbezahlbar" aus, heißt aber „der Preis steht noch nicht fest" —
+`BMI ICON9A` überspringt den Abzug, und der Spruch rechnet selbst.
+*Yukuri* kennt den Preis erst nach der Stundenzahl, *Kajiboru* erst nach
+dem Artefakt, *Tsuranuku* erst nach der Kachel.
+
+**Keine Wirkung übersteht die volle Stunde.** `CLOCKE0` ruft `SPELLSOFF`
+als letztes seiner sechs Geschäfte. Darum setzen *Kamban*, *Mosha* und
+*Kyofu* als letzte Handlung `MINUTE` auf null: So bekommen sie eine ganze
+Stunde statt des Restes der laufenden. Ein Schild, um 10:59 gesprochen,
+hielte sonst eine Minute. Das ist eine dieser Stellen, wo eine einzelne
+Zeile — `LDA #0 / STA MINUTE` — erst Sinn ergibt, wenn man weiß, was
+dreißig Zeilen weiter steht.
+
+### Die schönste Tabelle des Tages
+
+`ZSCASTDAT` liegt vierzig Byte hinter `ZSKOLDAT`, im selben Block von
+Spur 35, Sektor 7. Sie sagt, was es kostet, durch eine Kachel zu gehen:
+
+Land 5, Sumpf und Feuer 10, Bäume 15, Berge und Wald 20, **Gebäude 40**,
+**Fuji 45**, Wasser 255.
+
+Das ist eine Aussage über die Welt, nicht nur eine Preisliste. Durch den
+heiligen Berg zu gehen kostet am meisten. Gebaute Mauern kosten mehr als
+gewachsener Fels. Und durch Wasser führt kein Spruch — 255 ist mehr, als
+ein Mensch je an Weisheit hat, also schlägt der Abzug dort immer fehl.
+Die Autoren haben „unmöglich" nicht als Sonderfall programmiert, sondern
+als Preis, den niemand zahlen kann. Das ist eleganter.
+
+Und: **Freigegeben wird eine Kachelart, kein Feld.** `FREECHK` vergleicht
+die Nummer. Wer sich durch den Berg zaubert, kommt vier Schritte weit
+durch *Berge* — ein ganzes Massiv, wenn es sich trifft. Betritt er etwas
+anderes, erlischt die Freigabe sofort, auch mit Schritten übrig.
+Derselbe Mechanismus trägt das Schwimmen.
+
+### Beim Bauen aufgeräumt
+
+Vier Testdateien trugen denselben Startcharakter wortgleich; jede
+Erweiterung von `Charakter` verlangte vier gleiche Änderungen, und heute
+wäre es die dritte gewesen. Jetzt steht er einmal in `test/helfer.ts`.
+
+Dabei zeigte sich, daß die vier eben **nicht** gleich waren: In
+`gelaende.test.ts` hatte die Widerstandskraft 20 statt 10 gestanden, und
+drei Tests fielen um. Zwei Dateien, die gleich aussehen, sind nicht
+dieselbe Datei — das ist genau der Grund, sie zusammenzulegen, und
+zugleich der Grund, dabei die Tests laufen zu lassen.
+
+Der Helfer nimmt jetzt Abweichungen an: `held({ widerstand: 20 })`.
+
+### Geprüft
+
+Im Browser: Spruch gewählt („IHR WÄHLT DEN SPRUCH / NAOSU / ER IST
+BEREIT"), *Yukuri* gezaubert, fünf Stunden eingegeben — die Uhr sprang
+von 15:22 auf 20:36. Dann *Naosu* dreimal hintereinander: zweimal
+geheilt, beim dritten Mal „IHR SEID ZU SCHWACH". Der Startcharakter hat
+eben nur zwölf Punkte Weisheit.
+
+Ein Zwischenschritt war irreführend: Ich hatte dem Testpunkt zunächst 200
+Weisheit gegeben, und der Balken blieb voll, weil er bei 48 deckelt
+(`BALKEN_HOECHSTWERT`). Es sah aus, als würde nichts abgezogen. Der
+Testpunkt setzt die Weisheit jetzt nur auf ihren eigenen Höchstwert —
+ehrlicher und sichtbarer.
+
+**Was noch nicht wirkt:** *Mukeru* kippt im Original `SMTYP` Bit 6, den
+Merker, den `ICON1` beim Angreifen setzt. Solange der Kampf ruht, führen
+wir keinen solchen Merker; der Spruch meldet das. Ebenso bleiben
+*Kamban*, *Kyofu* und *Mosha* vorerst Merker ohne sichtbare Folge — sie
+gehören in den Kampf.
+
+393 Tests.

@@ -295,6 +295,7 @@ greift an.
 | **6** | Startplatz vergessen. |
 | **7** | Gold setzen, höchstens 65535 — im Original zwei Byte. |
 | **8** | Zahl der **Sklaven** setzen. Sie bestimmt, wie viele Waffen und Rüstungen man tragen darf (siehe [Handel.md](Handel.md), Abschnitt 5), und ist deshalb das bequemste Stellrad, um die Tragfähigkeit zu prüfen. |
+| **9** | Alle zehn **Sprüche** und alle zehn **Artefakte** geben, dazu die Zauberkunde des Sensei und volle Weisheit. Die Weisheit wird **nicht** über ihren Höchstwert gehoben: Der Statusbalken reicht nur bis 48, ein künstlicher Wert verdeckte gerade das, was man beim Zaubern sehen will. |
 | **0** | Schiff aufs **nächstgelegene offene Wasser** setzen, Pferd auf ein begehbares Nachbarfeld. Die Meldung nennt die Entfernung. Steht man tief im Binnenland, kommt „HIER IST KEIN WASSER IN DER NÄHE". Spart den Weg nach Watashibune und die 1.500 Gold. |
 
 ### Zwei Fallen beim Prüfen

@@ -12,31 +12,9 @@ import {
 } from "../src/gelaende";
 import { AUF_PFERD, AUF_SCHIFF, ZU_FUSS } from "../src/schiff";
 import { BIT_UNPASSIERBAR } from "../src/typen";
+import { held } from "./helfer";
 import { ROLLE_SPALTEN } from "../src/rolle";
-import type { Charakter } from "../src/typen";
 
-function held(): Charakter {
-  return {
-    spalte: 100, zeile: 200, blick: "unten", bild: 0,
-    str: 20, bew: 18, ges: 16, tre: 30, wit: 12, treBruch: 0,
-    maxStr: 24, maxBew: 24, maxGes: 24, maxTre: 40, maxWit: 24,
-    gold: 300, alter: 18,
-    minute: 0, stunde: 12, tag: 1, monat: 1, jahr: 682,
-    waffe: 0, ruestung: 0,
-    kenntnisse: new Array<number>(20).fill(0),
-    waren: new Array<number>(77).fill(0),
-    schaeden: new Array<number>(32).fill(0),
-    erfahrung: 0, stufe: 0, erfahrungZaehler: 0, beuteZaehler: 0,
-    hunger: 10, schlaf: 10, krankheit: 0,
-    widerstand: 20, widerstandMax: 20, fluch: 0, fluchTyp: 255,
-    schiffX: 255, schiffY: 255, schiffOrt: 0, schiffMerker: 0,
-    fremdschiffX: -1, fremdschiffY: 0, fremdschiffOrt: 0,
-    artefakte: 0,
-    gestalt: 0, eigenesSchiff: false,
-    pferdX: 255, pferdY: 255,
-    staerkeZaehler: 0, alteMaxStr: 0,
-  };
-}
 
 const GESPERRT = BIT_UNPASSIERBAR;
 const nie = () => 255;        // RANDOM so hoch, dass nichts zufällig greift
@@ -54,7 +32,7 @@ test("Nur sechs Gelaendearten wirken ueberhaupt", () => {
 });
 
 test("Im Wasser schwimmt man und verliert Kraft", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   const folge = gelaendetakt(h, 0, true, 255, false);
   assert.deepEqual(folge, { tod: null, sog: null, text: [] });
   assert.equal(h.str, 18, "-2 Staerke");
@@ -65,7 +43,7 @@ test("Im Wasser schwimmt man und verliert Kraft", () => {
 test("Geschwommen wird nur zu Fuss und nur ganz im Wasser", () => {
   // `LDA SHAPE / BNE PLKOL0X`
   for (const gestalt of [AUF_SCHIFF, AUF_PFERD]) {
-    const h = held();
+    const h = held({ widerstand: 20, widerstandMax: 20 });
     h.gestalt = gestalt;
     gelaendetakt(h, 0, true, 255, false);
     assert.equal(h.str, 20, `Gestalt ${gestalt} bleibt verschont`);
@@ -78,7 +56,7 @@ test("Geschwommen wird nur zu Fuss und nur ganz im Wasser", () => {
 });
 
 test("Der Sumpf steckt jedes vierte Mal an", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   assert.deepEqual(gelaendetakt(h, 6, false, 64, false).text, [],
     "RANDOM 64 liegt schon ausserhalb (BCS)");
   assert.equal(h.widerstand, 20);
@@ -88,7 +66,7 @@ test("Der Sumpf steckt jedes vierte Mal an", () => {
 });
 
 test("Unter zehn kommt die Warnung, unter null die Krankheit", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   h.widerstand = 12;
   assert.deepEqual(gelaendetakt(h, 6, false, 0, false).text,
     ["IHR KÖNNTET ERKRANKEN"]);
@@ -103,7 +81,7 @@ test("Unter zehn kommt die Warnung, unter null die Krankheit", () => {
 });
 
 test("Wer krank ist, wird im Sumpf nicht kraenker", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   h.krankheit = 1;
   h.widerstand = 20;
   gelaendetakt(h, 6, false, 0, false);
@@ -111,7 +89,7 @@ test("Wer krank ist, wird im Sumpf nicht kraenker", () => {
 });
 
 test("Der Ring von Igaku schuetzt vor dem Sumpf", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   h.artefakte = 1 << RING_VON_IGAKU;
   gelaendetakt(h, 6, false, 0, false);
   assert.equal(h.widerstand, 20);
@@ -120,7 +98,7 @@ test("Der Ring von Igaku schuetzt vor dem Sumpf", () => {
 
 test("Feuer kostet immer drei und drei", () => {
   for (const k of [18, 19, 20, 21, 22, 23, 24, 25, 26]) {
-    const h = held();
+    const h = held({ widerstand: 20, widerstandMax: 20 });
     gelaendetakt(h, k, false, 255, false);
     assert.equal(h.tre, 27, `Kachel ${k}: -3 Trefferpunkte`);
     assert.equal(h.ges, 13, `Kachel ${k}: -3 Gesundheit`);
@@ -128,7 +106,7 @@ test("Feuer kostet immer drei und drei", () => {
 });
 
 test("Das Amulett von Hi schuetzt vor dem Feuer", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   h.artefakte = 1 << AMULETT_VON_HI;
   gelaendetakt(h, 18, false, 255, false);
   assert.equal(h.tre, 30);
@@ -137,7 +115,7 @@ test("Das Amulett von Hi schuetzt vor dem Feuer", () => {
 
 test("Im Feuer stirbt man vor Entkraeftung, nicht im Kampf", () => {
   // `CALCABI CPX #3 / LDA #3 / JMP GAMEEND` — GAMENDTXT Stueck 3.
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   h.tre = 2;
   assert.equal(gelaendetakt(h, 18, false, 255, false).tod, "entkraeftung");
   assert.equal(h.tre, 0, "unter null wird nicht gezaehlt");
@@ -145,7 +123,7 @@ test("Im Feuer stirbt man vor Entkraeftung, nicht im Kampf", () => {
 });
 
 test("Genau drei Trefferpunkte ueberlebt man noch", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   h.tre = 3;
   assert.equal(gelaendetakt(h, 18, false, 255, false).tod, null,
     "BCS CALCAMIB: null ist kein Unterlauf");
@@ -153,7 +131,7 @@ test("Genau drei Trefferpunkte ueberlebt man noch", () => {
 });
 
 test("Das Nichts toetet ohne Umschweife", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   const folge = gelaendetakt(h, 62, false, 255, false);
   assert.equal(folge.tod, "nichts");
   assert.equal(h.tre, 30, "kein Schaden, einfach vorbei");
@@ -166,7 +144,7 @@ test("Drei Stroemungen, keine nach Sueden", () => {
   assert.equal(SOGRICHTUNGEN.get(5), "rechts");  // Kachel 17
   assert.equal(SOGRICHTUNGEN.size, 3, "SOGFLG kennt nur 0, 2 und 3");
 
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   assert.equal(gelaendetakt(h, 15, false, 255, false).sog, "oben");
   assert.equal(gelaendetakt(h, 16, false, 255, false).sog, "links");
   assert.equal(gelaendetakt(h, 17, false, 255, false).sog, "rechts");
@@ -174,13 +152,13 @@ test("Drei Stroemungen, keine nach Sueden", () => {
 
 test("Eine laufende Stroemung wird nicht erneuert", () => {
   // `LDX SOGCTR / BEQ PLKOL4A / BPL PLKOL4X`
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   assert.equal(gelaendetakt(h, 15, false, 255, true).sog, null);
   assert.equal(SOGSCHRITTE, 2);
 });
 
 test("Die Stroemung packt auch das Schiff, das Schwimmen nicht", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   h.gestalt = AUF_SCHIFF;
   const folge = gelaendetakt(h, 16, true, 255, false);
   assert.equal(folge.sog, "links", "der Sog wirkt vor PLKOL0");
@@ -201,7 +179,7 @@ test("Zwei verschiedene Feuerfelder kosten doppelt", () => {
 });
 
 test("Das Sperrbit stoert die Kachelnummer nicht", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   gelaendewirkung(h, 18 | GESPERRT, 18 | GESPERRT, nie, false);
   assert.equal(h.tre, 27, "Feuer wirkt auch mit gesetztem Bit 6");
 
@@ -216,7 +194,7 @@ test("Das Sperrbit stoert die Kachelnummer nicht", () => {
 });
 
 test("Zwei verschiedene Suempfe wuerfeln zweimal", () => {
-  const h = held();
+  const h = held({ widerstand: 20, widerstandMax: 20 });
   gelaendewirkung(h, 6, 6 | GESPERRT, immer, false);
   assert.equal(h.widerstand, 10, "zweimal -5");
 });

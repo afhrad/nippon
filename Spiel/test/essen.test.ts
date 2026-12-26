@@ -23,30 +23,8 @@ import {
 } from "../src/suchen";
 import { AUSDAUER } from "../src/held";
 import { ROLLE_SPALTEN, ROLLE_ZEILEN } from "../src/rolle";
-import type { Charakter } from "../src/typen";
+import { held } from "./helfer";
 
-function held(): Charakter {
-  return {
-    spalte: 100, zeile: 200, blick: "unten", bild: 0,
-    str: 20, bew: 18, ges: 16, tre: 30, wit: 12, treBruch: 0,
-    maxStr: 24, maxBew: 24, maxGes: 24, maxTre: 40, maxWit: 24,
-    gold: 1234, alter: 18,
-    minute: 0, stunde: 12, tag: 1, monat: 1, jahr: 682,
-    waffe: 3, ruestung: 2,
-    kenntnisse: new Array<number>(20).fill(0),
-    waren: new Array<number>(77).fill(0),
-    schaeden: new Array<number>(32).fill(0),
-    erfahrung: 500, stufe: 2, erfahrungZaehler: 0, beuteZaehler: 0,
-    hunger: 10, schlaf: 2, krankheit: 0,
-    widerstand: 10, widerstandMax: 10, fluch: 0, fluchTyp: 255,
-    schiffX: 255, schiffY: 255, schiffOrt: 0, schiffMerker: 0,
-    fremdschiffX: -1, fremdschiffY: 0, fremdschiffOrt: 0,
-    pferdX: 255, pferdY: 255,
-    artefakte: 0,
-    gestalt: 0, eigenesSchiff: false,
-    staerkeZaehler: 0, alteMaxStr: 0,
-  };
-}
 
 const namen = (p: number) => ["PORTIONEN REIS", "FISCHE", "BAMBUSSPROSSEN",
   "SOJA-BOHNEN", "FRÜCHTE", "HONIGWABEN"][p - NAHRUNG_VON];

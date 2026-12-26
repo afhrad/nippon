@@ -138,6 +138,29 @@ ZS_SPUR, ZS_SEKTOR, ZS_SEKTOREN = 35, 6, 10
 SPT = [21] * 17 + [19] * 7 + [18] * 6 + [17] * 5
 
 
+# Der zweite geladene Block liegt im C64 ab $0300. Darin stehen hinter den
+# Animationsdaten zwei Tabellen zu je 64 Bytes, eine je Gelaendekachel:
+#   $0370 ZSKOLDAT  -- die Wirkungsklasse (siehe Zustaende.md, 5a)
+#   $03B0 ZSCASTDAT -- was es kostet, hindurchzugehen (Magiesystem.md)
+ZS_ZWEITER_BLOCK = 256
+ZSKOLDAT = ZS_ZWEITER_BLOCK + 0x70
+ZSCASTDAT = ZS_ZWEITER_BLOCK + 0xB0
+
+
+def zs_tabelle(image, versatz):
+    """Eine der beiden 64-Byte-Tabellen, frisch von der genannten Diskette.
+
+    Nicht aus `zs_block` heraus: Das laeuft fuer Land **und** Stadt, und
+    die beiden Tabellen gelten nur fuer das Gelaende.
+    """
+    d = open(os.path.join(REF, image), "rb").read()
+    roh = b""
+    for i in range(ZS_SEKTOREN):
+        pos = (sum(SPT[:ZS_SPUR - 1]) + ZS_SEKTOR + i) * 256
+        roh += d[pos:pos + 256]
+    return list(roh[versatz:versatz + 64])
+
+
 def zs_block(image):
     """Farbtabelle und Zeichensatz von einer Datendiskette.
 
@@ -1540,6 +1563,11 @@ if __name__ == "__main__":
             "hintergrund": [0, 0, 0],
             "bitUnpassierbar": 64,
             "bitVerdeckend": 128,
+            # ZSKOLDAT: welche Wirkung das Feld auf den Wanderer hat.
+            "wirkungsklassen": zs_tabelle(LANDDISKETTE, ZSKOLDAT),
+            # ZSCASTDAT: was `TSURANUKU` kostet, um hier hindurchzugehen.
+            # 255 bedeutet "niemals" -- CALCABI schlaegt dabei immer fehl.
+            "durchdringung": zs_tabelle(LANDDISKETTE, ZSCASTDAT),
             "symbole": SYMBOLNAMEN,
             # ARMCOLDTB aus PROCS.asm: Farbe der Spielfigur je Rüstung
             "figurfarben": [list(C64[f]) for f in (11, 9, 2, 12, 11, 9, 2, 12, 10)],

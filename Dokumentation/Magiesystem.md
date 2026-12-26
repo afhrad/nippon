@@ -55,6 +55,128 @@ Quelltext kennt **zehn**. `Technische Doku/Berge, Spells, Artifacts.TIF` nennt
 ebenfalls **zehn**, und `Referenzen/Zaubersrpüche/` enthält **zehn** Symbole.
 Damit steht es 3 : 1 für zehn; `spells.xml` ist die Ausnahme. ✅
 
+### Zaubern geht in zwei Schritten ✅
+
+Es gibt nicht ein Symbol für Magie, sondern **zwei**, und das ist Absicht:
+
+```
+ICON8     ...                  ; "Spruch wählen"
+          LDA #10
+          JSR NMENU
+          CMP #10
+          BCS ICON8X
+          STA MOMSPELL         ; merken, nicht wirken
+```
+
+`ICON9` („Zaubern") führt aus, was in `MOMSPELL` liegt — und tut nichts,
+wenn dort nichts liegt (`LDX MOMSPELL / BMI ICON8X`). Wer im Kampf steht,
+hat den Spruch längst gewählt und braucht einen einzigen Druck. Das Menü
+blendet mit `NMENUWPTR` aus, was man nicht kann; die Maske ist `SPELLS`.
+
+Beides hängt am **Spruchbuch**: `ICONCHKB` gibt Symbol 8 erst frei, wenn
+`ARTEFAKTS+1` Bit 0 gesetzt ist.
+
+Der Preis wird **vor** der Wirkung abgebucht, und wer nicht zahlen kann,
+hat nichts ausgerichtet und nichts verloren:
+
+```
+ICON9     LDA ICON9DAT,X
+          BMI ICON9A           ; 255: der Spruch rechnet selbst ab
+          LDX #4               ; sonst WIT
+          SEC
+          JSR CALCABI
+          BCC ICON9A
+ICON9IN   ... ICON9TXT         ; "IHR SEID ZU SCHWACH"
+```
+
+Die 255 in `ICON9DAT` heißt also nicht „unbezahlbar", sondern „der Preis
+steht noch nicht fest": *Yukuri* kennt ihn erst nach der Stundenzahl,
+*Kajiboru* erst nach dem Artefakt, *Tsuranuku* erst nach der Kachel.
+
+### Keine Wirkung übersteht die volle Stunde ✅
+
+`CLOCKE0` — der Stundentakt — arbeitet sechs Dinge ab, und `SPELLSOFF`
+ist das letzte davon:
+
+```
+CLOCKE0   JSR PLRSLEEP
+          JSR PLRHUNGER
+          JSR PLRTSTR
+          JSR HITREST
+          JSR PLRSICK
+          JMP SPELLSOFF
+```
+
+```
+SPELLSOFF LDA #0
+          STA SPELLCTR+8       ; Kyofu
+          STA FEARFLG
+          STA SPELLCTR+1       ; Yukuri
+          STA SPELLCTR+3       ; Kamban
+          LDA #1
+          STA SLOWSPEED
+          ...                  ; Spiegelbild weg, Klang aus
+```
+
+Darum setzen *Kamban*, *Mosha* und *Kyofu* als letzte Handlung `MINUTE`
+auf null (`SPELL3X LDA #0 / STA MINUTE`): So bekommen sie eine **ganze**
+Stunde statt des Restes der laufenden. Ein Schild, den man um 10:59
+spricht, hielte sonst eine Minute.
+
+Die Bezauberung läuft anders: Sie steht nicht in `SPELLSOFF`, weil
+`ICON3` den Merker selbst löscht, sobald das Gespräch vorbei ist — an
+sechs Stellen, in jedem Ausgang.
+
+🟡 **Eine Beobachtung ohne Beleg:** `SPELLSOFF` setzt `SLOWSPEED` auf
+eins zurück, und `MOVENEMY` benutzt den Wert als Taktteiler für die
+Gegner. Ein Spruch, der die Gegner verlangsamt, läge nahe — nur setzt
+ihn keine der zehn Routinen je höher. Nach der Lehre aus A39 sage ich
+nicht „es gibt ihn nicht", sondern: Ich habe in beiden Quellbänden
+keine schreibende Stelle außer der Rücksetzung gefunden.
+
+### `ZSCASTDAT`: was es kostet, durch etwas hindurchzugehen ✅
+
+*Tsuranuku* ist der einzige Spruch, dessen Preis am Gelände hängt. Die
+Tabelle liegt bei `$03B0`, vierzig Byte hinter `ZSKOLDAT`, und wird
+mit demselben Block von **Spur 35, Sektor 7** geladen. Ausgelesen:
+
+| Kosten | Gelände |
+|---|---|
+| 5 | Land |
+| 10 | Winterland, Sumpf, alle neun Feuerkacheln, alle Pässe |
+| 15 | Hügel, Baum, Palme |
+| 20 | Berge, Winterberge, Brücken, alle neun Waldkacheln |
+| 40 | Burg, Schloß, Schrein, Schule, Einsiedler, Stadt, Dorf |
+| 45 | **Fuji**, alle sechs Kacheln |
+| 255 | Wasser, Schiff, Schädel, Pferd, Zeittore, VOID, BLANK |
+
+Die Ordnung ist eine Aussage über die Welt: Durch den heiligen Berg zu
+gehen kostet am meisten, durch gebaute Mauern mehr als durch gewachsenen
+Fels, und durch Wasser führt kein Spruch — 255 ist mehr, als ein Mensch
+je an Weisheit hat, also schlägt `CALCABI` dort immer fehl.
+
+**Freigegeben wird eine Kachelart, kein Feld.** `FREECHK` vergleicht die
+Nummer, nicht den Ort:
+
+```
+FREECHK   AND #63
+          TAX
+          CPX FREECHR
+          BNE FREECHKB
+          LDY FREECTR
+          BEQ FREECHKB
+          DEC FREECTR
+          CLC                  ; durch
+FREECHKB  LDY #255
+          STY FREECHR          ; sonst erlischt es
+```
+
+Wer sich durch den Berg zaubert, kommt also vier Schritte weit durch
+**Berge** — ein ganzes Massiv, wenn es sich trifft. Betritt er aber
+etwas anderes, erlischt die Freigabe auf der Stelle, auch wenn noch
+Schritte übrig wären. Derselbe Mechanismus trägt das Schwimmen:
+`ICON10` setzt `FREECHR` auf Wasser und `FREECTR` auf 255.
+
 ### Die Beschreibungen der Autoren ✅
 
 Dieselbe Quelle gibt zu jedem Spruch eine knappe Wirkungsangabe — und zu
