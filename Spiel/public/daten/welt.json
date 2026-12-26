@@ -915,6 +915,107 @@
   255,
   255
  ],
+ "artefaktorte": [
+  null,
+  {
+   "spalte": 262,
+   "zeile": 211
+  },
+  null,
+  {
+   "spalte": 185,
+   "zeile": 365
+  },
+  {
+   "spalte": 139,
+   "zeile": 19
+  },
+  {
+   "spalte": 94,
+   "zeile": 175
+  },
+  {
+   "spalte": 135,
+   "zeile": 89
+  },
+  {
+   "spalte": 191,
+   "zeile": 281
+  },
+  null,
+  {
+   "spalte": 174,
+   "zeile": 172
+  }
+ ],
+ "spruchorte": [
+  {
+   "spalte": 44,
+   "zeile": 239
+  },
+  {
+   "spalte": 169,
+   "zeile": 154
+  },
+  {
+   "spalte": 211,
+   "zeile": 34
+  },
+  {
+   "spalte": 302,
+   "zeile": 306
+  },
+  {
+   "spalte": 253,
+   "zeile": 235
+  },
+  {
+   "spalte": 220,
+   "zeile": 422
+  },
+  {
+   "spalte": 48,
+   "zeile": 435
+  },
+  {
+   "spalte": 71,
+   "zeile": 119
+  },
+  {
+   "spalte": 37,
+   "zeile": 301
+  },
+  {
+   "spalte": 77,
+   "zeile": 229
+  }
+ ],
+ "zeitberge": [
+  {
+   "spalte": 135,
+   "zeile": 153
+  },
+  {
+   "spalte": 21,
+   "zeile": 229
+  },
+  {
+   "spalte": 65,
+   "zeile": 286
+  },
+  {
+   "spalte": 249,
+   "zeile": 318
+  },
+  {
+   "spalte": 80,
+   "zeile": 439
+  },
+  {
+   "spalte": 103,
+   "zeile": 506
+  }
+ ],
  "symbole": [
   "Angreifen",
   "Gehen",

@@ -70,6 +70,12 @@ export const KACHEL_MASKE = 0b0011_1111;
 
 export type Richtung = "oben" | "unten" | "links" | "rechts";
 
+/** Eine Stelle auf der Weltkarte, in ganzen Kacheln. */
+export interface Fundstelle {
+  spalte: number;
+  zeile: number;
+}
+
 export interface Weltdaten {
   breite: number;
   hoehe: number;
@@ -79,6 +85,13 @@ export interface Weltdaten {
   wirkungsklassen: number[];
   /** `ZSCASTDAT` — was `TSURANUKU` kostet, hier hindurchzugehen. */
   durchdringung: number[];
+  /**
+   * `ARTPOS`, `SPELLPOS` und `DPOSRAM` — wo `SEARCHEXE` etwas findet.
+   * Ein `null` ist ein Eintrag, den `MECHKB` über Bit 7 überspringt.
+   */
+  artefaktorte: (Fundstelle | null)[];
+  spruchorte: (Fundstelle | null)[];
+  zeitberge: (Fundstelle | null)[];
   symbole: string[];
   figurfarben: [number, number, number][];
   /**

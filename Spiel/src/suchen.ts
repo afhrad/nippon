@@ -29,11 +29,12 @@
  *
  * Zwei der vier Funde stehen als **Kachel** unter der Figur und gelten nur
  * in einer Stadt (`CSEARCH`): `MAP` (25) und `KLBUDDHA` (20). Die anderen
- * beiden kommen aus den Positionslisten `ARTPOS` und `SPELLPOS` — die
- * liegen im Original bei $9C00 und $9C28 und sind in unseren Spieldaten
- * noch nicht enthalten. Siehe Offene-Fragen, A40.
+ * beiden kommen aus den Positionslisten `ARTPOS` und `SPELLPOS`. Die
+ * liegen im Original bei $9C00 und $9C28; ihre Quelle ist seit Sitzung 22
+ * bekannt (`Editor1b/artefpos`, offene Frage A40), und sie stehen jetzt in
+ * `welt.json`.
  */
-import type { Charakter } from "./typen";
+import type { Charakter, Fundstelle } from "./typen";
 
 /** `MAP EQU 25` — die Landkarte, eine Stadtkachel. */
 export const KARTENKACHEL = 25;
@@ -100,6 +101,7 @@ export function suchen(l: Suchlage): Fund {
 
 /** `ICON17TXT` Stück 0 — jede Antwort beginnt damit. */
 export const IHR_FINDET = "IHR FINDET";
+export const NICHTS = `${"IHR FINDET"} NICHTS`;
 
 /**
  * Die Zeilen zu einem Fund — `ICON17TXT` Stücke 1 bis 5.
@@ -126,12 +128,101 @@ export function fundzeilen(fund: Fund, name?: string, stadtname?: string):
 
 /** Die Lage aus Heldenstand und Karte zusammensetzen. */
 export function suchlage(held: Charakter, kachel: number,
-                         stadt: number | null): Suchlage {
+                         stadt: number | null,
+                         orte?: Fundlisten): Suchlage {
   return {
     kachel,
     inStadt: stadt !== null,
     ...(stadt !== null ? { stadt } : {}),
     spalte: held.spalte,
     zeile: held.zeile,
+    ...(orte?.artefakte ? { artefakte: orte.artefakte } : {}),
+    ...(orte?.sprueche ? { sprueche: orte.sprueche } : {}),
   };
+}
+
+export interface Fundlisten {
+  artefakte?: readonly Fundort[];
+  sprueche?: readonly Fundort[];
+}
+
+/** Aus `welt.json` die Listen machen: `null` fällt weg. */
+export function fundlisten(artefaktorte: readonly (Fundstelle | null)[],
+                           spruchorte: readonly (Fundstelle | null)[]):
+    Fundlisten {
+  // Der Index muß erhalten bleiben: Er ist die Artefaktnummer. Darum
+  // bekommt ein übersprungener Eintrag eine Stelle, die niemand je
+  // betritt, statt aus der Liste zu verschwinden.
+  const nirgends = { spalte: -1, zeile: -1 };
+  return {
+    artefakte: artefaktorte.map((p) => p ?? nirgends),
+    sprueche: spruchorte.map((p) => p ?? nirgends),
+  };
+}
+
+/** `DREI RÄDER AUS STEIN` — kein Fund, sondern die Zeituhr. */
+export const DREI_RAEDER = 4;
+/** `ARTEFAKTS+1` Bit 0 — ohne das Spruchbuch ist das Pergament unlesbar. */
+export const SPRUCHBUCH = 8;
+/** `FSPELLTXT` Stück 2. */
+export const NOCH_NICHT_LESBAR = ["ETWAS,ABER", "IHR KÖNNT ES NOCH",
+  "NICHT BENUTZEN"];
+
+export type Fundfolge =
+  | { art: "nichts"; text: string[] }
+  | { art: "zeituhr"; text: string[] }
+  | { art: "artefakt"; nr: number; text: string[] }
+  | { art: "spruch"; nr: number; lesbar: boolean; text: string[] };
+
+/**
+ * Den Fund eintragen — `ICON17A` und `ICON17B`.
+ *
+ * Drei Dinge entscheiden sich hier, und alle drei stehen so im Quelltext:
+ *
+ * **Die drei Räder sind kein Fund.** `CPX #4 / BNE ICON17AC / JMP TIMESET`
+ * springt bei Artefakt 4 in die Zeiteinstellung. Man hebt sie nicht auf,
+ * man benutzt sie an Ort und Stelle — und mit ihnen allein kommt man an
+ * die Tage der sechs Zeitberge heran.
+ *
+ * **Was man hat, findet man nicht noch einmal** — außer der Inschrift:
+ * `BCS` → `CPY #9 / BCC ICON17X` läßt Nummer 9 durch. Eine Inschrift liest
+ * man so oft man will.
+ *
+ * **Ein Pergament ohne Spruchbuch nützt nichts.** `LDA ARTEFAKTS+1 / LSR /
+ * BCC ICON17BA` prüft Bit 8 der Artefakte; fehlt es, bekommt man den
+ * Spruch nicht in die Liste, sondern nur den Satz, man könne ihn noch
+ * nicht benutzen.
+ */
+export function eintragen(held: Charakter, fund: Fund,
+                          artefaktname: (nr: number) => string,
+                          spruchname: (nr: number) => string): Fundfolge {
+  if (fund.art === "artefakt") {
+    if (fund.nr === DREI_RAEDER) {
+      return { art: "zeituhr", text: [artefaktname(fund.nr)] };
+    }
+    const hatte = (held.artefakte & (1 << fund.nr)) !== 0;
+    if (hatte && fund.nr < 9) return { art: "nichts", text: [NICHTS] };
+    held.artefakte |= 1 << fund.nr;
+    return {
+      art: "artefakt", nr: fund.nr,
+      text: [IHR_FINDET, "EIN ARTEFAKT", artefaktname(fund.nr)],
+    };
+  }
+  if (fund.art === "spruch") {
+    const lesbar = (held.artefakte & (1 << SPRUCHBUCH)) !== 0;
+    if (!lesbar) {
+      return { art: "spruch", nr: fund.nr, lesbar: false,
+        text: [IHR_FINDET, ...NOCH_NICHT_LESBAR] };
+    }
+    if ((held.sprueche & (1 << fund.nr)) !== 0) {
+      return { art: "nichts", text: [NICHTS] };
+    }
+    held.sprueche |= 1 << fund.nr;
+    return {
+      art: "spruch", nr: fund.nr, lesbar: true,
+      text: [IHR_FINDET, "EIN PERGA-", "MENT MIT DEM",
+        `SPRUCH ${spruchname(fund.nr)}`.trim()],
+    };
+  }
+  return { art: "nichts", text: [NICHTS] };
 }

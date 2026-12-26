@@ -6,7 +6,7 @@
  * wirken: ein Beutel Gold aufheben, eine Tür entriegeln, sich ducken.
  * Die Rechnung steht hier, die Bedienung in main.ts.
  */
-import type { Charakter } from "./typen";
+import type { Charakter, Fundstelle } from "./typen";
 
 /** `GOLDSACK EQU 31` — der Beutel auf der Stadtkarte. */
 export const GOLDSACK = 31;
@@ -190,14 +190,21 @@ export const INFRA_DAUER_KNOPF = true;
  */
 export const ZEITBERG_ZAHL = 6;
 
-/** `ICON6BDAT`, mit Tag und Monat schon zurückgerechnet. */
+/**
+ * `ICON6BDAT`, mit Tag und Monat schon zurückgerechnet.
+ *
+ * Die **Orte** stehen nicht hier, sondern in `welt.json` (aus `DP` in
+ * `Editor1b/citypos`); hier stehen nur die Daten, die der Quelltext
+ * nennt. Die Namen stammen von der Autorentabelle — der Quelltext kennt
+ * die Berge nur als Nummern.
+ */
 export const ZEITBERGE = [
-  { name: "Dungeon of Swamp", spalte: 271, zeile: 306, tag: 24, monat: 12, jahr: 560 },
-  { name: "Dungeon of Rocks", spalte: 43, zeile: 458, tag: 7, monat: 7, jahr: 777 },
-  { name: "Dungeon of Light", spalte: 131, zeile: 572, tag: 8, monat: 4, jahr: 635 },
-  { name: "Dungeon of Wood", spalte: 499, zeile: 636, tag: 25, monat: 5, jahr: 538 },
-  { name: "Dungeon of Ice", spalte: 161, zeile: 878, tag: 1, monat: 1, jahr: 512 },
-  { name: "Dungeon of Fire", spalte: 207, zeile: 1012, tag: 31, monat: 12, jahr: 682 },
+  { name: "Dungeon of Swamp", tag: 24, monat: 12, jahr: 560 },
+  { name: "Dungeon of Rocks", tag: 7, monat: 7, jahr: 777 },
+  { name: "Dungeon of Light", tag: 8, monat: 4, jahr: 635 },
+  { name: "Dungeon of Wood", tag: 25, monat: 5, jahr: 538 },
+  { name: "Dungeon of Ice", tag: 1, monat: 1, jahr: 512 },
+  { name: "Dungeon of Fire", tag: 31, monat: 12, jahr: 682 },
 ] as const;
 
 /** `ICON6TXT`, die vier Stücke. */
@@ -215,21 +222,20 @@ export interface Meditationsfolge {
   text: string[];
 }
 
-/**
- * Welcher Zeitberg liegt hier? Die Koordinaten der Autorentabelle zählen
- * in **halben** Kacheln, wie `PLRPOSX`.
- */
-export function zeitbergAn(spalte: number, zeile: number): number | null {
-  for (let i = 0; i < ZEITBERGE.length; i++) {
-    const b = ZEITBERGE[i];
-    if (b && (b.spalte >> 1) === spalte && (b.zeile >> 1) === zeile) return i;
+/** Welcher Zeitberg liegt hier? Die Orte kommen aus `DP`. */
+export function zeitbergAn(orte: readonly (Fundstelle | null)[],
+                           spalte: number, zeile: number): number | null {
+  for (let i = 0; i < orte.length; i++) {
+    const b = orte[i];
+    if (b && b.spalte === spalte && b.zeile === zeile) return i;
   }
   return null;
 }
 
-export function meditieren(held: Charakter, spalte: number,
-                           zeile: number): Meditationsfolge {
-  const nr = zeitbergAn(spalte, zeile);
+export function meditieren(held: Charakter,
+                           orte: readonly (Fundstelle | null)[],
+                           spalte: number, zeile: number): Meditationsfolge {
+  const nr = zeitbergAn(orte, spalte, zeile);
   if (nr === null) return { art: "gebet", berg: null, text: [...IHR_BETET] };
   if ((held.berge & (1 << nr)) !== 0) {
     return { art: "schonGeweiht", berg: nr, text: [...SCHON_GEWEIHT] };

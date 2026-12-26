@@ -5781,3 +5781,69 @@ Versuch auf derselben Stelle: „HIER IST NICHTS" — die Kachel ist wirklich
 überschrieben.
 
 413 Tests.
+
+## Teil 47 — Das Suchen findet etwas
+
+> „ja" — die Fundorte aus dem Editor in die Spieldaten überführen.
+
+Die Tabellen lagen schon seit Sitzung 20 im Haus, nur an der falschen
+Stelle gesucht: `ARTPOS` und `SPELLPOS` stehen in `Editor1b/artefpos`,
+einer Datei des **Editors**, die nach `$1400` assembliert und erst im
+Spiel nach `$9C00` geladen wird. Unter den Spieldateien konnte sie
+niemand finden.
+
+Beim Einbauen stellte sich heraus, daß `export.py` den Parser längst
+hatte — `ortspositionen()` las seit langem die Städte und Tore aus
+`citypos`, mit derselben Vier-Byte-Regel. Ich hatte einen zweiten daneben
+gebaut und dabei den vorhandenen `dat_bytes` überschrieben, worauf der
+alte Aufrufer brach. Die Lehre ist die gewohnte: erst sehen, was da ist.
+Jetzt teilen sich beide Tabellenleser eine Funktion.
+
+### Drei Artefakte liegen nirgends
+
+Bei drei der zehn Einträge trägt das vierte Byte eine 255, und `MECHKB`
+springt mit `BMI` darüber hinweg. Ihre Bytes — `0,0,15,255`,
+`90,94,9,255`, `114,51,21,255` — sehen nicht nach gesetzten Platzhaltern
+aus, sondern nach **Resten**: Der Editor hat dort nie etwas eingetragen,
+und was im Speicher stand, blieb stehen. Daß es trotzdem richtig wirkt,
+ist Zufall mit System — was nie gesetzt wurde, hat ein hohes High-Byte.
+
+Die zehn Spruchorte sind dagegen alle gesetzt.
+
+### Drei Eigenheiten des Suchens
+
+Beim Nachlesen von `ICON17` kamen drei Dinge heraus, die den Befehl
+größer machen, als er aussieht.
+
+**Die drei Räder aus Stein sind kein Fund**, sondern eine Uhr. `CPX #4 /
+JMP TIMESET` — man hebt sie nicht auf, man stellt an ihnen das Datum. Das
+ist der einzige Weg zu den sechs Zeitbergen, und er liegt an einer
+einzigen Stelle der Karte. Damit schließt sich der Kreis von gestern: Die
+Berge sind nicht nur ein Zeiträtsel, sie haben auch genau einen
+Schlüssel.
+
+**Die Inschrift darf man mehrfach lesen** — `CPY #9 / BCC` läßt allein
+Nummer 9 durch, wenn sie schon im Besitz ist.
+
+**Ohne Spruchbuch bleibt das Pergament unlesbar.** Man bekommt „ETWAS,
+ABER IHR KÖNNT ES NOCH NICHT BENUTZEN": Der Fundort ist verraten, der
+Spruch aber nicht gelernt. Man muß wiederkommen. Das ist eine freundliche
+Lösung — sie bestraft nicht, sie merkt sich.
+
+### Gerade und ungerade
+
+Eine Beobachtung, für die ich keine Erklärung habe: Alle zwanzig
+Artefakt- und Spruchorte haben ein gerades X, alle sechs Zeitberge ein
+ungerades. Die Städte sind gemischt. In halben Feldern liegen die Berge
+also eine halbe Kachel neben allem anderen. Für uns ändert das nichts —
+wir rechnen in ganzen Kacheln —, aber es sieht nach Absicht aus. Notiert,
+nicht erklärt.
+
+### Im Browser
+
+Auf 262/211 gesucht: „IHR FINDET / EIN ARTEFAKT / DIE PERLE VON KI", und
+das Symbol „Benutzen" erschien im selben Augenblick in der Reihe. Noch
+einmal gesucht: „IHR FINDET NICHTS". Auf 44/239, ohne Spruchbuch: „IHR
+FINDET / ETWAS, ABER / IHR KÖNNT ES NOCH / NICHT BENUTZEN".
+
+422 Tests.

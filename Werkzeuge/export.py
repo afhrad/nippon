@@ -814,8 +814,8 @@ def dat_bytes(zahlen):
     return aus
 
 
-def ortspositionen():
-    """Liest Stadt- und Torpositionen aus `Editor1b/citypos`.
+def editorgruppen(datei, marken):
+    """Die `DAT`-Tabellen einer Editordatei, nach Marken getrennt.
 
     Die Datei ist Assembler-Quelltext; jede Position belegt vier Bytes
     (X und Y als 16-Bit-Werte, in halben Feldern).
@@ -823,25 +823,63 @@ def ortspositionen():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from detok import detok
 
-    text = detok(open(os.path.join(REF, "Editor1b", "citypos"), "rb").read())
+    text = detok(open(os.path.join(REF, "Editor1b", datei), "rb").read())
     gruppen, aktuell = {}, None
     for zeile in text.splitlines():
         teile = zeile.split()
         if not teile or zeile.lstrip().startswith(";"):
             continue
-        if teile[0] in ("CP", "GP", "DP"):
+        if teile[0] in marken:
             aktuell = teile[0]
             gruppen[aktuell] = bytearray()
             teile = teile[1:]
         if aktuell and teile and teile[0] == "DAT":
             gruppen[aktuell] += dat_bytes(int(t) for t in teile[1].split(","))
+    return gruppen
 
-    def paare(roh, anzahl):
-        return [{"x": roh[i * 4] | roh[i * 4 + 1] << 8,
-                 "y": roh[i * 4 + 2] | roh[i * 4 + 3] << 8}
-                for i in range(anzahl)]
 
-    return paare(gruppen.get("CP", b""), 41), paare(gruppen.get("GP", b""), 13)
+def paare(roh, anzahl):
+    return [{"x": roh[i * 4] | roh[i * 4 + 1] << 8,
+             "y": roh[i * 4 + 2] | roh[i * 4 + 3] << 8}
+            for i in range(anzahl)]
+
+
+def ortspositionen():
+    """Stadt- und Torpositionen aus `Editor1b/citypos`."""
+    g = editorgruppen("citypos", ("CP", "GP", "DP"))
+    return paare(g.get("CP", b""), 41), paare(g.get("GP", b""), 13)
+
+
+def fundorte():
+    """`ARTPOS`, `SPELLPOS` und `DPOSRAM` -- wo `SEARCHEXE` etwas findet.
+
+    Die drei Tabellen stehen im **Editor**, nicht auf einer Spieldiskette:
+    `Editor1b/artefpos` assembliert nach $1400, das Spiel laedt sie
+    spaeter nach $9C00. Darum waren sie unter den Spieldateien nicht zu
+    finden (offene Frage A40).
+
+    Ein Eintrag, dessen hohes Y-Byte Bit 7 traegt, ist **keiner**:
+
+    ```asm
+    MECHKB  LDY #3
+            LDA (ZPA),Y
+            BMI MECHKD        ; ueberspringen
+    ```
+
+    Drei der zehn Artefakte sind so markiert. Ihre Bytes sehen nicht nach
+    gesetzten Platzhaltern aus, sondern nach Resten -- der Editor hat dort
+    nie eine Position eingetragen. Sie kommen als `null` heraus.
+    """
+    def kacheln(liste):
+        return [None if p["y"] & 0x8000 else
+                {"spalte": p["x"] >> 1, "zeile": p["y"] >> 1}
+                for p in liste]
+
+    a = editorgruppen("artefpos", ("ARTPOS", "SPELLPOS"))
+    c = editorgruppen("citypos", ("CP", "GP", "DP"))
+    return (kacheln(paare(a.get("ARTPOS", b""), 10)),
+            kacheln(paare(a.get("SPELLPOS", b""), 10)),
+            kacheln(paare(c.get("DP", b""), 6)))
 
 
 # --- Zeichensatzanimation (INTERRUPTS.asm, Abschnitt "16/16 ZEICHENSATZANIMATION")
@@ -1511,6 +1549,7 @@ if __name__ == "__main__":
     print("animation.json")
 
     orte, tore = ortspositionen()
+    artefaktorte, spruchorte, zeitberge = fundorte()
     liste, karten = staedte()
     for i, stadt in enumerate(liste):
         if i < len(orte):
@@ -1568,6 +1607,11 @@ if __name__ == "__main__":
             # ZSCASTDAT: was `TSURANUKU` kostet, um hier hindurchzugehen.
             # 255 bedeutet "niemals" -- CALCABI schlaegt dabei immer fehl.
             "durchdringung": zs_tabelle(LANDDISKETTE, ZSCASTDAT),
+            # ARTPOS, SPELLPOS und DPOSRAM -- die Orte, an denen `SEARCHEXE`
+            # etwas findet. Sie stehen im Editor, nicht auf einer Spieldiskette.
+            "artefaktorte": artefaktorte,
+            "spruchorte": spruchorte,
+            "zeitberge": zeitberge,
             "symbole": SYMBOLNAMEN,
             # ARMCOLDTB aus PROCS.asm: Farbe der Spielfigur je Rüstung
             "figurfarben": [list(C64[f]) for f in (11, 9, 2, 12, 11, 9, 2, 12, 10)],

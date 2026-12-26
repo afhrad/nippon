@@ -392,31 +392,36 @@ test("Wer ueber den Rand zielt, landet bei null", () => {
   assert.equal(h.zeile, 50);
 });
 
+/** `DP` aus `Editor1b/citypos`, halbiert — wie in welt.json. */
+const BERGORTE = [
+  { spalte: 271 >> 1, zeile: 306 >> 1 }, { spalte: 43 >> 1, zeile: 458 >> 1 },
+  { spalte: 131 >> 1, zeile: 572 >> 1 }, { spalte: 499 >> 1, zeile: 636 >> 1 },
+  { spalte: 161 >> 1, zeile: 878 >> 1 }, { spalte: 207 >> 1, zeile: 1012 >> 1 },
+];
+
 test("Die sechs Zeitberge liegen, wo die Autorentabelle sagt", () => {
   assert.equal(ZEITBERGE.length, 6);
-  assert.equal(zeitbergAn(271 >> 1, 306 >> 1), 0, "Dungeon of Swamp");
-  assert.equal(zeitbergAn(207 >> 1, 1012 >> 1), 5, "Dungeon of Fire");
-  assert.equal(zeitbergAn(10, 10), null);
+  assert.equal(zeitbergAn(BERGORTE, 271 >> 1, 306 >> 1), 0, "Dungeon of Swamp");
+  assert.equal(zeitbergAn(BERGORTE, 207 >> 1, 1012 >> 1), 5, "Dungeon of Fire");
+  assert.equal(zeitbergAn(BERGORTE, 10, 10), null);
 });
 
 test("Ein Zeitberg laesst sich nur an seinem Tag weihen", () => {
-  const b = ZEITBERGE[0]!;                    // 24.12.560
-  const sp = b.spalte >> 1, ze = b.zeile >> 1;
+  const { spalte: sp, zeile: ze } = BERGORTE[0]!;   // 24.12.560
 
   const falsch = held({ tag: 24, monat: 12, jahr: 1000 });
-  assert.equal(meditieren(falsch, sp, ze).art, "falscheZeit");
+  assert.equal(meditieren(falsch, BERGORTE, sp, ze).art, "falscheZeit");
   assert.equal(falsch.berge, 0);
 
   const richtig = held({ tag: 24, monat: 12, jahr: 560 });
-  const f = meditieren(richtig, sp, ze);
+  const f = meditieren(richtig, BERGORTE, sp, ze);
   assert.equal(f.art, "geweiht");
   assert.equal(richtig.berge, 1, "Bit 0 steht");
-  assert.equal(meditieren(richtig, sp, ze).art, "schonGeweiht");
+  assert.equal(meditieren(richtig, BERGORTE, sp, ze).art, "schonGeweiht");
 });
 
 test("Wo kein Berg ist, betet man nur", () => {
-  const h = held();
-  const f = meditieren(h, 5, 5);
+  const f = meditieren(held(), BERGORTE, 5, 5);
   assert.equal(f.art, "gebet");
   assert.deepEqual(f.text, ["IHR BETET ..."]);
 });

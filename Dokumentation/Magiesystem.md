@@ -732,3 +732,44 @@ die Daten.
 
 `ICON6` prüft auf die 2 — nur darum führt das Meditieren überhaupt zu den
 Zeitbergen.
+
+### Was beim Fund geschieht ✅
+
+`ICON17A` und `ICON17B` haben drei Eigenheiten, die man dem Namen „Suchen"
+nicht ansieht.
+
+**Die drei Räder aus Stein sind kein Fund.** Bei Artefakt 4 springt der
+Befehl heraus:
+
+```asm
+ICON17A   CPX #4
+          BNE ICON17AC
+          JMP TIMESET
+```
+
+Man hebt sie nicht auf, man benutzt sie an Ort und Stelle: `TIMESET` legt
+Tag, Monat und Jahr in `DOORSTAT` und läßt sie einstellen. Das ist der
+**einzige Weg zu den sechs Zeitbergen** — und er steht an einer einzigen
+Stelle der Karte. Wer die Räder nicht findet, sieht von den Bergen nie mehr
+als „IHR SEID AM RICHTIGEN ORT ZUR FALSCHEN ZEIT".
+
+**Was man hat, findet man nicht noch einmal — außer der Inschrift.**
+`ICON17EX` schiebt das Besitz-Bit ins Carry; bei gesetztem Carry prüft
+`CPY #9 / BCC ICON17X`, und nur Nummer 9 kommt durch. Eine Inschrift liest
+man, so oft man will.
+
+**Ein Pergament ohne Spruchbuch nützt nichts.** `LDA ARTEFAKTS+1 / LSR /
+BCC ICON17BA` prüft Bit 8 der Artefakte. Fehlt es, bekommt man nicht den
+Spruch, sondern den Satz „ETWAS, ABER IHR KÖNNT ES NOCH NICHT BENUTZEN" —
+der Fundort ist damit verraten, der Spruch aber nicht gelernt. Man muß
+wiederkommen.
+
+### Gerade und ungerade
+
+Eine Beobachtung ohne Erklärung, die hier festgehalten sei, weil sie beim
+Umrechnen auffiel: Alle zehn Artefakt- und alle zehn Spruchorte haben ein
+**gerades** X, alle sechs Zeitberge ein **ungerades**. Die Städte in `CP`
+sind gemischt. In halben Feldern gerechnet liegen die Zeitberge also eine
+halbe Kachel neben allem anderen. Für uns macht das nichts aus — wir
+rechnen in ganzen Kacheln, und `>> 1` führt beide auf dasselbe Feld —, aber
+es sieht nach einer Absicht aus, die wir noch nicht kennen.

@@ -22,8 +22,8 @@ import {
   versteckGelingt, VERSTECKT,
 } from "./handlungen";
 import {
-  benutzbareListe, benutzen, FEIN_BREITE, FEIN_HOEHE, FEINDE_FORT, HELLSICHT,
-  teleport, TELEPORT_SPALTE, TELEPORT_ZEILE, WAEHLE_ARTEFAKT,
+  ARTEFAKTE, benutzbareListe, benutzen, FEIN_BREITE, FEIN_HOEHE, FEINDE_FORT,
+  HELLSICHT, teleport, TELEPORT_SPALTE, TELEPORT_ZEILE, WAEHLE_ARTEFAKT,
 } from "./artefakte";
 import { VERSATZ } from "./bewegung";
 import {
@@ -58,7 +58,8 @@ import {
   essen, essensliste, hoechstmenge, IST_SATT, MAMPF, NICHTS_ZU_ESSEN,
   VORRAT, WIEVIEL,
 } from "./essen";
-import { fundzeilen, suchen, suchlage } from "./suchen";
+import { eintragen, fundlisten, fundzeilen, suchen, suchlage }
+  from "./suchen";
 import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
   type Kampfdaten,
@@ -1097,7 +1098,8 @@ async function start(): Promise<void> {
   function meditierenAn(): void {
     held.waren[WEIHRAUCH] = Math.max(0, (held.waren[WEIHRAUCH] ?? 0) - 1);
     if (ort.art === "stadt") { rolle.melde(IHR_BETET); return; }
-    const folge = meditieren(held, held.spalte, held.zeile);
+    const folge = meditieren(held, weltdaten.zeitberge,
+      held.spalte, held.zeile);
     rolle.melde(folge.text);
   }
 
@@ -1282,13 +1284,25 @@ async function start(): Promise<void> {
    */
   async function suche(): Promise<void> {
     const fund = suchen(suchlage(held, karte().kachelAn(held.spalte, held.zeile),
-      ort.art === "stadt" ? ort.stadt.nr : null));
-    const wo = ort.art === "stadt" ? ort.stadt.name : undefined;
-    rolle.melde(fundzeilen(fund, undefined, wo));
+      ort.art === "stadt" ? ort.stadt.nr : null,
+      fundlisten(weltdaten.artefaktorte, weltdaten.spruchorte)));
     if (fund.art === "landkarte" || fund.art === "statue") {
+      const wo = ort.art === "stadt" ? ort.stadt.name : undefined;
+      rolle.melde(fundzeilen(fund, undefined, wo));
       // `ICON17C` zeigt danach die Weltkarte im Bitmapmodus, `ICON17D`
       // läßt an der Statue opfern. Beides fehlt noch (Offene Frage A40).
       rolle.melde(`${weltdaten.symbole[16]?.toUpperCase() ?? ""}: NOCH NICHT FERTIG`);
+      return;
+    }
+    const folge = eintragen(held, fund,
+      (nr) => ARTEFAKTE[nr] ?? "", (nr) => SPRUCHNAMEN[nr] ?? "");
+    if (folge.art !== "nichts") klang.melde(KLIMPERN);
+    rolle.melde(folge.text);
+    if (folge.art === "zeituhr") {
+      // `TIMESET` legt Tag, Monat und Jahr in `DOORSTAT` und läßt sie am
+      // Rad einstellen. Das ist der einzige Weg zu den Zeitbergen und
+      // noch nicht gebaut.
+      rolle.melde([...folge.text, "NOCH NICHT FERTIG"]);
     }
   }
 
