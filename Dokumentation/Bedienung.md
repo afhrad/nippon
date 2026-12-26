@@ -171,7 +171,7 @@ Vollständige Liste aus `Referenzen/sprites/`. Das Handbuch beschreibt 13 davon.
 | 4 | **Ausrüstung wechseln** | Schwert | immer | ✅ |
 | 5 | **Status** | Kopf mit Fragezeichen | immer | ✅ |
 | 6 | **Meditieren** | sitzender Buddha | nur mit Weihrauch | ✅ |
-| 7 | **Programm** | Diskette | immer | ✅ |
+| 7 | **Programm** | Diskette | immer | ✅ (siehe unten) |
 | 8 | **Spruch lernen** | — | ❓ | ❌ |
 | 9 | **Zaubern** | — | ❓ | ❌ |
 | 10 | **Schwimmen** | — | ❓ | ❌ |
@@ -190,6 +190,28 @@ Vollständige Liste aus `Referenzen/sprites/`. Das Handbuch beschreibt 13 davon.
 Magie und Fortbewegung: Spruch wählen, Zaubern, Schwimmen, Teleport, Infravision,
 Zeit, Verstecken. Aus dem Quelltext geklärt → [Magiesystem.md](Magiesystem.md)
 Abschnitt 4, **Frage D6 ist beantwortet**. ✅
+
+## Symbol 7 „Programm" ✅
+
+**Sitzung 22.** Das Handbuch nennt das Symbol, erklärt es aber nicht.
+`ICON7TXT` in TEXTE.asm nennt die neun Einträge seines Menüs; die ersten
+drei sind immer da, die übrigen sechs nur nach dem Cheatcode der Autoren
+(Essen, Gehen, Schlafen — Einzelheiten in
+[Originalanalyse.md](Originalanalyse.md)).
+
+| Nr. | Eintrag | Was es tut |
+|---|---|---|
+| 1 | SPIEL SPEICHERN | `SAVEGAME` — nicht im Kampf, nicht in Mokuteki |
+| 2 | SPIEL VERLASSEN | `WOLLEN` fragt nach, dann Kaltstart (`JMP 64738`) |
+| 3 | PAUSE | Gegner und Zeichensatzanimation stehen, bis der Knopf kommt |
+| 4–9 | Schattierung, Neue Position, Momentane Position, Kollision, Feinde, Poke | das Testmenü der Autoren |
+
+**Geladen wird im Original nicht hier**, sondern allein im Hauptmenü beim
+Start: `MAINMTXT` bietet „ALTES SPIEL" und „NEUES SPIEL", `OLDGAME` ruft
+`CHARLOAD`. Der Grund ist die Diskette, die dafür gewechselt werden mußte.
+
+Bei uns liegt **Speichern und Laden** auf diesem Symbol, das Verlassen
+fällt weg ([E-021](Entscheidungen.md)).
 
 **Unabhängige Bestätigung der Nummerierung:** Die Bilddateien, die das Handbuch
 einbindet, tragen ihre Symbolnummer im Namen — `01Angreifen`, `02Gehen`,

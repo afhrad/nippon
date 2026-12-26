@@ -610,3 +610,91 @@ eine Seite sein, die man irgendwohin legt und die dann läuft.
 - Taste **F2** öffnet das Standfenster, aus dem Spiel wie aus dem Testmenü.
 - Der Startplatz des Testmenüs bleibt, wo er war (`nippon.startplatz`): Er
   gehört zur Testsitzung, nicht zum Charakter.
+
+---
+
+## E-021 — Speichern und Laden liegen auf Symbol 7 „Programm"
+
+**Sitzung 22.** Das Standfenster lag auf Taste F2, einer Erfindung von uns.
+Es gehört dorthin, wo das Original es hatte.
+
+### Der Befund im Quelltext
+
+`ICON7TXT` in TEXTE.asm nennt die Einträge des Menüs, das Symbol 7 öffnet:
+
+```
+ICON7TXT        DAT 'SPIEL SPEICHER' 206
+                DAT 'SPIEL VERLASSE' 206
+                DAT 'PAUS' 197
+                DAT 'SCHATTIERUNG AN/AU' 211
+                DAT 'NEUE POSITIO' 206
+                DAT 'MOMENTANE POSITIO' 206
+                DAT 'KOLLISION AN/AU' 211
+                DAT 'FEINDE AN/AU' 211
+                DAT 'POK' 197
+```
+
+Symbol 7 trägt eine **Diskette** als Bild, und es ist eines der sieben, die
+`ICONCHK` nie sperrt. Das Handbuch nennt es „Programm" und erklärt nicht,
+was es tut — hier steht es.
+
+**Die Einträge 4 bis 9 sind das Testmenü des Originals.** `ICON7` zeigt
+drei Einträge, und neun, wenn `CHEATCTR = 3` ist. Hochgezählt wird dort von
+`CHEATTST` bei jedem ausgelösten Symbol, gegen `CHTDAT DAT 11, 1, 17` —
+nullbasierte Symbolindizes, also **Essen (12), Gehen (2), Schlafen (18)**
+in dieser Reihenfolge. Jedes andere Symbol setzt den Zähler zurück. Damit
+ist belegt, daß unser Testmenü kein Fremdkörper ist, sondern die
+Wiederherstellung dessen, was die Autoren selbst eingebaut hatten.
+
+### Was wir übernehmen
+
+| Eintrag | Bei uns |
+|---|---|
+| SPIEL SPEICHERN | öffnet das Standfenster zum Speichern |
+| SPIEL VERLASSEN | **fällt weg** |
+| PAUSE | hält Gegner und Zeichensatzanimation an, bis ein Knopf kommt |
+| *neu:* SPIEL LADEN | öffnet das Standfenster zum Laden |
+
+**`SPIEL VERLASSEN` fällt weg**, weil `QGAMEEXE` auf `JMP 64738` endet —
+einen Kaltstart des C64. Im Browser gibt es dazu keinen Gegenpart: Den Tab
+schließt der Spieler selbst, und ein Hauptmenü, in das man zurückkehren
+könnte, haben wir noch nicht.
+
+**`SPIEL LADEN` kommt hinzu.** Das Original lud einen Stand ausschließlich
+im Hauptmenü beim Start (`MAINMENU` → `OLDGAME` → `CHARLOAD`), weil dabei
+die Diskette gewechselt werden mußte. Diese Einschränkung ist technisch,
+nicht spielerisch; im Browser kostet das Laden nichts. Solange es kein
+Hauptmenü gibt, wäre ein Stand ohne diesen Eintrag unerreichbar.
+
+### Die beiden Sperren des Originals
+
+`SAVEGAME` in NIPPON.asm verweigert den Dienst in zwei Lagen und meldet
+`NTEXTTXT` — „DAS IST NICHT MÖGLICH":
+
+```
+SAVEGAME        LDA ATTACKFLG
+                BNE SAVEGAMEF      ; im Kampf nicht
+                LDA MAPFLG
+                BEQ SAVEGAMEA
+                LDA CITYNR
+                CMP #38 ; MOKUTEKI ; und in der Zielstadt nicht
+                BNE SAVEGAMEA
+SAVEGAMEF       LDA #0
+                JMP NORMTEXT
+```
+
+Beides übernehmen wir. Im Kampf nicht zu speichern verhindert, daß man
+einen verlorenen Kampf beliebig oft neu beginnt; in **Mokuteki** nicht zu
+speichern verhindert, daß man sich in der Zielstadt festsetzt, deren
+Schlußrätsel den Charakter sonst in einer Sackgasse ließe. Das **Laden**
+sperren wir nicht — es ist der Ausweg, nicht die Falle.
+
+### Folgen
+
+- Taste **F2 entfällt**. Der Weg führt über den Iconmodus (Leertaste),
+  Symbol 7, dann durch das Menü in der Schriftrolle.
+- `Standmenue.oeffnen` bekommt einen **Zweck** — speichern oder laden.
+  Das Fenster zeigt im Titel, worum es geht, und Enter tut das eine oder
+  das andere, statt es aus der Belegung des Platzes zu erraten.
+- Der **Cheatcode des Originals** (Essen, Gehen, Schlafen) ist noch nicht
+  umgesetzt; unser Testmenü liegt weiter auf Taste C.

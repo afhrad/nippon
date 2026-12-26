@@ -231,18 +231,29 @@ Ergibt sich aus [Offene-Fragen.md](Offene-Fragen.md):
 
 
 
-## Spielstände speichern und laden (Taste F2)
+## Spielstände speichern und laden (Symbol 7 „Programm")
 
-**F2** öffnet das Standfenster, aus dem Spiel wie aus dem Testmenü. Fünf
-Plätze, jeder mit frei wählbarem Namen.
+Der Weg führt über das Spiel selbst, nicht über eine Sondertaste:
+**Leertaste** öffnet den Iconmodus, **A/D** blättert zur **Diskette**,
+**Enter** löst sie aus. In der Schriftrolle stehen dann drei Einträge —
+`SPIEL SPEICHERN`, `SPIEL LADEN`, `PAUSE` — wie im Original ([E-021](Entscheidungen.md)).
+
+Speichern und Laden öffnen dasselbe Fenster mit fünf Plätzen, jeder mit
+frei wählbarem Namen; der Titel sagt, worum es geht.
 
 | Taste | Wirkung |
 |---|---|
 | `W` / `S`, Pfeile | Platz wählen; über den Rand hinaus läuft es um |
-| `Enter` | belegten Platz laden, leeren Platz beschreiben |
-| `F` | auf diesem Platz speichern — dann den Namen tippen, `Enter` |
+| `Enter` | speichern oder laden, je nachdem, wozu das Fenster offen ist |
 | `X`, `Entf` | löschen, nach Rückfrage mit `J` |
-| `Esc`, `F2` | schließen |
+| `Esc` | schließen |
+
+Beim Speichern wird danach der Name getippt und mit `Enter` bestätigt; ein
+belegter Platz bringt seinen bisherigen Namen zum Ändern mit.
+
+**Zwei Sperren aus dem Original** (`SAVEGAME`): Im **Kampf** und in
+**Mokuteki**, der Zielstadt, wird nicht gespeichert — dann meldet die Rolle
+„DAS IST NICHT MÖGLICH" samt Grund. Das **Laden** ist nirgends gesperrt.
 
 Die Stände liegen als JSON im `localStorage` des Browsers, unter
 `nippon.stand.0` bis `nippon.stand.4`. Sie gehören dem einzelnen Besucher

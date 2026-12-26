@@ -9,10 +9,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  FASSUNG, PLAETZE, Standmenue, lesen, loeschen, schau, schreiben,
+  FASSUNG, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue, lesen, loeschen,
+  schau, schreiben, speichersperre,
   uebertragen, zeitkurz,
 } from "../src/spielstand";
 import { TEXTSPALTEN, fensterzeilen, umbrechen } from "../src/fenster";
+import { ROLLE_SPALTEN } from "../src/rolle";
 import type { Charakter } from "../src/typen";
 
 /** Ein `localStorage`, der sich merkt, was man ihm gibt. */
@@ -158,10 +160,10 @@ test("Ein alter Stand ohne neue Felder laesst sie stehen", () => {
   assert.equal(laufend.widerstand, 7, "was der Stand nicht kennt, bleibt");
 });
 
-test("Das Standmenue waehlt, speichert, laedt und loescht", () => {
+test("Das Standmenue waehlt, speichert und loescht", () => {
   speicher.clear();
   const m = new Standmenue();
-  m.oeffnen();
+  m.oeffnen("speichern");
   assert.equal(m.gewaehlt, 0);
   m.taste("s");
   assert.equal(m.gewaehlt, 1);
@@ -170,7 +172,7 @@ test("Das Standmenue waehlt, speichert, laedt und loescht", () => {
   assert.equal(m.gewaehlt, PLAETZE - 1, "ueber den Rand hinaus laeuft es um");
   m.gewaehlt = 0;
 
-  // Auf einem leeren Platz fragt Enter nach dem Namen, statt zu laden.
+  // Enter fragt nach dem Namen.
   assert.deepEqual(m.taste("Enter"), { art: "nichts" });
   assert.equal(m.name, "");
   m.taste("a");
@@ -184,9 +186,12 @@ test("Das Standmenue waehlt, speichert, laedt und loescht", () => {
   assert.deepEqual(m.taste("Enter"), { art: "speichern", platz: 0, name: "A" });
   assert.equal(m.name, null, "die Eingabe ist beendet");
 
-  // Jetzt liegt dort etwas: Enter laedt.
+  // Auch auf einem belegten Platz speichert Enter — es ueberschreibt, und
+  // der vorhandene Name steht schon in der Eingabe.
   schreiben(0, { name: "A", held: held(), weltplatz: { spalte: 0, zeile: 0 }, stadt: null });
-  assert.deepEqual(m.taste("Enter"), { art: "laden", platz: 0 });
+  assert.deepEqual(m.taste("Enter"), { art: "nichts" });
+  assert.equal(m.name, "A", "der Name des Platzes steht zum Aendern bereit");
+  m.taste("Escape");
 
   // Loeschen will bestaetigt werden.
   m.taste("x");
@@ -195,10 +200,35 @@ test("Das Standmenue waehlt, speichert, laedt und loescht", () => {
   assert.deepEqual(m.taste("j"), { art: "loeschen", platz: 0 });
 });
 
+test("Zum Laden geoeffnet laedt Enter und ueberschreibt nichts", () => {
+  speicher.clear();
+  const m = new Standmenue();
+  m.oeffnen("laden");
+  // Der leere Platz sagt es, statt stillschweigend das Speichern zu beginnen.
+  assert.deepEqual(m.taste("Enter"), { art: "meldung", text: "DER PLATZ IST LEER." });
+  assert.equal(m.name, null, "nichts wird getippt");
+
+  schreiben(1, { name: "B", held: held(), weltplatz: { spalte: 0, zeile: 0 }, stadt: null });
+  m.gewaehlt = 1;
+  assert.deepEqual(m.taste("Enter"), { art: "laden", platz: 1 });
+  assert.match(m.titel(), /LADEN/);
+  assert.match(m.fuss(), /ENTER LÄDT/);
+});
+
+test("Der Zweck steht im Titel und in der Fusszeile", () => {
+  speicher.clear();
+  const m = new Standmenue();
+  m.oeffnen("speichern");
+  assert.equal(m.titel(), "SPIEL SPEICHERN");
+  assert.match(m.fuss(), /ENTER SPEICHERT/);
+  m.oeffnen("laden");
+  assert.equal(m.titel(), "SPIEL LADEN");
+});
+
 test("Auf einem leeren Platz loescht X nichts", () => {
   speicher.clear();
   const m = new Standmenue();
-  m.oeffnen();
+  m.oeffnen("speichern");
   assert.deepEqual(m.taste("x"), { art: "nichts" });
   assert.equal(m.fragtLoeschen, false);
 });
@@ -208,19 +238,52 @@ test("Die Zeilen des Standfensters passen ins Fenster", () => {
   schreiben(0, { name: "EIN SEHR LANGER NAME", held: held(),
     weltplatz: { spalte: 0, zeile: 0 }, stadt: 12 });
   const m = new Standmenue();
-  m.oeffnen();
+  m.oeffnen("speichern");
   for (const z of m.zeilen((nr) => `STADT MIT LANGEM NAMEN ${nr}`)) {
     assert.ok(z.length <= TEXTSPALTEN,
       `"${z}" ist ${z.length} Zeichen, erlaubt sind ${TEXTSPALTEN}`);
   }
   assert.ok(fensterzeilen({ titel: "T", zeilen: m.zeilen(), fuss: m.fuss() }) <= 13,
     "dreizehn Zeilen passen ins Kartenfenster");
+  // Titel und Fusszeile stehen in derselben Breite wie die Liste.
+  for (const zweck of ["speichern", "laden"] as const) {
+    m.oeffnen(zweck);
+    assert.ok(m.fuss().length <= TEXTSPALTEN,
+      `"${m.fuss()}" ist ${m.fuss().length} Zeichen`);
+    assert.ok(m.titel().length <= TEXTSPALTEN);
+  }
+});
+
+test("Gespeichert wird nicht im Kampf und nicht in Mokuteki", () => {
+  assert.equal(speichersperre(false, null), null, "auf der Weltkarte geht es");
+  assert.equal(speichersperre(false, 12), null, "in einer gewoehnlichen Stadt auch");
+  assert.match(String(speichersperre(true, null)), /IM KAMPF/);
+  assert.match(String(speichersperre(false, MOKUTEKI)), /MOKUTEKI/);
+  // Im Kampf in Mokuteki: Der Kampf wird zuerst geprueft, wie im Original.
+  assert.match(String(speichersperre(true, MOKUTEKI)), /IM KAMPF/);
+  assert.equal(MOKUTEKI, 38, "CMP #38 ; MOKUTEKI in SAVEGAME");
+  // Die Rolle bricht nicht um: Was zu lang ist, faellt hinten ab.
+  for (const fall of [speichersperre(true, null), speichersperre(false, MOKUTEKI)]) {
+    for (const z of fall ?? []) {
+      assert.ok(z.length <= ROLLE_SPALTEN,
+        `"${z}" ist ${z.length} Zeichen, die Rolle fasst ${ROLLE_SPALTEN}`);
+    }
+  }
+});
+
+test("Das Programm-Menue traegt die Eintraege des Originals", () => {
+  // `ICON7TXT`: SPIEL SPEICHERN, SPIEL VERLASSEN, PAUSE — das Verlassen ist
+  // durch das Laden ersetzt (E-021).
+  assert.deepEqual([...ICON7_MENUE], ["SPIEL SPEICHERN", "SPIEL LADEN", "PAUSE"]);
+  for (const e of ICON7_MENUE) {
+    assert.ok(e.length <= ROLLE_SPALTEN, `"${e}" passt nicht in die Rolle`);
+  }
 });
 
 test("Der Zeiger steht beim gewaehlten Platz", () => {
   speicher.clear();
   const m = new Standmenue();
-  m.oeffnen();
+  m.oeffnen("laden");
   m.gewaehlt = 2;
   const zeilen = m.zeilen();
   assert.ok(zeilen[2]?.startsWith(">"), "der dritte Platz ist gewaehlt");

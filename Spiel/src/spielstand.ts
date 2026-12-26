@@ -31,6 +31,22 @@ export const FASSUNG = 1;
 /** Wie viele Plätze es gibt. Das Original hatte eine Diskettenseite. */
 export const PLAETZE = 5;
 
+/**
+ * Die Einträge des Menüs hinter Symbol 7 — `ICON7TXT` in TEXTE.asm.
+ *
+ * Das Original hat an zweiter Stelle „SPIEL VERLASSEN"; dort steht bei uns
+ * das Laden (E-021). Die sechs Cheat-Einträge, die `ICON7` nach dreimal
+ * richtig geratener Symbolfolge zeigt, sind bei uns das Testmenü auf
+ * Taste C.
+ */
+export const ICON7_MENUE = ["SPIEL SPEICHERN", "SPIEL LADEN", "PAUSE"] as const;
+
+/**
+ * Mokuteki, die Zielstadt — `CMP #38 ; MOKUTEKI` in `SAVEGAME`. Dort und
+ * im Kampf verweigert das Original das Speichern.
+ */
+export const MOKUTEKI = 38;
+
 const SCHLUESSEL = "nippon.stand";
 
 export interface Spielstand {
@@ -130,6 +146,34 @@ export function loeschen(platz: number): void {
   }
 }
 
+/**
+ * Warum gerade nicht gespeichert werden darf, oder `null` — `SAVEGAME` in
+ * NIPPON.asm:
+ *
+ * ```
+ * SAVEGAME  LDA ATTACKFLG
+ *           BNE SAVEGAMEF      ; im Kampf nicht
+ *           LDA MAPFLG
+ *           BEQ SAVEGAMEA
+ *           LDA CITYNR
+ *           CMP #38 ; MOKUTEKI ; und in der Zielstadt nicht
+ * ```
+ *
+ * Das Original meldet beide Fälle gleich, mit `NTEXTTXT` („DAS IST NICHT
+ * MÖGLICH"). Wir setzen den Grund in die zweite Zeile: Wer ihn nicht kennt,
+ * hält die Verweigerung für einen Fehler des Spiels.
+ *
+ * Zwei Zeilen, weil die Schriftrolle einundzwanzig Zeichen je Zeile faßt —
+ * ein längerer Satz bricht dort nicht um, sondern fällt hinten ab.
+ *
+ * Das **Laden** ist nicht gesperrt. Es ist der Ausweg, nicht die Falle.
+ */
+export function speichersperre(imKampf: boolean, stadt: number | null): string[] | null {
+  if (imKampf) return ["DAS IST NICHT MÖGLICH", "IM KAMPF."];
+  if (stadt === MOKUTEKI) return ["DAS IST NICHT MÖGLICH", "IN MOKUTEKI."];
+  return null;
+}
+
 /** Datum und Uhrzeit kurz, wie sie in die Liste passen. */
 export function zeitkurz(iso: string): string {
   const d = new Date(iso);
@@ -188,6 +232,15 @@ export function uebertragen(ziel: Charakter, quelle: Charakter): void {
   }
 }
 
+/**
+ * Wozu das Fenster offen ist. Im Original sind das zwei verschiedene Orte:
+ * `ICON7` speichert, geladen wird im Hauptmenü beim Start (`OLDGAME`). Der
+ * Zweck bleibt deshalb getrennt, auch wenn beides dieselbe Liste zeigt —
+ * sonst müßte Enter aus der Belegung des Platzes erraten, was gemeint ist,
+ * und ein Fehlgriff überschriebe einen Stand.
+ */
+export type Standzweck = "speichern" | "laden";
+
 /** Was `main.ts` nach einem Tastendruck im Standfenster tun soll. */
 export type Standwirkung =
   | { art: "nichts" }
@@ -207,6 +260,7 @@ export type Standwirkung =
  */
 export class Standmenue {
   offen = false;
+  zweck: Standzweck = "speichern";
   gewaehlt = 0;
   /** Während ein Name getippt wird, steht er hier; sonst `null`. */
   name: string | null = null;
@@ -216,8 +270,9 @@ export class Standmenue {
   /** Höchstens so lang, daß der Name in die Liste paßt. */
   static readonly NAMENSLAENGE = 16;
 
-  oeffnen(): void {
+  oeffnen(zweck: Standzweck): void {
     this.offen = true;
+    this.zweck = zweck;
     this.name = null;
     this.fragtLoeschen = false;
   }
@@ -250,17 +305,15 @@ export class Standmenue {
         this.gewaehlt = (this.gewaehlt + 1) % PLAETZE;
         return { art: "nichts" };
       case "Enter": case " ":
-        // Enter lädt, wenn etwas da ist, und speichert sonst gleich.
+        if (this.zweck === "speichern") return this.nameBeginnen();
         return lesen(this.gewaehlt) === null
-          ? this.nameBeginnen()
+          ? { art: "meldung", text: "DER PLATZ IST LEER." }
           : { art: "laden", platz: this.gewaehlt };
-      case "f": case "F":
-        return this.nameBeginnen();
       case "Backspace": case "Delete": case "x": case "X":
         if (lesen(this.gewaehlt) === null) return { art: "nichts" };
         this.fragtLoeschen = true;
         return { art: "nichts" };
-      case "Escape": case "F2":
+      case "Escape":
         this.schliessen();
         return { art: "schliessen" };
       default:
@@ -328,10 +381,16 @@ export class Standmenue {
     return aus;
   }
 
+  /** Die Titelzeile: Sie sagt, wozu das Fenster offen ist. */
+  titel(): string {
+    return this.zweck === "speichern" ? "SPIEL SPEICHERN" : "SPIEL LADEN";
+  }
+
   /** Die Fußzeile mit der Tastenhilfe. */
   fuss(): string {
     if (this.name !== null) return "";
     if (this.fragtLoeschen) return "";
-    return "W/S  ENTER LADEN  F SPEICHERN  X WEG";
+    const tat = this.zweck === "speichern" ? "ENTER SPEICHERT" : "ENTER LÄDT";
+    return `W/S WÄHLT  ${tat}  X LÖSCHT`;
   }
 }

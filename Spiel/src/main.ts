@@ -24,8 +24,8 @@ import { zeitzeilen } from "./zeit";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
 import {
-  lesen as standLesen, loeschen as standLoeschen, schreiben as standSchreiben,
-  Standmenue, uebertragen,
+  ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
+  schreiben as standSchreiben, speichersperre, Standmenue, uebertragen,
 } from "./spielstand";
 import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
@@ -176,7 +176,7 @@ async function start(): Promise<void> {
   const sofort = new URLSearchParams(location.search).get("stadt");
   /** Das Testmenü, Taste C. Siehe admin.ts. */
   const admin = new Admin();
-  /** Speichern und Laden, Taste F2. Siehe spielstand.ts. */
+  /** Speichern und Laden, Symbol 7 „Programm". Siehe spielstand.ts. */
   const standmenue = new Standmenue();
   const gemerkt = startplatzLesen();
   const rolle = new Rolle();
@@ -186,6 +186,12 @@ async function start(): Promise<void> {
    * blättern, Enter und Leertaste führen aus, Esc bricht ab. Siehe E-014.
    */
   let iconmodus = false;
+  /**
+   * Die Pause aus dem Programm-Menü (`PAUSEGAME`). Sie hält zusätzlich zur
+   * ruhenden Schriftrolle die Zeichensatzanimation an, so wie das Original
+   * `ZSANIFLG` setzt und den Interruptzähler stehen läßt.
+   */
+  let pause = false;
   let meldung = "NIPPON";
   /** Im Kampf? Entspricht ATTACKFLG im Original. */
   let imKampf = false;
@@ -679,12 +685,6 @@ async function start(): Promise<void> {
       standWirkung(standmenue.taste(e.key));
       return;
     }
-    if (e.key === "F2") {
-      e.preventDefault();
-      admin.offen = false;
-      standmenue.oeffnen();
-      return;
-    }
     // Dann das Testmenü: solange es offen ist, zieht es alle Tasten an
     // sich, damit ein getipptes "5" keine Spielfunktion auslöst.
     const w = admin.taste(e.key);
@@ -816,9 +816,55 @@ async function start(): Promise<void> {
         kampfVerlassen(); return;
       case 2: sprechen(); return;
       case 3: void ausruesten(); return;
+      case 6: void programm(); return;
       case 14: void rolle.text(zeitzeilen(held, weltdaten.monatsnamen)); return;
       default:
         meldung = weltdaten.symbole[was.nr]?.toUpperCase() ?? "";
+    }
+  }
+
+  /**
+   * Symbol 7 „Programm" — `ICON7`. Die Diskette.
+   *
+   * Im Original stehen hier drei Einträge (`ICON7TXT`): Spiel speichern,
+   * Spiel verlassen, Pause — und sechs weitere, sobald `CHEATCTR` auf 3
+   * steht. Bei uns tritt **Spiel laden** an die Stelle des Verlassens: Der
+   * Kaltstart des C64 (`JMP 64738`) hat im Browser keinen Gegenpart, und
+   * das Hauptmenü, in dem das Original allein lud, haben wir nicht. Siehe
+   * E-021.
+   */
+  async function programm(): Promise<void> {
+    const wahl = await rolle.menue({ eintraege: [...ICON7_MENUE] });
+    if (wahl.art !== "gewaehlt") return;
+    switch (wahl.nr) {
+      case 0: {
+        // `SAVEGAME` verweigert den Dienst im Kampf und in Mokuteki.
+        const warum = speichersperre(imKampf,
+          ort.art === "stadt" ? ort.stadt.nr : null);
+        if (warum) { await rolle.text(warum); return; }
+        standmenue.oeffnen("speichern");
+        return;
+      }
+      case 1:
+        standmenue.oeffnen("laden");
+        return;
+      default:
+        await pausieren();
+        return;
+    }
+  }
+
+  /**
+   * `PAUSEGAME`: Gegner aus, Zeichensatzanimation aus, „PAUSE" in die
+   * Rolle, warten auf den Knopf. Das Ruhen besorgt `rolle.offen` von
+   * selbst, die Animation hält `pause` an.
+   */
+  async function pausieren(): Promise<void> {
+    pause = true;
+    try {
+      await rolle.text(["", "        PAUSE"]);
+    } finally {
+      pause = false;
     }
   }
 
@@ -1084,7 +1130,7 @@ async function start(): Promise<void> {
     const gewollt = [...gedrueckt].at(-1);
     const richtung = gewollt
       ?? (held.gestalt === AUF_PFERD ? held.blick : undefined);
-    const ruht = rolle.offen || admin.offen || iconmodus;
+    const ruht = rolle.offen || admin.offen || standmenue.offen || iconmodus;
     if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
       letzterSchritt = jetzt;
       gehen(richtung);
@@ -1116,7 +1162,7 @@ async function start(): Promise<void> {
     };
     if (standmenue.offen) {
       szene.testfenster = {
-        titel: "SPIELSTAND",
+        titel: standmenue.titel(),
         zeilen: standmenue.zeilen((nr) => staedte.alle[nr]?.name),
         fuss: standmenue.fuss(),
       };
@@ -1134,6 +1180,9 @@ async function start(): Promise<void> {
     // Rahmen; ein Platz kommt damit etwa alle 160 ms an die Reihe.
     while (jetzt - seitLetztemTakt >= TAKT_MS) {
       seitLetztemTakt += TAKT_MS;
+      // `PAUSEGAME` setzt `ZSANIFLG` auf 255 und hält damit die
+      // Zeichensatzanimation an: In der Pause steht auch das Wasser.
+      if (pause) continue;
       belebt.welt.takt();
       belebt.stadt.takt();
     }

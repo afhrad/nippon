@@ -283,7 +283,9 @@ export class Admin {
       `   ${gemerkt}`,
       `7 GOLD   8 SKLAVEN (${sklaven})   0 FAHRZEUGE`,
       "9 ZAHLENEINGABE DER ROLLE PROBEN",
-      "F2 SPIELSTAND SPEICHERN UND LADEN",
+      // Kein Eintrag, sondern ein Wegweiser: Der Spielstand liegt dort, wo
+      // ihn das Original hatte — auf Symbol 7 (E-021).
+      "SPIELSTAND: SYMBOL 7, DIE DISKETTE",
     ];
   }
 }

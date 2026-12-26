@@ -789,6 +789,76 @@ Punkte zu tief.
 Die Lehre daraus steht in [E-019](Entscheidungen.md): erst im Datenblock
 nachsehen, dann messen.
 
+### Symbol 7 „Programm" — und der Cheatcode der Autoren ✅
+
+**Gefunden in Sitzung 22.** Das Handbuch nennt Symbol 7 „Programm" und sagt
+nicht, was es tut. `ICON7TXT` in TEXTE.asm sagt es:
+
+```
+ICON7TXT        DAT 'SPIEL SPEICHER' 206
+                DAT 'SPIEL VERLASSE' 206
+                DAT 'PAUS' 197
+                DAT 'SCHATTIERUNG AN/AU' 211
+                DAT 'NEUE POSITIO' 206
+                DAT 'MOMENTANE POSITIO' 206
+                DAT 'KOLLISION AN/AU' 211
+                DAT 'FEINDE AN/AU' 211
+                DAT 'POK' 197
+```
+
+**Die Diskette speichert das Spiel.** `ICON7` zeigt drei Einträge — und
+neun, wenn `CHEATCTR` auf 3 steht:
+
+```
+ICON7           ...
+                LDA CHEATCTR
+                CMP #3
+                BNE ICON7B
+                LDA #9          ; neun Eintraege
+                DAT $2C
+ICON7B          LDA #3          ; sonst drei
+                JSR NMENU
+```
+
+**Die Einträge 4 bis 9 sind das Testmenü der Autoren**: Schattierung,
+Position setzen, Position zeigen, Kollision, Feinde, Poke. Dasselbe, was
+wir in Sitzung 20 auf Taste C gelegt haben, ohne zu wissen, daß es das
+schon gab.
+
+**Der Cheatcode.** `CHEATTST` zählt bei jedem ausgelösten Symbol mit:
+
+```
+CHEATTST        PHA
+                LDX CHEATCTR
+                CMP CHTDAT,X
+                BNE CHEATTSTA   ; falsch: zurueck auf null
+                INC CHEATCTR
+...
+CHTDAT          DAT 11, 1, 17
+; ESSEN,LAUFEN,SCHLAFEN,PROGRAMM
+```
+
+Die Werte sind **nullbasierte Symbolindizes**: 11 = Essen (Symbol 12),
+1 = Gehen (2), 17 = Schlafen (18). Wer diese drei **in dieser Reihenfolge**
+auslöst und dann die Diskette wählt, bekommt das Testmenü. Jedes andere
+Symbol dazwischen setzt den Zähler zurück. Der Kommentarsatz der Autoren
+nennt die vier Symbole in der Reihenfolge, in der man sie drückt — das
+vierte ist das Programm-Symbol selbst.
+
+**Zwei Lagen, in denen `SAVEGAME` den Dienst verweigert** und
+`NTEXTTXT` („DAS IST NICHT MÖGLICH") meldet: im Kampf (`ATTACKFLG`) und in
+**Mokuteki**, der Zielstadt (`CMP #38`). Beides ist übernommen
+([E-021](Entscheidungen.md)).
+
+**Geladen wurde nur beim Start.** `MAINMENU` zeigt „ALTES SPIEL" und „NEUES
+SPIEL" (`MAINMTXT`); `OLDGAME` ruft `CHARLOAD`. Im Spiel gibt es keinen Weg
+zurück zu einem Stand — das lag an der Diskette, die dafür gewechselt
+werden mußte.
+
+**`SPIEL VERLASSEN` ist wörtlich gemeint:** `QGAMEEXE` fragt mit `WOLLEN`
+(„WOLLT IHR WIRKLICH ?") nach und springt dann auf `JMP 64738` — den
+Kaltstart des C64.
+
 ---
 
 ## 6. Was daraus für die Neuimplementierung folgt

@@ -4923,3 +4923,80 @@ weglaufen, Gold auf 11 ändern, laden — Stelle und Gold sind zurück. Dann
 derselbe Weg in einer Stadt: Der Stand merkt sich Stadt und Stelle darin
 und findet beides wieder, mitsamt der Weltstelle vor dem Tor. Das Löschen
 fragt nach, überlebt ein Nein und wirkt bei Ja.
+
+---
+
+## Sitzung 22, siebenunddreißigster Teil — die Diskette
+
+> „Speichern und laden sollte jetzt über das Icon gehen"
+
+Das Standfenster lag auf F2, einer Taste, die es 1988 nicht gab. Also erst
+einmal nachsehen, wohin es gehört.
+
+### Was im Quelltext stand
+
+Symbol 7 heißt im Handbuch „Programm" und trägt eine Diskette; was es tut,
+steht dort nicht. `ICON7TXT` in TEXTE.asm sagt es in neun Zeilen: SPIEL
+SPEICHERN, SPIEL VERLASSEN, PAUSE — und sechs weitere, die `ICON7` nur
+zeigt, wenn `CHEATCTR` auf 3 steht: Schattierung, Neue Position, Momentane
+Position, Kollision, Feinde, Poke.
+
+Das ist unser Testmenü. Wir haben es in Sitzung 20 auf Taste C gelegt, ohne
+zu wissen, daß die Autoren genau diese sechs Schalter selbst eingebaut
+hatten — hinter demselben Symbol, das den Spielstand hält.
+
+Hochgezählt wird der Zähler in `CHEATTST` gegen `CHTDAT DAT 11, 1, 17`,
+nullbasierte Symbolindizes: **Essen, Gehen, Schlafen**, in dieser
+Reihenfolge ausgelöst, dann die Diskette. Jedes andere Symbol dazwischen
+setzt zurück. Der Kommentar der Autoren steht direkt darunter und nennt
+alle vier Symbole der Folge.
+
+### Was übernommen wurde und was nicht
+
+Drei Einträge, wie im Original. An die Stelle von „SPIEL VERLASSEN" tritt
+„SPIEL LADEN". Das Verlassen endet in `QGAMEEXE` auf `JMP 64738`, dem
+Kaltstart des C64 — dazu gibt es im Browser nichts. Das Laden fehlte im
+Original an dieser Stelle, weil man dafür die Diskette wechseln mußte;
+`MAINMENU` bot es beim Start an („ALTES SPIEL"), und ein Hauptmenü haben
+wir noch nicht. Ohne diesen Eintrag wäre ein Stand unerreichbar.
+
+Die **Pause** ist geblieben, wie sie war: `PAUSEGAME` hält die Gegner an
+und setzt `ZSANIFLG`, also steht auch das Wasser still. Bei uns tut das ein
+Flag, das den Takt der Zeichensatzanimation überspringt.
+
+Dazu zwei Regeln, die ich vorher nicht kannte. `SAVEGAME` verweigert den
+Dienst **im Kampf** und **in Mokuteki**, der Zielstadt, und meldet beide
+Male „DAS IST NICHT MÖGLICH". Beides ist jetzt da. Das Laden bleibt frei —
+es ist der Ausweg, nicht die Falle.
+
+### Der Zweck gehört ins Fenster
+
+Bisher riet das Fenster, was gemeint war: Enter lud einen belegten Platz
+und beschrieb einen leeren. Das ging, solange es einen Weg hinein gab.
+Jetzt kommt man aus zwei Richtungen, und Raten wäre gefährlich — ein
+Fehlgriff überschreibt einen Stand. Also trägt das Fenster seinen Zweck im
+Titel, und Enter tut das eine oder das andere.
+
+### Ein Fehler, den erst das Bild zeigte
+
+Meine Meldung lautete „DAS IST NICHT MÖGLICH — NICHT IN MOKUTEKI.",
+zweiundvierzig Zeichen. Die Schriftrolle faßt einundzwanzig und bricht
+nicht um: Im Browser stand nur die erste Hälfte da, der Grund fiel hinten
+ab. Zwei Zeilen daraus, und ein Test, der die Breite jeder Zeile prüft.
+
+### Geprüft
+
+Im Browser den ganzen Weg gegangen: Leertaste, zur Diskette blättern,
+Enter — das Menü steht in der Rolle. Speichern unter RONIN auf Platz 2,
+weglaufen, laden: „RONIN IST DA.", die Stelle ist zurück. Dasselbe in einer
+Stadt, Platz 3: Stadt, Stelle darin und Weltstelle vor dem Tor kommen alle
+wieder. In Mokuteki verweigert das Speichern den Dienst und sagt, warum.
+
+Die Pause habe ich nicht nur angesehen, sondern gemessen: zwei Abdrücke der
+Bildfläche im Abstand einer Sekunde sind in der Pause **gleich** und danach
+**verschieden**. Das Wasser steht wirklich still.
+
+Die Kampfsperre ließ sich im Browser nicht auslösen — das Kampfsystem ruht
+noch (`KAMPF_AKTIV = false`). Sie steht im Test.
+
+311 Tests, keiner rot.
