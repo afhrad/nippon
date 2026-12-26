@@ -109,6 +109,23 @@ function istStand(x: unknown): x is Spielstand {
   return true;
 }
 
+/**
+ * Einen Spielstand aus Text lesen — für Dateien vom Rechner.
+ *
+ * Die Prüfung ist dieselbe wie beim Browserspeicher: `istStand` läßt nur
+ * durch, was wie ein Stand dieser Fassung aussieht. Alles andere gibt
+ * `null`, und der Aufrufer sagt es dem Spieler. Eine Datei von außen ist
+ * nichts, dem man trauen müßte.
+ */
+export function ausText(roh: string): Spielstand | null {
+  try {
+    const x: unknown = JSON.parse(roh);
+    return istStand(x) ? x : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Den Stand eines Platzes lesen, oder `null`. */
 export function lesen(platz: number): Spielstand | null {
   try {
@@ -254,7 +271,9 @@ export type Standwirkung =
   | { art: "loeschen"; platz: number }
   | { art: "meldung"; text: string }
   /** Den Spielstand als JSON-Datei herunterladen. */
-  | { art: "ausgeben" };
+  | { art: "ausgeben" }
+  /** Eine JSON-Datei vom Rechner einlesen. */
+  | { art: "einlesen" };
 
 /**
  * Das Fenster zum Speichern und Laden.
@@ -292,26 +311,20 @@ export class Standmenue {
   static readonly NAMENSLAENGE = 16;
 
   /**
-   * Beim Speichern steht unter den fünf Plätzen noch ein sechster
-   * Eintrag: der Spielstand als Datei. Das Original kannte ihn nicht —
-   * es hatte die Diskette. Wer sein Spiel aus dem Browserspeicher
-   * herausbekommen will, braucht heute einen Weg nach draußen.
+   * Unter den fünf Plätzen steht ein sechster Eintrag: die Datei. Beim
+   * Speichern führt er hinaus, beim Laden herein. Das Original kannte
+   * ihn nicht — es hatte die Diskette. Wer sein Spiel aus dem
+   * Browserspeicher herausbekommen oder wieder hineinbringen will,
+   * braucht heute einen eigenen Weg.
    */
-  private get eintraege(): number {
-    return this.zweck === "speichern" ? PLAETZE + 1 : PLAETZE;
-  }
+  private get eintraege(): number { return PLAETZE + 1; }
 
-  /** Steht der Zeiger auf „ALS DATEI SICHERN"? */
-  get aufDatei(): boolean {
-    return this.zweck === "speichern" && this.gewaehlt === PLAETZE;
-  }
+  /** Steht der Zeiger auf der Dateizeile? */
+  get aufDatei(): boolean { return this.gewaehlt === PLAETZE; }
 
   oeffnen(zweck: Standzweck): void {
     this.offen = true;
     this.zweck = zweck;
-    // Beim Laden gibt es den Dateipunkt nicht: Der Zeiger darf nicht
-    // auf einer Zeile stehenbleiben, die es nicht mehr gibt.
-    if (zweck !== "speichern" && this.gewaehlt >= PLAETZE) this.gewaehlt = 0;
     this.name = null;
     this.fragtLoeschen = false;
   }
@@ -344,7 +357,10 @@ export class Standmenue {
         this.gewaehlt = (this.gewaehlt + 1) % this.eintraege;
         return { art: "nichts" };
       case "Enter": case " ":
-        if (this.aufDatei) return { art: "ausgeben" };
+        if (this.aufDatei) {
+          return this.zweck === "speichern"
+            ? { art: "ausgeben" } : { art: "einlesen" };
+        }
         if (this.zweck === "speichern") return this.nameBeginnen();
         return lesen(this.gewaehlt) === null
           ? { art: "meldung", text: "DER PLATZ IST LEER." }
@@ -409,9 +425,8 @@ export class Standmenue {
       const wann = zeitkurz(p.zeit);
       return `${zeiger}${p.nr + 1} ${titel} ${wo} ${wann}`;
     });
-    if (this.zweck === "speichern") {
-      aus.push(`${this.aufDatei ? ">" : " "}  ALS DATEI SICHERN`);
-    }
+    aus.push(`${this.aufDatei ? ">" : " "}  ${this.zweck === "speichern"
+      ? "ALS DATEI SICHERN" : "AUS DATEI LADEN"}`);
     if (this.name !== null) {
       aus.push("");
       aus.push(`NAME: ${this.name}<`);
@@ -435,7 +450,11 @@ export class Standmenue {
   fuss(): string {
     if (this.name !== null) return "";
     if (this.fragtLoeschen) return "";
-    if (this.aufDatei) return "W/S WÄHLT  ENTER LÄDT HERUNTER";
+    if (this.aufDatei) {
+      return this.zweck === "speichern"
+        ? "W/S WÄHLT  ENTER LÄDT HERUNTER"
+        : "W/S WÄHLT  ENTER ÖFFNET EINE DATEI";
+    }
     const tat = this.zweck === "speichern" ? "ENTER SPEICHERT" : "ENTER LÄDT";
     return `W/S WÄHLT  ${tat}  X LÖSCHT`;
   }

@@ -875,6 +875,18 @@ JSON, das ohnehin geschrieben wird, nur mit Einrückung.
 Abweichung ist also eine Ergänzung, keine Änderung — das Speichern auf
 die fünf Plätze bleibt, wie es war.
 
-**Noch nicht gebaut:** Das Zurückladen einer solchen Datei. Wer sie
-wieder ins Spiel bringen will, braucht einen Weg hinein; bis dahin ist
-sie ein Sicherungskopie-Format.
+**Der Rückweg** steht ebenfalls, auf zwei Arten:
+
+1. Im Fenster „SPIEL LADEN" trägt derselbe sechste Eintrag die
+   Aufschrift **AUS DATEI LADEN** und öffnet den Dateiwähler.
+2. Eine JSON-Datei, die man **auf das Spielfenster zieht**, wird
+   geladen. Das ist die nächstliegende Geste, die ein Browser für
+   „Diskette einlegen" kennt. Sie wirkt auch, während „WILLKOMMEN IN
+   NIPPON" steht — wer nach dem Tod eine Sicherung hereinzieht, soll
+   nicht erst durchs Menü müssen.
+
+**Was von außen kommt, wird geprüft.** `ausText` parst und schickt das
+Ergebnis durch dieselbe Schranke wie den Browserspeicher (`istStand`):
+richtige Fassung, Charakter mit allen Pflichtfeldern, Weltplatz,
+Stadtnummer. Was daran scheitert, wird nicht halb übernommen, sondern
+gar nicht — die Rolle sagt „DIESE DATEI IST KEIN SPIELSTAND."

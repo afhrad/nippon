@@ -6316,3 +6316,37 @@ Zeilen und falsch für eines mit sechs.
 
 Was fehlt, ist der Rückweg: Eine Datei wieder einzulesen, haben wir
 nicht gebaut. Bis dahin ist sie eine Sicherungskopie, kein Austausch.
+
+## Teil 57 — Und wieder herein
+
+Der Rückweg fehlte noch, und Thorsten wollte ihn gleich zweifach: über
+das Ladefenster und durch Ziehen auf das Spiel.
+
+Das Ladefenster war die kleinere Hälfte. Der sechste Eintrag, den das
+Speichern schon hatte, bekommt beim Laden nur eine andere Aufschrift —
+„AUS DATEI LADEN" statt „ALS DATEI SICHERN" — und öffnet statt des
+Downloads den Dateiwähler.
+
+Das Ziehen ist die hübschere Geste: Eine Datei auf das Fenster fallen
+lassen heißt heute, was früher „Diskette einlegen" hieß. Technisch
+braucht es dafür nur zwei Zeilen, von denen eine leicht vergessen wird:
+Ohne `preventDefault` im `dragover` öffnet der Browser die Datei selbst,
+und das Spiel ist fort.
+
+Dabei fiel ein Fehler auf, den ich ohne den Browsertest nicht gefunden
+hätte. Zieht man eine Datei, während „WILLKOMMEN IN NIPPON" steht, lädt
+das Spiel richtig — aber das Hauptmenü kommt zurück. Seine Schleife
+fragt nur, ob etwas gewählt wurde, und ein abgebrochenes Versprechen
+schickt sie in die nächste Runde. Jetzt fragt sie zusätzlich, ob
+inzwischen ein Stand hereingekommen ist.
+
+Was von außen kommt, geht durch dieselbe Schranke wie der
+Browserspeicher. `istStand` war schon da und prüft Fassung, Charakter,
+Weltplatz und Stadtnummer; eine Datei, die daran scheitert, wird gar
+nicht übernommen. Das ist kein Mißtrauen gegen den Spieler, sondern
+gegen das, was ein Dateisystem so enthält.
+
+Geprüft: Das Ziehen lädt, auch aus dem Hauptmenü heraus — „PROBE IST
+DA.", Gold 4711, Position 200/300, genau wie in der Datei. Den
+Menüpunkt belegen Tests; sein Dateiwähler ist ein Systemdialog, den ich
+nicht fernsteuern kann.

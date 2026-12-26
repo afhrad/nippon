@@ -9,7 +9,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  FASSUNG, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue, dateiname, lesen, loeschen,
+  FASSUNG, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue, ausText, dateiname,
+  lesen, loeschen,
   schau, schreiben, speichersperre,
   uebertragen, zeitkurz,
 } from "../src/spielstand";
@@ -306,20 +307,14 @@ test("Noch ein Schritt abwärts führt zurück auf den ersten Platz", () => {
   assert.equal(m.aufDatei, false);
 });
 
-test("Beim Laden fehlt der Dateipunkt", () => {
+test("Beim Laden führt derselbe Punkt herein statt hinaus", () => {
   const m = new Standmenue();
   m.oeffnen("laden");
   for (let i = 0; i < PLAETZE; i++) m.taste("s");
-  assert.equal(m.gewaehlt, 0);
-  assert.equal(m.aufDatei, false);
-});
-
-test("Ein Zeiger auf dem Dateipunkt überlebt den Wechsel zum Laden nicht", () => {
-  const m = new Standmenue();
-  m.oeffnen("speichern");
-  for (let i = 0; i < PLAETZE; i++) m.taste("s");
-  m.oeffnen("laden");
-  assert.equal(m.gewaehlt, 0);
+  assert.equal(m.aufDatei, true);
+  assert.equal(m.taste("Enter").art, "einlesen");
+  assert.ok(m.zeilen().some((z) => z.includes("AUS DATEI LADEN")));
+  assert.ok(m.fuss().includes("ÖFFNET"));
 });
 
 test("Auf dem Dateipunkt löscht X nichts", () => {
@@ -352,3 +347,40 @@ test("Ein leerer Name läßt den Dateinamen trotzdem gelten", () => {
   // Umlaute und Zeichen, die in Dateinamen stören, fallen weg.
   assert.equal(dateiname("ÖDE : STADT", z), "nippon-de-stadt-20260102-0905.json");
 });
+
+test("Eine fremde Datei ohne Stand wird abgewiesen", () => {
+  assert.equal(ausText("das ist kein JSON"), null);
+  assert.equal(ausText("[]"), null);
+  assert.equal(ausText('{"fassung":1}'), null);
+  // Richtige Form, aber falsche Fassung: auch das geht nicht durch.
+  assert.equal(ausText(JSON.stringify({ ...probestand(), fassung: 99 })), null);
+});
+
+test("Ein eigener Stand übersteht den Weg durch die Datei", () => {
+  const roh = JSON.stringify(probestand(), null, 2);
+  const zurueck = ausText(roh);
+  assert.ok(zurueck, "der Stand muß wiederkommen");
+  assert.equal(zurueck.name, "AKUJI");
+  assert.equal(zurueck.held.gold, 300);
+  assert.deepEqual(zurueck.weltplatz, { spalte: 124, zeile: 156 });
+});
+
+test("Ein Stand ohne Waren fällt durch", () => {
+  const kaputt = probestand() as Record<string, unknown>;
+  (kaputt["held"] as Record<string, unknown>)["waren"] = "keine";
+  assert.equal(ausText(JSON.stringify(kaputt)), null);
+});
+
+/** Ein Spielstand, wie ihn die Datei trägt. */
+function probestand() {
+  const h = held();
+  h.gold = 300;
+  return {
+    fassung: FASSUNG,
+    zeit: new Date(2026, 11, 26).toISOString(),
+    name: "AKUJI",
+    held: h,
+    weltplatz: { spalte: 124, zeile: 156 },
+    stadt: null,
+  };
+}

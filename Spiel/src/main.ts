@@ -65,7 +65,8 @@ import { CAST, EXPLOSION, FLOETE, GATE, GONG, KEY, KLIMPERN, VERSETZEN }
 import {
   ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
   HAUPTMENUE, schreiben as standSchreiben, speichersperre, Standmenue,
-  uebertragen, WILLKOMMEN, dateiname, FASSUNG as STANDFASSUNG,
+  uebertragen, WILLKOMMEN, ausText, dateiname,
+  FASSUNG as STANDFASSUNG, type Spielstand,
 } from "./spielstand";
 import {
   gesundheitszeilen, goldzeilen, ICON5_KOPF, ICON5_MENUE, KEIN_WERKZEUG,
@@ -319,6 +320,12 @@ async function start(): Promise<void> {
    * zurück, nicht ins Spiel. Es gibt keinen Weg an der Wahl vorbei.
    */
   let ladenAusHauptmenue = false;
+  /**
+   * Gesetzt, sobald ein Stand übernommen wurde. Das Hauptmenü fragt
+   * danach: Wer eine Datei auf das Fenster zieht, während „WILLKOMMEN IN
+   * NIPPON" steht, soll nicht wieder davor landen.
+   */
+  let standKam = false;
   /** `ICON17C`: Solange die Landkarte offen ist, liegt sie über allem. */
   let landkarte: Uebersicht | null = null;
   const gedrueckt = new Set<Richtung>();
@@ -409,11 +416,14 @@ async function start(): Promise<void> {
     // und ein Versprechen, das sofort mit „abbruch" zurückkommt, würde
     // sonst den Bildschirm festhalten. Darum wird jeder Durchgang, der
     // nichts gewählt hat, erst einmal vertagt.
+    standKam = false;
     for (let runde = 0; runde < 100; runde++) {
       if (runde > 0) await new Promise((r) => setTimeout(r, 50));
       const wahl = await rolle.menue({
         kopf: WILLKOMMEN, eintraege: [...HAUPTMENUE], ohneAbbruch: true,
       });
+      // Eine gezogene Datei hat das Spiel schon in Gang gesetzt.
+      if (standKam) return;
       if (wahl.art !== "gewaehlt") continue;
       if (wahl.nr === 0) {
         gestorben = false;
@@ -897,33 +907,12 @@ async function start(): Promise<void> {
           rolle.melde("DER PLATZ IST LEER.");
           break;
         }
-        uebertragen(held, geladen.held);
-        weltplatz = { ...geladen.weltplatz };
-        gegnerwelt.leeren();
-        imKampf = false;
-        rolle.abbrechen();
-        iconmodus = false;
-        const stadt = geladen.stadt === null ? undefined : staedte.alle[geladen.stadt];
-        if (stadt) {
-          // `betreten` setzt den Helden auf den Stadteingang; der Stand
-          // weiß es besser, also wird die Position danach zurückgeholt.
-          const sp = geladen.held.spalte;
-          const ze = geladen.held.zeile;
-          betreten(stadt);
-          held.spalte = sp;
-          held.zeile = ze;
-        } else {
-          ort = { art: "welt" };
-          held.spalte = geladen.held.spalte;
-          held.zeile = geladen.held.zeile;
-        }
-        klang.setzeGestalt(held.gestalt);
-        standmenue.schliessen();
-        ladenAusHauptmenue = false;
-        gestorben = false;
-        rolle.melde(geladen.name === "" ? "GELADEN." : `${geladen.name.toUpperCase()} IST DA.`);
+        standUebernehmen(geladen);
         break;
       }
+      case "einlesen":
+        dateiWaehlen();
+        break;
       case "loeschen":
         standLoeschen(w.platz);
         rolle.melde(`PLATZ ${w.platz + 1} IST LEER.`);
@@ -1061,6 +1050,29 @@ async function start(): Promise<void> {
         break;
     }
   }
+
+  // Eine Spielstandsdatei auf das Fenster ziehen lädt sie. Das Original
+  // hatte die Diskette im Laufwerk; dies ist die nächstliegende Geste,
+  // die ein Browser dafür kennt.
+  //
+  // `dragover` muß den Vorgabeweg abbestellen, sonst öffnet der Browser
+  // die Datei selbst und das Spiel ist fort.
+  addEventListener("dragover", (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+  });
+  addEventListener("drop", (e) => {
+    e.preventDefault();
+    const datei = e.dataTransfer?.files?.[0];
+    if (!datei) return;
+    // Alles andere als eine JSON-Datei gar nicht erst lesen: Wer ein Bild
+    // fallen läßt, hat sich vergriffen und soll es erfahren.
+    if (!datei.name.toLowerCase().endsWith(".json")) {
+      rolle.melde(["DAS IST KEINE", "SPIELSTANDSDATEI."]);
+      return;
+    }
+    void dateiEinlesen(datei);
+  });
 
   addEventListener("keydown", (e) => {
     void klang.starten();
@@ -1707,6 +1719,70 @@ async function start(): Promise<void> {
     // `WAITBUTTN`: Die Karte steht, bis jemand drückt.
     await rolle.text([]);
     landkarte = null;
+  }
+
+  /**
+   * Einen gelesenen Stand ins laufende Spiel übernehmen.
+   *
+   * Derselbe Weg für alle drei Quellen: ein Platz im Browserspeicher,
+   * eine gewählte Datei, eine auf das Fenster gezogene Datei.
+   */
+  function standUebernehmen(geladen: Spielstand): void {
+    uebertragen(held, geladen.held);
+    weltplatz = { ...geladen.weltplatz };
+    gegnerwelt.leeren();
+    imKampf = false;
+    rolle.abbrechen();
+    iconmodus = false;
+    const stadt = geladen.stadt === null ? undefined : staedte.alle[geladen.stadt];
+    if (stadt) {
+      // `betreten` setzt den Helden auf den Stadteingang; der Stand
+      // weiß es besser, also wird die Position danach zurückgeholt.
+      const sp = geladen.held.spalte;
+      const ze = geladen.held.zeile;
+      betreten(stadt);
+      held.spalte = sp;
+      held.zeile = ze;
+    } else {
+      ort = { art: "welt" };
+      held.spalte = geladen.held.spalte;
+      held.zeile = geladen.held.zeile;
+    }
+    klang.setzeGestalt(held.gestalt);
+    standmenue.schliessen();
+    ladenAusHauptmenue = false;
+    gestorben = false;
+    standKam = true;
+    rolle.melde(geladen.name === ""
+      ? "GELADEN." : `${geladen.name.toUpperCase()} IST DA.`);
+  }
+
+  /**
+   * Eine Datei einlesen und übernehmen — oder sagen, warum nicht.
+   *
+   * Was von außen kommt, geht durch dieselbe Prüfung wie der
+   * Browserspeicher (`ausText` → `istStand`). Eine Datei, die daran
+   * scheitert, wird nicht halb übernommen, sondern gar nicht.
+   */
+  async function dateiEinlesen(datei: File): Promise<void> {
+    const geladen = ausText(await datei.text());
+    if (!geladen) {
+      rolle.melde(["DIESE DATEI IST", "KEIN SPIELSTAND."]);
+      return;
+    }
+    standUebernehmen(geladen);
+  }
+
+  /** Den Dateiwähler des Browsers öffnen. */
+  function dateiWaehlen(): void {
+    const e = document.createElement("input");
+    e.type = "file";
+    e.accept = "application/json,.json";
+    e.addEventListener("change", () => {
+      const datei = e.files?.[0];
+      if (datei) void dateiEinlesen(datei);
+    });
+    e.click();
   }
 
   /** Der Name einer Ware, über alle Läden hinweg — `EQUIPTEXT`. */
