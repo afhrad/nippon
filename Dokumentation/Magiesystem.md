@@ -773,3 +773,77 @@ sind gemischt. In halben Feldern gerechnet liegen die Zeitberge also eine
 halbe Kachel neben allem anderen. Für uns macht das nichts aus — wir
 rechnen in ganzen Kacheln, und `>> 1` führt beide auf dasselbe Feld —, aber
 es sieht nach einer Absicht aus, die wir noch nicht kennen.
+
+## `TIMESET`: die drei Räder aus Stein ✅
+
+**Sitzung 22.** Artefakt 4 ist kein Gegenstand, sondern ein Ort. Wer es
+sucht, bekommt es nicht ins Gepäck, sondern springt mitten in `TIMESET` —
+die einzige Stelle im Spiel, an der sich das Datum ändern läßt.
+
+### Der Ablauf
+
+Erst der Name, dann eine Rückfrage. Dann drei Eingaben, und zwar in der
+Reihenfolge **Jahr, Monat, Tag** (`TALKANZ` zählt von 2 auf 0 herunter).
+Das Jahr nimmt vier Stellen (`TIMSETDTA` 9999), der Tag zwei (31), und der
+Monat wird nicht getippt, sondern mit links und rechts aus den zwölf
+Tierkreiszeichen gewählt (`TSMONTH`). Eine Null nimmt das Spiel bei Tag und
+Monat nicht an — `TIMESETB TAY / BEQ TIMESETD` fragt dieselbe Stelle noch
+einmal.
+
+Sagt man am Ende nein, holt `TIMESTLPB` das alte Datum aus `DOORSTAT`
+zurück — einem Zwischenspeicher, der sonst Türzustände hält. Die Autoren
+haben sich keinen zweiten geleistet.
+
+### Und dann wird abgerechnet
+
+```asm
+TIMESETG   LDA JAHR
+           SEC
+           SBC TALKSPR        ; neues Jahr minus Geburtsjahr
+           ...
+           BCC TIMESETX       ; vor der eigenen Geburt
+           BNE TIMESETX       ; mehr als 255 Jahre
+           LDA TALKSPR
+           CMP #80
+           BCS TIMESETX       ; achtzig oder älter
+           STA AGE            ; sonst: so alt ist man jetzt
+TIMESETX   LDA #5
+           JMP GAMEEND
+```
+
+**Das Geburtsjahr bleibt stehen, das Alter rechnet sich neu.** `TALKSPR`
+wird vor der Eingabe als `JAHR − AGE` gesichert und danach nicht mehr
+angerührt. Wer zurückspringt, wird jünger; wer vorspringt, älter. Vor die
+eigene Geburt oder über die achtzig hinaus zu reisen, endet das Spiel:
+`GAMEEND #5`, „IHR SEID IM LAUFE DER ZEIT VERSTORBEN."
+
+### Warum die sechs Zeitberge damit lösbar werden
+
+Ein Charakter von zwanzig Jahren im Jahr 682 ist 662 geboren und kommt
+damit an die Jahre **662 bis 741** heran. Von den sechs Bergen liegt darin
+genau einer: Dungeon of Fire, 31.12.682.
+
+Die anderen fünf erreicht man nur, indem man **zwischen den Sprüngen sein
+Alter ändert** — und dafür gibt es im Spiel genau zwei Mittel:
+
+| Mittel | Wirkung aufs Alter | Wirkung aufs Geburtsjahr |
+|---|---|---|
+| `TELFAGE` — jedes Zeittor | +0 bis +7 Jahre, **ohne daß das Datum vorrückt** | zurück: die Vergangenheit öffnet sich |
+| `SHOP12R3` — der Jungbrunnen | −10 Jahre, nie unter 20 | vor: die Zukunft öffnet sich |
+
+Rückwärts: Wer sich im Jahr 682 durch Zeittore auf 79 altert, ist 603
+geboren und erreicht 635 — Dungeon of Light. Von dort wieder altern, und
+560 und 538 kommen in Reichweite, dann 512.
+
+Vorwärts: Jeder Gang zum Jungbrunnen und ein Sprung ans obere Ende bringen
+**neunundfünfzig Jahre** (79 − 20). Von 512 bis 777 sind das fünf Gänge.
+
+Damit ist keiner der sechs Berge unerreichbar — aber jeder kostet
+Lebenszeit, und wer sich verrechnet, stirbt. Aus einer Rechnung wird ein
+Rätsel, und aus dem Alter eine Währung. Das ist, soweit wir die
+Originalanalyse überblicken, der eleganteste Mechanismus des ganzen
+Spiels.
+
+**Noch offen:** `TELFAGE` und der Jungbrunnen sind im Quelltext belegt,
+aber noch nicht beide umgesetzt; ob die Kette im fertigen Spiel wirklich
+aufgeht, ist damit gerechnet, nicht gespielt.

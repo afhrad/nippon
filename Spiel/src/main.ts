@@ -39,7 +39,10 @@ import {
   darfSchlafen, dienstAblehnung, dienstleistung, HUND_WACHT, NICHT_MUEDE,
   SCHLAEFT_EIN, schlafen, WACHT_AUF,
 } from "./dienste";
-import { zeitzeilen } from "./zeit";
+import {
+  DREI_RAEDER_NAME, FRAGE_JAHR, FRAGE_MONAT, FRAGE_TAG, HOECHSTER_TAG,
+  HOECHSTES_JAHR, zeitSprung, zeitzeilen,
+} from "./zeit";
 import { schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE } from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
@@ -1298,12 +1301,52 @@ async function start(): Promise<void> {
       (nr) => ARTEFAKTE[nr] ?? "", (nr) => SPRUCHNAMEN[nr] ?? "");
     if (folge.art !== "nichts") klang.melde(KLIMPERN);
     rolle.melde(folge.text);
-    if (folge.art === "zeituhr") {
-      // `TIMESET` legt Tag, Monat und Jahr in `DOORSTAT` und läßt sie am
-      // Rad einstellen. Das ist der einzige Weg zu den Zeitbergen und
-      // noch nicht gebaut.
-      rolle.melde([...folge.text, "NOCH NICHT FERTIG"]);
+    if (folge.art === "zeituhr") await raederStellen();
+  }
+
+  /**
+   * `TIMESET` — die drei Räder aus Stein.
+   *
+   * Erst der Name und eine Rückfrage (`WAITSTICK` nach `GUPSTRING`), dann
+   * Jahr, Monat und Tag, dann `WOLLEN`. Wer nein sagt, bekommt über
+   * `DOORSTAT` das alte Datum zurück — bei uns reicht es, nichts zu tun,
+   * weil `zeitSprung` erst am Ende schreibt.
+   */
+  async function raederStellen(): Promise<void> {
+    const weiter = await rolle.menue({
+      kopf: DREI_RAEDER_NAME, eintraege: ["JA"], schluss: "    NEIN",
+    });
+    if (weiter.art !== "gewaehlt") return;
+
+    const jahr = await rolle.zahl(FRAGE_JAHR, HOECHSTES_JAHR);
+    if (jahr === null) return;
+    const monat = await rolle.menue({
+      kopf: FRAGE_MONAT,
+      eintraege: weltdaten.monatsnamen.map((m) => m.trim()),
+    });
+    if (monat.art !== "gewaehlt") return;
+    // `TIMESETB TAY / BEQ TIMESETD` — eine Null nimmt das Spiel nicht an,
+    // es fragt dieselbe Stelle noch einmal. Abbrechen kann man nur mit
+    // Escape, und das gibt `null`.
+    let tag: number | null = 0;
+    while (tag === 0) {
+      tag = await rolle.zahl(FRAGE_TAG, HOECHSTER_TAG);
     }
+    if (tag === null) return;
+
+    const sicher = await rolle.menue({
+      kopf: WIRKLICH, eintraege: ["JA"], schluss: "    NEIN",
+    });
+    if (sicher.art !== "gewaehlt") return;
+
+    const folge = zeitSprung(held, jahr, monat.nr + 1, tag);
+    if (folge.tod !== null) {
+      gestorben = true;
+      rolle.melde(todeszeilen(folge.tod));
+      return;
+    }
+    klang.melde(VERSETZEN);
+    rolle.melde(folge.text);
   }
 
   /**

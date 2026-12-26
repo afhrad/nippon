@@ -63,7 +63,7 @@ export interface Gelaendefolge {
 }
 
 /** Die Stücke von `GAMENDTXT`, die das Gelände auslöst. */
-export type Todesart = "entkraeftung" | "nichts";
+export type Todesart = "entkraeftung" | "nichts" | "alter" | "zeit";
 
 /**
  * `GAMENDTXT`: `STATTXT` Stück 0 („IHR SEID ") + Grund + Stück 0.
@@ -84,23 +84,33 @@ export type Todesart = "entkraeftung" | "nichts";
  * „IHR SEID VOR ENTKRÄFTUNG" wären 24 und bekommen deshalb ihre eigene
  * Zeile. Und „VERSUCHT ES ERNEUT..." ist genau 21 Zeichen breit.
  */
-export const TODESGRUENDE: Record<Todesart, string> = {
-  entkraeftung: "VOR ENTKRÄFTUNG",      // GAMEEND #3, aus CALCABI
-  nichts: "IM NICHTS",                   // GAMEEND #4, aus PLKOL6
+export const TODESGRUENDE: Record<Todesart, string[]> = {
+  alter: ["AN ALTERSSCHWÄCHE"],          // GAMEEND #1, aus PLRAGE und TELFAGE
+  entkraeftung: ["VOR ENTKRÄFTUNG"],     // GAMEEND #3, aus CALCABI
+  nichts: ["IM NICHTS"],                 // GAMEEND #4, aus PLKOL6
+  zeit: ["IM LAUFE", "DER ZEIT"],        // GAMEEND #5, aus TIMESET
 };
 
-/** Trägt der Grund im Original ein Steuerbyte 1, also einen Umbruch? */
+/**
+ * Trägt der Grund im Original ein Steuerbyte 1, also einen Umbruch?
+ *
+ * „IM LAUFE DER ZEIT" ist der einzige Grund, der **in sich** umbricht:
+ * `DAT 'IM LAUFE' 1 'DER ZEI' 212` — die erste Hälfte hängt an „IHR
+ * SEID", die zweite steht darunter.
+ */
 const EIGENE_ZEILE: Record<Todesart, boolean> = {
+  alter: true,
   entkraeftung: true,
   nichts: false,
+  zeit: false,
 };
 
 export function todeszeilen(art: Todesart): string[] {
-  const grund = TODESGRUENDE[art];
+  const [erste, ...weitere] = TODESGRUENDE[art];
   const kopf = EIGENE_ZEILE[art]
-    ? ["IHR SEID", grund]
-    : [`IHR SEID ${grund}`];
-  return [...kopf, "VERSTORBEN.", "VERSUCHT ES ERNEUT..."];
+    ? ["IHR SEID", erste ?? ""]
+    : [`IHR SEID ${erste ?? ""}`];
+  return [...kopf, ...weitere, "VERSTORBEN.", "VERSUCHT ES ERNEUT..."];
 }
 
 /** `ARTEFAKTS` Bit 6 — der **Ring von Igaku**. *Igaku* heißt Medizin. */

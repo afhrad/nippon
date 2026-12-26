@@ -5847,3 +5847,81 @@ einmal gesucht: „IHR FINDET NICHTS". Auf 44/239, ohne Spruchbuch: „IHR
 FINDET / ETWAS, ABER / IHR KÖNNT ES NOCH / NICHT BENUTZEN".
 
 422 Tests.
+
+## Teil 48 — Das Alter als Währung
+
+> „timeset umsetzen"
+
+`TIMESET` sah nach einer Eingabemaske aus und war das Gegenteil: der
+Mechanismus, um den herum das halbe Spiel gebaut ist.
+
+### Zwölf Zeilen, die alles ändern
+
+Nach den drei Eingaben steht eine Rechnung, die ich erst beim dritten
+Lesen verstanden habe. Vor der Eingabe sichert das Spiel das
+**Geburtsjahr** (`JAHR − AGE`). Nach der Eingabe rechnet es das Alter neu:
+neues Jahr minus Geburtsjahr. Wer zurückspringt, wird jünger; wer
+vorspringt, älter. Und wer vor die eigene Geburt will oder über die
+achtzig hinaus, stirbt — `GAMEEND #5`, „IHR SEID IM LAUFE DER ZEIT
+VERSTORBEN."
+
+Das Geburtsjahr ist die einzige Größe, die ein Zeitsprung nicht anrührt.
+Daran hängt alles.
+
+### Die Rechnung, die ein Rätsel ist
+
+Ein Zwanzigjähriger im Jahr 682 ist 662 geboren und kommt an die Jahre
+662 bis 741. Von den sechs Zeitbergen liegt darin **genau einer**:
+Dungeon of Fire, 31.12.682.
+
+Gestern hatte ich geschrieben, die Berge seien ein Zeiträtsel. Das war
+noch zu freundlich. Sie sind ein Rätsel über das eigene Alter — und die
+Lösung steht an zwei Stellen, die bisher wie Beiwerk aussahen:
+
+- **`TELFAGE`**: Jedes Zeittor altert um null bis sieben Jahre, *ohne daß
+  das Datum vorrückt*. Das schiebt das Geburtsjahr zurück und öffnet die
+  Vergangenheit.
+- **`SHOP12R3`**: Der Jungbrunnen verjüngt um zehn Jahre, nie unter
+  zwanzig. Das schiebt es vor und öffnet die Zukunft.
+
+Wer nach 635 will, muß erst alt werden. Wer nach 777 will, muß erst
+springen, dann verjüngen, dann wieder springen — fünfmal, denn jeder
+Zyklus bringt nur neunundfünfzig Jahre (79 minus 20).
+
+Damit ist kein Berg unerreichbar, aber jeder kostet Lebenszeit. Das Alter
+ist in diesem Spiel keine Anzeige, sondern eine Währung — dieselbe, mit
+der man beim Händler bezahlt. Ich habe im Projekt noch nichts gefunden,
+das so dicht gebaut ist.
+
+Beim Testen fiel mir das selbst auf die Füße: Mein erster Kettentest
+rechnete mit siebzig Jahren je Zyklus und scheiterte. Es sind
+neunundfünfzig. Der Test sagt das jetzt so.
+
+### Kleinigkeiten
+
+Zwei Dinge wollte ich „berichtigen" und habe vorher nachgesehen, was gut
+war. Die Zahleneingabe zeigt fünf Stellen, obwohl das Jahr nur vier
+braucht — aber `NINPUT` hat im Original fünf, und `TIMSETDTA` ist nur die
+Obergrenze, nicht die Stellenzahl. Und `WOLLT IHR WIRKLICH ?` stand schon
+in `ausruestung.ts`; eine zweite Konstante wäre eine Lüge über die
+Herkunft gewesen.
+
+Einen echten Fehler gab es: Bei Tag 0 brach meine Fassung ab, statt noch
+einmal zu fragen. `TIMESETB TAY / BEQ TIMESETD` springt zurück auf
+dieselbe Stelle. Jetzt auch bei uns.
+
+Beim Anlegen von `zeit.ts` habe ich die vorhandene Datei überschrieben —
+sie hieß schon so und hielt die Zeitanzeige. Aus git zurückgeholt und
+angehängt. Dasselbe Muster wie gestern bei `dat_bytes`: erst sehen, was
+da ist.
+
+### Im Browser
+
+Auf 139/19 gesucht: „DREI RÄDER AUS STEIN — JA / NEIN". Jahr 700, Monat
+TIGER, Tag 15, bestätigt: „SO SEI ES". Der Status sagte danach
+**ALTER : 38** — 700 minus 662, auf den Punkt.
+
+Dann dasselbe mit dem Jahr 650, vor der Geburt: „IHR SEID IM LAUFE / DER
+ZEIT / VERSTORBEN. / VERSUCHT ES ERNEUT..."
+
+435 Tests.
