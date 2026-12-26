@@ -13,7 +13,8 @@ import {
   fensterzeilen, zeichneFenster, type Fensterinhalt,
 } from "./fenster";
 import { ROLLE_ZEILEN, type Rollenbild } from "./rolle";
-import { dreierfenster, type Symbollage } from "./symbole";
+import { dreierfenster, SYMBOL_SCHRITT, viererfenster, type Symbollage }
+  from "./symbole";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
 import type { Gegner, Kampfdaten } from "./kampf";
@@ -38,11 +39,33 @@ const BLINK_BREITE = 5;
 const BLINK_ZEILEN = 3;
 
 /**
- * Die drei Kästen unten in der Schriftrolle, aus der Bildschirmvorlage:
- * Innenraum in Spalte und Breite (in Zeichen). Das mittlere ist drei Zeichen
- * weit und nimmt ein ganzes Sprite auf, die äußeren nur zwei.
+ * Die drei Kästen unten in der Schriftrolle — **in Punkten**, an
+ * `Referenzen/Bilder/Nippon_akuji.png` ausgemessen: der linke Innenraum
+ * reicht von 116 bis 139, der mittlere von 148 bis 179, der rechte von
+ * 188 bis 211.
+ *
+ * Zweierlei stand hier bis Sitzung 22 falsch. Erstens waren die Fenster
+ * in Zeichenspalten angegeben (2, 3, 2), aber die Kästen liegen gar nicht
+ * auf Zeichengrenzen: Die Rahmen sind zwar Zeichengrafik, ihr Innenraum
+ * beginnt jedoch mitten im Zeichen. Zweitens waren alle drei dadurch ein
+ * Zeichen zu schmal — ein Symbolsprite ist 24 Punkte breit und füllt die
+ * äußeren Kästen **genau** aus, es wurde also unnötig beschnitten und
+ * saß obendrein versetzt.
+ *
+ * Die Mitten liegen bei 128, 164 und 200, also je 36 Punkte auseinander:
+ * genau die Strecke, die `MOVEICON` beim Blättern zurücklegt.
  */
-const ICONFENSTER: [number, number][] = [[15, 2], [19, 3], [24, 2]];
+const ICONFENSTER: [number, number][] = [[116, 24], [148, 32], [188, 24]];
+
+/**
+ * Ein laufender Symbolwechsel: in welche Richtung, und wie viele der
+ * sechsunddreißig Punkte noch zu gehen sind.
+ */
+export interface Gleiten {
+  richtung: 1 | -1;
+  /** Verbleibende Punkte, von 36 herunter auf 0. */
+  rest: number;
+}
 /**
  * Lage der Symbolsprites darin, am Original ausgemessen
  * (`Referenzen/Bilder/Nippon_akuji.png`): Der Innenraum zwischen den
@@ -107,6 +130,8 @@ export interface Szene {
   gewaehlt: number;
   /** Iconmodus (ICONFLG): das mittlere Fenster blinkt, a/d blättert. */
   iconmodus?: boolean;
+  /** Läuft gerade ein Symbolwechsel, dann wie weit er noch zu gehen hat. */
+  gleiten?: Gleiten;
   /** Was gerade verfügbar ist — entscheidet über die Symbole (ICONCHK). */
   lage: Symbollage;
   /**
@@ -442,7 +467,8 @@ export class Anzeige {
     zeichneBalken(this.status, c, s.held, s.magieGelernt ?? false, 0,
       BALKEN_UNTEN);
 
-    this.zeichneIconfenster(s.gewaehlt, s.lage, s.iconmodus ?? false);
+    this.zeichneIconfenster(s.gewaehlt, s.lage, s.iconmodus ?? false,
+      s.gleiten);
 
     // Waffenkenntnis unten rechts — `PRSKILL` schreibt vier Zeichen ab
     // Vorlagenspalte 35 (Doppelpunkt, dann die Zahl rechtsbündig) in
@@ -507,14 +533,34 @@ export class Anzeige {
    */
   private zeichneIconfenster(
     gewaehlt: number, lage: Symbollage, iconmodus: boolean,
+    gleiten?: Gleiten,
   ): void {
     const c = this.ctx;
     if (iconmodus) this.blinke();
-    const drei = dreierfenster(gewaehlt + 1, lage);
-    drei.forEach((nr, k) => {
-      const [spalte, zeichen] = ICONFENSTER[k]!;
-      const breite = zeichen * ZEICHEN;
-      const x = spalte * ZEICHEN;
+    // Beim Gleiten sind vier Symbole im Spiel: Eines schiebt sich herein,
+    // eines verschwindet hinter der Rolle. `MOVEICON` verschiebt darum
+    // vier Sprites, nicht drei.
+    const reihe = gleiten
+      ? viererfenster(gewaehlt + 1, gleiten.richtung, lage)
+      : dreierfenster(gewaehlt + 1, lage);
+    // Zu Beginn (`rest` = 36) steht noch alles, wo es stand; mit jedem
+    // Punkt wandert die ganze Reihe der Blätterrichtung entgegen, bis sie
+    // am Ende um ein volles Fenster versetzt ist. Nach rechts blättern
+    // heißt also: die Symbole laufen nach links.
+    const weg = gleiten
+      ? -gleiten.richtung * (SYMBOL_SCHRITT - gleiten.rest)
+      : 0;
+    // Beim Blättern nach rechts beginnt die Reihe ein Fenster weiter links.
+    const versatz = gleiten && gleiten.richtung === -1 ? -1 : 0;
+    reihe.forEach((nr, i) => {
+      const k = i + versatz;
+      // Außerhalb der drei Kästen gibt es keinen Innenraum mehr; dort
+      // läuft das Symbol hinter die Rolle, wo der Beschnitt es schluckt.
+      const fenster = ICONFENSTER[Math.min(2, Math.max(0, k))]!;
+      const [innen, breite] = fenster;
+      const x = k < 0 ? innen - SYMBOL_SCHRITT
+              : k > 2 ? innen + SYMBOL_SCHRITT
+              : innen;
       // Auf den Innenraum beschneiden. Die Symbole gleiten im Original
       // seitlich durch die Fenster und verschwinden hinter der Rolle; mit
       // dem Beschnitt ist das später nur noch eine Verschiebung von `x`.
@@ -522,11 +568,12 @@ export class Anzeige {
       c.beginPath();
       c.rect(x, ICON_INNEN_OBEN, breite, ICON_INNEN_HOEHE);
       c.clip();
-      // Das Sprite ist 24 breit; in den schmalen äußeren Fenstern wird es
-      // links und rechts beschnitten, deshalb mittig ansetzen.
+      // Das Sprite ist 24 Punkte breit und sitzt mittig im Kasten: in den
+      // äußeren füllt es ihn genau aus, im mittleren bleibt links und
+      // rechts ein halbes Zeichen Luft.
       c.drawImage(this.symbole, (nr - 1) * SPRITE_BREITE, 0,
         SPRITE_BREITE, SPRITE_HOEHE,
-        x - (SPRITE_BREITE - breite) / 2, ICON_OBEN,
+        x + (breite - SPRITE_BREITE) / 2 + weg, ICON_OBEN,
         SPRITE_BREITE, SPRITE_HOEHE);
       c.restore();
     });

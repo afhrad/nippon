@@ -6439,3 +6439,48 @@ Das ist einer der wenigen Fälle, in denen wir gegen den Buchstaben des
 Originals entscheiden, um seinem Sinn zu folgen. Deshalb steht er als
 E-025 geschrieben, mit der Belegstelle dabei — damit ihn später niemand
 für einen Fehler hält und zurückbaut.
+
+## Teil 61 — Sechsunddreißig Punkte, und die Kästen neu vermessen
+
+Beim Feinschliff kam eines zum anderen.
+
+Angefangen hat es mit `MOVEICON`. Daß die Symbole im Original seitlich
+durch die Kästen gleiten, stand längst als Notiz im Code; was fehlte,
+war die Zahl. Sie steht da unmißverständlich: `LDA #36 / STA A`, und
+dann sechsunddreißig Durchläufe, die das Sprite je **einen** Punkt
+weiterschieben, mit einer Pause von `ICONSPD` dazwischen. Keine
+Sprungbewegung, sondern eine gezeichnete.
+
+Die Dauer ließ sich ausrechnen. `MAINTIMER` schreibt seinen Wert in
+beide Bytes von Timer A — `STA CIA1+4 / STA CIA1+5` —, aus `ICONSPD`
+= 35 wird also der Timerwert $2323, und das sind bei 985248 Hz rund
+9,1 Millisekunden. Ein Symbolwechsel dauert damit 329 ms. Hält man die
+Taste, zieht `SBC #3` den Wert stufenweise bis auf 20 herunter, und der
+Wechsel verkürzt sich auf 188 ms. Loslassen oder Richtungswechsel setzt
+auf 35 zurück.
+
+Und `MOVEICON` verschiebt **vier** Sprites, nicht drei: `LDX #6 / DEX /
+DEX / BPL`. Das ist der Grund — während eines Wechsels sind vier
+Symbole im Spiel, eines schiebt sich herein, eines verschwindet hinter
+der Rolle.
+
+Dann hat Thorsten hingesehen und etwas gefunden, das viel länger
+falsch war: Die Symbole in den äußeren Kästen waren abgeschnitten und
+saßen versetzt.
+
+Ich habe die Kästen am Originalbildschirm ausgemessen, und gleich zwei
+Annahmen fielen. Die Fenster standen bei uns in **Zeichenspalten** — 2,
+3, 2 Zeichen breit. Aber die Kästen liegen gar nicht auf
+Zeichengrenzen: Die Rahmen sind zwar Zeichengrafik, ihr Innenraum
+beginnt mitten im Zeichen. Und sie sind breiter, als ich angenommen
+hatte: 24, 32, 24 Punkte statt 16, 24, 16.
+
+Damit löst sich der Fehler von selbst auf. Ein Symbolsprite ist 24
+Punkte breit und füllt die äußeren Kästen **genau** aus. Es mußte nie
+beschnitten werden; mein Zentrieren im zu schmalen Fenster hat es
+obendrein verschoben. Der Vergleich mit `Nippon_akuji.png` zeigt jetzt
+dieselbe Hand, dasselbe Bein, dieselben Maße.
+
+Hübsch ist, daß die neuen Maße die 36 bestätigen: Die Kastenmitten
+liegen bei Punkt 128, 164 und 200 — je sechsunddreißig auseinander,
+genau die Strecke, die `MOVEICON` zurücklegt.

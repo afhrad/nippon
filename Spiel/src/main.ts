@@ -34,7 +34,10 @@ import {
   WELCHES_ARTEFAKT,
   SPRUCHZAHL, WIEVIELE_STUNDEN, YUKURI, zaubern, type Zauberlage,
 } from "./zauber";
-import { naechstes, verfuegbar, type Symbollage } from "./symbole";
+import {
+  ICONSPD_LANGSAM, naechstes, punktdauerMs, schneller, SYMBOL_SCHRITT,
+  verfuegbar, type Symbollage,
+} from "./symbole";
 import { SACK, SCHLUESSEL, SKLAVEN, UHR, WACHHUND, WEIHRAUCH, ZAUBERKUNDE }
   from "./held";
 import {
@@ -1119,10 +1122,14 @@ async function start(): Promise<void> {
         case "a": case "ArrowLeft":  blaettern(-1); return;
         case "d": case "ArrowRight": blaettern(1); return;
         case "Enter": case " ":
+          // Was noch unterwegs ist, kommt erst an: Ausgelöst wird das
+          // Symbol, das dann im mittleren Kasten steht.
+          gleitenBeenden();
           iconmodus = false;
           ausloesen();
           return;
         case "Escape": case "w": case "s": case "ArrowUp": case "ArrowDown":
+          gleitenBeenden();
           iconmodus = false;
           return;
         default: return;      // sonst nichts; der Modus bleibt an
@@ -1135,6 +1142,13 @@ async function start(): Promise<void> {
   addEventListener("keyup", (e) => {
     const r = TASTEN[e.key];
     if (r) gedrueckt.delete(r);
+    // `ICONMAINE`: Loslassen setzt den Zeitgeber auf 35 zurück. Wer neu
+    // ansetzt, blättert also wieder gemächlich.
+    if (e.key === "a" || e.key === "d"
+        || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      iconspd = ICONSPD_LANGSAM;
+      letzteRichtung = null;
+    }
   });
   // Dieselben drei Möglichkeiten mit der Maus: die äußeren Kästen blättern,
   // der mittlere führt aus.
@@ -1191,9 +1205,53 @@ async function start(): Promise<void> {
    * übersprungen. Der Name erscheint in der Rolle: Ohne ihn müßte man die
    * zwanzig Bildchen auswendig können.
    */
+  /**
+   * Der laufende Symbolwechsel: Richtung, verbleibende Punkte und wann
+   * der nächste fällig ist. `null`, solange nichts gleitet.
+   */
+  let gleiten: { richtung: 1 | -1; rest: number; faellig: number } | null = null;
+  /** `ICONSPD` — der Zeitgeber, der beim Halten schneller wird. */
+  let iconspd = ICONSPD_LANGSAM;
+
   function blaettern(richtung: 1 | -1): void {
-    gewaehlt = naechstes(gewaehlt + 1, richtung, symbollage()) - 1;
+    // Wer weiterdrückt, während noch eins unterwegs ist, bekommt den
+    // laufenden Wechsel sofort zu Ende geführt und den nächsten dazu —
+    // so blättert man durch, ohne auf die Bewegung zu warten.
+    if (gleiten) gleitenBeenden();
+    // `ICONMAINB`: Dieselbe Richtung beschleunigt, ein Wechsel setzt
+    // zurück auf 35.
+    iconspd = gleiten === null && letzteRichtung === richtung
+      ? schneller(iconspd) : ICONSPD_LANGSAM;
+    letzteRichtung = richtung;
+    gleiten = {
+      richtung, rest: SYMBOL_SCHRITT,
+      faellig: performance.now() + punktdauerMs(iconspd),
+    };
+  }
+
+  let letzteRichtung: 1 | -1 | null = null;
+
+  /** Den Wechsel abschließen: Das Symbol steht jetzt wirklich im Kasten. */
+  function gleitenBeenden(): void {
+    if (!gleiten) return;
+    gewaehlt = naechstes(gewaehlt + 1, gleiten.richtung, symbollage()) - 1;
     rolle.melde(weltdaten.symbole[gewaehlt]?.toUpperCase() ?? "");
+    gleiten = null;
+  }
+
+  /**
+   * Einen Punkt weiterschieben, sooft die Zeit dafür reif ist.
+   *
+   * `MOVEICON` zählt im Original sechsunddreißigmal mit einer Pause von
+   * `ICONSPD` dazwischen und hält dabei alles andere an. Hier läuft es im
+   * Bildtakt mit, damit Uhr und Gegner weitergehen.
+   */
+  function gleitenWeiter(jetzt: number): void {
+    while (gleiten && jetzt >= gleiten.faellig) {
+      gleiten.rest--;
+      if (gleiten.rest <= 0) { gleitenBeenden(); return; }
+      gleiten.faellig += punktdauerMs(iconspd);
+    }
   }
 
   /**
@@ -2358,6 +2416,8 @@ async function start(): Promise<void> {
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       lage: symbollage(),
       iconmodus,
+      ...(gleiten ? { gleiten: { richtung: gleiten.richtung,
+                                 rest: gleiten.rest } } : {}),
       // `CITYLOAD` wechselt die Diskette: In der Stadt gelten andere
       // Sprites und andere Gegnerwerte (`WSPRLOAD`).
       inStadt: ort.art === "stadt",
@@ -2380,6 +2440,7 @@ async function start(): Promise<void> {
       // steht aber sehr wohl in der Rolle.
       szene.rolle = rolle.bild();
     }
+    gleitenWeiter(jetzt);
     // Das Original ruft ZSANI aus zwei Rasterinterrupts, also rund zweimal je
     // Rahmen; ein Platz kommt damit etwa alle 160 ms an die Reihe.
     if (seitLetztemTakt === null) {

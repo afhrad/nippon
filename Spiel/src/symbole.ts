@@ -98,3 +98,91 @@ export function dreierfenster(gewaehlt: number, l: Symbollage):
     [number, number, number] {
   return [naechstes(gewaehlt, -1, l), gewaehlt, naechstes(gewaehlt, 1, l)];
 }
+
+/**
+ * Wie weit ein Symbol beim Blättern wandert — `MOVEICON`.
+ *
+ * ```asm
+ * MOVEICON  LDA MICONDAT,X   ; $DE = DEC abs,X, $FE = INC abs,X
+ *           STA MOVEICONB    ; selbstmodifizierend: Richtung
+ *           LDA #36
+ *           STA A
+ * MOVEICONA LDA ICONSPD
+ *           SEC
+ *           JSR MAINTIMER    ; Timer laden und starten
+ *           LDX #6
+ * MOVEICONB INC V3+7,X       ; alle vier Sprites um einen Punkt
+ *           DEX
+ *           DEX
+ *           BPL MOVEICONB
+ *           CLC
+ *           JSR MAINTIMER    ; auf den Ablauf warten
+ *           DEC A
+ *           BNE MOVEICONA    ; 36 mal
+ * ```
+ *
+ * Sechsunddreißig Punkte, und zwar **einzeln**, mit einer Pause dazwischen.
+ * Die Zahl ist kein Zufall: Die drei Kästen stehen bei Zeichenspalte 15, 19
+ * und 24, ihre Mitten liegen also bei Punkt 128, 164 und 200 — je 36
+ * auseinander.
+ */
+export const SYMBOL_SCHRITT = 36;
+
+/**
+ * Wie lange ein einzelner Punkt dauert, in Millisekunden.
+ *
+ * `MAINTIMER` schreibt den Wert in **beide** Bytes von Timer A der CIA 1:
+ * `STA CIA1+4 / STA CIA1+5`. Aus `ICONSPD` = 35 wird also der Timerwert
+ * `$2323` = 8995 Takte, bei 985248 Hz rund 9,1 ms; aus 20 wird `$1414` =
+ * 5140 Takte, rund 5,2 ms. Ein Symbolwechsel dauert damit zwischen 329 und
+ * 188 Millisekunden.
+ */
+export function punktdauerMs(iconspd: number): number {
+  return ((iconspd << 8) | iconspd) / 985248 * 1000;
+}
+
+/**
+ * Die Beschleunigung beim Durchblättern — `ICONMAINE` bis `ICONMAIND`.
+ *
+ * ```asm
+ * ICONMAINE LDA #35
+ *           STA ICONSPD      ; losgelassen: wieder langsam
+ * ...
+ *           LDA ICONSPD
+ *           CMP #20
+ *           BCC ICONMAINB    ; unter 20 bleibt es
+ *           SBC #3
+ *           STA ICONSPD
+ * ICONMAINB CPX ICONDIR
+ *           BEQ ICONMAIND
+ *           LDA #35          ; Richtungswechsel: auch wieder langsam
+ *           STA ICONSPD
+ * ```
+ *
+ * Wer die Taste hält, blättert zunehmend schneller — von 35 in Dreierschritten
+ * bis 20. Loslassen oder Richtungswechsel setzt zurück.
+ */
+export const ICONSPD_LANGSAM = 35;
+export const ICONSPD_SCHNELL = 20;
+export const ICONSPD_STUFE = 3;
+
+export function schneller(iconspd: number): number {
+  return iconspd < ICONSPD_SCHNELL ? iconspd : iconspd - ICONSPD_STUFE;
+}
+
+/**
+ * Die vier Symbole, die während des Gleitens zu sehen sind.
+ *
+ * Im Ruhezustand sind es drei; sobald geblättert wird, schiebt sich von
+ * der einen Seite ein viertes herein, während auf der anderen eines
+ * hinter der Rolle verschwindet. `MOVEICON` verschiebt darum auch vier
+ * Sprites (`LDX #6 / DEX / DEX`), nicht drei.
+ */
+export function viererfenster(gewaehlt: number, richtung: 1 | -1,
+    l: Symbollage): [number, number, number, number] {
+  const links = naechstes(gewaehlt, -1, l);
+  const rechts = naechstes(gewaehlt, 1, l);
+  return richtung === 1
+    ? [links, gewaehlt, rechts, naechstes(rechts, 1, l)]
+    : [naechstes(links, -1, l), links, gewaehlt, rechts];
+}
