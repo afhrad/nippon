@@ -1,0 +1,337 @@
+/**
+ * Spielstände: als JSON im `localStorage` des Browsers.
+ *
+ * Das Original speicherte auf Diskette — ein Spielstand je Diskettenseite,
+ * mit dem Namen des Charakters darauf. Im Browser tritt der `localStorage`
+ * an diese Stelle. Er gehört dem einzelnen Besucher und der einzelnen
+ * Herkunft (Protokoll, Rechnername, Port), also hat jeder Spieler auf einer
+ * gehosteten Seite von selbst seine eigenen Stände, ohne daß ein Server
+ * etwas davon wüßte oder speicherte.
+ *
+ * Gespeichert wird **nur**, was sich nicht wiederherstellen läßt: der
+ * Charakter, wo er steht und in welcher Stadt. Stadtkarten, Leute und
+ * Gegner werden beim Laden neu erzeugt — sie stehen in den Spieldaten und
+ * gehören nicht in den Stand. Das hält ihn klein und lesbar, und es macht
+ * ihn verträglich mit späteren Fassungen der Daten.
+ *
+ * Alle Zugriffe sind gegen Ausnahmen gesichert. `localStorage` wirft im
+ * privaten Modus mancher Browser, bei `file://` und wenn der Platz voll
+ * ist. Ein fehlgeschlagenes Speichern ist eine Meldung wert, aber kein
+ * Grund, das Spiel anzuhalten.
+ */
+import type { Charakter } from "./typen";
+
+/**
+ * Die Fassung des Formats. Steigt, wenn sich der Aufbau so ändert, daß
+ * alte Stände nicht mehr passen; `lesen` weist dann ab, statt ein halb
+ * verstandenes Spiel aufzubauen.
+ */
+export const FASSUNG = 1;
+
+/** Wie viele Plätze es gibt. Das Original hatte eine Diskettenseite. */
+export const PLAETZE = 5;
+
+const SCHLUESSEL = "nippon.stand";
+
+export interface Spielstand {
+  fassung: number;
+  /** Wann gespeichert wurde, als ISO-Zeichenkette. */
+  zeit: string;
+  /** Frei wählbar; leer heißt „ohne Namen". */
+  name: string;
+  held: Charakter;
+  /** Wo der Held auf der Weltkarte steht, während er in einer Stadt ist. */
+  weltplatz: { spalte: number; zeile: number };
+  /** Stadtnummer, oder `null` für die Weltkarte. */
+  stadt: number | null;
+}
+
+/** Was ein Platz über sich verrät, ohne ihn zu laden. */
+export interface Platzschau {
+  nr: number;
+  belegt: boolean;
+  name: string;
+  zeit: string;
+  /** Wo der Held steht: Stadtname oder „WELT". */
+  ort: string;
+  /** Kurzbeschreibung in voller Länge — nicht auf die Fensterbreite gekürzt. */
+  zeile: string;
+}
+
+function schluessel(platz: number): string {
+  return `${SCHLUESSEL}.${platz}`;
+}
+
+/**
+ * Ein gelesener Stand ist Fremddaten: Er kann aus einer älteren Fassung
+ * stammen, von Hand geändert oder halb geschrieben worden sein. Darum
+ * wird geprüft, bevor etwas davon ins Spiel gelangt.
+ */
+function istStand(x: unknown): x is Spielstand {
+  if (typeof x !== "object" || x === null) return false;
+  const o = x as Record<string, unknown>;
+  if (o["fassung"] !== FASSUNG) return false;
+  if (typeof o["zeit"] !== "string" || typeof o["name"] !== "string") return false;
+  const held = o["held"];
+  if (typeof held !== "object" || held === null) return false;
+  const h = held as Record<string, unknown>;
+  // Stellvertretend für den ganzen Charakter: Was fehlt, fiele hier auf.
+  for (const feld of ["spalte", "zeile", "str", "tre", "gold", "gestalt", "jahr"]) {
+    if (typeof h[feld] !== "number") return false;
+  }
+  if (!Array.isArray(h["waren"]) || !Array.isArray(h["kenntnisse"])) return false;
+  const w = o["weltplatz"];
+  if (typeof w !== "object" || w === null) return false;
+  const wp = w as Record<string, unknown>;
+  if (typeof wp["spalte"] !== "number" || typeof wp["zeile"] !== "number") return false;
+  const stadt = o["stadt"];
+  if (stadt !== null && typeof stadt !== "number") return false;
+  return true;
+}
+
+/** Den Stand eines Platzes lesen, oder `null`. */
+export function lesen(platz: number): Spielstand | null {
+  try {
+    const roh = localStorage.getItem(schluessel(platz));
+    if (!roh) return null;
+    const x: unknown = JSON.parse(roh);
+    return istStand(x) ? x : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Speichern. Gibt zurück, ob es gelang — der Platz kann voll sein.
+ *
+ * Der Charakter wird über JSON kopiert, damit der Stand nicht an dem
+ * Objekt hängt, mit dem das Spiel weiterläuft.
+ */
+export function schreiben(platz: number, stand: Omit<Spielstand, "fassung" | "zeit">):
+    Spielstand | null {
+  const voll: Spielstand = {
+    fassung: FASSUNG,
+    zeit: new Date().toISOString(),
+    ...structuredClone(stand),
+  };
+  try {
+    localStorage.setItem(schluessel(platz), JSON.stringify(voll));
+    return voll;
+  } catch {
+    return null;
+  }
+}
+
+export function loeschen(platz: number): void {
+  try {
+    localStorage.removeItem(schluessel(platz));
+  } catch {
+    // Dann war auch nichts zu löschen.
+  }
+}
+
+/** Datum und Uhrzeit kurz, wie sie in die Liste passen. */
+export function zeitkurz(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const zwei = (n: number) => String(n).padStart(2, "0");
+  // Elf Zeichen: Mehr gibt die Zeile der Liste nicht her, und die Uhrzeit
+  // ist wichtiger als der zweite Punkt — man speichert mehrmals am Tag.
+  return `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)} ${zwei(d.getHours())}:${zwei(d.getMinutes())}`;
+}
+
+/**
+ * Alle Plätze überfliegen, für die Liste im Fenster.
+ *
+ * `stadtname` übersetzt eine Stadtnummer in ihren Namen; fehlt sie, steht
+ * dort die Nummer. So bleibt dieses Modul frei von den Spieldaten.
+ */
+export function schau(stadtname?: (nr: number) => string | undefined): Platzschau[] {
+  const aus: Platzschau[] = [];
+  for (let nr = 0; nr < PLAETZE; nr++) {
+    const s = lesen(nr);
+    if (!s) {
+      aus.push({ nr, belegt: false, name: "", zeit: "", ort: "", zeile: "— LEER —" });
+      continue;
+    }
+    const wo = s.stadt === null
+      ? "WELT"
+      : (stadtname?.(s.stadt) ?? `STADT ${s.stadt}`);
+    aus.push({
+      nr, belegt: true, name: s.name, zeit: s.zeit, ort: wo,
+      zeile: `${s.held.gold} GOLD  ${wo}  ${zeitkurz(s.zeit)}`,
+    });
+  }
+  return aus;
+}
+
+/**
+ * Den gelesenen Stand in den laufenden Charakter übertragen.
+ *
+ * Es wird in das **vorhandene** Objekt geschrieben, nicht ersetzt: Überall
+ * im Spiel liegen Verweise auf den Helden, und ein Austausch ließe sie ins
+ * Leere zeigen. Felder, die der Stand nicht kennt, bleiben stehen — so
+ * überlebt ein alter Stand das Hinzukommen neuer Charakterwerte.
+ */
+export function uebertragen(ziel: Charakter, quelle: Charakter): void {
+  for (const [k, v] of Object.entries(quelle)) {
+    if (!(k in ziel)) continue;
+    const alt = (ziel as unknown as Record<string, unknown>)[k];
+    if (Array.isArray(alt) && Array.isArray(v)) {
+      alt.length = 0;
+      alt.push(...(v as unknown[]));
+      continue;
+    }
+    if (typeof alt === typeof v) {
+      (ziel as unknown as Record<string, unknown>)[k] = v;
+    }
+  }
+}
+
+/** Was `main.ts` nach einem Tastendruck im Standfenster tun soll. */
+export type Standwirkung =
+  | { art: "nichts" }
+  | { art: "schliessen" }
+  | { art: "speichern"; platz: number; name: string }
+  | { art: "laden"; platz: number }
+  | { art: "loeschen"; platz: number }
+  | { art: "meldung"; text: string };
+
+/**
+ * Das Fenster zum Speichern und Laden.
+ *
+ * Es hält nur, welcher Platz gewählt ist und ob gerade ein Name getippt
+ * wird; alles Weitere führt `main.ts` aus. Dieselbe Trennung wie beim
+ * Testmenü: Die Spielschleife bleibt frei von Menülogik, und beides ist
+ * einzeln prüfbar.
+ */
+export class Standmenue {
+  offen = false;
+  gewaehlt = 0;
+  /** Während ein Name getippt wird, steht er hier; sonst `null`. */
+  name: string | null = null;
+  /** Ob das Löschen des gewählten Platzes bestätigt werden will. */
+  fragtLoeschen = false;
+
+  /** Höchstens so lang, daß der Name in die Liste paßt. */
+  static readonly NAMENSLAENGE = 16;
+
+  oeffnen(): void {
+    this.offen = true;
+    this.name = null;
+    this.fragtLoeschen = false;
+  }
+
+  schliessen(): void {
+    this.offen = false;
+    this.name = null;
+    this.fragtLoeschen = false;
+  }
+
+  taste(key: string): Standwirkung {
+    if (!this.offen) return { art: "nichts" };
+
+    if (this.name !== null) return this.namenstaste(key);
+
+    if (this.fragtLoeschen) {
+      if (key === "j" || key === "J" || key === "Enter") {
+        this.fragtLoeschen = false;
+        return { art: "loeschen", platz: this.gewaehlt };
+      }
+      this.fragtLoeschen = false;
+      return { art: "nichts" };
+    }
+
+    switch (key) {
+      case "w": case "ArrowUp":
+        this.gewaehlt = (this.gewaehlt + PLAETZE - 1) % PLAETZE;
+        return { art: "nichts" };
+      case "s": case "ArrowDown":
+        this.gewaehlt = (this.gewaehlt + 1) % PLAETZE;
+        return { art: "nichts" };
+      case "Enter": case " ":
+        // Enter lädt, wenn etwas da ist, und speichert sonst gleich.
+        return lesen(this.gewaehlt) === null
+          ? this.nameBeginnen()
+          : { art: "laden", platz: this.gewaehlt };
+      case "f": case "F":
+        return this.nameBeginnen();
+      case "Backspace": case "Delete": case "x": case "X":
+        if (lesen(this.gewaehlt) === null) return { art: "nichts" };
+        this.fragtLoeschen = true;
+        return { art: "nichts" };
+      case "Escape": case "F2":
+        this.schliessen();
+        return { art: "schliessen" };
+      default:
+        return { art: "nichts" };
+    }
+  }
+
+  /** Den Namen des Platzes übernehmen, wenn er schon einen hat. */
+  private nameBeginnen(): Standwirkung {
+    this.name = lesen(this.gewaehlt)?.name ?? "";
+    return { art: "nichts" };
+  }
+
+  private namenstaste(key: string): Standwirkung {
+    const n = this.name ?? "";
+    if (key === "Escape") {
+      this.name = null;
+      return { art: "nichts" };
+    }
+    if (key === "Backspace") {
+      this.name = n.slice(0, -1);
+      return { art: "nichts" };
+    }
+    if (key === "Enter") {
+      // Der Name reist in der Wirkung mit. Ihn hier zu löschen und den
+      // Aufrufer nachlesen zu lassen, ginge schief: Er wäre schon fort.
+      const name = n.trim();
+      this.name = null;
+      return { art: "speichern", platz: this.gewaehlt, name };
+    }
+    // Nur Zeichen, die der Zeichensatz des Originals kennt.
+    if (key.length === 1 && n.length < Standmenue.NAMENSLAENGE) {
+      this.name = n + key.toUpperCase();
+    }
+    return { art: "nichts" };
+  }
+
+  /** Die Zeilen des Fensters. */
+  zeilen(stadtname?: (nr: number) => string | undefined): string[] {
+    // Sechsunddreißig Zeichen sind der ganze Platz (fenster.ts), und die
+    // Namen der Städte sind lang — KITA-NO-MACHI allein hat dreizehn.
+    // Darum feste Felder: Zeiger, Nummer, Name, Ort, Datum.
+    const NAMENSFELD = 10;
+    const ORTSFELD = 10;
+    const liste = schau(stadtname);
+    const aus = liste.map((p) => {
+      const zeiger = p.nr === this.gewaehlt ? ">" : " ";
+      if (!p.belegt) return `${zeiger}${p.nr + 1} — LEER —`;
+      const titel = (p.name || "OHNE NAMEN").padEnd(NAMENSFELD).slice(0, NAMENSFELD);
+      const wo = p.ort.padEnd(ORTSFELD).slice(0, ORTSFELD);
+      const wann = zeitkurz(p.zeit);
+      return `${zeiger}${p.nr + 1} ${titel} ${wo} ${wann}`;
+    });
+    if (this.name !== null) {
+      aus.push("");
+      aus.push(`NAME: ${this.name}<`);
+      aus.push("ENTER SPEICHERT — ESC BRICHT AB");
+      return aus;
+    }
+    if (this.fragtLoeschen) {
+      aus.push("");
+      aus.push(`PLATZ ${this.gewaehlt + 1} WIRKLICH LÖSCHEN? J/N`);
+      return aus;
+    }
+    return aus;
+  }
+
+  /** Die Fußzeile mit der Tastenhilfe. */
+  fuss(): string {
+    if (this.name !== null) return "";
+    if (this.fragtLoeschen) return "";
+    return "W/S  ENTER LADEN  F SPEICHERN  X WEG";
+  }
+}

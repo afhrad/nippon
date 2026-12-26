@@ -7,7 +7,6 @@ import { Admin } from "../src/admin";
  * sich erwartbar verhält und dem Spiel nicht in die Quere kommt.
  */
 
-const STAND = "14:00  5.11.682  300 GOLD";
 const HIER = { spalte: 10, zeile: 20, stadt: null };
 
 test("Taste C oeffnet und schliesst das Menue", () => {
@@ -135,7 +134,7 @@ test("Start merken und vergessen melden sich", () => {
 test("Die Menuezeilen zeigen den Zustand", () => {
   const a = new Admin();
   a.taste("c");
-  const aus = a.zeilen(HIER, null, STAND, 0).join("\n");
+  const aus = a.zeilen(HIER, null, 0).join("\n");
   assert.match(aus, /KOLLISIONEN\s+AN/);
   assert.match(aus, /NACH DER UHR/);
   assert.match(aus, /NICHTS GEMERKT/);
@@ -143,7 +142,7 @@ test("Die Menuezeilen zeigen den Zustand", () => {
 
   a.taste("1");
   a.taste("3");
-  const aus2 = a.zeilen(HIER, { spalte: 7, zeile: 8, stadt: 3 }, STAND, 0).join("\n");
+  const aus2 = a.zeilen(HIER, { spalte: 7, zeile: 8, stadt: 3 }, 0).join("\n");
   assert.match(aus2, /KOLLISIONEN\s+AUS/);
   assert.match(aus2, /TAG/);
   assert.match(aus2, /STADT 3 7\/8/);
@@ -154,16 +153,16 @@ test("Waehrend der Eingabe zeigen die Zeilen die Eingabe", () => {
   a.taste("c");
   a.taste("4");
   a.taste("9");
-  const aus = a.zeilen(HIER, null, STAND, 0).join("\n");
+  const aus = a.zeilen(HIER, null, 0).join("\n");
   assert.match(aus, /POSITION SETZEN/);
-  assert.match(aus, /SPALTE:\s+9_/);
+  assert.match(aus, /SPALTE:\s+9</);
 });
 
 test("Das Testmenü setzt die Zahl der Sklaven", () => {
   const a = new Admin();
   a.taste("c");
   a.taste("8");
-  assert.match(a.zeilen(HIER, null, STAND, 0).join("\n"), /SKLAVEN SETZEN/);
+  assert.match(a.zeilen(HIER, null, 0).join("\n"), /SKLAVEN/);
   a.taste("3");
   const w = a.taste("Enter");
   assert.deepEqual(w, { art: "sklaven", anzahl: 3 });
@@ -173,8 +172,8 @@ test("Das Testmenü setzt die Zahl der Sklaven", () => {
 test("Das Menü zeigt, wie viele Sklaven man hat", () => {
   const a = new Admin();
   a.taste("c");
-  assert.match(a.zeilen(HIER, null, STAND, 2).join("\n"),
-               /8\s+SKLAVEN SETZEN\s+\(2\)/);
+  assert.match(a.zeilen(HIER, null, 2).join("\n"),
+               /8 SKLAVEN \(2\)/);
 });
 
 test("Die Zahlenprobe liegt jetzt auf der Neun", () => {

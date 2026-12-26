@@ -223,9 +223,10 @@ export class Admin {
    * Die Zeilen der Einblendung.
    *
    * `platz` ist der gemerkte Startplatz, damit das Menü zeigt, was beim
-   * nächsten Neuladen geschieht.
+   * nächsten Neuladen geschieht. Die Statuszeile mit Uhrzeit und Gold —
+   * im Original nie sichtbar — steht in der Fußzeile des Fensters.
    */
-  zeilen(hier: Startplatz, platz: Startplatz | null, stand: string,
+  zeilen(hier: Startplatz, platz: Startplatz | null,
          sklaven: number): string[] {
     if (this.eingabe) {
       const e = this.eingabe;
@@ -233,7 +234,7 @@ export class Admin {
         return [
           "GOLD SETZEN",
           "",
-          `GOLD:    ${e.text}_`,
+          `GOLD:    ${e.text}<`,
           "",
           `HÖCHSTENS ${GOLD_GRENZE} — IM ORIGINAL`,
           "SIND ES ZWEI BYTE",
@@ -245,7 +246,7 @@ export class Admin {
         return [
           "SKLAVEN SETZEN",
           "",
-          `SKLAVEN: ${e.text}_`,
+          `SKLAVEN: ${e.text}<`,
           "",
           "JEDER ERLAUBT EINE WAFFE UND",
           "EINE RÜSTUNG MEHR — UND KOSTET",
@@ -258,9 +259,9 @@ export class Admin {
         "POSITION SETZEN",
         "",
         e.feld === "spalte"
-          ? `SPALTE:  ${e.text}_`
+          ? `SPALTE:  ${e.text}<`
           : `SPALTE:  ${e.spalte}`,
-        e.feld === "zeile" ? `ZEILE:   ${e.text}_` : "ZEILE:",
+        e.feld === "zeile" ? `ZEILE:   ${e.text}<` : "ZEILE:",
         "",
         "ZIFFERN, ENTER — ESC BRICHT AB",
       ];
@@ -271,20 +272,18 @@ export class Admin {
     const gemerkt = platz === null
       ? "NICHTS GEMERKT"
       : `${platz.stadt === null ? "WELT" : `STADT ${platz.stadt}`} ${platz.spalte}/${platz.zeile}`;
-    // Zehn Zeilen passen in das Kartenfenster (bild.ts). Darum stehen
-    // Merken und Vergessen in einer Zeile, und der Hinweis auf C und ESC
-    // steht im Titel statt am Fuß.
+    // Das Fenster faßt sechsunddreißig Zeichen je Zeile (fenster.ts) und
+    // dreizehn Zeilen. Darum teilen sich mehrere Punkte eine Zeile.
     return [
-      `1  KOLLISIONEN    ${an(this.kollisionen)}`,
-      `2  SCHATTIERUNG   ${an(this.schattierung)}`,
-      `3  TAG/NACHT      ${zeit}`,
-      `4  POSITION SETZEN   (JETZT ${wo} ${hier.spalte}/${hier.zeile})`,
-      `5  START MERKEN  6 VERGESSEN  (${gemerkt})`,
-      "7  GOLD SETZEN",
-      `8  SKLAVEN SETZEN (${sklaven})  0 FAHRZEUGE`,
-      "9  ZAHLENEINGABE DER ROLLE PROBEN",
-      "",
-      stand,
+      `1 KOLLISIONEN   ${an(this.kollisionen)}`,
+      `2 SCHATTIERUNG  ${an(this.schattierung)}`,
+      `3 TAG/NACHT     ${zeit}`,
+      `4 POSITION SETZEN  (${wo} ${hier.spalte}/${hier.zeile})`,
+      "5 START MERKEN   6 VERGESSEN",
+      `   ${gemerkt}`,
+      `7 GOLD   8 SKLAVEN (${sklaven})   0 FAHRZEUGE`,
+      "9 ZAHLENEINGABE DER ROLLE PROBEN",
+      "F2 SPIELSTAND SPEICHERN UND LADEN",
     ];
   }
 }

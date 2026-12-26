@@ -45,6 +45,14 @@ export function zeichenNummer(c: string): number {
     "Ä": 0, "Ö": 27, "ß": 28, "Ü": 29, "^": 30,
   };
   if (c in sonder) return sonder[c]!;
+  // Typografie, die der Zeichensatz von 1986 nicht kennt, auf das
+  // nächstliegende Zeichen bringen. Ohne das fiele ein Gedankenstrich
+  // stumm weg und die Zeile sähe aus, als fehle etwas.
+  const ersatz: Record<string, string> = {
+    "—": "-", "–": "-", "„": '"', "“": '"', "”": '"', "’": "'", "‘": "'",
+    "…": ".", "_": "-", "·": ".",
+  };
+  if (c in ersatz) c = ersatz[c]!;
   const gross = c.toUpperCase();
   if (gross >= "A" && gross <= "Z") return gross.charCodeAt(0) - 64;
   const code = c.charCodeAt(0);

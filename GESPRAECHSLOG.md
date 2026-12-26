@@ -4844,3 +4844,82 @@ echten Taste lief er an. Danach: fünf Schritte zu Fuß ergaben fünfmal
 Klang 7, der Flug zehnmal Klang 8.
 
 Nach 39 Jahren macht Nippon wieder Geräusche.
+
+---
+
+## Teil 36 — Fenster in der Schrift des Spiels, und der Spielstand
+
+Zwei Wünsche auf einmal: Das Testmenü soll dieselbe Schrift benutzen wie
+das Spiel oder wenigstens eine, die mitskaliert — „wir brauchen für später
+eh noch Popups" —, und der Spielstand soll als JSON in den Browserspeicher,
+damit auf einer gehosteten Seite jeder Besucher seinen eigenen hat.
+
+### Die Schrift war schon da
+
+Das Testmenü schrieb mit `8px monospace`. Beim Vergrößern des Bildes wird
+so eine Fremdschrift weichgezeichnet, während alles andere pixelgenau
+bleibt — man sieht es sofort. Die Lösung lag im Projekt selbst, in der
+Schrift der Schriftrolle.
+
+Daß das so leicht geht, liegt an einer Eigenheit des Originals: Die Schrift
+des Statusbereichs ist **invers**. Zeichen 32 ist ein voller Block, die
+Buchstaben sind Aussparungen darin. Also malt man schwarz, füllt die Fläche
+mit Zeichen 32 und schreibt den Text hinein; das Papier ist der Hintergrund,
+die Buchstaben sind die Löcher. Ein Fenster entsteht von selbst und sieht
+aus wie ein Stück Schriftrolle.
+
+Sechsunddreißig Zeichen je Zeile sind weniger, als die Fremdschrift hergab,
+und dreizehn Zeilen alles, was das Kartenfenster faßt. Das Testmenü mußte
+enger gefaßt werden; die Statuszeile mit Uhrzeit und Gold wanderte in die
+Fußzeile des Fensters, wo sie besser aufgehoben ist.
+
+Beim Ansehen im Browser fiel auf, daß Gedankenstriche und Unterstriche
+spurlos verschwanden — der Zeichensatz von 1986 kennt sie nicht, und mein
+Code machte stillschweigend ein Leerzeichen daraus. Jetzt bildet
+`zeichenNummer` solche Typografie auf das nächstliegende Zeichen ab.
+
+### Der Spielstand
+
+Entschieden (E-020): JSON im `localStorage`, fünf Plätze mit Namen. Der
+`localStorage` gehört dem einzelnen Besucher und der einzelnen Herkunft —
+damit ist der Wunsch von selbst erfüllt, ohne Server, ohne Anmeldung, ohne
+daß irgendwo Daten lägen. Ein Stand ist knapp tausend Zeichen groß.
+
+Zwei Entscheidungen darin halte ich für wichtiger, als sie aussehen.
+
+**Gespeichert wird nur, was sich nicht wiederherstellen läßt.** Der
+Charakter, seine Stelle, die Stadt. Karten, Leute und Gegner entstehen beim
+Laden neu aus den Spieldaten. Das hält den Stand klein, vor allem aber
+verträglich: Eine verbesserte Stadtkarte bricht keinen alten Stand.
+
+**Geladen wird in den vorhandenen Helden hinein.** Überall im Spiel liegen
+Verweise auf das Heldenobjekt — ein Austausch ließe sie ins Leere zeigen.
+`uebertragen` schreibt Feld für Feld und läßt stehen, was der Stand nicht
+kennt, so daß ein alter Stand auch dann noch lädt, wenn der Charakter
+inzwischen neue Werte bekommen hat.
+
+Dazu die Vorsichtsmaßnahmen, die ein Fremdformat verlangt: eine
+Fassungsnummer, eine Prüfung der Pflichtfelder, und jeder Zugriff gegen
+Ausnahmen gesichert. Ein beschädigter Stand ist ein leerer Platz, kein
+Absturz; ein voller Speicher eine Meldung, kein Stillstand.
+
+### Zwei Fehler
+
+Der erste wäre im Test fast durchgerutscht. Bei `Enter` löscht das Menü die
+Namenseingabe und gibt die Wirkung zurück — `main.ts` wollte den Namen
+danach abholen und fand nichts mehr vor. Im Browser fiel es auf, weil der
+gespeicherte Stand einen leeren Namen trug. Der Name reist jetzt in der
+Wirkung mit, und der Test prüft das ausdrücklich.
+
+Der zweite war meiner: Beim Prüfen des Löschens hielt ich den falschen Platz
+für den gewählten und schloß daraus, das Löschen wirke nicht. Es wirkte;
+der Zeiger stand nur woanders. Mit einem Blick auf das Fenster statt auf
+den Speicher war es in einem Zug geklärt.
+
+### Geprüft
+
+Im Browser durchgespielt: Gold auf 4242 setzen, speichern unter AKUJI,
+weglaufen, Gold auf 11 ändern, laden — Stelle und Gold sind zurück. Dann
+derselbe Weg in einer Stadt: Der Stand merkt sich Stadt und Stelle darin
+und findet beides wieder, mitsamt der Weltstelle vor dem Tor. Das Löschen
+fragt nach, überlebt ein Nein und wirkt bei Ja.

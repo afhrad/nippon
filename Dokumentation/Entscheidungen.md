@@ -523,3 +523,90 @@ einer früheren Sitzung am Foto gemessen wurde.
 **Folge:** Wo der Assembler schweigt, wird künftig erst im Datenblock
 nachgesehen, bevor gemessen wird. Gemessene Werte bleiben zulässig, aber
 nur mit dem Vermerk, daß keine Quelle gefunden wurde.
+
+---
+
+## E-020 — Spielstände als JSON im Browserspeicher, Fenster in der Schrift des Spiels
+
+**Stand:** Sitzung 35, beschlossen und umgesetzt.
+
+### Worum es geht
+
+Das Original speicherte auf Diskette: eine Seite je Spielstand, der Name
+des Charakters darauf. Im Browser gibt es keine Diskette, und einen Server
+soll das Spiel nicht brauchen — es ist eine einzelne Seite, die man
+irgendwohin legen kann.
+
+### Was entschieden wurde
+
+**Der Spielstand liegt als JSON im `localStorage`.** Fünf Plätze, jeder mit
+frei wählbarem Namen. Ein Stand ist knapp tausend Zeichen groß.
+
+Der `localStorage` gehört dem einzelnen Besucher und der einzelnen Herkunft
+(Protokoll, Rechnername, Port). Wer das Spiel auf eine Webseite stellt,
+bekommt damit von selbst, was gewünscht ist: Jeder Besucher hat seine
+eigenen Stände, auf seinem eigenen Rechner, und der Server erfährt nichts
+davon und speichert nichts. Es gibt keine Anmeldung, keine Benutzerkonten
+und keine Daten, die irgendwohin abfließen könnten.
+
+**Gespeichert wird nur, was sich nicht wiederherstellen läßt:** der
+Charakter, wo er steht, in welcher Stadt. Stadtkarten, Leute und Gegner
+werden beim Laden neu aus den Spieldaten erzeugt. Das hält den Stand klein
+und macht ihn verträglich mit späteren Fassungen der Daten — eine neue
+Stadtkarte bricht keinen alten Stand.
+
+**Geladen wird in den vorhandenen Helden hinein, nicht als Ersatz.** Überall
+im Spiel liegen Verweise auf das Heldenobjekt; ein Austausch ließe sie ins
+Leere zeigen. `uebertragen` schreibt Feld für Feld und läßt stehen, was der
+Stand nicht kennt — so überlebt ein alter Stand das Hinzukommen neuer
+Charakterwerte.
+
+**Jeder gelesene Stand wird geprüft.** Er kann aus einer älteren Fassung
+stammen, von Hand geändert oder halb geschrieben worden sein. Eine
+Fassungsnummer und eine Prüfung der Pflichtfelder weisen ab, was nicht paßt;
+ein abgewiesener Stand ist ein leerer Platz, kein Absturz.
+
+**Jeder Zugriff ist gegen Ausnahmen gesichert.** `localStorage` wirft im
+privaten Modus mancher Browser, bei `file://` und wenn der Platz voll ist.
+Ein fehlgeschlagenes Speichern ist eine Meldung wert, aber kein Grund, das
+Spiel anzuhalten.
+
+### Die Fenster
+
+Bis zu dieser Sitzung schrieb das Testmenü mit `8px monospace` — einer
+Fremdschrift, die beim Vergrößern des Bildes weichgezeichnet wird, während
+alles andere pixelgenau bleibt. Fenster benutzen jetzt **denselben
+Zeichensatz wie die Schriftrolle**.
+
+Das geht auf, weil die Schrift des Statusbereichs invers ist: Zeichen 32 ist
+ein voller Block, die Buchstaben sind Aussparungen darin. Man malt schwarz,
+füllt die Fläche mit Zeichen 32 und schreibt den Text hinein — das Papier
+ist der Hintergrund, die Buchstaben sind die Löcher. Ein Fenster entsteht
+von selbst und sieht aus wie das Spiel, weil es das Spiel ist.
+
+Sechsunddreißig Zeichen je Zeile, höchstens dreizehn Zeilen: so viel faßt
+das Kartenfenster. Was der Zeichensatz von 1986 nicht kennt — Gedankenstrich,
+typografische Anführungszeichen, Unterstrich —, bildet `zeichenNummer` jetzt
+auf das nächstliegende Zeichen ab, statt es stumm wegfallen zu lassen.
+
+### Warum nicht anders
+
+**Eine Datei zum Herunterladen** wäre der Diskette am nächsten, verlangt aber
+bei jedem Speichern einen Dialog und beim Laden das Wiederfinden der Datei.
+Als *zusätzlicher* Weg ist das später sinnvoll — der Stand ist JSON und läßt
+sich unverändert in eine Datei schreiben.
+
+**IndexedDB** kann mehr und ist asynchron; für tausend Zeichen je Stand ist
+das Aufwand ohne Gewinn.
+
+**Ein Server mit Konten** widerspricht dem Wesen der Sache. Das Spiel soll
+eine Seite sein, die man irgendwohin legt und die dann läuft.
+
+### Folgen
+
+- `Spiel/src/spielstand.ts` hält Format, Zugriff und das Menü.
+- `Spiel/src/fenster.ts` hält die Fensterdarstellung, für Testmenü,
+  Spielstand und was noch kommt.
+- Taste **F2** öffnet das Standfenster, aus dem Spiel wie aus dem Testmenü.
+- Der Startplatz des Testmenüs bleibt, wo er war (`nippon.startplatz`): Er
+  gehört zur Testsitzung, nicht zum Charakter.

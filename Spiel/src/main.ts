@@ -24,6 +24,10 @@ import { zeitzeilen } from "./zeit";
 import { schrittAnimieren, stehen } from "./animation";
 import { Klang } from "./klang";
 import {
+  lesen as standLesen, loeschen as standLoeschen, schreiben as standSchreiben,
+  Standmenue, uebertragen,
+} from "./spielstand";
+import {
   gegnerSchlaegt, kampfBeenden, maxTrefferpunkte, spielerSchlaegt,
   type Kampfdaten,
 } from "./kampf";
@@ -172,6 +176,8 @@ async function start(): Promise<void> {
   const sofort = new URLSearchParams(location.search).get("stadt");
   /** Das Testmenü, Taste C. Siehe admin.ts. */
   const admin = new Admin();
+  /** Speichern und Laden, Taste F2. Siehe spielstand.ts. */
+  const standmenue = new Standmenue();
   const gemerkt = startplatzLesen();
   const rolle = new Rolle();
   let gewaehlt = 1;
@@ -535,6 +541,73 @@ async function start(): Promise<void> {
     };
   }
 
+  /**
+   * Was das Standfenster angestoßen hat, ausführen.
+   *
+   * Geladen wird **in** den vorhandenen Helden hinein, nicht als Ersatz:
+   * Überall im Spiel liegen Verweise auf ihn, und ein Austausch ließe sie
+   * ins Leere zeigen (siehe `uebertragen`).
+   */
+  function standWirkung(w: ReturnType<Standmenue["taste"]>): void {
+    switch (w.art) {
+      case "speichern": {
+        const stadtNr = ort.art === "stadt" ? ort.stadt.nr : null;
+        const platz = ort.art === "stadt"
+          ? weltplatz
+          : { spalte: held.spalte, zeile: held.zeile };
+        const geschrieben = standSchreiben(w.platz, {
+          name: w.name,
+          held, weltplatz: platz, stadt: stadtNr,
+        });
+        meldung = geschrieben === null
+          ? "SPEICHERN GING NICHT."
+          : `IN PLATZ ${w.platz + 1} GESPEICHERT.`;
+        break;
+      }
+      case "laden": {
+        const geladen = standLesen(w.platz);
+        if (!geladen) {
+          meldung = "DER PLATZ IST LEER.";
+          break;
+        }
+        uebertragen(held, geladen.held);
+        weltplatz = { ...geladen.weltplatz };
+        gegnerwelt.leeren();
+        imKampf = false;
+        rolle.abbrechen();
+        iconmodus = false;
+        const stadt = geladen.stadt === null ? undefined : staedte.alle[geladen.stadt];
+        if (stadt) {
+          // `betreten` setzt den Helden auf den Stadteingang; der Stand
+          // weiß es besser, also wird die Position danach zurückgeholt.
+          const sp = geladen.held.spalte;
+          const ze = geladen.held.zeile;
+          betreten(stadt);
+          held.spalte = sp;
+          held.zeile = ze;
+        } else {
+          ort = { art: "welt" };
+          held.spalte = geladen.held.spalte;
+          held.zeile = geladen.held.zeile;
+        }
+        klang.setzeGestalt(held.gestalt);
+        standmenue.schliessen();
+        meldung = geladen.name === "" ? "GELADEN." : `${geladen.name.toUpperCase()} IST DA.`;
+        break;
+      }
+      case "loeschen":
+        standLoeschen(w.platz);
+        meldung = `PLATZ ${w.platz + 1} IST LEER.`;
+        break;
+      case "meldung":
+        meldung = w.text;
+        break;
+      case "schliessen":
+      case "nichts":
+        break;
+    }
+  }
+
   /** Was das Testmenü angestoßen hat, ausführen. */
   function adminWirkung(w: ReturnType<Admin["taste"]>): void {
     if (!w) return;
@@ -598,7 +671,21 @@ async function start(): Promise<void> {
 
   addEventListener("keydown", (e) => {
     void klang.starten();
-    // Das Testmenü geht vor: solange es offen ist, zieht es alle Tasten an
+    // Das Standfenster geht allem vor: Solange ein Name getippt wird,
+    // darf kein Buchstabe als Bewegung durchschlagen.
+    if (standmenue.offen) {
+      e.preventDefault();
+      gedrueckt.clear();
+      standWirkung(standmenue.taste(e.key));
+      return;
+    }
+    if (e.key === "F2") {
+      e.preventDefault();
+      admin.offen = false;
+      standmenue.oeffnen();
+      return;
+    }
+    // Dann das Testmenü: solange es offen ist, zieht es alle Tasten an
     // sich, damit ein getipptes "5" keine Spielfunktion auslöst.
     const w = admin.taste(e.key);
     if (w) {
@@ -1027,11 +1114,18 @@ async function start(): Promise<void> {
       // Sprites und andere Gegnerwerte (`WSPRLOAD`).
       inStadt: ort.art === "stadt",
     };
-    if (admin.offen) {
+    if (standmenue.offen) {
+      szene.testfenster = {
+        titel: "SPIELSTAND",
+        zeilen: standmenue.zeilen((nr) => staedte.alle[nr]?.name),
+        fuss: standmenue.fuss(),
+      };
+    } else if (admin.offen) {
       szene.testfenster = {
         titel: admin.eingabe ? "ADMIN" : "ADMIN — C ODER ESC SCHLIESST",
-        zeilen: admin.zeilen(hierJetzt(), startplatzLesen(), stand(),
+        zeilen: admin.zeilen(hierJetzt(), startplatzLesen(),
           held.waren[SKLAVEN] ?? 0),
+        fuss: stand(),
       };
     } else if (rolle.offen) {
       szene.rolle = rolle.bild();

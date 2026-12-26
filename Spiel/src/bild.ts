@@ -8,6 +8,9 @@ import { schattenwurf } from "./schatten";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import { zeichneBalken } from "./statusfeld";
 import { kleineZiffern, Statuszeichner, ZEICHEN } from "./statuszeichen";
+import {
+  fensterzeilen, zeichneFenster, type Fensterinhalt,
+} from "./fenster";
 import { ROLLE_ZEILEN, type Rollenbild } from "./rolle";
 import { dreierfenster, type Symbollage } from "./symbole";
 import type { Karte } from "./karte";
@@ -108,7 +111,7 @@ export interface Szene {
    */
   inStadt?: boolean;
   /** Das Testmenü (Taste C) — kein Teil des Spiels, darum ein Fenster. */
-  testfenster?: { titel: string; zeilen: string[] };
+  testfenster?: Fensterinhalt;
 }
 
 export async function bildLaden(pfad: string): Promise<HTMLImageElement> {
@@ -490,33 +493,20 @@ export class Anzeige {
   }
 
   /**
-   * Das Testmenü als Fenster über dem Bild.
+   * Ein Fenster über dem Bild — Testmenü, Spielstand und was noch kommt.
    *
    * Das ist bewusst **kein** Teil des Originals: Das Spiel selbst spricht
-   * durch die Schriftrolle (E-015), aber die fünf Zeilen zu 21 Zeichen
-   * fassen das Testmenü nicht.
+   * durch die Schriftrolle (E-015), aber deren fünf Zeilen zu einundzwanzig
+   * Zeichen fassen weder das Testmenü noch eine Liste von Spielständen.
+   *
+   * Geschrieben wird gleichwohl in der Schrift des Originals (fenster.ts):
+   * Sie skaliert mit dem Bild, statt wie eine Fremdschrift beim Vergrößern
+   * weichgezeichnet zu werden.
    */
-  private zeichneTestfenster(e: { titel: string; zeilen: string[] }): void {
-    const c = this.ctx;
-    // Zehn Zeilen zu acht Punkten passen gerade in das Kartenfenster.
-    const hoehe = Math.min(FENSTER_HOEHE - 8, 12 + e.zeilen.length * 8 + 4);
-    const oben = Math.floor((FENSTER_HOEHE - hoehe) / 2);
-    c.fillStyle = "rgba(8,10,20,.92)";
-    c.fillRect(8, oben, BILD_BREITE - 16, hoehe);
-    c.strokeStyle = "#5a6a9a";
-    c.lineWidth = 1;
-    c.strokeRect(8.5, oben + 0.5, BILD_BREITE - 17, hoehe - 1);
-
-    c.font = "8px monospace";
-    c.textBaseline = "top";
-    c.fillStyle = "#ffd98a";
-    c.fillText(e.titel.slice(0, 44), 14, oben + 4);
-    c.fillStyle = "#e4e4f4";
-    e.zeilen.forEach((zeile, i) => {
-      if (12 + i * 8 < hoehe - 4) {
-        c.fillText(zeile.slice(0, 44), 14, oben + 12 + i * 8);
-      }
-    });
+  private zeichneTestfenster(e: Fensterinhalt): void {
+    const hoehe = fensterzeilen(e) * ZEICHEN;
+    const oben = Math.max(0, Math.floor((FENSTER_HOEHE - hoehe) / 2));
+    zeichneFenster(this.ctx, this.status, e, oben);
   }
 
   /**

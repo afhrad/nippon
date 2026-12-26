@@ -231,6 +231,38 @@ Ergibt sich aus [Offene-Fragen.md](Offene-Fragen.md):
 
 
 
+## Spielstände speichern und laden (Taste F2)
+
+**F2** öffnet das Standfenster, aus dem Spiel wie aus dem Testmenü. Fünf
+Plätze, jeder mit frei wählbarem Namen.
+
+| Taste | Wirkung |
+|---|---|
+| `W` / `S`, Pfeile | Platz wählen; über den Rand hinaus läuft es um |
+| `Enter` | belegten Platz laden, leeren Platz beschreiben |
+| `F` | auf diesem Platz speichern — dann den Namen tippen, `Enter` |
+| `X`, `Entf` | löschen, nach Rückfrage mit `J` |
+| `Esc`, `F2` | schließen |
+
+Die Stände liegen als JSON im `localStorage` des Browsers, unter
+`nippon.stand.0` bis `nippon.stand.4`. Sie gehören dem einzelnen Besucher
+und der einzelnen Herkunft: Wer das Spiel auf eine Webseite stellt, gibt
+damit jedem Besucher seine eigenen Stände, ohne daß ein Server etwas davon
+erführe. Einzelheiten und die Begründung in
+[Entscheidungen.md](Entscheidungen.md), E-020.
+
+Zum Prüfen von Hand:
+
+```javascript
+Object.keys(localStorage).filter(k => k.startsWith("nippon"))
+JSON.parse(localStorage.getItem("nippon.stand.0"))
+localStorage.removeItem("nippon.stand.0")
+```
+
+Ein Stand ist knapp tausend Zeichen groß. Gespeichert wird nur, was sich
+nicht wiederherstellen läßt — der Charakter, seine Stelle und die Stadt;
+Karten, Leute und Gegner entstehen beim Laden neu aus den Spieldaten.
+
 ## Das Testmenü im Spiel (Taste C)
 
 Gehört **nicht** zum Original, sondern ist eine Entwicklungshilfe: Um eine
