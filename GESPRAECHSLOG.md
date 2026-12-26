@@ -6261,3 +6261,33 @@ Thorsten hat es dann selbst ausprobiert, und es lief. Eine kleine
 Lehre nebenbei: Wo die Eingabeautomatik an der Zeitsteuerung des Spiels
 scheitert, ist der Mensch am Gerät schneller als jeder weitere Anlauf
 von mir.
+
+## Teil 55 — Vier Farben für sechzig Gelände
+
+Die Landkarte war der letzte offene Zweig von „Suchen". Sie zeigt nicht,
+was ihr Name verspricht: Man findet sie in einer Stadt, und die Rolle
+sagt „EINE LANDKARTE VON OCHI-NA", aber was dann erscheint, ist die
+Weltkarte. `ICON17CEX` liest `MAPRAM`, und darin steht der
+Weltkartenblock, nicht die Stadt.
+
+Ein Block sind vierundsechzig mal vierundsechzig Kacheln — mehr hält der
+C64 nie auf einmal. Gezeichnet wird im Mehrfarben-Bitmapmodus, zwei Bit
+je Kachel: **sechzig Geländearten teilen sich vier Farben.** Jedes Byte
+wird zweimal geschrieben, sonst wäre die Karte nur vierundsechzig Punkte
+breit. Der eigene Standort kommt über einen Kunstgriff hinein — Kachel 61
+bekommt in `ZSKOLDAT` eine Sonderfarbe, bevor das Bild entsteht.
+
+Beim Nachbauen bin ich in die naheliegende Falle gelaufen. Ich mittelte
+die Farbe jeder Kachel und bekam eine Karte, auf der alles braun-grau
+verschwamm. Der Grund ist einfach: Eine C64-Kachel ist meist schwarzer
+Grund mit wenigen hellen Punkten, und der Durchschnitt zieht alles ins
+Dunkle. Das Original hatte dieses Problem nie, weil es ohnehin nur eine
+von vier Flächenfarben je Kachel wählte. Also nehme ich jetzt die
+häufigste Farbe und lasse Schwarz draußen — und auf einmal liegt eine
+lesbare Landschaft da: brauner Grund, grüner Wald, graue Berge, blaue
+Flüsse, die Stadt als roter Punkt.
+
+Eine Lehre, die über diesen Fall hinausreicht: Wo das Original wenig
+konnte, hat es oft eine Entscheidung getroffen, die wir mit unseren
+Mitteln versehentlich wegglätten. Treue heißt hier nicht, die vier
+Farben nachzubauen, sondern die Klarheit, die sie erzwungen haben.

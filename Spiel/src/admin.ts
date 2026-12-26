@@ -50,6 +50,7 @@ export type Wirkung =
   | { art: "torsymbole" }
   | { art: "vorraete" }
   | { art: "kachel" }
+  | { art: "landkarte" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -166,6 +167,11 @@ export class Admin {
         return { art: "schiffHierher" };
       case "9":
         return { art: "magieGeben" };
+      case "l":
+      case "L":
+        // `ICON17C` setzt voraus, daß man in einer Stadt auf der
+        // Kartenkachel steht. Zum Ansehen ist das ein weiter Weg.
+        return { art: "landkarte" };
       case "k":
       case "K":
         // Welche Kachel liegt unter der Figur? Beim Suchen und bei den
@@ -313,6 +319,7 @@ export class Admin {
       "G ZEHN TORSYMBOLE",
       "V VORRÄTE UND WERKZEUG",
       "K KACHEL UNTER MIR",
+      "L LANDKARTE",
     ];
   }
 }

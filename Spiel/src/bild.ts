@@ -5,6 +5,7 @@ import {
 } from "./typen";
 import { figurgruppe, waffenkenntnis } from "./ausruestung";
 import { schattenwurf } from "./schatten";
+import { BLOCK_KANTE } from "./landkarte";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import { zeichneBalken } from "./statusfeld";
 import { kleineZiffern, Statuszeichner, ZEICHEN } from "./statuszeichen";
@@ -73,6 +74,19 @@ const SKILL_FARBE = 13;
 
 
 
+/** Was `ICON17C` zeigt: ein Kartenblock mit dem eigenen Standort. */
+export interface Uebersicht {
+  /** 64 × 64 Kachelnummern, zeilenweise. */
+  kacheln: Uint8Array | readonly number[];
+  /** Eine Farbe je Kachelnummer. */
+  farben: readonly string[];
+  helSpalte: number;
+  helZeile: number;
+}
+
+/** Wie groß ein Kachelpunkt auf der Landkarte ist. */
+export const UEBERSICHT_PUNKTE = 3;
+
 export interface Szene {
   karte: Karte;
   /** Der Kachelstreifen — ein Bild oder die belebte Flaeche aus zeichensatz.ts. */
@@ -106,6 +120,12 @@ export interface Szene {
    * Der Wert ist der Ladentyp 0 bis 15.
    */
   ladenbild?: number;
+  /**
+   * `ICON17C` — die gefundene Landkarte. Sie legt sich über das ganze
+   * Bild, nicht nur über das Kartenfenster: Das Original schaltet dafür
+   * in den Bitmapmodus (`V+17 = %00001111`).
+   */
+  uebersicht?: Uebersicht;
   /**
    * Steht der Held in einer Stadt? Entscheidet über den Spriteblock, den
    * `WSPRLOAD` dort nachlädt, und über die Gegnerwerte der Stadtdiskette.
@@ -177,6 +197,8 @@ export class Anzeige {
     c.fillStyle = "#000";
     c.fillRect(0, 0, BILD_BREITE, BILD_HOEHE);
 
+    if (s.uebersicht) { this.zeichneUebersicht(s.uebersicht); return; }
+
     if (s.ladenbild === undefined) {
       const verdeckt = schattenwurf(
         s.karte, s.held.spalte, s.held.zeile, s.ohneSchatten,
@@ -204,6 +226,35 @@ export class Anzeige {
     // Punkte hinein, und sie wird als Sprite darüber gezeichnet.
     this.zeichneStatus(s);
     if (s.testfenster) this.zeichneTestfenster(s.testfenster);
+  }
+
+  /**
+   * `ICON17CEX` — die Landkarte über das ganze Bild.
+   *
+   * Das Original malt je Kachel ein Mehrfarbenpixel und verdoppelt es
+   * waagerecht. Wir nehmen ein Quadrat von `UEBERSICHT_PUNKTE` Punkten
+   * und setzen die Karte mittig, damit die vierundsechzig Kacheln in
+   * beiden Richtungen gleich breit stehen.
+   */
+  private zeichneUebersicht(u: Uebersicht): void {
+    const c = this.ctx;
+    const p = UEBERSICHT_PUNKTE;
+    const links = Math.floor((BILD_BREITE - BLOCK_KANTE * p) / 2);
+    const oben = Math.floor((BILD_HOEHE - BLOCK_KANTE * p) / 2);
+    for (let z = 0; z < BLOCK_KANTE; z++) {
+      for (let x = 0; x < BLOCK_KANTE; x++) {
+        c.fillStyle = u.farben[u.kacheln[z * BLOCK_KANTE + x] ?? 0] ?? "#000";
+        c.fillRect(links + x * p, oben + z * p, p, p);
+      }
+    }
+    // Der eigene Standort. Das Original setzt ihn über `ZSKOLDAT+61` in
+    // die Farbtabelle; wir malen ihn als Kreuz, damit er auf jedem
+    // Untergrund zu sehen ist.
+    const mx = links + u.helSpalte * p + Math.floor(p / 2);
+    const my = oben + u.helZeile * p + Math.floor(p / 2);
+    c.fillStyle = "#fff";
+    c.fillRect(mx - 3, my, 7, 1);
+    c.fillRect(mx, my - 3, 1, 7);
   }
 
   /**

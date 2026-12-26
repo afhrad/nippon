@@ -53,6 +53,8 @@ import { schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
   from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
+import { BLOCK_KANTE, blockLage, kachelfarben } from "./landkarte";
+import type { Uebersicht } from "./bild";
 import { Klang } from "./klang";
 import {
   BETRUEGEN, durchgang, ERWACHT, IN_FRIEDEN, statueAnreden,
@@ -211,6 +213,19 @@ async function start(): Promise<void> {
     new Uint8Array(weltbytes), weltdaten.breite, weltdaten.hoehe,
     weltdaten.kacheln.map((k) => k.name),
   );
+  // Die Landkarte (`ICON17C`) braucht eine Farbe je Gelaendekachel. Das
+  // Original nimmt zwei Bit aus `ZSKOLDAT`; wir mitteln den Kachelpunkt
+  // und bekommen damit dieselbe Flaeche in feinerer Aufloesung.
+  const gelaendefarben = (() => {
+    const h = document.createElement("canvas");
+    h.width = kacheln.width; h.height = kacheln.height;
+    const hc = h.getContext("2d");
+    if (!hc) return weltdaten.kacheln.map(() => "rgb(0,0,0)");
+    hc.drawImage(kacheln, 0, 0);
+    return kachelfarben(hc.getImageData(0, 0, h.width, h.height),
+      weltdaten.kachelPunkte, weltdaten.kacheln.length);
+  })();
+
   // Die beiden Zeichensaetze animieren sich selbst (siehe zeichensatz.ts).
   // Jeder Zeichensatz hat seinen eigenen Bilderstreifen: ZSANI aendert nur
   // den Zeichensatz, nie die Farbtabelle, also behaelt jede Kachel ihre Farbe.
@@ -304,6 +319,8 @@ async function start(): Promise<void> {
    * zurück, nicht ins Spiel. Es gibt keinen Weg an der Wahl vorbei.
    */
   let ladenAusHauptmenue = false;
+  /** `ICON17C`: Solange die Landkarte offen ist, liegt sie über allem. */
+  let landkarte: Uebersicht | null = null;
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
 
@@ -940,6 +957,10 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "landkarte":
+        admin.offen = false;
+        void landkarteZeigen();
+        return;
       case "kachel": {
         const k = karte().kachelAn(held.spalte, held.zeile);
         rolle.melde([`${held.spalte}/${held.zeile}`,
@@ -1620,11 +1641,7 @@ async function start(): Promise<void> {
       return;
     }
     if (fund.art === "landkarte") {
-      const wo = ort.art === "stadt" ? ort.stadt.name : undefined;
-      rolle.melde(fundzeilen(fund, undefined, wo));
-      // `ICON17C` zeigt danach die Weltkarte im Bitmapmodus. Das fehlt
-      // noch (Offene Frage A40).
-      rolle.melde(`${weltdaten.symbole[16]?.toUpperCase() ?? ""}: NOCH NICHT FERTIG`);
+      await landkarteZeigen();
       return;
     }
     const folge = eintragen(held, fund,
@@ -1632,6 +1649,39 @@ async function start(): Promise<void> {
     if (folge.art !== "nichts") klang.melde(KLIMPERN);
     rolle.melde(folge.text);
     if (folge.art === "zeituhr") await raederStellen();
+  }
+
+  /**
+   * `ICON17C` — die gefundene Landkarte.
+   *
+   * Sie nennt zuerst die Stadt, in der man sie fand („EINE LANDKARTE
+   * VON …"), wartet auf den Knopf und legt dann die Weltkarte über den
+   * Bildschirm: den 64 × 64 großen Block, in dem man steht, mit dem
+   * eigenen Standort darin. Der nächste Knopfdruck holt das Spiel
+   * zurück (`WAITBUTTN / MAPONSCR`).
+   */
+  async function landkarteZeigen(): Promise<void> {
+    const wo = ort.art === "stadt" ? ort.stadt.name : undefined;
+    await rolle.text(fundzeilen({ art: "landkarte" }, undefined, wo));
+    // Die Landkarte zeigt die Welt, auch wenn man sie in einer Stadt
+    // findet: `ICON17CEX` liest `MAPRAM`, und das hält den Weltblock.
+    const platz = ort.art === "stadt" ? weltplatz
+      : { spalte: held.spalte, zeile: held.zeile };
+    const b = blockLage(platz.spalte, platz.zeile);
+    const felder = new Uint8Array(BLOCK_KANTE * BLOCK_KANTE);
+    for (let z = 0; z < BLOCK_KANTE; z++) {
+      for (let x = 0; x < BLOCK_KANTE; x++) {
+        felder[z * BLOCK_KANTE + x] =
+          weltkarte.kachelAn(b.spalte + x, b.zeile + z);
+      }
+    }
+    landkarte = {
+      kacheln: felder, farben: gelaendefarben,
+      helSpalte: b.helSpalte, helZeile: b.helZeile,
+    };
+    // `WAITBUTTN`: Die Karte steht, bis jemand drückt.
+    await rolle.text([]);
+    landkarte = null;
   }
 
   /** Der Name einer Ware, über alle Läden hinweg — `EQUIPTEXT`. */
@@ -2148,6 +2198,7 @@ async function start(): Promise<void> {
         || hellsicht || held.infravision,
       magieGelernt: (held.waren[ZAUBERKUNDE] ?? 0) > 0,
       ladenbild: ladenOffen,
+      ...(landkarte ? { uebersicht: landkarte } : {}),
       schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
       lage: symbollage(),
       iconmodus,

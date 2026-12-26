@@ -878,3 +878,74 @@ Kaltstart des C64.
 
 Der verbleibende Aufwand liegt im Verstehen und Übertragen der Spiellogik — nicht
 in der Technik und nur noch zum Teil in den Inhalten.
+
+## `ICON17C` — die Landkarte ✅
+
+Wer in einer Stadt auf der Kachel `MAP` (25) sucht, findet „EINE
+LANDKARTE VON <Stadt>". Sie zeigt aber keine Stadt, sondern die
+**Weltkarte**: `ICON17CEX` liest `MAPRAM`, und darin steht der
+Weltkartenblock.
+
+### Ein Block sind 64 × 64 Kacheln
+
+`CITYLDIN` lädt mit `LDA #16 / JSR NLOAD` sechzehn Sektoren à 256 Byte
+nach `MAPRAM` — 4096 Felder, also eine Kante von vierundsechzig. Mehr
+hat der C64 nie auf einmal; an der Blockgrenze lädt er nach. Die
+Landkarte zeigt genau diesen einen Block.
+
+### Wie das Bild entsteht
+
+```asm
+I17CEXLD  LDA MAPRAM
+          AND #63
+          TAX
+          LDA ZSKOLDAT,X    ; die Farbe dieser Kachel
+          ASL / ROL D       ; die oberen zwei Bits ins Bitmapbyte
+          ASL / ROL D
+          INC I17CEXLD+1
+I17CLP2A  DEC C
+          BNE I17CEXLD
+          LDA D
+          STA (ZPA),Y
+          INY
+          STA (ZPA),Y       ; waagerecht verdoppelt
+```
+
+Vier Kacheln füllen ein Byte: zwei Bit je Kachel, mehr gibt der
+Mehrfarbenmodus nicht her. **Sechzig Geländearten teilen sich also vier
+Farben.** Jedes Byte wird zweimal geschrieben, die Karte damit
+waagerecht verdoppelt — sonst wäre sie nur vierundsechzig Punkte breit.
+
+Davor sichert `PCOPY` den Zeichensatz nach `VRAM2`, danach lädt
+`NLOAD` ihn von Spur 35 Sektor 8 zurück und `MAPONSCR` holt das
+Spielbild. Dazwischen steht `WAITBUTTN`: Die Karte bleibt, bis jemand
+drückt.
+
+### Der eigene Standort
+
+`ICON17C` schreibt vor dem Zeichnen in `ZSKOLDAT+61`:
+
+```asm
+LDA ZSKOLDAT+61 / AND #15 / STA ZSKOLDAT+61
+LDA CSCANPTR / AND #3 / TAX
+CLC / ROR / ROR / ROR / ORA ZSKOLDAT+61 / STA ZSKOLDAT+61
+```
+
+Die Position wird also über die Farbtabelle eingeschleust — Kachel 61
+bekommt eine eigene Farbe, damit der Punkt heraussticht. Ein Kunstgriff,
+der nichts kostet.
+
+### Unsere Umsetzung
+
+Wir haben die Zwei-Bit-Grenze nicht und nehmen je Kachel die **häufigste
+Farbe ihres Bildes**, den schwarzen Grund ausgenommen. Gemittelt sähe
+alles matt aus, denn eine C64-Kachel besteht meist aus wenigen hellen
+Punkten auf Schwarz; die häufigste Farbe dagegen gibt kräftige Flächen,
+wie sie das Original mit seinen vier Farben hatte. Jede Kachel wird drei
+Punkte groß gezeichnet, die Karte mittig über das ganze Bild gelegt — das
+Original schaltet dafür mit `V+17 = %00001111` in den Bitmapmodus. Der
+Standort steht als weißes Kreuz darin, sichtbar auf jedem Untergrund.
+
+Im Browser bestätigt (Sitzung 22): brauner Grund, grüner Wald, graue
+Berge, blaue Flüsse, die Stadt als roter Punkt, das Kreuz an der
+richtigen Stelle. Der nächste Knopfdruck holt das Spiel zurück.
