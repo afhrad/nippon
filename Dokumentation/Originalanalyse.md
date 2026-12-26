@@ -953,11 +953,21 @@ richtigen Stelle. Der nächste Knopfdruck holt das Spiel zurück.
 ## Die Einleitung — eine spielbare Szene ✅
 
 `Referenzen/C64/SourceA/EINLEITUNG.asm` ist kein Vorspanntext. Es ist
-eine **Szene, die man selbst spielt**: Der Held läuft durch eine
-nächtliche Hafenstadt, besteigt am Kai ein Schiff, fährt über das Meer
-und landet an einem Felsen, in dem ein Tor steht — der Übergang nach
-Nippon. Die Stadt ist eine Stadt der Gegenwart: Mietshäuser,
-Straßenlaternen, eine Skyline, ein Lattenzaun, ein Hafenkran.
+eine **Szene, die man selbst spielt**, und sie ist **in zwei Hälften
+geteilt**, die zusammen den Kreis des Spiels schließen.
+
+**Am Anfang** steht der Held in einer nächtlichen Hafenstadt der
+Gegenwart: Mietshäuser, eine Leuchtreklame mit der Aufschrift BAR, ein
+Lattenzaun, eine Garage, ein Hydrant, eine Skyline am Horizont. Er kann
+in der Stadt umhergehen und bis zum Hafen laufen — **weiter nicht**,
+denn dort liegt kein Schiff. Der Weg führt nach links, zu zwei weißen
+Statuen in einer beleuchteten Nische: einem Samurai mit Speer und einer
+Gestalt mit Schwert. **Zwischen ihnen ist der Eingang zur Welt.** Wer
+dort den Knopf drückt, steht an der Startposition der Karte.
+
+**Am Ende** tritt man aus dem Schädel, der drüben am anderen Ufer liegt,
+besteigt das Schiff und fährt zurück in den Hafen. Damit ist man wieder
+in seiner eigenen Zeit, und der Kreis ist geschlossen.
 
 ### Wo die Bilder liegen
 
@@ -988,8 +998,49 @@ SCRCOPY   LDY #2
 COLCOPY   LDY #14
 ```
 
-Zusammengesetzt paßt es lückenlos. Der Zeichensatz ist einfarbig, nicht
-mehrfarbig: `EINITB` setzt `ZSMCFLG` auf `%00010000`.
+Ein Abgleich mit `Referenzen/Bilder/StartSequenz.gif` zeigt, daß es
+lückenlos zusammenpaßt.
+
+### Die Farben: mehrfarbig, nicht einfarbig
+
+`EINITB` setzt `ZSMCFLG` auf `%00010000` — die Szene läuft im
+**Mehrfarbenmodus**. Je zwei Bit stehen für einen Punkt doppelter
+Breite:
+
+| Bits | Farbe |
+|---|---|
+| 00 | `$D021`, hier schwarz |
+| 01 | `$D022` |
+| 10 | `$D023` |
+| 11 | die Farbe aus dem Farbspeicher |
+
+Der Kniff: Ein Zeichen ist nur dann mehrfarbig, wenn seine Farbe das
+vierte Bit gesetzt hat, also bei 8 und darüber. In dieser Szene stehen
+beide Arten nebeneinander — die Häuser mehrfarbig, die Skyline und die
+Fensterlichter einfarbig.
+
+`MCSET` setzt die beiden gemeinsamen Register nach der Blickrichtung:
+hinüber 12 und 11, zurück 11 und 9. Die Fahrt wechselt damit die
+Farbstimmung.
+
+**Eine Falle:** Zeichen 0 ist in diesem Zeichensatz nicht leer, sondern
+rundum gesetzt — es trägt den Nachthimmel. Leer ist die 32.
+
+### Wo die Figur steht
+
+Die Höhe steht im Quelltext und muß nicht geschätzt werden:
+
+```asm
+EINITB     LDA #$85       ; 133: zu Fuss
+           STA V1+4
+SHIPONB    LDA #139       ; auf dem Schiff etwas tiefer
+           STA V1+4
+MANONA     LDA #133       ; und wieder herauf
+           STA V1+4
+```
+
+Sprite-Koordinaten zählen vom Rand des Rasters: Y gleich 50 ist die
+oberste sichtbare Zeile.
 
 ### Was unterwegs geschieht
 
@@ -1006,23 +1057,29 @@ POSCHKDTB  DAT MANON,SHIPON,SHIPON,MANON,MCSET
 | 109 | von Bord gehen |
 | 110 | aufs Schiff — der Kai |
 | 160 | die Farbstimmung wechselt |
-| 221 | aufs Schiff — der Felsen |
+| 221 | aufs Schiff — beim Schädel |
 | 222 | von Bord gehen |
-
-Bei 160, mitten auf dem Meer, setzt `MCSET` die beiden
-Multicolor-Register `$D022` und `$D023` um: hinüber 12/11, zurück 11/9.
-Die Überfahrt wechselt also die Farbstimmung.
 
 Das Schiff bleibt liegen, wo man es verläßt — `MANON` merkt sich die
 Spalte mit `LDA B / STA SHIPPOS`.
 
-### Es gibt sie zweimal
+### Wo der Eingang liegt
 
-`EINIT` entscheidet am Startwert von `MAPSPALTE`, welche Szene gemeint
-ist: bei 50 (`ANFPOS`) der Anfang des Spiels, sonst bei 200 (`ENDEPOS`)
-die Rückkehr. Am Ende liegt zusätzlich ein Schiff im Bild (`V1+5` bis
-`V1+28` richten es her), und der Held steht zehn Zeichen weiter innen
-und blickt zurück aufs Meer.
+`EMAINA` verrät es:
+
+```asm
+EMAINA     LDA PLRPOSX
+           CMP #246
+           BNE EMAIN
+           LDA #0
+           STA V1          ; Sprites aus
+           RTS
+```
+
+246 ist −10 im Byte. Weiter links als `MAPSPALTE` gleich null geht es
+nicht, und `POSCHK` rechnet `MAPSPALTE + 18 + PLRPOSX` — ganz links
+steht der Held also auf **Spalte 8**. Genau dort, zwischen den beiden
+Statuen, hört die Szene auf.
 
 ### Der Lader-Text
 

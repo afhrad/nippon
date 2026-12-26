@@ -95,6 +95,8 @@ export interface Einleitungsstand {
   blick: number;
   /** Ist die Szene vorbei? */
   fertig: boolean;
+  /** Die Heimfahrt am Ende des Spiels, nicht der Aufbruch. */
+  rueckkehr: boolean;
 }
 
 /**
@@ -107,37 +109,65 @@ export interface Einleitungsstand {
 export function beginn(rueckkehr = false): Einleitungsstand {
   return rueckkehr
     ? {
+        // **Der Schluß**: Man tritt aus dem Schädel und fährt heim.
+        // Hier liegt das Schiff am Felsen, wo man es gelassen hat —
+        // `MANON` merkt sich mit `LDA B / STA SHIPPOS` jede Stelle, an
+        // der man von Bord geht.
         mapspalte: ENDEPOS, posx: 10, gestalt: ZU_FUSS,
-        schiffplatz: SPOS, blick: 2, fertig: false,
+        schiffplatz: SPOS, blick: 2, fertig: false, rueckkehr: true,
       }
     : {
+        // **Der Anfang**: nur die Stadt. Kein Schiff liegt am Kai, und
+        // darum kommt man nicht über das Wasser — `SHIPON` sperrt jeden
+        // Schritt dorthin, wo keines liegt (`CMP SHIPPOS / SEC`). Der
+        // Weg führt nach links, zu den Statuen.
         mapspalte: ANFPOS, posx: 0, gestalt: ZU_FUSS,
-        // **Beim ersten Mal liegt das Schiff am Kai**, nicht am Felsen.
-        //
-        // `EINITB` setzt `SHIPPOS` auf `SPOS` (221), und das ist die
-        // Spalte drüben am Felsen. Für die Rückkehr stimmt das: Wer aus
-        // Nippon kommt, hat das Schiff ja dort gelassen — `MANON` merkt
-        // sich mit `LDA B / STA SHIPPOS` genau die Stelle, an der man
-        // von Bord ging.
-        //
-        // Für den Hinweg kann es nicht stimmen, denn `SHIPON` läßt
-        // keinen Schritt zu, wo kein Schiff liegt (`CMP SHIPPOS / SEC`),
-        // und der Held käme nie über das Wasser. Die beiden anderen
-        // Marken, 109 und 110, sind der Kai — dort muß es zu Beginn
-        // liegen. Vermerkt als offene Frage A39.
-        schiffplatz: KAI, blick: 3, fertig: false,
+        schiffplatz: KEIN_SCHIFF, blick: 3, fertig: false, rueckkehr: false,
       };
 }
 
-/** Der Kai, wo das Schiff zu Beginn liegt — die Marke bei 110. */
-export const KAI = 110;
+/**
+ * Kein Schiff weit und breit. Jede Spalte, die es nicht gibt, tut es —
+ * `SHIPON` vergleicht nur auf Gleichheit.
+ */
+export const KEIN_SCHIFF = -1;
+
+/**
+ * Der Durchgang zwischen den beiden Statuen: **der Eingang zur Welt**.
+ *
+ * Daß er dort liegt, verrät `EMAINA`:
+ *
+ * ```asm
+ * EMAINA     LDA PLRPOSX
+ *            CMP #246
+ *            BNE EMAIN
+ *            LDA #0
+ *            STA V1          ; Sprites aus
+ *            RTS
+ * ```
+ *
+ * 246 ist −10 im Byte. Weiter links als `MAPSPALTE` gleich null geht
+ * es nicht, und `POSCHK` rechnet `MAPSPALTE + 18 + PLRPOSX` — ganz
+ * links steht der Held also auf Spalte 8. Dort, zwischen den beiden
+ * Statuen, hört die Szene auf und das Spiel fängt an.
+ */
+export const STATUEN = 8;
 
 /**
  * Die wirkliche Spalte, auf der der Held steht — `POSCHK`, Zwischenwert
  * `B`.
  */
 export function spalteVon(stand: Einleitungsstand): number {
-  return stand.mapspalte + HELD_VERSATZ + stand.posx;
+  return stand.mapspalte + HELD_VERSATZ + posxVon(stand);
+}
+
+/**
+ * `PLRPOSX` als Zahl mit Vorzeichen. Es ist ein Byte und zählt beim
+ * Schritt nach links über null hinaus zurück: 246 ist −10, nicht 246.
+ * Darauf beruht `EMAINA`, das genau diesen Wert abfragt.
+ */
+export function posxVon(stand: Einleitungsstand): number {
+  return stand.posx > 128 ? stand.posx - 256 : stand.posx;
 }
 
 /**
@@ -259,30 +289,18 @@ export function schritt(
  *            RTS
  * ```
  */
-export function vorbei(stand: Einleitungsstand): boolean {
-  return stand.posx === 246 || amZiel(stand);
-}
-
-/** Die Spalte, an der der Felsen mit dem Tor steht. */
-export const FELSEN = 233;
-
 /**
- * Am Felsen angekommen — dort geht es nach Nippon hinüber.
+ * Steht der Held am Übergang? Dann bringt ihn der Knopf hinüber.
  *
- * Im Original endet die Szene bei `PLRPOSX` gleich 246, also zehn
- * Zeichen **links** aus dem Bild heraus (246 ist −10 im Byte):
- *
- * ```asm
- * EMAINA     LDA PLRPOSX
- *            CMP #246
- *            BNE EMAIN
- * ```
- *
- * Das ist das Ende der **Rückkehr**, die ja nach links läuft. Für den
- * Hinweg braucht es das Gegenstück, und das ist das rechte Ende der
- * Strecke: `MAPSPALTE` steht dann auf `SCREENEND`, die Figur auf ihrem
- * äußersten Platz.
+ * Am Anfang ist das der Durchgang zwischen den Statuen. Bei der
+ * Rückkehr ist es der Kai: Wer aus dem Schädel kommt und heimfährt,
+ * legt dort an und steht wieder in seiner eigenen Zeit.
  */
-export function amZiel(stand: Einleitungsstand): boolean {
-  return spalteVon(stand) >= FELSEN;
+export function amUebergang(stand: Einleitungsstand): boolean {
+  return stand.rueckkehr
+    ? stand.gestalt === ZU_FUSS && spalteVon(stand) <= KAI
+    : spalteVon(stand) <= STATUEN;
 }
+
+/** Der Kai mit dem Anleger — die Marken bei 109 und 110. */
+export const KAI = 110;

@@ -6705,3 +6705,49 @@ steht der Scrolltext des Laders mit den Danksagungen. Er nennt die
 Werkzeuge von damals — Milan Ass, Hypra Basic, Vizawrite, Koala
 Painter, „literweise Flens" — und verrät, daß Nippon in sieben Stunden
 Spielzeit lösbar sei.
+
+## Teil 67 — Thorsten stellt die Einleitung richtig
+
+Vier Dinge hatte ich falsch, und drei davon kamen daher, daß ich
+`StartSequenz.gif` nicht angesehen hatte, bevor ich losbaute.
+
+**Die Szene ist geteilt.** Ich hatte sie als einen durchgehenden Weg
+gebaut: Stadt, Schiff, Meer, drüben ankommen. In Wirklichkeit sind es
+zwei Hälften, die zusammen den Kreis des Spiels schließen. Am Anfang
+kann man nur durch die Stadt bis zum Hafen — und da liegt kein Schiff.
+Der Weg führt nach **links**, zu zwei Statuen, und zwischen ihnen ist
+der Eingang zur Welt. Am Ende tritt man aus dem Schädel, besteigt das
+Schiff und fährt zurück in den Hafen.
+
+Damit löst sich auch A39 auf, und zwar anders als ich dachte: `SHIPPOS`
+steht nicht aus Versehen auf 221, sondern mit Absicht. Am Anfang *soll*
+man nicht hinüber. Ich hatte dem Quelltext einen Fehler unterstellt, wo
+er recht hatte.
+
+Und `EMAINA` wird jetzt verständlich. Es prüft `PLRPOSX` auf 246, und
+246 ist −10. Weiter links als `MAPSPALTE` gleich null geht es nicht,
+und `POSCHK` rechnet `MAPSPALTE + 18 + PLRPOSX` — ganz links steht der
+Held also auf Spalte 8, genau zwischen den Statuen. Das Rätsel, warum
+die Szene bei einer negativen Figurposition endet, war die ganze Zeit
+die Antwort auf die Frage, wo der Eingang liegt.
+
+**Die Farben waren falsch, weil ich einfarbig gezeichnet hatte.**
+`EINITB` setzt `ZSMCFLG` auf `%00010000` — die Szene ist
+**mehrfarbig**. Je zwei Bit sind ein Punkt doppelter Breite, und ein
+Zeichen ist nur dann mehrfarbig, wenn seine Farbe das vierte Bit
+gesetzt hat. In dieser Szene steht beides nebeneinander: die Häuser
+mehrfarbig, die Skyline und die Fensterlichter einfarbig. Erst damit
+erschienen die Leuchtreklame, das gelbe und das rote Haus.
+
+Eine hübsche Falle lag darin, daß Zeichen 0 in diesem Zeichensatz nicht
+leer ist, sondern rundum gesetzt: Es trägt den Nachthimmel. Ich hatte
+es als leer übersprungen, und darum war der Himmel schwarz statt blau.
+
+**Die Figur stand zu hoch**, und auch das steht im Quelltext, man muß
+es nicht schätzen: `LDA #$85` sind 133 zu Fuß, 139 auf dem Schiff.
+Sprite-Koordinaten zählen vom Rand des Rasters, Y gleich 50 ist die
+oberste sichtbare Zeile.
+
+Geprüft im Browser: Am Kai ist ohne Schiff wirklich Schluß, ganz links
+stehen die beiden Statuen in ihrer beleuchteten Nische, und der Knopf
+dort bringt ins Spiel.

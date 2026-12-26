@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  ANFPOS, AUF_SCHIFF, beginn, ENDEPOS, markeAn, SCREENEND, schritt,
-  spalteVon, SPOS, vorbei, zielspalteVon, ZU_FUSS,
-  type Einleitungsdaten,
+  amUebergang, ANFPOS, AUF_SCHIFF, beginn, ENDEPOS, KAI, KEIN_SCHIFF,
+  markeAn, SCREENEND, schritt, spalteVon, SPOS, STATUEN, zielspalteVon,
+  ZU_FUSS, type Einleitungsdaten,
 } from "../src/einleitung";
 
 const daten = JSON.parse(readFileSync(
@@ -29,6 +29,38 @@ test("Die Szene beginnt am Spielanfang bei Spalte 50 — EINIT", () => {
   assert.equal(s.posx, 0);
   assert.equal(s.gestalt, ZU_FUSS);
   assert.equal(s.blick, 3, "er blickt nach rechts");
+});
+
+test("Am Anfang liegt kein Schiff am Kai", () => {
+  const s = beginn();
+  assert.equal(s.schiffplatz, KEIN_SCHIFF);
+});
+
+test("Ohne Schiff kommt man nicht über das Wasser — SHIPON", () => {
+  const s = beginn();
+  s.mapspalte = KAI - 18 - 1;
+  s.posx = 0;
+  s.blick = 3;
+  assert.equal(zielspalteVon(s), KAI);
+  assert.equal(schritt(daten, s, true), false, "der Kai ist das Ende");
+  assert.equal(s.gestalt, ZU_FUSS);
+});
+
+test("Zwischen den Statuen geht es hinüber — EMAINA", () => {
+  // 246 ist −10: ganz links, bei Mapspalte null, steht er auf Spalte 8.
+  const s = beginn();
+  assert.ok(!amUebergang(s), "mitten in der Stadt noch nicht");
+  s.mapspalte = 0;
+  s.posx = 246;
+  assert.equal(spalteVon(s), STATUEN);
+  assert.ok(amUebergang(s), "zwischen den Statuen schon");
+});
+
+test("Am Ende kommt man aus dem Schädel und fährt heim", () => {
+  const s = beginn(true);
+  assert.equal(s.mapspalte, ENDEPOS);
+  assert.equal(s.schiffplatz, SPOS, "das Schiff liegt am Felsen");
+  assert.equal(s.blick, 2, "der Blick geht zurück nach Westen");
 });
 
 test("Die Rückkehr beginnt bei Spalte 200 und zehn Zeichen weiter innen", () => {
@@ -78,7 +110,7 @@ test("Die Karte hält bei SCREENEND an", () => {
 });
 
 test("Das Schiff besteigt man nur, wo es liegt — SHIPON", () => {
-  const s = beginn();
+  const s = beginn(true);
   s.schiffplatz = SPOS;
   // Irgendwo unterwegs: Spalte 110 ist eine Schiffsmarke, aber dort
   // liegt das Schiff nicht.
@@ -92,7 +124,7 @@ test("Das Schiff besteigt man nur, wo es liegt — SHIPON", () => {
 });
 
 test("Wo das Schiff liegt, steigt man auf", () => {
-  const s = beginn();
+  const s = beginn(true);
   s.schiffplatz = 110;
   s.mapspalte = 110 - 18 - 1;
   s.posx = 0;
@@ -102,7 +134,7 @@ test("Wo das Schiff liegt, steigt man auf", () => {
 });
 
 test("Von Bord gehen läßt das Schiff liegen — MANON", () => {
-  const s = beginn();
+  const s = beginn(true);
   s.gestalt = AUF_SCHIFF;
   s.mapspalte = 222 - 18 - 1;
   s.posx = 0;
@@ -110,13 +142,6 @@ test("Von Bord gehen läßt das Schiff liegen — MANON", () => {
   schritt(daten, s, true);
   assert.equal(s.gestalt, ZU_FUSS);
   assert.equal(s.schiffplatz, 222 - 1, "dort liegt es nun");
-});
-
-test("Bei PLRPOSX 246 ist die Szene vorbei — EMAINA", () => {
-  const s = beginn();
-  assert.ok(!vorbei(s));
-  s.posx = 246;
-  assert.ok(vorbei(s));
 });
 
 test("Die Karte benutzt wirklich den eigenen Zeichensatz", () => {

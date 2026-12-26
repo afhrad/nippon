@@ -294,17 +294,16 @@ Grund, ohne daß das Spiel zwei Farben je Position bräuchte.
 Beides ist in `export.py` umgesetzt (`haendlerkopf`), und das Ergebnis
 deckt sich mit dem Screenshot.
 
-**A39 — Wo liegt das Schiff zu Beginn der Einleitung?**
+**A39 — Wo liegt das Schiff zu Beginn der Einleitung?** ✅
 
-`EINITB` setzt `SHIPPOS` auf `SPOS`, und das ist 221: die Spalte drüben
-am Felsen. Für die Rückkehr stimmt das, denn wer aus Nippon kommt, hat
-das Schiff dort gelassen. Für den Hinweg kann es nicht stimmen:
-`SHIPON` läßt keinen Schritt zu, wo kein Schiff liegt
-(`CMP SHIPPOS / SEC`), und der Held käme nie über das Wasser. Die
-beiden anderen Marken, 109 und 110, sind der Kai — dort muß es zu
-Beginn liegen.
+`EINITB` setzt `SHIPPOS` auf `SPOS`, also 221, und das wirkte
+widersprüchlich: Dann käme der Held auf dem Hinweg nie über das Wasser,
+denn `SHIPON` sperrt jeden Schritt dorthin, wo keines liegt.
 
-Vielleicht wird `SHIPPOS` vor dem Aufruf von außen gesetzt; der
-Quelltext der Einleitung steht für sich und nennt keinen Aufrufer.
-In der Neufassung liegt das Schiff beim ersten Mal am Kai (110), bei
-der Rückkehr am Felsen (221).
+**Das ist aber gar kein Widerspruch, sondern Absicht.** Am Anfang
+*soll* man nicht hinüber. Die Szene ist geteilt: Der Aufbruch führt
+nur durch die Stadt bis zum Hafen und dann nach links, zwischen die
+beiden Statuen — dort geht es in die Welt. Erst am Ende des Spiels
+tritt man aus dem Schädel, besteigt das Schiff und fährt zurück in den
+Hafen. Von TS bestätigt.
+

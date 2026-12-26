@@ -60,7 +60,7 @@ import { BLOCK_KANTE, blockLage, kachelfarben } from "./landkarte";
 import type { Toranimation, Uebersicht } from "./bild";
 import { Trefferblitze } from "./trefferblitz";
 import {
-  beginn, schritt as einleitungsschritt, vorbei,
+  amUebergang, beginn, schritt as einleitungsschritt,
   type Einleitungsdaten,
 } from "./einleitung";
 import { Einleitungsbild } from "./einleitungsbild";
@@ -2728,6 +2728,10 @@ async function start(): Promise<void> {
     const runter = (e: KeyboardEvent): void => {
       if (e.key === "a" || e.key === "ArrowLeft") taste.links = true;
       if (e.key === "d" || e.key === "ArrowRight") taste.rechts = true;
+      // Der Knopf am Übergang: zwischen den Statuen geht es hinüber.
+      if ((e.key === "Enter" || e.key === " ") && amUebergang(stand)) {
+        stand.fertig = true;
+      }
       // Wer die Szene kennt, mag sie überspringen.
       if (e.key === "Escape") stand.fertig = true;
     };
@@ -2738,7 +2742,7 @@ async function start(): Promise<void> {
     addEventListener("keydown", runter);
     addEventListener("keyup", hoch);
     try {
-      while (!stand.fertig && !vorbei(stand)) {
+      while (!stand.fertig) {
         if (taste.rechts || taste.links) {
           const ging = einleitungsschritt(
             einleitungsdaten, stand, taste.rechts);
