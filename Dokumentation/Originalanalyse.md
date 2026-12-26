@@ -949,3 +949,85 @@ Standort steht als weißes Kreuz darin, sichtbar auf jedem Untergrund.
 Im Browser bestätigt (Sitzung 22): brauner Grund, grüner Wald, graue
 Berge, blaue Flüsse, die Stadt als roter Punkt, das Kreuz an der
 richtigen Stelle. Der nächste Knopfdruck holt das Spiel zurück.
+
+## Die Einleitung — eine spielbare Szene ✅
+
+`Referenzen/C64/SourceA/EINLEITUNG.asm` ist kein Vorspanntext. Es ist
+eine **Szene, die man selbst spielt**: Der Held läuft durch eine
+nächtliche Hafenstadt, besteigt am Kai ein Schiff, fährt über das Meer
+und landet an einem Felsen, in dem ein Tor steht — der Übergang nach
+Nippon. Die Stadt ist eine Stadt der Gegenwart: Mietshäuser,
+Straßenlaternen, eine Skyline, ein Lattenzaun, ein Hafenkran.
+
+### Wo die Bilder liegen
+
+Im Entwicklerordner `Referenzen/C64/Editor1b/`:
+
+| Datei | Inhalt |
+|---|---|
+| `pic 0` … `pic 5` | je ein Bildschirm, 40 Spalten breit |
+| `pic zs` | der Zeichensatz dieser Szene, 256 Zeichen |
+| `einleitung` | ein BASIC-Werkzeug, das daraus `START` baut |
+
+Die sechs Bildschirme stehen **nebeneinander** und ergeben ein Panorama
+von 240 Spalten. Daß 240 stimmt, sagt der Quelltext selbst — `COLCOPY`
+rückt je Zeile um 240 Bytes weiter:
+
+```asm
+          LDA COLPTR1+1
+          CLC
+          ADC #240
+          STA COLPTR1+1
+```
+
+Vierzehn Zeilen hoch ist es, denn so oft zählt `COLCOPY`:
+
+```asm
+SCRCOPY   LDY #2
+          DAT $2C
+COLCOPY   LDY #14
+```
+
+Zusammengesetzt paßt es lückenlos. Der Zeichensatz ist einfarbig, nicht
+mehrfarbig: `EINITB` setzt `ZSMCFLG` auf `%00010000`.
+
+### Was unterwegs geschieht
+
+`POSCHK` vergleicht die Spalte, auf die der Held zugeht, mit einer
+kleinen Tabelle:
+
+```asm
+POSCHKDTA  DAT 109,110,221,222,160,0
+POSCHKDTB  DAT MANON,SHIPON,SHIPON,MANON,MCSET
+```
+
+| Spalte | Was |
+|---|---|
+| 109 | von Bord gehen |
+| 110 | aufs Schiff — der Kai |
+| 160 | die Farbstimmung wechselt |
+| 221 | aufs Schiff — der Felsen |
+| 222 | von Bord gehen |
+
+Bei 160, mitten auf dem Meer, setzt `MCSET` die beiden
+Multicolor-Register `$D022` und `$D023` um: hinüber 12/11, zurück 11/9.
+Die Überfahrt wechselt also die Farbstimmung.
+
+Das Schiff bleibt liegen, wo man es verläßt — `MANON` merkt sich die
+Spalte mit `LDA B / STA SHIPPOS`.
+
+### Es gibt sie zweimal
+
+`EINIT` entscheidet am Startwert von `MAPSPALTE`, welche Szene gemeint
+ist: bei 50 (`ANFPOS`) der Anfang des Spiels, sonst bei 200 (`ENDEPOS`)
+die Rückkehr. Am Ende liegt zusätzlich ein Schiff im Bild (`V1+5` bis
+`V1+28` richten es her), und der Held steht zehn Zeichen weiter innen
+und blickt zurück aufs Meer.
+
+### Der Lader-Text
+
+Nebenbei gefunden, in der Datei `NIPPON` der Spieldiskette: der
+Scrolltext des Laders mit den Danksagungen der Autoren. Er nennt die
+Werkzeuge von damals — Milan Ass, Hypra Basic, Vizawrite, Koala Painter
+— und verrät, daß das Spiel in sieben Stunden Spielzeit lösbar sei.
+Datiert ist er auf die „zweite überarbeitete Auflage", MCMLXXXIX.

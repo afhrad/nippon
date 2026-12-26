@@ -1,0 +1,126 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  ANFPOS, AUF_SCHIFF, beginn, ENDEPOS, markeAn, SCREENEND, schritt,
+  spalteVon, SPOS, vorbei, zielspalteVon, ZU_FUSS,
+  type Einleitungsdaten,
+} from "../src/einleitung";
+
+const daten = JSON.parse(readFileSync(
+  new URL("../public/daten/einleitung.json", import.meta.url), "utf-8"),
+) as Einleitungsdaten;
+
+test("Das Panorama ist 240 Spalten breit und 14 Zeilen hoch", () => {
+  // `COLCOPY` rückt je Zeile um 240 Bytes weiter und zählt 14-mal.
+  assert.equal(daten.spalten, 240);
+  assert.equal(daten.zeilen, 14);
+  assert.equal(daten.karte.length, 240 * 14);
+  assert.equal(daten.farben.length, 240 * 14);
+});
+
+test("Der Zeichensatz hat 256 Zeichen zu acht Bytes", () => {
+  assert.equal(daten.zeichensatz.length, 256 * 8);
+});
+
+test("Die Szene beginnt am Spielanfang bei Spalte 50 — EINIT", () => {
+  const s = beginn();
+  assert.equal(s.mapspalte, ANFPOS);
+  assert.equal(s.posx, 0);
+  assert.equal(s.gestalt, ZU_FUSS);
+  assert.equal(s.blick, 3, "er blickt nach rechts");
+});
+
+test("Die Rückkehr beginnt bei Spalte 200 und zehn Zeichen weiter innen", () => {
+  const s = beginn(true);
+  assert.equal(s.mapspalte, ENDEPOS);
+  assert.equal(s.posx, 10);
+});
+
+test("POSCHK rechnet Mapspalte plus achtzehn plus Figurposition", () => {
+  const s = beginn();
+  assert.equal(spalteVon(s), ANFPOS + 18);
+  s.posx = 5;
+  assert.equal(spalteVon(s), ANFPOS + 18 + 5);
+});
+
+test("Die Zielspalte liegt in Blickrichtung — PCHKADCDT", () => {
+  const s = beginn();
+  s.blick = 3;
+  assert.equal(zielspalteVon(s), spalteVon(s) + 1);
+  s.blick = 2;
+  assert.equal(zielspalteVon(s), spalteVon(s) - 1);
+});
+
+test("Die fünf Marken stehen, wo POSCHKDTA sie nennt", () => {
+  assert.equal(markeAn(daten, 109), "mannAn");
+  assert.equal(markeAn(daten, 110), "schiffAn");
+  assert.equal(markeAn(daten, 221), "schiffAn");
+  assert.equal(markeAn(daten, 222), "mannAn");
+  assert.equal(markeAn(daten, 160), "spriteWechsel");
+  assert.equal(markeAn(daten, 42), null);
+});
+
+test("Am linken Rand scrollt das Panorama, nicht die Figur", () => {
+  const s = beginn();
+  assert.equal(s.posx, 0);
+  schritt(daten, s, true);
+  assert.equal(s.mapspalte, ANFPOS + 1, "die Karte ist gewandert");
+  assert.equal(s.posx, 0, "die Figur steht noch");
+});
+
+test("Die Karte hält bei SCREENEND an", () => {
+  const s = beginn();
+  s.mapspalte = SCREENEND;
+  schritt(daten, s, true);
+  assert.equal(s.mapspalte, SCREENEND, "weiter geht es nicht");
+  assert.equal(s.posx, 1, "statt dessen läuft die Figur");
+});
+
+test("Das Schiff besteigt man nur, wo es liegt — SHIPON", () => {
+  const s = beginn();
+  s.schiffplatz = SPOS;
+  // Irgendwo unterwegs: Spalte 110 ist eine Schiffsmarke, aber dort
+  // liegt das Schiff nicht.
+  s.mapspalte = 110 - 18 - 1;
+  s.posx = 0;
+  s.blick = 3;
+  assert.equal(zielspalteVon(s), 110);
+  const ging = schritt(daten, s, true);
+  assert.equal(ging, false, "ohne Schiff kein Schritt");
+  assert.equal(s.gestalt, ZU_FUSS);
+});
+
+test("Wo das Schiff liegt, steigt man auf", () => {
+  const s = beginn();
+  s.schiffplatz = 110;
+  s.mapspalte = 110 - 18 - 1;
+  s.posx = 0;
+  s.blick = 3;
+  schritt(daten, s, true);
+  assert.equal(s.gestalt, AUF_SCHIFF);
+});
+
+test("Von Bord gehen läßt das Schiff liegen — MANON", () => {
+  const s = beginn();
+  s.gestalt = AUF_SCHIFF;
+  s.mapspalte = 222 - 18 - 1;
+  s.posx = 0;
+  s.blick = 3;
+  schritt(daten, s, true);
+  assert.equal(s.gestalt, ZU_FUSS);
+  assert.equal(s.schiffplatz, 222 - 1, "dort liegt es nun");
+});
+
+test("Bei PLRPOSX 246 ist die Szene vorbei — EMAINA", () => {
+  const s = beginn();
+  assert.ok(!vorbei(s));
+  s.posx = 246;
+  assert.ok(vorbei(s));
+});
+
+test("Die Karte benutzt wirklich den eigenen Zeichensatz", () => {
+  // 239 verschiedene Zeichen: Das ist kein Gelände-Kachelsatz mit 64.
+  const verschieden = new Set(daten.karte).size;
+  assert.ok(verschieden > 200, `nur ${verschieden} verschiedene Zeichen`);
+});

@@ -60,6 +60,11 @@ import { BLOCK_KANTE, blockLage, kachelfarben } from "./landkarte";
 import type { Toranimation, Uebersicht } from "./bild";
 import { Trefferblitze } from "./trefferblitz";
 import {
+  beginn, schritt as einleitungsschritt, vorbei,
+  type Einleitungsdaten,
+} from "./einleitung";
+import { Einleitungsbild } from "./einleitungsbild";
+import {
   inRuhe, kampfschritt, rueckweg, ruhelage, RUHE_SPALTE, RUHE_ZEILE,
 } from "./kampfplatz";
 import { Klang } from "./klang";
@@ -196,7 +201,7 @@ async function start(): Promise<void> {
     figur, figurEigen, symbole, gestalten, gestaltenEigen, fahrzeuge,
     ausruestung, waffenbild,
     statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten,
-     ladeninneres] =
+     ladeninneres, einleitungsdaten] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
@@ -220,6 +225,8 @@ async function start(): Promise<void> {
       bildLaden("daten/schriftrolle.png"),
       fetch("daten/haendler.json").then((a) => a.json() as Promise<Haendlerdaten>),
       bildLaden("daten/ladeninneres.png"),
+      fetch("daten/einleitung.json").then((a) =>
+        a.json() as Promise<Einleitungsdaten>),
     ]);
   const laeden = new Laeden(haendlerdaten);
   // Je Ladentyp ein Bild — im Original die 64 getauschten Zeichen.
@@ -2695,6 +2702,61 @@ async function start(): Promise<void> {
     anzeige.zeichne(szene);
     requestAnimationFrame(bild);
   }
+
+  /**
+   * Die Einleitung — `EINLEITUNG.asm`, die spielbare Szene vor dem
+   * Spiel. Sie läuft in ihrer eigenen kleinen Schleife, denn sie hat
+   * eigenen Zeichensatz, eigenes Panorama und eigene Steuerung; das
+   * Original lädt sie sogar als eigenes Programm nach.
+   *
+   * `EMAIN` wartet auf den Joystick und geht sonst nichts an:
+   *
+   * ```asm
+   * EMAIN      JSR WAITSTICK
+   *            BEQ EMAIN
+   *            STX PLRDIR
+   * ```
+   */
+  async function einleitungSpielen(): Promise<void> {
+    const ctx = leinwand?.getContext("2d");
+    if (!ctx) return;
+    const szenenbild = new Einleitungsbild(
+      ctx, einleitungsdaten, statusfelddaten.palette,
+      figur, figurEigen, fahrzeuge);
+    const stand = beginn();
+    const taste = { links: false, rechts: false };
+    const runter = (e: KeyboardEvent): void => {
+      if (e.key === "a" || e.key === "ArrowLeft") taste.links = true;
+      if (e.key === "d" || e.key === "ArrowRight") taste.rechts = true;
+      // Wer die Szene kennt, mag sie überspringen.
+      if (e.key === "Escape") stand.fertig = true;
+    };
+    const hoch = (e: KeyboardEvent): void => {
+      if (e.key === "a" || e.key === "ArrowLeft") taste.links = false;
+      if (e.key === "d" || e.key === "ArrowRight") taste.rechts = false;
+    };
+    addEventListener("keydown", runter);
+    addEventListener("keyup", hoch);
+    try {
+      while (!stand.fertig && !vorbei(stand)) {
+        if (taste.rechts || taste.links) {
+          const ging = einleitungsschritt(
+            einleitungsdaten, stand, taste.rechts);
+          if (ging) {
+            szenenbild.weiterlaufen();
+            klang.schritt();
+          }
+        }
+        szenenbild.zeichne(stand);
+        await new Promise((f) => setTimeout(f, SCHRITT_MS));
+      }
+    } finally {
+      removeEventListener("keydown", runter);
+      removeEventListener("keyup", hoch);
+    }
+  }
+
+  await einleitungSpielen();
   requestAnimationFrame(bild);
 }
 

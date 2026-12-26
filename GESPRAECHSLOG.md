@@ -6656,3 +6656,52 @@ Geprüft im Browser: Beim Blättern in beide Richtungen bleibt die Rolle
 neben den Kästen unverändert — kein Symbol erscheint darauf. Und im
 Kampf tauchen beim Zuschlagen zwei Farben auf, die vorher nicht im Bild
 waren, Weiß und Dunkelgrau: der Blitz.
+
+## Teil 66 — Die Einleitung ist kein Text
+
+Thorsten wollte als nächstes die Einleitung. Ich hatte einen Vorspann
+erwartet, der die Geschichte erzählt. `EINLEITUNG.asm` handelt aber von
+Joystickabfrage, Sprites und Scrolling — es ist eine **Szene, die man
+selbst spielt**.
+
+Die Suche nach den Bilddaten führte über mehrere Irrwege. Im Spiel
+liegt bei `$B000` die Weltkarte (`MAPRAM`), die Einleitung lädt dorthin
+ihre eigene; was ich zuerst extrahierte, war also die Weltkarte. Fündig
+wurde ich im Entwicklerordner `Editor1b`: sechs Dateien `pic 0` bis
+`pic 5`, je ein Bildschirm von 40 Spalten, dazu ein eigener
+Zeichensatz. Daß sie nebeneinandergehören, sagt der Quelltext selbst —
+`COLCOPY` rückt je Zeile um 240 Bytes weiter, und 6 × 40 sind 240.
+Zusammengesetzt paßt das Panorama lückenlos.
+
+Und dann sieht man, was die Einleitung erzählt: eine **nächtliche Stadt
+der Gegenwart**, Mietshäuser, Laternen, eine Skyline, ein Lattenzaun.
+Weiter rechts ein Hafen mit Kran und Leuchtturm, dann offenes Meer mit
+Wolken, und ganz am Ende ein Felsen, in dem ein Tor steht. Der Held
+geht von heute nach Nippon hinüber — zu Fuß durch die Stadt, mit dem
+Schiff über das Meer.
+
+Die fünf Marken in `POSCHKDTA` sind die Dramaturgie: bei 110 aufs
+Schiff, bei 160 mitten auf dem Meer der Farbwechsel, bei 221 wieder an
+Land. Und `EINIT` zeigt, daß es die Szene **zweimal** gibt: einmal
+beim Anfang des Spiels, einmal bei der Rückkehr, dann rückwärts und mit
+einem Schiff schon im Bild.
+
+Eine Stelle bleibt offen. `EINITB` setzt `SHIPPOS` auf 221, den Felsen —
+dann aber käme der Held auf dem Hinweg nie über das Wasser, denn
+`SHIPON` sperrt jeden Schritt dorthin, wo kein Schiff liegt. Für die
+Rückkehr ist 221 richtig, für den Hinweg muß es der Kai sein. Der
+Quelltext der Einleitung steht für sich und nennt keinen Aufrufer; ich
+habe es als A39 vermerkt und das Schiff beim ersten Mal an den Kai
+gelegt.
+
+Den Farbwechsel bei 160 habe ich wieder herausgenommen. `MCSET` setzt
+die beiden Multicolor-Register des Bildschirms; unser Zeichensatz wird
+einfarbig gezeichnet, wie `ZSMCFLG` es für diese Szene vorgibt, und hat
+dafür gar keine Entsprechung. Den ganzen Hintergrund einzufärben sah im
+Browser denn auch deutlich zu grob aus.
+
+Nebenbei fiel noch etwas ab: In der Datei `NIPPON` der Spieldiskette
+steht der Scrolltext des Laders mit den Danksagungen. Er nennt die
+Werkzeuge von damals — Milan Ass, Hypra Basic, Vizawrite, Koala
+Painter, „literweise Flens" — und verrät, daß Nippon in sieben Stunden
+Spielzeit lösbar sei.
