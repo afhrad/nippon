@@ -68,7 +68,7 @@ export function neuerHeld(start: Weltdaten["start"]): Charakter {
     treBruch: 0,
     maxStr: start.maxStr, maxBew: start.maxBew, maxGes: start.maxGes,
     maxTre: start.maxTre, maxWit: start.maxWit,
-    gold: start.gold, alter: start.alter,
+    gold: start.gold, alter: start.alter, raetsel: 0,
     minute: start.minute, stunde: start.stunde, tag: start.tag,
     monat: start.monat, jahr: start.jahr,
     waffe: start.waffe, ruestung: start.ruestung,

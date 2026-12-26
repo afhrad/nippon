@@ -1085,6 +1085,216 @@
   32,
   21
  ],
+ "raetsel": [
+  {
+   "nr": 0,
+   "stadt": "Ochi-na",
+   "wert": 0,
+   "frage": "AM ANFANG DER WELT WURDE DER ERSTE BAUM ERSCHAFFEN. SAGT MIR WO ER HEUTE VEREHRT WIRD.",
+   "antworten": [
+    "UKOSA",
+    "UBAMACHI",
+    "TAKEDO",
+    "TOKORO-CHIAN"
+   ],
+   "richtig": 2
+  },
+  {
+   "nr": 1,
+   "stadt": "Takedo",
+   "wert": 1,
+   "frage": "ES LEBTE EINST EIN MÄCHTIGER TENNO IN NIPPON. SEIN NAME WAR ÜBER ALLE GRENZEN BEKANNT. WIE HIESS ER?",
+   "antworten": [
+    "ITSUWARI-NO",
+    "AYAMATTA-TORO",
+    "AYAMARI-TAKEDO",
+    "SUBARASHII"
+   ],
+   "richtig": 3
+  },
+  {
+   "nr": 2,
+   "stadt": "Ukosa",
+   "wert": 2,
+   "frage": "DIE GÖTTIN AMATERASU ENTWARF EIN ZEICHEN DES FRIEDENS UND DER RUHE.WO FINDET MAN ES IN DER LANSCHAFT ?",
+   "antworten": [
+    "BEI YUGURE",
+    "BEI TOKORO-CHIAN",
+    "BEI KOKORO-KAZAN",
+    "BEI YOGAN-HAIKYO"
+   ],
+   "richtig": 1
+  },
+  {
+   "nr": 3,
+   "stadt": "Hayagake-do",
+   "wert": 4,
+   "frage": "ES LEBTE EINST EIN HENGST, BEKANNT ALS 'PFERD DER GÖTTER'. WER KERKERTE ES EIN UND HÄLT ES GEFANGEN?",
+   "antworten": [
+    "HACHIMAN (KRIEGSGOTT)",
+    "SARADANA DER MÖRDER",
+    "SHIWA GÖTTIN DER PEIN",
+    "HUSO-TORO 'KI'-REGENT"
+   ],
+   "richtig": 0
+  },
+  {
+   "nr": 4,
+   "stadt": "Fujokawa",
+   "wert": 1,
+   "frage": "DER GROSSE SHUGENJA EN-NO-GYOJA SCHRIEB EINE ANZAHL VON SCHRIFTEN. WIEVIELE SPRÜCHE ERFAND ER ?",
+   "antworten": [
+    "NEUN SPRÜCHE",
+    "ZWÖLF SPRÜCHE",
+    "ZEHN SPRÜCHE",
+    "SECHZEHN SPRÜCHE"
+   ],
+   "richtig": 2
+  },
+  {
+   "nr": 5,
+   "stadt": "Hayashi-tori",
+   "wert": 2,
+   "frage": "DER BUDDHA AMIDA WAR DER ERSTE ERLEUCHTETE DER WELT. IN WELCHEM TEMPEL LEBTE ER AUF DER WELT NIPPON ?",
+   "antworten": [
+    "TEMPEL VON NAMAZAKI",
+    "TEMPEL DES HOJITSU",
+    "TEMPEL VON OCHI-NA",
+    "SCHREIN VON MAHO-TORI"
+   ],
+   "richtig": 2
+  },
+  {
+   "nr": 6,
+   "stadt": "Yamabito",
+   "wert": 2,
+   "frage": "AUF DER INSEL DER DÄMONEN GAB ES EINST DREI STÄDTE. WELCHE STADT WURDE VON EINEM VULKAN VERSCHLUNGEN ?",
+   "antworten": [
+    "YUSODAKI",
+    "YASASHITA ",
+    "YUSISHIMA",
+    "YOSUDOKA"
+   ],
+   "richtig": 0
+  },
+  {
+   "nr": 7,
+   "stadt": "Ubamachi",
+   "wert": 0,
+   "frage": "EINST GAB ES KRIEGSZAUBERER. SIE KÄMPFTEN IN EINER KRIEGERISCHEN ZEIT. WIE HEISSEN DIESE KRIEGE ?",
+   "antworten": [
+    "KÄMPFE DER SHUGENJAS",
+    "KRIEGE DER MACHT",
+    "KRIEGE VON SHATUN",
+    "SCHLACHT VON YUGURE"
+   ],
+   "richtig": 2
+  },
+  {
+   "nr": 8,
+   "stadt": "Teijnashi",
+   "wert": 0,
+   "frage": "DIE PRINZESSIN KIKORI HATTE EINEN VEREHRER,DER ALLES FÜR SIE MACHEN WOLLTE. NENNT MIR SEINEN NAMEN !",
+   "antworten": [
+    "DAISAJA",
+    "TAMA-SHITA",
+    "ONOYUKI",
+    "MOTOROLA"
+   ],
+   "richtig": 1
+  },
+  {
+   "nr": 9,
+   "stadt": "Arfni-do",
+   "wert": 1,
+   "frage": "WELCH BERÜHMTER SEEFAHRER LERNTE IN DIESER SCHULE DIE GEHEIMNISSE DES SEHENS IN DER NACHT ?",
+   "antworten": [
+    "YODAKO",
+    "YADOKO",
+    "YIKODI",
+    "YO KURT"
+   ],
+   "richtig": 0
+  },
+  {
+   "nr": 10,
+   "stadt": "Hi-do",
+   "wert": 4,
+   "frage": "EINE SILBERNE FLÖTE LOCKT WILDE TIERE AN. WAS VERRATEN DIESE TIERE DEM BENUTZER DER FLÖTE ?",
+   "antworten": [
+    "STACKPOINTERSTAND",
+    "IHREN NISTPLATZ",
+    "DIE WINDRICHTUNG",
+    "EINE SIEDLUNG NAHEBEI"
+   ],
+   "richtig": 3
+  },
+  {
+   "nr": 11,
+   "stadt": "Kokoro-kazan",
+   "wert": 4,
+   "frage": "SAGT AN : WARUM EXISTIERT DIE FÄHRVERBINDUNG ZWISCHEN WATASHIBUNE UND FUNATABI JETZT NICHT MEHR ?",
+   "antworten": [
+    "DER FÄHRMANN STARB",
+    "PIRATENÜBERFÄLLE",
+    "ZU WENIG SPEICHER",
+    "HÄUFIGE UNWETTER"
+   ],
+   "richtig": 0
+  },
+  {
+   "nr": 12,
+   "stadt": "Nikkoyoku",
+   "wert": 0,
+   "frage": "WELCHEN ZWECK HAT DER SCHWARZE SCHNEE DER UBAS IM NORDEN DES LANDES ? BEDENKT ES WOHL !",
+   "antworten": [
+    "ZAUBERKRAFT",
+    "NAHRUNG",
+    "GAR KEINEN",
+    "POTENZSTEIGERUNG"
+   ],
+   "richtig": 0
+  },
+  {
+   "nr": 13,
+   "stadt": "Taiyo-hoka",
+   "wert": 0,
+   "frage": "VON TAKEDO AUS STRÖMT DAS WASSER IN DIE MEERE. WIE HEISST DER FLUSSARM, DER NACH SÜDEN FLIESST ?",
+   "antworten": [
+    "KAWA",
+    "WOJINA, DER REISSENDE",
+    "ER HAT KEINEN NAMEN",
+    "RAUROS"
+   ],
+   "richtig": 0
+  },
+  {
+   "nr": 14,
+   "stadt": "Minami-kado",
+   "wert": 4,
+   "frage": "WIE LANG SIND DIE NÄCHTE VON NIPPON, GEMESSEN IN STUNDEN ? FLUNKERT NICHT !",
+   "antworten": [
+    "24 STUNDEN",
+    "12 STUNDEN ",
+    "8 STUNDEN",
+    "6 STUNDEN"
+   ],
+   "richtig": 3
+  },
+  {
+   "nr": 15,
+   "stadt": "Mokuteki",
+   "wert": 1,
+   "frage": "NUN, DA IHR DIE BERGE GEWEIHT HABT, SAGT MIR DEN GERINGSTEN ZEITLICHEN ABSTAND ZWISCHEN IHNEN.",
+   "antworten": [
+    "47 JAHRE",
+    "75 JAHRE",
+    "22 JAHRE",
+    "12 JAHRE"
+   ],
+   "richtig": 2
+  }
+ ],
  "symbole": [
   "Angreifen",
   "Gehen",

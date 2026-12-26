@@ -1,3 +1,4 @@
+import type { Raetsel } from "./raetsel";
 /** Maße und Begriffe des Originals. Siehe Dokumentation/Datenformate.md. */
 
 /** Bildschirm des C64: 320 × 200 Punkte. */
@@ -96,6 +97,8 @@ export interface Weltdaten {
   tore: Fundstelle[];
   /** `TELFLDDAT` — in welche Stadt jedes Tor führt. */
   torziele: number[];
+  /** Die sechzehn Rätsel, `SHOP14`. */
+  raetsel: Raetsel[];
   symbole: string[];
   figurfarben: [number, number, number][];
   /**
@@ -186,8 +189,16 @@ export interface Charakter {
   krankheit: number;
   /** `RESISTCTR` / `RESISTPTR` — Widerstandskraft und ihre Obergrenze. */
   widerstand: number; widerstandMax: number;
-  /** `CURSES` — vier Flüche als Bits 0–3, siehe fluch.ts. */
+  /** `CURSES` — vier Flüche als Bits 0–3. */
   fluch: number;
+  /**
+   * `RIDDLES` — zwei Bytes, ein Bit je gelöstem Rätsel.
+   *
+   * `SHOP14` prüft `AND RIDDLES,X` und stellt ein gelöstes Rätsel nicht
+   * noch einmal. Die sechzehn Bits sind das eigentliche
+   * Fortschrittsgedächtnis des Spiels.
+   */
+  raetsel: number;
   /** `CURSETYP` — welcher Fluch als nächster droht; 255 heißt keiner. */
   fluchTyp: number;
   /**

@@ -854,6 +854,43 @@ def ortspositionen():
     return paare(g.get("CP", b""), 41), paare(g.get("GP", b""), 13)
 
 
+# MOMABIL 0..4: STR, DEX, HLH, HTP, WIT. Die Namen der Autorenseite
+# zeigen auf drei davon -- "Magie" ist die Weisheit, Index 4.
+RAETSELWERTE = {"St\u00e4rke": 0, "Geschick": 1, "Gesundheit": 2, "Magie": 4}
+
+
+def raetsel():
+    """Die sechzehn R\u00e4tsel aus `Referenzen/Daten/raetsel.xml`.
+
+    Das Spiel l\u00e4dt sie mit `SHOPLDIN` von Spur 34 der Stadtdiskette nach
+    `SHOPRAM`; in dem Format sind sie auf den uns vorliegenden Disketten
+    aber nicht zu finden. Zwei der Texte stehen im Klartext in der
+    Arbeitsdatei auf `EDITOR1A`, Spur 15 -- beide stimmen mit der XML
+    w\u00f6rtlich \u00fcberein, Zeilenumbr\u00fcche eingerechnet. Darum gilt die XML
+    hier als Quelle, auch wenn sie sonst nur Aufbereitung ist.
+    """
+    import re
+    pfad = os.path.join(WURZEL, "Referenzen", "Daten", "raetsel.xml")
+    roh = open(pfad, encoding="iso-8859-15").read()
+    bloecke = re.findall(
+        r'<riddle town="([^"]*)" ability="([^"]*)">(.*?)</riddle>', roh, re.S)
+    liste = []
+    for nr, (stadt, wert, inhalt) in enumerate(bloecke):
+        text = re.search(r"<text>(.*?)</text>", inhalt, re.S).group(1)
+        antworten = re.findall(
+            r'<answer name="([^"]*)"( correct="yes")?/>', inhalt)
+        richtig = [i for i, (_, c) in enumerate(antworten) if c]
+        liste.append({
+            "nr": nr,
+            "stadt": stadt,
+            "wert": RAETSELWERTE[wert],
+            "frage": " ".join(text.split()).upper(),
+            "antworten": [a.upper() for a, _ in antworten],
+            "richtig": richtig[0] if richtig else -1,
+        })
+    return liste
+
+
 def fundorte():
     """`ARTPOS`, `SPELLPOS` und `DPOSRAM` -- wo `SEARCHEXE` etwas findet.
 
@@ -1625,6 +1662,9 @@ if __name__ == "__main__":
                      for t in tore],
             # TELFLDDAT aus NIPPON.asm: wohin jedes Tor fuehrt.
             "torziele": [34, 19, 0, 33, 25, 18, 29, 14, 31, 11, 36, 32, 21],
+            # Die sechzehn Raetsel -- der einzige Weg, die Hoechstwerte
+            # des Charakters zu steigern (SHOP14).
+            "raetsel": raetsel(),
             "symbole": SYMBOLNAMEN,
             # ARMCOLDTB aus PROCS.asm: Farbe der Spielfigur je Rüstung
             "figurfarben": [list(C64[f]) for f in (11, 9, 2, 12, 11, 9, 2, 12, 10)],

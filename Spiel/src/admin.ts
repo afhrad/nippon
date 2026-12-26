@@ -48,6 +48,7 @@ export type Wirkung =
   | { art: "magieGeben" }
   | { art: "sterben" }
   | { art: "torsymbole" }
+  | { art: "vorraete" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -164,6 +165,12 @@ export class Admin {
         return { art: "schiffHierher" };
       case "9":
         return { art: "magieGeben" };
+      case "v":
+      case "V":
+        // Der Startcharakter hat nichts zu essen, und wer hungert, stirbt
+        // nach wenigen Minuten „VOR ENTKRÄFTUNG". Ohne diesen Punkt reicht
+        // keine Probe bis zum ersten Händler.
+        return { art: "vorraete" };
       case "g":
       case "G":
         // Ohne Torsymbole bleiben die dreizehn Tore der Weltkarte zu,
@@ -297,6 +304,7 @@ export class Admin {
       "9 ALLE SPRÜCHE UND ARTEFAKTE",
       "T STERBEN",
       "G ZEHN TORSYMBOLE",
+      "V VORRÄTE UND WERKZEUG",
     ];
   }
 }

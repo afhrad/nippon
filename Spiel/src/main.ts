@@ -18,7 +18,7 @@ import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
 import { knopfdruck } from "./knopf";
 import {
-  GOLDSWZ, goldHeben, HIER_IST_NICHTS, IHR_BETET, INFRA_AN, INFRA_AUS,
+  BUDDHA, GOLDSWZ, goldHeben, HIER_IST_NICHTS, IHR_BETET, INFRA_AN, INFRA_AUS,
   meditieren, NICHT_MOEGLICH, SCHWIMMT, schwimmen as schwimmenAnfangen,
   tuerOeffnen, versteckGelingt, VERSTECKT,
 } from "./handlungen";
@@ -46,6 +46,9 @@ import {
   HOECHSTES_JAHR, telfage, zeitSprung, zeitzeilen,
 } from "./zeit";
 import { ausDerStadt, durchsTor, torAn } from "./versetzen";
+import {
+  ANTWORTKOPF, antworten, geloest, SCHON_GELOEST, verfluchen,
+} from "./raetsel";
 import { schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
   from "./gelaende";
@@ -136,7 +139,7 @@ import { KNOPF_ZUM_VERLASSEN, Rolle, ROLLE_SPALTEN, type Rollentaste }
   from "./rolle";
 import {
   EINZELSTUECK, fragtNachMenge, goldkopf, kaufen, LADEN, Laeden,
-  LADEN_HOECHSTMENGE, NAHRUNG, nahrungsplatz, RAETSEL,
+  LADEN_HOECHSTMENGE, NAHRUNG, nahrungsplatz, RAETSEL, RATIONEN_VON,
   RUESTUNGSHAENDLER, TRAEGT_BEREITS, WAFFENHAENDLER, ZUVIEL_ZU_TRAGEN,
   type Haendlerdaten, type Ware,
 } from "./laden";
@@ -600,14 +603,80 @@ async function start(): Promise<void> {
   let ladenOffen: number | undefined;
 
   /**
+   * `SHOP14` — die Buddhastatue stellt ihr Rätsel.
+   *
+   * Die Rätselnummer steht im oberen Nibble von `FIXPSHOP` der Figur.
+   * Ein gelöstes Rätsel wird nicht noch einmal gestellt, eine falsche
+   * Antwort ist endgültig und verflucht, und nur das Weggehen bleibt
+   * folgenlos — außer dem „FEIGLING !".
+   *
+   * Den Text kann man sich beliebig oft ansehen: `NMENU` kehrt mit
+   * gesetztem Vorzeichen zurück, wenn die Kopfzeile gewählt wurde, und
+   * `BMI SHOP14C` springt dann an den Anfang.
+   */
+  async function raetselStellen(person: Person): Promise<void> {
+    const r = weltdaten.raetsel[person.raetsel];
+    if (!r) { rolle.melde("HIER GIBT ES NICHTS ZU KAUFEN."); return; }
+    if (!person.ohneBild) ladenOffen = person.laden;
+    try {
+      if (geloest(held, r.nr)) {
+        await rolle.text(SCHON_GELOEST);
+        return;
+      }
+      for (;;) {
+        await rolle.text(zeilenUmbrechen(r.frage));
+        const wahl = await rolle.menue({
+          kopf: ANTWORTKOPF, kopfWaehlbar: true, eintraege: r.antworten,
+        });
+        // `BMI SHOP14C`: die Kopfzeile zeigt die Frage noch einmal.
+        if (wahl.art === "kopf") continue;
+        const schluss = antworten(held, r,
+          wahl.art === "gewaehlt" ? wahl.nr : null);
+        await rolle.text(schluss.text);
+        if (schluss.art === "richtig") {
+          klang.melde(KLIMPERN);
+          await rolle.text(lohnzeilen(schluss.wert, schluss.neu));
+        } else if (schluss.art === "falsch") {
+          const nr = verfluchen(held, zufall);
+          if (nr >= 0) held.fluchTyp = nr;
+          klang.melde(EXPLOSION);
+        }
+        return;
+      }
+    } finally {
+      ladenOffen = undefined;
+    }
+  }
+
+  /** Was die Statue schenkt, in Worten. */
+  function lohnzeilen(wert: number, neu: number): string[] {
+    const namen = ["STÄRKE", "GESCHICK", "GESUNDHEIT", "TREFFER", "WEISHEIT"];
+    return [`EURE ${namen[wert] ?? ""}`, `STEHT NUN AUF ${neu}.`];
+  }
+
+  /** Eine lange Frage auf die Breite der Rolle brechen. */
+  function zeilenUmbrechen(text: string): string[] {
+    const zeilen: string[] = [];
+    let zeile = "";
+    for (const wort of text.split(" ")) {
+      if (zeile === "") zeile = wort;
+      else if (`${zeile} ${wort}`.length <= 21) zeile += ` ${wort}`;
+      else { zeilen.push(zeile); zeile = wort; }
+    }
+    if (zeile) zeilen.push(zeile);
+    return zeilen;
+  }
+
+  /**
    * Der Laden — `SHOPEXE`. Die Warenliste steht mit ihren Preisen in der
    * Rolle, die Zahl rechtsbündig ab Spalte 16, wie `NMPRNTSTR` sie setzt.
    * Danach die Menge über die Zahleneingabe; bei Waffen und Rüstungen
    * entfällt sie, weil man von jeder nur eine besitzen kann (`SHOP0`).
    */
   async function ladenBetreten(person: Person): Promise<void> {
+    if (person.laden === RAETSEL) { await raetselStellen(person); return; }
     const l = laeden.laden(person.laden);
-    if (!l || person.laden === RAETSEL) {
+    if (!l) {
       rolle.melde("HIER GIBT ES NICHTS ZU KAUFEN.");
       return;
     }
@@ -867,6 +936,15 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "vorraete":
+        held.waren[RATIONEN_VON] = 20;
+        // Weihrauch gehört dazu: Ohne ihn fehlt das Symbol „Meditieren",
+        // und ohne das kommt man an keine Buddhastatue heran.
+        held.waren[WEIHRAUCH] = 20;
+        held.waren[UHR] = 1;
+        held.waren[SCHLUESSEL] = 1;
+        rolle.melde("VORRÄTE SIND DA.");
+        return;
       case "torsymbole":
         held.waren[TORSYMBOL] = 10;
         rolle.melde("ZEHN TORSYMBOLE.");
@@ -1315,8 +1393,30 @@ async function start(): Promise<void> {
    * Gespräch. Das gehört zu den Stadtfiguren.
    */
   function meditierenAn(): void {
+    // `DEC INCENSE` steht ganz am Anfang: Das Stäbchen brennt, ob es
+    // hilft oder nicht.
     held.waren[WEIHRAUCH] = Math.max(0, (held.waren[WEIHRAUCH] ?? 0) - 1);
-    if (ort.art === "stadt") { rolle.melde(IHR_BETET); return; }
+    if (ort.art === "stadt") {
+      // ```asm
+      // ICON6A   STA TALKSPR
+      //          LDA SMTYP,X
+      //          AND #31
+      //          CMP #BUDDHA
+      //          BEQ ICON6AA
+      // ICON6AA  JMP ICON3IN
+      // ```
+      //
+      // **Hier liegt der Zugang zum Rätselsystem.** Wer vor einem Buddha
+      // meditiert, kommt ins Gespräch — und nur so. Das normale Sprechen
+      // führt bei ihm nicht weiter, und die Statuen sagen es selbst:
+      // „MEDITIERT AUCH VOR DEM BUDDHA UND ZÜNDET EIN WEIHRAUCHSTÄBCHEN
+      // AN. DANN WIRD ER ANTWORTEN." Der Spieltext ist eine Anleitung.
+      const buddha = ort.personen.find((p) =>
+        inReichweite(p, held.spalte, held.zeile) && (p.art & 31) === BUDDHA);
+      if (buddha) { void gespraech(buddha); return; }
+      rolle.melde(IHR_BETET);
+      return;
+    }
     const folge = meditieren(held, weltdaten.zeitberge,
       held.spalte, held.zeile);
     rolle.melde(folge.text);

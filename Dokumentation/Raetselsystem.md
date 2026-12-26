@@ -190,3 +190,43 @@ bleiben:
    sondern in der Welt.
 
 Offen: C6 (das fehlende 16. Rätsel) und A34 (die auffällige Codestelle).
+
+## Der Zugang: meditieren, nicht sprechen ✅
+
+Das Rätsel bekommt man **nicht** durch Ansprechen der Buddhastatue. `ICON6`
+(Meditieren) prüft in der Stadt, wer danebensteht:
+
+```asm
+ICON6      DEC INCENSE          ; das Weihrauchstäbchen brennt in jedem Fall
+           LDA MAPFLG
+           BEQ ICON6B           ; auf der Weltkarte: die Zeitberge
+           JSR NEARSPR
+           TXA
+           BNE ICON6A
+           JMP ICON6PR
+ICON6A     STA TALKSPR
+           LDA SMTYP,X
+           AND #31
+           CMP #BUDDHA          ; BUDDHA EQU 24
+           BEQ ICON6AA
+ICON6AB    LDA #0
+           JMP ICON6PR
+ICON6AA    JMP ICON3IN          ; ins Gespräch
+```
+
+Von `ICON3IN` läuft es über den gewohnten Weg: Tonfall, Fragenmenü,
+`SHOPEXE` → `SHOP14`. Das Symbol „Meditieren" erscheint nur, solange
+Weihrauch im Gepäck ist — ohne Weihrauch ist die Statue unerreichbar.
+
+**Das Spiel sagt es selbst.** Der Stadttext von HAYAGAKE-DO lautet:
+„MEDITIERT AUCH VOR DEM BUDDHA UND ZÜNDET EIN WEIHRAUCHSTÄBCHEN AN. DANN
+WIRD ER ANTWORTEN." Die Dialoge der Städte sind keine Zierde, sondern
+Anleitung — ein Hinweis darauf, wie dicht Text und Mechanik hier
+verzahnt sind.
+
+Im Browser nachgespielt (Sitzung 22): HAYAGAKE-DO, Statue auf 20/20.
+Meditieren → „IHR SPRECHT MIT BUDDHA" → „ICH WERDE EUCH ETWAS FRAGEN.
+WOLLT IHR ZUHÖREN ?" → „ES IST EIN RÄTSEL:" → die Frage nach dem „Pferd
+der Götter" → vier Antworten → HACHIMAN → „ICH SEGNE EUCH, TOSHIRO !" →
+**„EURE WEISHEIT STEHT NUN AUF 12."** Die erste Stufe der Staffel
+(12/24/36/47) sitzt.

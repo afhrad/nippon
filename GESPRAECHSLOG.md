@@ -6172,3 +6172,56 @@ Versetzungen, sieben Jahre fort — bei einem Datum, das unverändert auf
 dem 5.11.682 stand.
 
 466 Tests.
+
+## Teil 53 — Der Text war die Anleitung
+
+Das Rätselsystem stand im Code fertig da: sechzehn Fragen, die Staffel
+12/24/36/47, das Gedächtnis in `RIDDLES`, die vier Flüche. Achtundvierzig
+Tests liefen grün. Nur bekam ich im Browser kein einziges Rätsel zu sehen.
+
+Ich stand vor der Buddhastatue von HAYAGAKE-DO und lief dagegen. Nichts.
+Ich sprach sie an — und bekam „STÖRT MICH NICHT IM GEBET !". Erst als ich
+untertänig fragte und das Fragenmenü mit dem Punkt „GEBET" durchging,
+antwortete das Spiel selbst:
+
+> MEDITIERT AUCH VOR DEM BUDDHA UND ZÜNDET EIN WEIHRAUCHSTÄBCHEN AN.
+> DANN WIRD ER ANTWORTEN.
+
+Der Stadttext von 1986 war die Lösung. `ICON6` (Meditieren) prüft in der
+Stadt per `NEARSPR`, wer danebensteht, vergleicht `SMTYP AND 31` mit
+`BUDDHA` und springt bei Treffer nach `ICON3IN` — ins Gespräch. Das
+normale Sprechen führt bei einer Statue nirgendwohin. Und weil das Symbol
+„Meditieren" nur erscheint, solange Weihrauch im Gepäck ist, ist der
+Weihrauchhändler keine Dekoration, sondern Voraussetzung.
+
+Dazwischen lagen zwei Tode. Der Startcharakter hat nichts zu essen, und
+`PLRHUNGER` zählt `HUNGERCTR` in `CLOCKE0` einmal je Stunde herunter —
+bei unseren 0,497 Sekunden je Spielminute sind die vierundzwanzig
+Startpunkte nach zwölf echten Minuten aufgebraucht. Das ist
+originalgetreu und war trotzdem lästig; ein Testmenüpunkt „V" gibt nun
+Rationen, Weihrauch, Uhr und Schlüssel auf einmal. Dreimal hat mich dabei
+das Hauptmenü aus Teil 51 begrüßt — ungewollt, aber eine saubere
+Bestätigung, daß der Neustart trägt.
+
+Ein letzter Stolperstein war meine eigene Schlamperei: Ich prüfte
+`p.kachel === BUDDHA`, doch die Sprite-Art steht im Feld `art`
+(`SMTYP`), nicht in `kachel`. Ein Zeichen Unterschied zwischen „IHR
+BETET ..." und „IHR SPRECHT MIT BUDDHA".
+
+Dann lief es durch: die Frage nach dem Hengst, der als „Pferd der Götter"
+bekannt war, vier Antworten, HACHIMAN — den nennen die Stadtdialoge als
+Kerkermeister des Pferdes —, „ICH SEGNE EUCH, TOSHIRO !" und schließlich
+„EURE WEISHEIT STEHT NUN AUF 12.". Die erste Sprosse der Staffel.
+
+Zur Quellenlage: Die Rätsel liegen im Spielformat (`SHOPLDIN`, Spur 34)
+auf keiner der vorliegenden Disketten. Zwei Texte stehen im Klartext in
+der Arbeitsdatei `EDITOR1A.D64`, Spur 15 Sektor 12, und stimmen wörtlich
+mit `Referenzen/Daten/raetsel.xml` überein. Entscheidend ist aber, daß
+die Stadt-zu-Rätsel-Zuordnung der XML sich exakt mit `FIXPSHOP` der
+Stadtdaten deckt: Stadt 7 OCHI-NA stellt Rätsel 0 („Ochi-na"), Stadt 1
+TAKEDO Rätsel 1. Darum gilt die XML hier ausnahmsweise als Quelle,
+obwohl sie sonst nur Aufbereitung ist.
+
+Beantwortet ist damit auch A34: `STR EQU 1` in `LABEL.asm`, aber im
+`MOMABIL`-Array ist die Stärke Index 0. `SHOP14`s `CPX #STR` trifft das
+Geschick. Ein echter Fehler im Original — wir bilden ihn nach.
