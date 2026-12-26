@@ -1215,7 +1215,6 @@ async function start(): Promise<void> {
       const dy = richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0;
       if (gegnerwelt.an(held.spalte + dx, held.zeile + dy)) {
         held.blick = richtung;
-        meldung = "DA STEHT JEMAND IM WEG.";
         return;
       }
     }
@@ -1224,21 +1223,25 @@ async function start(): Promise<void> {
       && p.zeile === held.zeile + (richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0));
     if (belegt) {
       held.blick = richtung;
-      meldung = "HIER STEHT JEMAND.";
       return;
     }
     const ergebnis = schritt(k, held, richtung, !admin.kollisionen,
                              ort.art === "stadt");
-    meldung = ergebnis.meldung;
+    // Gehen schreibt nichts in die Rolle: Im Original bleibt stehen, was
+    // zuletzt dort stand, bis eine Handlung es ersetzt.
     if (ergebnis.gegangen) {
       schrittAnimieren(held);
       // `MAPMOVEC`: jeder wirkliche Schritt gibt einen Laut — zu Fuß
       // Klang 7, zu Pferd Klang 8 (`FLUEGEL`), auf dem Schiff keinen.
       klang.schritt();
     }
+    // Der Hinweis auf die Stadt unter den Füßen ist eine Zutat von uns —
+    // das Original zeigt hier nichts. Er steht nur, solange man auf der
+    // Kachel steht, und räumt sich beim Weitergehen selbst weg.
     if (ort.art === "welt") {
       const hier = staedte.stadtAn(held.spalte, held.zeile);
       if (hier) meldung = `${hier.name} — KNOPF ZUM BETRETEN`;
+      else if (meldung.endsWith("KNOPF ZUM BETRETEN")) meldung = "";
     }
   }
 

@@ -82,7 +82,6 @@ test("Ein versperrter Schritt dreht nur die Figur", () => {
       assert.equal(e.gegangen, false);
       assert.equal(h.spalte, s, "Figur darf sich nicht bewegen");
       assert.equal(h.blick, "rechts", "Blickrichtung muss sich ändern");
-      assert.match(e.meldung, /KEIN DURCHKOMMEN$/);
       gefunden = true;
     }
   }

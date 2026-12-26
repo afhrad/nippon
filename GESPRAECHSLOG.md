@@ -5155,3 +5155,42 @@ TOKORO CHIAN". Schlafen mit Hund: beide Sätze, dann „IHR WACHT AUF", und
 beim zweiten Versuch „IHR SEID NICHT MÜDE".
 
 340 Tests, keiner rot.
+
+---
+
+## Sitzung 22, vierzigster Teil — zwei Debug-Ausgaben entfernt
+
+> „Die Kollisionsmeldung, und das Zeichen auf dem der Spieler steht sind
+> debug ausgaben. die müssen weg"
+
+Beide stammten aus den ersten Sitzungen, als die Schriftrolle noch das
+einzige Fenster war, in dem ich sehen konnte, was die Bewegungsroutine
+tat. Der Kachelname unter der Figur war meine Kontrolle beim Prüfen der
+Geländebits, „KEIN DURCHKOMMEN" die Bestätigung, daß das Sperrbit greift.
+Beides hat längst Tests, die es besser prüfen, und im Spiel stand damit bei
+jedem Schritt ein Wort in der Rolle, das dort nie hingehörte.
+
+Im Original ist die Rolle beim Gehen **still**. `MAPMOVE` schreibt nichts
+hinein; was zuletzt dort stand, bleibt stehen, bis eine Handlung es
+ersetzt. Nur das Schiff gibt beim Anstoßen einen Laut — aber keinen Text.
+
+Ich habe das Feld `meldung` ganz aus dem `Schrittergebnis` genommen, statt
+es nur nicht mehr auszugeben: Dann kann es auch nicht wieder
+hereinrutschen. Mit ihm fielen die beiden anderen Gehmeldungen weg, die
+derselben Bauzeit entstammten — „DA STEHT JEMAND IM WEG." und „HIER STEHT
+JEMAND.". Der Schritt endet in diesen Fällen genauso wie im Original: Die
+Figur dreht sich und bleibt stehen.
+
+Geblieben ist der Hinweis „⟨Stadt⟩ — KNOPF ZUM BETRETEN", wenn man auf
+einer Stadtkachel steht. Das ist keine Debug-Ausgabe, sondern eine
+Bedienhilfe — aber auch sie ist eine Zutat von uns; das Original zeigt dort
+nichts. Sie räumt sich jetzt selbst weg, sobald man die Kachel verläßt;
+vorher hat das jeder Schritt von allein erledigt, weil er die Rolle ohnehin
+überschrieb.
+
+Beim Nachlesen gleich noch bestätigt, daß unsere Betretensmeldung richtig
+ist: `CITYLOAD` gibt Text 7 aus, dann `MAINMTXT` Stück 4 „DEN ORT" und
+dahinter `CITYNAME`.
+
+Auf der Weltkarte gegen Wasser und Berge gerannt: Die Rolle zeigt
+unverändert „NIPPON". 340 Tests, keiner rot.

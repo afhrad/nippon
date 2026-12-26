@@ -11,7 +11,6 @@ const VERSATZ: Record<Richtung, readonly [number, number]> = {
 
 export interface Schrittergebnis {
   gegangen: boolean;
-  meldung: string;
 }
 
 /**
@@ -37,21 +36,23 @@ export function schritt(
   const [dx, dy] = VERSATZ[richtung];
   const spalte = held.spalte + dx;
   const zeile = held.zeile + dy;
-  const name = welt.kachelname(spalte, zeile).toUpperCase();
 
+  // Ein versperrter Weg bleibt **stumm**: Das Original schreibt beim Gehen
+  // nichts in die Schriftrolle. Nur das Schiff gibt einen Laut, wenn es
+  // anstößt.
   if (!ohneKollision) {
     if (held.gestalt === AUF_SCHIFF) {
       if (!befahrbar(welt.kachelAn(spalte, zeile), inStadt)) {
         schiffsstoss(held);
-        return { gegangen: false, meldung: `${name} — KEIN DURCHKOMMEN` };
+        return { gegangen: false };
       }
     } else if (held.gestalt === AUF_PFERD) {
       // `PLPOSCMPC`: Im Flug hält einzig der leere Rand auf.
       if (!fliegbar(welt.kachelAn(spalte, zeile))) {
-        return { gegangen: false, meldung: `${name} — KEIN DURCHKOMMEN` };
+        return { gegangen: false };
       }
     } else if (!welt.begehbar(spalte, zeile)) {
-      return { gegangen: false, meldung: `${name} — KEIN DURCHKOMMEN` };
+      return { gegangen: false };
     }
   }
 
@@ -60,7 +61,7 @@ export function schritt(
   // `MAPMOVECA` gibt den Stoß mit jedem Schritt wieder frei.
   stossFreigeben(held);
   zeitSchritt(held);
-  return { gegangen: true, meldung: name };
+  return { gegangen: true };
 }
 
 /** Eine Spielminute je Schritt; Kalender wie im Original (siehe Magiesystem.md). */
