@@ -1497,3 +1497,40 @@ Gegner — bleiben unberührt, denn `LIGHT1` faßt nur `ZS1FARBDT` an.
 Nebenbei zeigt `SUNSET`, was der Sonnenaufgang sonst noch tut: Er füllt die
 Magiepunkte auf (`MAXWIT` nach `MOMWIT`) — sofern kein Fluch (`CURSES` Bit 3)
 das verhindert — und läßt die Artefakte nachzählen (`ARTEFSET`).
+## Die vier besonderen Stellen einer Stadt zählen verschieden ✅
+
+Der Stadtkopf führt vier Stellen, und sie stehen **nicht in derselben
+Einheit**. Das fiel beim Eintragen auf die Stadtpläne der Webseite auf
+und ließ sich für jede einzeln belegen.
+
+| Feld | Einheit | Woran es sich zeigt |
+|---|---|---|
+| `CBUDDAT` (Opferstatue) | halbe Kacheln | `amPlatz` vergleicht `statue.spalte === spalte * 2` |
+| `CMAGPOS` (magisches Feld) | ganze Kacheln | wird unmittelbar mit `held.spalte` verglichen |
+| `CSHIPPOS` (Liegeplatz) | ganze Kacheln | alle fünf liegen dann auf Kachel 30 (`30Ship`) |
+| `CTAVPOS` (Taverne) | halbe Kacheln | acht von neun liegen dann auf Kachel 34 (`34SpaceLeft`) |
+
+Die beiden letzten Zeilen sind durch die Karte selbst bewiesen, nicht
+durch den Quelltext. Das Verfahren ist bei solchen Fragen brauchbar
+und sei hier festgehalten: **Man liest die Kachel nach, auf der die
+Stelle landet.**
+
+* Ein Liegeplatz muß auf Wasser liegen, und tatsächlich steht unter
+  allen fünf Werten als ganze Kacheln gelesen die Kachel 30 — das ist
+  `SCHIFFSKACHEL_STADT`, das Schiff ist dort bereits in die Karte
+  gezeichnet. Als halbe Kacheln gelesen käme viermal etwas anderes
+  heraus (2, 0, 3, 0, 61).
+* Wo man nach einer Nacht in der Taverne aufwacht, muß ein Bett sein.
+  Als halbe Kacheln gelesen liegen acht der neun Werte auf Kachel 34,
+  `34SpaceLeft`. Als ganze Kacheln gelesen lägen vier davon mit 89,
+  116, 83 und 82 sogar außerhalb der 64 × 64 Felder einer Stadt.
+
+Die eine Ausnahme ist **Atatakami**: Dort steht unter `CTAVPOS` die
+Kachel 3 statt 34. Ringsum liegen 12, 61, 3, 8 und 11 — kein Bett in
+der Nähe. Ob das ein Fehler in den Originaldaten ist oder die Taverne
+dort anders gebaut wurde, ist offen; für die Darstellung spielt es
+keine Rolle, denn gezeigt wird die Stelle, die das Spiel ansteuert.
+
+Zur Erinnerung: Die **Personen** einer Stadt zählen ebenfalls in
+halben Kacheln. Eine Stadtkarte ist 64 × 64 Kacheln groß, als Bild
+1024 × 1024 Punkte; eine halbe Kachel ist also 8 Punkte.

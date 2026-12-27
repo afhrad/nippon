@@ -7186,3 +7186,51 @@ Die Marken sind Links mit einem Punkt und einer Blase darin; die
 Blase erscheint über CSS bei `:hover` und `:focus`. Das genügt — auf
 dem Telefon öffnet das Antippen den Fokus, und ohne JavaScript
 funktioniert es genauso.
+
+### Teil 78 — Vier Stellen, vier Fragen nach der Einheit
+
+Die vier besonderen Stellen einer Stadt — Opferstatue, magisches Feld,
+Liegeplatz, Tavernenbett — sollten auf die Stadtpläne. Dabei stellte
+sich heraus, daß sie **nicht in derselben Einheit** gezählt werden.
+
+Zwei davon beantwortete unser eigener Code: `amPlatz` in `statue.ts`
+vergleicht `statue.spalte === spalte * 2`, also halbe Kacheln; das
+magische Feld wird unmittelbar mit `held.spalte` verglichen, also
+ganze. Für Liegeplatz und Taverne stand es nirgends.
+
+#### Die Karte als Zeuge
+
+Statt zu raten, habe ich die Kachel nachgelesen, auf der die Stelle
+landet. Das ist eine Prüfung mit eindeutigem Ausgang, weil beide
+Stellen etwas Bestimmtes unter sich haben müssen:
+
+Ein Liegeplatz muß auf Wasser liegen — und als ganze Kacheln gelesen
+steht unter **allen fünf** die Kachel 30. Das ist `30Ship`: Das
+Schiff ist dort schon eingezeichnet. Als halbe Kacheln gelesen käme
+viermal etwas anderes heraus.
+
+Wo man nach einer Nacht aufwacht, muß ein Bett sein — und als halbe
+Kacheln gelesen liegen **acht von neun** auf Kachel 34,
+`34SpaceLeft`. Als ganze gelesen lägen vier davon mit 89, 116, 83 und
+82 sogar außerhalb der 64 × 64 Felder einer Stadt.
+
+Im Browser bestätigt: Die Marke „Liegeplatz für das Schiff" in
+Watashibune steht mitten im Wasser, direkt unter der Küste.
+
+Eine Ausnahme bleibt: In **Atatakami** liegt der Tavernenplatz auf
+Kachel 3, und ringsum ist kein Bett. Ob das ein Fehler in den
+Originaldaten ist, ist offen — für die Darstellung ist es gleich,
+denn gezeigt wird, was das Spiel ansteuert.
+
+#### Die Umgebung in der Seitenleiste
+
+Dazu kam, was die alte Seite unter der Navigation hatte: ein
+Kartenausschnitt der Umgebung. Er nutzt dieselbe Kachelpyramide wie
+die große Karte und dieselbe Rechnung in Feldern — nur auf die Stadt
+gezoomt, mit ihrem Namen am Punkt und einem Weg zur ganzen Karte.
+
+Die alte Fassung setzte dafür `setView(..., 12)` bei einem
+angegebenen `mapMaxZoom = 5`. Daß das überhaupt etwas anzeigte, lag
+daran, daß Leaflet den Wert stillschweigend begrenzt — es ist
+dieselbe Nachlässigkeit, aus der auch die Verzerrung der großen Karte
+kam.

@@ -393,3 +393,34 @@ td.zahl { text-align: right; font-variant-numeric: tabular-nums; }
 .stadtmarke:hover .blase,
 .stadtmarke:focus .blase { opacity: 1; visibility: visible; z-index: 4; }
 .stadtmarke:hover, .stadtmarke:focus { z-index: 5; outline: none; }
+
+/* Die besonderen Stellen einer Stadt. Sie sind Rauten, nicht Punkte:
+ * auf dem bunten C64-Untergrund trägt die Form sicherer als die
+ * Farbe, und so sind sie von den Figuren auch ohne Hinsehen zu
+ * unterscheiden. */
+.stadtmarke.stelle .punkt {
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border-color: #fff;
+}
+.stadtmarke.stelle:hover .punkt,
+.stadtmarke.stelle:focus .punkt { transform: rotate(45deg) scale(1.45); }
+
+.stadtmarke.statue  .punkt { background: #8e44ad; }
+.stadtmarke.magie   .punkt { background: #16a085; }
+.stadtmarke.schiff  .punkt { background: #2471a3; }
+.stadtmarke.taverne .punkt { background: #d68910; }
+
+/* Die Umgebungskarte in der Seitenleiste. */
+.umgebungskarte {
+  height: 300px;
+  margin: 0 0 28px;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  background: #0a1628;
+}
+.umgebungskarte .leaflet-control-attribution {
+  background: rgba(255,255,255,.85);
+  font-size: 11px;
+  padding: 1px 5px;
+}

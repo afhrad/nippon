@@ -36,6 +36,12 @@ QUELLE = os.path.join(HIER, "quelle")
 SPIEL = os.path.join(WURZEL, "Spiel")
 DATEN = os.path.join(SPIEL, "public", "daten")
 
+#: Leaflet, von wo es geladen wird.
+LEAFLET = ('<link rel="stylesheet" '
+           'href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">\n'
+           '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">'
+           '</script>\n')
+
 #: Oben im Kopf stehen nur die Hauptbereiche — wie auf der alten
 #: Seite, wo das Verzeichnis der Sammlungen in der Leiste rechts
 #: steht und nicht in der Kopfzeile.
@@ -339,10 +345,7 @@ def kachel(adresse, zeichen, titel, beschreibung):
 
 
 def kartenseite(ziel):
-    kopf = ('<link rel="stylesheet" '
-            'href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">\n'
-            '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">'
-            '</script>\n')
+    kopf = LEAFLET
     text = """<h1>Die Welt von Nippon</h1>
 <p class="vorspann">320 Felder breit, 512 hoch — und jedes davon ist
 begehbar. Die Karte ist aus den Originaldaten der Spieldiskette erzeugt,
@@ -526,8 +529,11 @@ def stadtorte(staedte, spielorte):
         roh = lies_json(os.path.join(DATEN, "staedte.json"))
         for stadt in roh.get("staedte", []):
             eintrag = aus_spiel.get(nackt(stadt["name"]))
-            if eintrag is not None:
-                eintrag["personen"] = stadt.get("personen", [])
+            if eintrag is None:
+                continue
+            eintrag["personen"] = stadt.get("personen", [])
+            for feld, *_ in BESONDERE_STELLEN:
+                eintrag[feld] = stadt.get(feld)
     except (OSError, ValueError):
         pass
     aus = {}
@@ -541,6 +547,7 @@ def stadtorte(staedte, spielorte):
             "region": schoen(o.get("region", "")),
             "name": o["name"],
             "personen": o.get("personen", []),
+            **{feld: o.get(feld) for feld, *_ in BESONDERE_STELLEN},
         }
     return aus
 
@@ -600,7 +607,55 @@ HALBE_KACHEL = 8
 KACHEL_PUNKTE = 16
 
 
-def stadtmarken(personen, seiten_je_name, namen_je_seite):
+#: Die besonderen Stellen einer Stadt: Feldname in `staedte.json`,
+#: wie die Angabe zu lesen ist, Beschriftung und Farbklasse.
+#:
+#: Die Einheiten sind verschieden, und das ist keine Vermutung:
+#:
+#: * **Opferstatue** — `amPlatz` in `statue.ts` vergleicht
+#:   `statue.spalte === spalte * 2`, also halbe Kacheln.
+#: * **Magisches Feld** — `knopf` in `main.ts` vergleicht es
+#:   unmittelbar mit `held.spalte`, also ganze Kacheln.
+#: * **Liegeplatz** — ganze Kacheln. Alle fünf liegen dann auf
+#:   Kachel 30, und das ist `SCHIFFSKACHEL_STADT`: das Schiff ist dort
+#:   schon in die Karte gezeichnet.
+#: * **Tavernenplatz** — halbe Kacheln. Acht der neun liegen dann auf
+#:   Kachel 34 (`34SpaceLeft`, das Bett); als ganze Kacheln gelesen
+#:   lägen vier davon außerhalb der 64 × 64 Felder.
+BESONDERE_STELLEN = [
+    ("opferstatue", "halbe", "Opferstatue", "statue"),
+    ("magischesFeld", "ganze", "Magisches Feld", "magie"),
+    ("schiffplatz", "ganze", "Liegeplatz für das Schiff", "schiff"),
+    ("tavernenplatz", "halbe", "Hier wacht man auf", "taverne"),
+]
+
+#: 255 heißt in den Stadtdaten: gibt es nicht.
+KEINE_STELLE = 255
+
+
+def stelle_lesen(wert, einheit):
+    """Spalte und Zeile einer besonderen Stelle, in halben Kacheln.
+
+    Die Angaben stehen teils als Liste, teils als Abbildung in den
+    Daten; gerechnet wird am Ende in halben Kacheln, weil die Marken
+    das auch tun.
+    """
+    if wert is None:
+        return None
+    if isinstance(wert, dict):
+        spalte, zeile = wert.get("spalte"), wert.get("zeile")
+    elif len(wert) >= 2:
+        spalte, zeile = wert[0], wert[1]
+    else:
+        return None
+    if spalte is None or zeile is None or spalte == KEINE_STELLE:
+        return None
+    if einheit == "ganze":
+        spalte, zeile = spalte * 2, zeile * 2
+    return spalte, zeile
+
+
+def stadtmarken(personen, seiten_je_name, namen_je_seite, stadt=None):
     """Die Figuren einer Stadt als Marken auf ihrem Stadtplan.
 
     Die Stellen kommen aus den Spieldaten, nicht aus den Grav-Köpfen:
@@ -629,6 +684,20 @@ def stadtmarken(personen, seiten_je_name, namen_je_seite):
             # Wer keine eigene Seite hat, bekommt trotzdem seinen Namen.
             marken.append(f'<span class="stadtmarke ohneseite"'
                           f' style="{stelle}" tabindex="0">{inneres}</span>')
+
+    # Die besonderen Stellen — Statue, magisches Feld, Liegeplatz, Bett.
+    for feld, einheit, beschriftung, klasse in BESONDERE_STELLEN:
+        wo = stelle_lesen((stadt or {}).get(feld), einheit)
+        if wo is None:
+            continue
+        mitte = KACHEL_PUNKTE / 2
+        links = (wo[0] * HALBE_KACHEL + mitte) / STADT_PUNKTE * 100
+        oben = (wo[1] * HALBE_KACHEL + mitte) / STADT_PUNKTE * 100
+        marken.append(
+            f'<span class="stadtmarke stelle {klasse}"'
+            f' style="left:{links:.3f}%;top:{oben:.3f}%" tabindex="0">'
+            f'<span class="punkt"></span>'
+            f'<span class="blase">{beschriftung}</span></span>')
     return marken
 
 
@@ -639,7 +708,7 @@ def einzelne_stadt(ziel, e, orte):
     if bild_da("towns", k.get("map")):
         marken = stadtmarken((ort or {}).get("personen", []),
                              e.get("seiten_je_name", {}),
-                             e.get("namen_je_seite", {}))
+                             e.get("namen_je_seite", {}), ort)
         bilder.append(
             f'<figure class="stadtkarte">'
             f'<img src="../bilder/towns/{k["map"]}" alt="">'
@@ -685,8 +754,22 @@ def einzelne_stadt(ziel, e, orte):
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
             f'<p class="vorspann">{html.escape(gegend)}</p>'
             f'{wo}{"".join(bilder)}{markdown(e["text"])}{leute}')
+
+    # Unter der Navigation die Umgebung, wie auf der alten Seite.
+    leiste = leiste_bauen("staedte.html", tiefe=1)
+    kopfzusatz = ""
+    if ort:
+        leiste += (f'<h2>Umgebung</h2>'
+                   f'<div id="umgebung" class="umgebungskarte"'
+                   f' data-spalte="{ort["spalte"]}"'
+                   f' data-zeile="{ort["zeile"]}"'
+                   f' data-name="{html.escape(e["titel"], quote=True)}">'
+                   f'</div>'
+                   f'<script src="../skript/umgebung.js"></script>')
+        kopfzusatz = LEAFLET
     schreiben(ziel, f"staedte/{e['kennung']}.html",
-              seite(e["titel"], text, "staedte.html", tiefe=1))
+              seite(e["titel"], text, "staedte.html", leiste=leiste,
+                    kopfzusatz=kopfzusatz, tiefe=1))
 
 
 #: Wie die Tonfälle in den Grav-Köpfen heißen und wie im Spiel.
