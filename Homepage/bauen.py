@@ -62,6 +62,7 @@ LEISTE = [
     ("haendler.html", "Händler"),
     ("sprueche.html", "Zauber"),
     ("raetsel.html", "Rätsel"),
+    ("gegner.html", "Gegner"),
     ("karte.html", "Karten"),
     ("teleporter.html", "Teleporter"),
     ("klaenge.html", "Sounds"),
@@ -604,6 +605,9 @@ def sammlungsseiten(ziel, inhalt, spielorte):
         raetselseiten(ziel, raetsel, orte if staedte else {})
 
 
+    # ---- das Bestiarium, aus den Kampftabellen
+    gegnerseiten(ziel)
+
     # ---- die Teleporter, mit beiden Enden
     tele = nach_kennung.get("teleporter")
     if tele and tele["eintraege"]:
@@ -703,6 +707,9 @@ def sammlungsseiten(ziel, inhalt, spielorte):
     if raetsel and raetsel["eintraege"]:
         raetselseiten(ziel, raetsel, orte if staedte else {})
 
+
+    # ---- das Bestiarium, aus den Kampftabellen
+    gegnerseiten(ziel)
 
     # ---- die Teleporter, mit beiden Enden
     tele = nach_kennung.get("teleporter")
@@ -1309,6 +1316,158 @@ def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
               f'{sammlungstitel}</a></p>')
     schreiben(ziel, f"{ordner}/{e['kennung']}.html",
               seite(e["titel"], text, f"{ordner}.html", tiefe=1))
+
+
+#: Die sechzehn Gestalten reichen für zweiunddreißig Gegner: die
+#: zweite Hälfte benutzt sie noch einmal, in anderer Farbe.
+GESTALTEN = 16
+
+
+def gegnerdaten():
+    """Die 32 Gegner, wie `werkzeuge/gegner.py` sie abgelegt hat."""
+    pfad = os.path.join(QUELLE, "seiten", "gegner.json")
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def balken(wert, hoechst, farbe="var(--rot)"):
+    """Ein Wert als Zahl und als Streifen daneben."""
+    anteil = max(0, min(100, round(wert * 100 / hoechst))) if hoechst else 0
+    return (f'<span class="messwert">{wert}'
+            f'<span class="streifen"><span style="width:{anteil}%;'
+            f'background:{farbe}"></span></span></span>')
+
+
+def gegnerwerte(w, hoechst):
+    """Die Werte eines Wesens als Tabelle."""
+    zeilen = [
+        ("Trefferpunkte", balken(w["trefferpunkte"], hoechst["trefferpunkte"])),
+        ("Angriff", balken(w["treffer"], hoechst["treffer"])),
+        ("Abwehr", balken(w["abwehr"], hoechst["abwehr"])),
+        ("Schaden", balken(w["schaden"], hoechst["schaden"])),
+        ("Erfahrung dafür", balken(w["erfahrung"], hoechst["erfahrung"])),
+        ("Tempo", str(w["tempo"])),
+    ]
+    if w["waffe"]:
+        zeilen.append(("Waffe", html.escape(schoen(w["waffe"]))))
+    besonders = []
+    if w["nurNachts"]:
+        besonders.append("nur nachts")
+    if w["immerFeindlich"]:
+        besonders.append("greift immer an")
+    if not w["kaempft"]:
+        besonders.append("kämpft nicht")
+    if w["gelaendeKachel"] is not None:
+        besonders.append(f'nur auf Gelände {w["gelaendeKachel"]}')
+    if besonders:
+        zeilen.append(("Besonderes", ", ".join(besonders)))
+    return ('<table class="angaben">'
+            + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in zeilen)
+            + "</table>")
+
+
+def gegnerseiten(ziel):
+    """Das Bestiarium: zweiunddreißig Wesen, draußen und in der Stadt."""
+    eintraege = gegnerdaten()
+    if not eintraege:
+        return
+    hoechst = {f: max(max(e["draussen"][f], e["drinnen"][f])
+                      for e in eintraege)
+               for f in ("trefferpunkte", "treffer", "abwehr", "schaden",
+                         "erfahrung")}
+
+    kacheln = []
+    for e in eintraege:
+        # Nur das eigene Bild: der Schatten hat keines, und das der
+        # Wache an seiner Stelle zu zeigen wäre eine Verwechslung.
+        bild = e["bildLand"]
+        abbildung = (f'<img src="bilder/gegner/{bild}" alt=""'
+                     f' loading="lazy">' if bild
+                     else '<span class="ohnebild"></span>')
+        zweitname = (f'<span class="auch">in der Stadt: '
+                     f'{html.escape(schoen(e["stadtname"]))}</span>'
+                     if e["stadtname"] else '')
+        kacheln.append(
+            f'<a class="gegnerkachel" href="gegner/{e["kennung"]}.html">'
+            f'{abbildung}<strong>{html.escape(schoen(e["name"]))}</strong>'
+            f'{zweitname}'
+            f'<span class="tp">{e["draussen"]["trefferpunkte"]} '
+            f'Trefferpunkte</span></a>')
+
+    text = (f'<h1>Die Gegner</h1>'
+            f'<p class="vorspann">Zweiunddreißig Wesen stehen in den '
+            f'Tabellen — und jedes davon zweimal: eines draußen in der '
+            f'Welt, eines in den Städten.</p>'
+            + mit_platzhaltern(
+                seitentext("gegner.md"),
+                {"liste": f'<div class="gegnergitter">'
+                          f'{chr(10).join(kacheln)}</div>'},
+                "bilder/gegner", vorspann=False))
+    schreiben(ziel, "gegner.html", seite("Die Gegner", text, "gegner.html"))
+
+    for e in eintraege:
+        einzelner_gegner(ziel, e, hoechst)
+
+
+def einzelner_gegner(ziel, e, hoechst):
+    name = schoen(e["name"])
+    stadtname = schoen(e["stadtname"]) if e["stadtname"] else None
+
+    # Was es sagt, wenn man es in der Stadt anspricht — das gehört
+    # zum Stadtteil, nicht an den Anfang der Seite.
+    ruf = (f'<blockquote class="ruf">'
+           f'{html.escape(schoen(e["spruch"]))}</blockquote>'
+           if e["spruch"] else '')
+    teile = []
+    if e["gleich"]:
+        # Ein Wesen, das drinnen wie draußen dasselbe ist.
+        bild = e["bildLand"] or e["bildStadt"]
+        teile.append(
+            f'<div class="gegnerseiten">'
+            + (f'<figure><img src="../bilder/gegner/{bild}" alt="">'
+               f'<figcaption>So sieht es aus</figcaption></figure>'
+               if bild else '')
+            + f'<div>{gegnerwerte(e["draussen"], hoechst)}</div></div>'
+            + f'<p class="hinweis">In der Welt und in der Stadt '
+              f'dasselbe Wesen, mit denselben Werten.</p>' + ruf)
+    else:
+        # Zwei Wesen an derselben Stelle der Tabelle.
+        # „Draußen" wäre richtiger, aber der Torii-Font der
+        # Überschriften kennt kein ß und läßt eine Lücke.
+        for marke, titel, wname, bild, dazu in (
+                ("draussen", "In der Welt", name, e["bildLand"], ""),
+                ("drinnen", "In der Stadt", stadtname or name,
+                 e["bildStadt"], ruf)):
+            teile.append(
+                f'<h2>{titel}</h2>'
+                f'<div class="gegnerseiten">'
+                + (f'<figure><img src="../bilder/gegner/{bild}" alt="">'
+                   f'<figcaption>{html.escape(wname)}</figcaption></figure>'
+                   if bild else
+                   '<figure class="ohnebild"><span>kein Bild</span>'
+                   '<figcaption>Von diesem Wesen ist keine Zeichnung '
+                   'überliefert</figcaption></figure>')
+                + f'<div>{gegnerwerte(e[marke], hoechst)}</div></div>'
+                + dazu)
+
+    titel = name if not stadtname else f"{name} und {stadtname}"
+    text = (f'<h1>{html.escape(titel)}</h1>'
+            + (f'<p class="vorspann">Nummer {e["nr"]} der Gegnertabelle. '
+               f'Draußen ein {html.escape(name)}, in der Stadt '
+               f'{html.escape(stadtname)}.</p>' if stadtname else
+               f'<p class="vorspann">Nummer {e["nr"]} der '
+               f'Gegnertabelle.</p>')
+            + mit_platzhaltern(
+                seitentext(f"gegner/{e['kennung']}.md"),
+                {"angaben": "".join(teile)},
+                "bilder/gegner", tiefe=1, vorspann=False)
+            + '<p><a href="../gegner.html">Zurück zu den Gegnern</a></p>')
+    schreiben(ziel, f"gegner/{e['kennung']}.html",
+              seite(titel, text, "gegner.html",
+                    leiste=leiste_bauen("gegner.html", tiefe=1), tiefe=1))
 
 
 def torstellen():

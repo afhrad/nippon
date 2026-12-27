@@ -689,3 +689,102 @@ blockquote p:last-child { margin-bottom: 0; }
 }
 .stadtmarke.statue:hover ~ .durchgang,
 .stadtmarke.statue:focus ~ .durchgang { opacity: 1; }
+
+/* Das Bestiarium: zweiunddreißig Wesen in einem Gitter. */
+.gegnergitter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.gegnerkachel {
+  display: block;
+  text-align: center;
+  padding: 14px 10px;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  background: var(--kasten);
+  text-decoration: none;
+}
+.gegnerkachel:hover { border-color: var(--rot); }
+.gegnerkachel img {
+  display: block;
+  margin: 0 auto 10px;
+  height: 64px;
+  width: auto;
+  image-rendering: pixelated;
+}
+.gegnerkachel strong {
+  display: block;
+  font-family: Torii, Georgia, serif;
+  font-size: 17px;
+  font-weight: normal;
+  color: var(--rot);
+}
+.gegnerkachel .auch,
+.gegnerkachel .tp {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--grau);
+}
+@media (max-width: 860px) { .gegnergitter { grid-template-columns: repeat(3,1fr); } }
+@media (max-width: 620px) { .gegnergitter { grid-template-columns: repeat(2,1fr); } }
+
+/* Auf der Einzelseite: das Bild neben den Werten. */
+.gegnerseiten {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+.gegnerseiten figure { margin: 0; }
+.gegnerseiten img {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  background: #000;
+  border: 1px solid var(--linie);
+}
+@media (max-width: 620px) {
+  .gegnerseiten { grid-template-columns: 1fr; }
+  .gegnerseiten figure { max-width: 170px; }
+}
+
+/* Ein Wert als Zahl mit einem Streifen daneben — so sieht man auf
+ * einen Blick, wie stark ein Wesen im Vergleich ist. */
+.messwert { display: flex; align-items: center; gap: 10px; }
+.messwert .streifen {
+  flex: 1;
+  max-width: 180px;
+  height: 7px;
+  background: var(--linie);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.messwert .streifen > span { display: block; height: 100%; }
+
+/* Was ein Stadtgegner ruft, wenn man ihn anspricht. */
+blockquote.ruf {
+  font-family: Torii, Georgia, serif;
+  font-size: 20px;
+  color: var(--rot);
+}
+
+/* Wo keine Zeichnung überliefert ist. */
+.ohnebild {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #15110f;
+  border: 1px dashed var(--linie);
+  color: var(--grau-hell);
+  font-size: 12px;
+}
+.gegnerkachel .ohnebild {
+  height: 64px;
+  width: 64px;
+  margin: 0 auto 10px;
+}
+figure.ohnebild { margin: 0; aspect-ratio: 1; flex-direction: column; }
+figure.ohnebild figcaption { padding: 6px; text-align: center; }

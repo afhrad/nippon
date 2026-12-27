@@ -7655,3 +7655,42 @@ Nachgemessen: Von den **79 Seiten mit Umgebungskarte treffen alle
 79** einen Marker. Bei Ochi-na steht die Stadt waagerecht genau in
 der Mitte, bei Saimuji die Schriftrolle — und die richtige Ebene ist
 jeweils an.
+
+### Teil 92 — Das Bestiarium
+
+Die Seite kannte vierzig Städte und 544 Personen, aber keinen
+einzigen Gegner. Jetzt gibt es einen Bereich „Gegner" mit allen
+zweiunddreißig: eine Übersicht und je eine Seite.
+
+#### Was dabei zusammenkam
+
+Drei Quellen: die Werte aus `kampf.json` (aus den Disketten
+erzeugt), die Bilder aus `Referenzen/landsprites/` und
+`townsprites/`, und was die Stadtgegner sagen aus `monster.xml` —
+27 der 32 haben einen eigenen Ruf, vom „FLAP-FLAP" der Fledermaus
+bis zu „HABT IHR MEINE KONTAKTLINSEN GESEHEN?".
+
+Das Reizvolle an den Daten ist ihre Doppelnatur, und die Seite zeigt
+sie: **Jede Tabellenstelle ist zweimal belegt.** Draußen steht ein
+Drache, in der Stadt an derselben Stelle eine Geisha; draußen ein
+Schatten, drinnen eine Wache. Zwölf der 32 unterscheiden sich, acht
+davon schon im Namen. Das deckt sich mit
+[Gegnerverhalten.md](Dokumentation/Gegnerverhalten.md): Dort steht,
+daß die Stadtdisketten eine eigene Tabelle tragen und **acht Plätze
+auf Null gesetzt** sind — genau acht Stadtwesen kämpfen nicht.
+
+Die Werte stehen als Zahl mit einem Streifen daneben, gemessen am
+höchsten Wert aller Gegner. So sieht man auf einen Blick, daß der
+Tatsu mit 255 die Spitze ist und die Fledermaus mit 20 kaum zählt.
+
+#### Zwei Kleinigkeiten, die der Bau zutage brachte
+
+**Der Schatten hat kein Landbild.** `landsprites/` hat 31 Dateien,
+die Nummer 10 fehlt. Zuerst zeigte meine Übersicht an seiner Stelle
+das Bild der Wache — also ein falsches Wesen. Jetzt steht dort ein
+dunkler Platzhalter, was einem Schatten ohnehin ansteht.
+
+**Der Torii-Font der Überschriften kennt kein ß.** „DRAUSSEN IN DER
+WELT" erschien als „DRAU EN IN DER WELT", mit einer Lücke. Die
+Überschrift heißt jetzt „In der Welt". Das ist beim Schreiben
+künftiger Überschriften zu beachten; Umlaute gehen, nur das ß nicht.

@@ -59,6 +59,7 @@ Einzelheiten und die vollständige Übersicht:
 | `werkzeuge/texte.py` | legt fehlende Textdateien unter `quelle/texte/` an |
 | `werkzeuge/karte.py` | erzeugt die Kachelpyramide für Leaflet |
 | `werkzeuge/marker.py` | sammelt die Punkte für die Karte |
+| `werkzeuge/gegner.py` | sammelt die 32 Gegner samt Bildern |
 | `werkzeuge/png.py` | liest und schreibt PNG (ohne PIL) |
 | `werkzeuge/pruefen.py` | sucht tote Verweise in der gebauten Seite |
 
