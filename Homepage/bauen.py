@@ -718,10 +718,6 @@ def einzelne_stadt(ziel, e, orte):
             if marken else
             f'<figure><img src="../bilder/towns/{k["map"]}" alt="">'
             f'<figcaption>Der Stadtplan</figcaption></figure>')
-    if bild_da("towns", k.get("surrounding")):
-        bilder.append(
-            f'<figure><img src="../bilder/towns/{k["surrounding"]}" alt="">'
-            f'<figcaption>Die Umgebung</figcaption></figure>')
     personen = k.get("persons") or []
     if isinstance(personen, dict):          # ältere Köpfe
         personen = list(personen.values())
@@ -748,12 +744,13 @@ def einzelne_stadt(ziel, e, orte):
     leute = (f'<h2>Wer hier lebt</h2>'
              f'<div class="gitter gitter-eng">{"".join(stuecke)}</div>'
              if stuecke else "")
+    # Wo die Stadt liegt, zeigt die Umgebungskarte in der Leiste; eine
+    # Zeile mit der Koordinate daneben sagte dasselbe noch einmal, und
+    # das Umgebungsbild unter dem Plan ein drittes Mal.
     gegend = (ort or {}).get("region") or k.get("region", "")
-    wo = (f'<p class="koordinate">Feld {ort["spalte"]}/{ort["zeile"]} '
-          f'auf der <a href="../karte.html">Weltkarte</a></p>' if ort else "")
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
             f'<p class="vorspann">{html.escape(gegend)}</p>'
-            f'{wo}{"".join(bilder)}{markdown(e["text"])}{leute}')
+            + "".join(bilder) + markdown(e["text"]) + leute)
 
     # Unter der Navigation die Umgebung, wie auf der alten Seite.
     leiste = leiste_bauen("staedte.html", tiefe=1)
