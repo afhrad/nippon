@@ -80,17 +80,75 @@ def leiste_bauen(aktiv, tiefe=0):
 
 # ---------------------------------------------------------------- Markdown
 
-def markdown(text, bilder="", tiefe=0):
+#: Hier liegen die Seitentexte, einer je Datei, von Hand zu pflegen.
+#: `Homepage/werkzeuge/texte.py` legt sie an.
+TEXTORDNER = os.path.join(QUELLE, "texte")
+
+#: HTML-Kommentare — in den Textdateien steht oben eine kurze
+#: Anleitung, die nicht auf die Seite gehört.
+_KOMMENTAR = re.compile(r"<!--.*?-->", re.S)
+
+
+def seitentext(pfad, rueckfall=""):
+    """Der Text einer Seite, aus `quelle/texte/<pfad>.md`.
+
+    Fehlt die Datei, gilt der Text aus den Grav-Daten — so geht
+    nichts verloren, wenn eine neue Seite hinzukommt. Eine **leere**
+    Datei ist dagegen eine Entscheidung: die Seite bleibt ohne Text.
+    """
+    ganz = os.path.join(TEXTORDNER, pfad)
+    if not os.path.exists(ganz):
+        return rueckfall
+    with open(ganz, encoding="utf-8") as f:
+        return _KOMMENTAR.sub("", f.read()).strip()
+
+
+#: Platzhalter in einem Seitentext: {{name}}.
+_PLATZHALTER = re.compile(r"\{\{\s*([a-z]+)\s*\}\}")
+
+
+def mit_platzhaltern(text, teile, bilder="", tiefe=0):
+    """Markdown mit eingesetzten Platzhaltern wie `{{karte}}`.
+
+    So bestimmt die Textdatei auch, **wo** auf der Seite die Karte,
+    das Spielfenster oder die Kacheln stehen — und ob überhaupt. Der
+    Platzhalter steht in seiner eigenen Zeile und wird nach dem
+    Wandeln eingesetzt, damit der Wandler ihn nicht als Absatz
+    verpackt.
+    """
+    marken = {}
+
+    def merken(treffer):
+        name = treffer.group(1)
+        if name not in teile:
+            return ""
+        marke = f"@@{name}@@"
+        marken[marke] = teile[name]
+        return marke
+
+    ergebnis = markdown(_PLATZHALTER.sub(merken, text), bilder, tiefe,
+                        vorspann=True)
+    for marke, stueck in marken.items():
+        ergebnis = ergebnis.replace(f"<p>{marke}</p>", stueck)
+        ergebnis = ergebnis.replace(marke, stueck)
+    return ergebnis
+
+
+def markdown(text, bilder="", tiefe=0, vorspann=False):
     """So viel Markdown, wie in den Texten vorkommt.
 
-    Überschriften, Absätze, Listen, Links, Bilder, fett und kursiv.
-    Mehr steht in den Seiten nicht drin — nachgesehen, nicht vermutet.
+    Überschriften, Absätze, Listen, Links, Bilder, fett, kursiv und
+    Tabellen mit | Strichen |.
 
     `bilder` ist der Ordner, in dem die Bilder dieser Seite liegen:
     Grav schrieb sie als bloßen Dateinamen neben die Seite, bei uns
     liegen sie gesammelt unter `bilder/`.
+
+    Mit `vorspann` bekommt der erste Absatz die Klasse `vorspann` und
+    wird größer gesetzt — so läßt sich auch der Anriß einer Seite in
+    der Textdatei schreiben.
     """
-    aus, liste, absatz = [], False, []
+    aus, liste, absatz, tabelle = [], False, [], []
 
     def absatz_schliessen():
         nonlocal absatz
@@ -104,12 +162,43 @@ def markdown(text, bilder="", tiefe=0):
             aus.append("</ul>")
             liste = False
 
+    def tabelle_schliessen():
+        """Eine Tabelle aus Zeilen der Form | a | b |.
+
+        Die zweite Zeile einer Markdown-Tabelle trennt nur Kopf von
+        Rumpf (|---|---|) und wird übersprungen; sie sagt uns aber,
+        daß die erste eine Kopfzeile war.
+        """
+        nonlocal tabelle
+        if not tabelle:
+            return
+        mit_kopf = (len(tabelle) > 1
+                    and all(set(z) <= set("-: ") and "-" in z
+                            for z in tabelle[1]))
+        zeilen = []
+        for i, felder in enumerate(tabelle):
+            if mit_kopf and i == 1:
+                continue
+            art = "th" if (mit_kopf and i == 0) else "td"
+            zeilen.append("<tr>" + "".join(
+                f"<{art}>{inline(f.strip())}</{art}>" for f in felder)
+                + "</tr>")
+        aus.append("<table>" + "".join(zeilen) + "</table>")
+        tabelle = []
+
     for zeile in text.split("\n"):
         roh = zeile.rstrip()
         if not roh.strip():
             absatz_schliessen()
             liste_schliessen()
+            tabelle_schliessen()
             continue
+        if roh.strip().startswith("|") and roh.strip().endswith("|"):
+            absatz_schliessen()
+            liste_schliessen()
+            tabelle.append(roh.strip().strip("|").split("|"))
+            continue
+        tabelle_schliessen()
         k = re.match(r"^(#{1,4})\s+(.*)$", roh)
         if k:
             absatz_schliessen()
@@ -129,6 +218,13 @@ def markdown(text, bilder="", tiefe=0):
         absatz.append(roh.strip())
     absatz_schliessen()
     liste_schliessen()
+    tabelle_schliessen()
+    # Der erste Absatz wird zum Anriß der Seite.
+    if vorspann:
+        for i, stueck in enumerate(aus):
+            if stueck.startswith("<p>"):
+                aus[i] = '<p class="vorspann">' + stueck[3:]
+                break
     ergebnis = "\n".join(aus)
     hoch = "../" * tiefe
     # Erst die Bilder mit alter, absoluter Adresse; was danach noch
@@ -311,18 +407,9 @@ def startseite(ziel, inhalt):
             teil.get("title", schluessel),
             teil.get("description", "")))
 
-    text = f"""<h1>Willkommen</h1>
-<p class="vorspann mittig">Es war im Jahr 1986/1987 als Rüdiger und ich das
-Rollenspiel <strong>Nippon</strong> programmiert hatten. Dies ist meine
-Widmung an ein Spiel, welches damals als „Spiel" anfing und als „Spiel"
-endete. Jetzt hat <strong>Nippon</strong> seine letzte Ruhestätte auf
-dieser Seite gefunden — und seit Neuestem kann man es hier auch wieder
-spielen.</p>
-
-<div class="kacheln">
-{chr(10).join(kacheln)}
-</div>
-"""
+    text = '<h1>Willkommen</h1>' + mit_platzhaltern(
+        seitentext("start.md"),
+        {"kacheln": f'<div class="kacheln">{chr(10).join(kacheln)}</div>'})
     schreiben(ziel, "index.html", seite("Willkommen", text, "index.html",
                                         leiste=""))
 
@@ -346,22 +433,13 @@ def kachel(adresse, zeichen, titel, beschreibung):
 
 def kartenseite(ziel):
     kopf = LEAFLET
-    text = """<h1>Die Welt von Nippon</h1>
-<p class="vorspann">320 Felder breit, 512 hoch — und jedes davon ist
-begehbar. Die Karte ist aus den Originaldaten der Spieldiskette erzeugt,
-Feld für Feld. Zum Vergrößern ziehen und scrollen; unten rechts steht,
-auf welchem Feld der Zeiger gerade liegt.</p>
-<div id="karte"></div>
-<script type="module">
-  import { karteAufbauen } from "./skript/karte.js";
-  karteAufbauen("karte", "bilder/karte");
-</script>
-<h2>Was zu sehen ist</h2>
-<p>Die Ebenen rechts oben lassen sich einzeln abschalten. Die vierzig
-Städte, die dreizehn Tore der Weltkarte, die sechs Zeitberge und die
-Fundorte der Artefakte und Zaubersprüche stehen alle an den Stellen, an
-denen das Spiel sie auch hat — sie stammen aus denselben Dateien.</p>
-"""
+    karte = ('<div id="karte"></div>\n'
+             '<script type="module">\n'
+             '  import { karteAufbauen } from "./skript/karte.js";\n'
+             '  karteAufbauen("karte", "bilder/karte");\n'
+             '</script>')
+    text = '<h1>Die Welt von Nippon</h1>' + mit_platzhaltern(
+        seitentext("karte.md"), {"karte": karte})
     schreiben(ziel, "karte.html",
               seite("Karten", text, "karte.html", leiste="", kopfzusatz=kopf))
 
@@ -374,25 +452,8 @@ def spielseite(ziel, mit_spiel):
     rahmen = ('<div class="spielrahmen">'
               '<iframe src="spiel/index.html" title="Nippon"'
               ' allow="autoplay"></iframe></div>' if mit_spiel else "")
-    text = f"""<h1>Nippon spielen</h1>
-<p class="vorspann">Das Spiel läuft im Browser. Es ist keine Emulation,
-sondern aus dem Assembler-Quelltext von 1986 neu geschrieben — dieselben
-Regeln, dieselben Karten, dieselbe Musik.</p>
-{rahmen}{hinweis}
-<h2>Die Bedienung</h2>
-<table>
-<tr><th>Taste</th><th>Wofür</th></tr>
-<tr><td>Pfeiltasten oder W A S D</td><td>gehen</td></tr>
-<tr><td>Leertaste</td><td>einen Befehl wählen</td></tr>
-<tr><td>A / D</td><td>durch die Befehle blättern</td></tr>
-<tr><td>Enter</td><td>ausführen</td></tr>
-<tr><td>Esc</td><td>abbrechen</td></tr>
-<tr><td>W / S</td><td>in der Schriftrolle blättern</td></tr>
-</table>
-<p>Ein Spielstand liegt im Browser und bleibt dort. Über das Symbol
-<em>Programm</em> läßt er sich auch als Datei sichern und wieder laden —
-oder einfach auf das Fenster ziehen.</p>
-"""
+    text = '<h1>Nippon spielen</h1>' + mit_platzhaltern(
+        seitentext("spielen.md"), {"spiel": rahmen + hinweis})
     schreiben(ziel, "spielen.html",
               seite("Spielen", text, "spielen.html", leiste=""))
 
@@ -495,7 +556,8 @@ def sammlungsseiten(ziel, inhalt, spielorte):
                 for e in eintraege) + '</ul>')
         text = (f'<h1>{titel}</h1>'
                 f'<p class="vorspann">{len(eintraege)} Einträge.</p>'
-                + markdown(s["text"], f"bilder/{bildordner}"
+                + markdown(seitentext(f"{kenn}.md", s["text"]),
+                           f"bilder/{bildordner}"
                            if bildordner else "") + liste)
         schreiben(ziel, f"{kenn}.html", seite(titel, text, f"{kenn}.html"))
         for e in eintraege:
@@ -772,7 +834,9 @@ def einzelne_stadt(ziel, e, orte):
     gegend = (ort or {}).get("region") or k.get("region", "")
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
             f'<p class="vorspann">{html.escape(gegend)}</p>'
-            + "".join(bilder) + markdown(e["text"]) + leute)
+            + "".join(bilder)
+            + markdown(seitentext(f"staedte/{e['kennung']}.md", e["text"]))
+            + leute)
 
     # Unter der Navigation die Umgebung, wie auf der alten Seite.
     leiste = leiste_bauen("staedte.html", tiefe=1)
@@ -860,7 +924,7 @@ def personenliste(ziel, sammlung):
             f'<p class="vorspann">{len(eintraege)} Figuren leben in den '
             f'vierzig Städten — Händler, Wachen, Mönche, Bettler. Jede hat '
             f'ihren eigenen Wortlaut und ihre eigenen Tonfälle.</p>'
-            f'{markdown(sammlung["text"])}'
+            f'{markdown(seitentext("personen.md", sammlung["text"]))}'
             f'<p><input type="search" id="suche" placeholder="Suchen nach '
             f'Name, Stadt oder Gewerbe …" autocomplete="off"></p>'
             f'<div class="gitter gitter-eng" id="liste">'
@@ -957,7 +1021,8 @@ def personenseite(ziel, e, staedte_nach_slug):
             f'<a href="../raetsel/{ziel_r}.html">Zur Lösung</a>'
             if ziel_r else "Die Lösung steht bei den Rätseln.") + "</p>")
 
-    teile.append(markdown(e["text"]))
+    teile.append(markdown(seitentext(f"personen/{e['kennung']}.md",
+                                     e["text"])))
     teile.append('<p><a href="../personen.html">Zurück zu den Personen</a></p>')
 
     kopfbild = (f'<img class="sprite gross" src="../bilder/townsprites/'
@@ -997,7 +1062,8 @@ def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
     tabelle = (f'<table class="angaben">{"".join(angaben)}</table>'
                if angaben else "")
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
-            f'{"".join(bilder)}{tabelle}{markdown(e["text"])}'
+            f'{"".join(bilder)}{tabelle}'
+            f'{markdown(seitentext(f"{ordner}/{e["kennung"]}.md", e["text"]))}'
             f'<p><a href="../{ordner}.html">Zurück zu {sammlungstitel}</a></p>')
     schreiben(ziel, f"{ordner}/{e['kennung']}.html",
               seite(e["titel"], text, f"{ordner}.html", tiefe=1))
@@ -1045,7 +1111,8 @@ def galerieseite(ziel, inhalt):
                     f'</a><figcaption>{html.escape(datei)}</figcaption>'
                     f'</figure>')
     text = (f'<h1>Galerie</h1>'
-            + markdown((s or {}).get("text", ""), "bilder/galerie")
+            + markdown(seitentext("galerie.md", (s or {}).get("text", "")),
+                       "bilder/galerie")
             + "".join(bilder))
     schreiben(ziel, "galerie.html", seite("Galerie", text, "galerie.html"))
 
@@ -1063,7 +1130,7 @@ def einfache_seiten(ziel, inhalt):
         datei = f"{kenn}.html"
         kinder = s.get("unterseiten") or []
         text = f'<h1>{html.escape(s["titel"])}</h1>' + markdown(
-            s["text"], f"bilder/{kenn}")
+            seitentext(f"{kenn}.md", s["text"]), f"bilder/{kenn}")
         if kinder:
             text += ('<h2>Alles darin</h2><ul>' + "".join(
                 f'<li><a href="{kenn}/{k["kennung"]}.html">'
@@ -1073,7 +1140,9 @@ def einfache_seiten(ziel, inhalt):
 
         for k in kinder:
             unter = (f'<h1>{html.escape(k["titel"])}</h1>'
-                     + markdown(k["text"], f"bilder/{kenn}", tiefe=1)
+                     + markdown(seitentext(f'{kenn}/{k["kennung"]}.md',
+                                           k["text"]),
+                                f"bilder/{kenn}", tiefe=1)
                      + f'<p><a href="../{datei}">Zurück zu '
                        f'{html.escape(s["titel"])}</a></p>')
             schreiben(ziel, f'{kenn}/{k["kennung"]}.html',

@@ -7288,3 +7288,41 @@ vor — Untergrund, Kachelsatz, Figuren mit Standort, PNG-Schreiber —,
 zu klären bleibt, woher die Beschriftungen im Plan stammen. Ist das
 geklärt, ließen sich alle vierzig Pläne selbst erzeugen statt sie vom
 Museum zu übernehmen.
+
+### Teil 80 — Die Texte aus dem JSON heraus
+
+Der einleitende Text jeder Seite soll von Hand zu pflegen sein, als
+Markdown. Bisher lag er in `quelle/seiten/inhalt.json`, wie ihn der
+Sammler aus dem Grav-System geholt hatte — maschinenlesbar, aber zum
+Schreiben untauglich.
+
+Jetzt liegt jeder Text in einer eigenen Datei unter `quelle/texte/`,
+in derselben Gliederung wie die Seiten: `staedte/akuji.md` ist der
+Text der Stadt Akuji, `personen/katasa.md` der einer Person. 659
+Dateien, angelegt von `werkzeuge/texte.py`; es rührt Vorhandenes
+nicht an und legt nur nach, was fehlt.
+
+Oben in jeder Datei steht ein HTML-Kommentar mit einer kurzen
+Anleitung. Er erscheint nicht auf der Seite.
+
+#### Was aus dem Code herausging
+
+Drei Seiten hatten ihren Text fest im Programm: die Startseite, die
+Kartenseite und die Spielseite. Auch sie liegen jetzt als Markdown —
+aber sie enthalten etwas, das nicht Text ist. Dafür gibt es
+Platzhalter: `{{kacheln}}`, `{{karte}}`, `{{spiel}}`. Damit bestimmt
+die Textdatei nicht nur den Wortlaut, sondern auch, **wo** die Karte
+oder das Spielfenster steht — und ob überhaupt.
+
+Dazu mußte der Markdown-Wandler zwei Dinge dazulernen: Tabellen mit
+`| Strichen |`, weil die Bedienungstabelle der Spielseite sonst
+verlorengegangen wäre, und den ersten Absatz als Anriß.
+
+#### Was dabei nicht hineingehört
+
+Die Überschrift bleibt im Code. Sie kommt aus den Spieldaten, und
+dort muß sie auch bleiben, weil dieselbe Zeichenkette die Navigation
+und jeden Verweis auf die Seite trägt. Stünde sie zweimal, liefen
+beide auseinander.
+
+Festgehalten als E-028.

@@ -1027,3 +1027,35 @@ Zwei Dinge mußten dafür anders sein als bei Leaflet üblich:
 Die Randkacheln ragen über die Karte hinaus. Sie bekommen einen
 Alphakanal, damit dort der Seitenhintergrund durchscheint statt eines
 schwarzen Balkens.
+
+## E-028 — Der Text jeder Seite liegt als eigene Markdown-Datei
+
+**Entschieden in Sitzung 22.**
+
+Der Text jeder Seite der Homepage liegt unter
+`Homepage/quelle/texte/` als eigene Markdown-Datei und wird dort von
+Hand gepflegt. 659 Dateien: sieben Hauptseiten, fünf Unterseiten,
+sieben Übersichten und 638 Einzelseiten.
+
+**Begründung.** Die Texte kamen aus dem Grav-System und lagen
+gesammelt in einer JSON-Datei — maschinenlesbar, aber zum Schreiben
+untauglich. Wer einen Satz nachbessern will, soll eine Datei öffnen
+und nicht in JSON nach Anführungszeichen suchen. Die Dateien liegen
+im Repository, jede Änderung ist also eine Änderung mit Verlauf.
+
+**Was in den Dateien steht und was nicht.** In der Datei steht nur
+der Text. Überschrift, Karten, Tabellen, Bewohnerlisten und alles
+andere aus den Spieldaten erzeugt der Bau. Der Titel kommt aus den
+Daten, damit er auch in der Navigation und in Verweisen stimmt.
+
+**Drei Seiten mit Platzhaltern.** Startseite, Kartenseite und
+Spielseite enthalten etwas, das nicht Text ist. Wo es steht,
+bestimmt ein Platzhalter in der Textdatei — `{{kacheln}}`,
+`{{karte}}`, `{{spiel}}` — und damit der Text, nicht der Code. Läßt
+man ihn weg, erscheint das Stück nicht.
+
+**Eine fehlende Datei** läßt den Bau auf `inhalt.json` zurückgreifen,
+die Daten der alten Grav-Seite; so geht nichts verloren, wenn eine
+Seite hinzukommt. Eine **leere** Datei ist dagegen eine Entscheidung
+und läßt die Seite ohne Text. `werkzeuge/texte.py` legt an, was
+fehlt, und rührt Vorhandenes nicht an.

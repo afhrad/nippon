@@ -22,7 +22,8 @@ cd Homepage/dist && python3 -m http.server 8000
 
 | Was | Woher |
 |---|---|
-| Texte, Bilder, Klänge | `Homepage/quelle/` |
+| Der Text jeder Seite | `Homepage/quelle/texte/` — eine Datei je Seite |
+| Bilder, Klänge, Schriften | `Homepage/quelle/` |
 | Städte, Tore, Fundorte auf der Karte | `Spiel/public/daten/` |
 | Die Kartenkacheln | aus `Referenzen/C64/` erzeugt |
 | Das Spiel | `npm run bauen` in `Spiel/` |
@@ -31,12 +32,27 @@ cd Homepage/dist && python3 -m http.server 8000
 Quelle. `Homepage/dist/` und die Kartenkacheln entstehen beim Bau und
 sind nicht eingecheckt; fehlen die Kacheln, erzeugt `bauen.py` sie.
 
+## Die Texte der Seiten
+
+Der Text jeder Seite liegt als Markdown unter `quelle/texte/` und
+wird dort von Hand gepflegt — `staedte/akuji.md` ist der Text der
+Stadt Akuji, `start.md` der der Startseite. Was dort steht, erscheint
+unter der Überschrift; Karten, Tabellen und Listen werden aus den
+Spieldaten erzeugt und stehen nicht in der Datei.
+
+Auf drei Seiten bestimmt ein Platzhalter, wo das Erzeugte steht:
+`{{kacheln}}`, `{{karte}}` und `{{spiel}}`.
+
+Einzelheiten und die vollständige Übersicht:
+[quelle/texte/LIESMICH.md](quelle/texte/LIESMICH.md).
+
 ## Die Werkzeuge
 
 | Werkzeug | Wofür |
 |---|---|
 | `bauen.py` | baut die Seite |
 | `werkzeuge/sammeln.py` | holt die Inhalte aus dem alten Grav (einmalig) |
+| `werkzeuge/texte.py` | legt fehlende Textdateien unter `quelle/texte/` an |
 | `werkzeuge/karte.py` | erzeugt die Kachelpyramide für Leaflet |
 | `werkzeuge/marker.py` | sammelt die Punkte für die Karte |
 | `werkzeuge/png.py` | liest und schreibt PNG (ohne PIL) |
