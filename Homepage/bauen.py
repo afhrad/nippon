@@ -870,6 +870,39 @@ BESONDERE_STELLEN = [
 KEINE_STELLE = 255
 
 
+def warennamen():
+    """Die Namen der Waren, nach ihrer Nummer.
+
+    `CBUDDAT+6` nennt die Ware, die eine Statue verlangt, nur als
+    Zahl; die Namen stehen bei den Händlern, die sie führen.
+    """
+    pfad = os.path.join(WURZEL, "Spiel", "public", "daten",
+                        "haendler.json")
+    aus = {}
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            for laden in json.load(f).get("laeden", []):
+                for ware in laden.get("waren", []) or []:
+                    aus.setdefault(ware["nr"], ware["name"])
+    except (OSError, ValueError, KeyError):
+        pass
+    return aus
+
+
+def durchgangsfelder(statue):
+    """`STATUEEXE` — welche Felder das Opfer öffnet, in ganzen Kacheln.
+
+    Die Stadtkarte ist 64 Kacheln breit: Bit 7 von `CBUDDAT+4` wählt
+    die Schrittweite 1 nach rechts statt 64 nach unten.
+    """
+    felder = []
+    for i in range(statue.get("anzahl", 0)):
+        waagerecht = statue.get("waagerecht")
+        felder.append((statue["zielSpalte"] + (i if waagerecht else 0),
+                       statue["zielZeile"] + (0 if waagerecht else i)))
+    return felder
+
+
 def stelle_lesen(wert, einheit):
     """Spalte und Zeile einer besonderen Stelle, in halben Kacheln.
 
@@ -921,17 +954,36 @@ def stadtmarken(personen, seiten_je_name, namen_je_seite, stadt=None):
                           f' style="{stelle}" tabindex="0">{blase}</span>')
 
     # Die besonderen Stellen — Statue, magisches Feld, Liegeplatz, Bett.
+    waren = warennamen()
     for feld, einheit, beschriftung, klasse in BESONDERE_STELLEN:
         wo = stelle_lesen((stadt or {}).get(feld), einheit)
         if wo is None:
             continue
+        text = beschriftung
+        statue = (stadt or {}).get("opferstatue") if feld == "opferstatue" \
+            else None
+        if statue:
+            ware = waren.get(statue.get("ware"))
+            text = (f"Opferstatue — verlangt {schoen(ware)}"
+                    if ware else "Opferstatue")
         # Die besonderen Stellen behalten ihre Raute: anders als eine
         # Figur ist ein magisches Feld im Bild nicht zu erkennen.
         marken.append(
             f'<span class="stadtmarke stelle {klasse}"'
             f' style="{kachelflaeche(wo[0], wo[1])}" tabindex="0">'
             f'<span class="punkt"></span>'
-            f'<span class="blase">{beschriftung}</span></span>')
+            f'<span class="blase">{html.escape(text)}</span></span>')
+
+        # Was das Opfer öffnet: die Kacheln, die dort erscheinen. Sie
+        # stehen nach der Statue im Papier, darum kann das Stilblatt
+        # sie allein beim Zeigen auf sie einblenden.
+        if statue and bild_da("stadtkacheln", f'{statue["kachel"]}.png'):
+            for sp, ze in durchgangsfelder(statue):
+                marken.append(
+                    f'<span class="durchgang"'
+                    f' style="{kachelflaeche(sp * 2, ze * 2)}'
+                    f'background-image:url(../bilder/stadtkacheln/'
+                    f'{statue["kachel"]}.png)"></span>')
     return marken
 
 
@@ -945,7 +997,7 @@ def kachelflaeche(spalte, zeile):
     schritt = 100 / STADT_KACHELN
     return (f'left:{spalte / 2 * schritt:.4f}%;'
             f'top:{zeile / 2 * schritt:.4f}%;'
-            f'width:{schritt:.4f}%;height:{schritt:.4f}%')
+            f'width:{schritt:.4f}%;height:{schritt:.4f}%;')
 
 
 def einzelne_stadt(ziel, e, orte):
@@ -961,13 +1013,19 @@ def einzelne_stadt(ziel, e, orte):
         # Rahmen 32 Punkte höher als das Bild, und weil die Marken in
         # Prozent davon stehen, rutschten sie nach unten immer weiter
         # ab — in der letzten Zeile um mehr als zwei Kacheln.
+        # Der Zusatz nur, wo es auch eine Statue gibt.
+        statuenhinweis = (
+            '; auf die Opferstatue, um zu sehen, was ihr '
+            'Opfer öffnet' if 'class="durchgang"'
+            in ''.join(marken) else '')
         bilder.append(
             f'<figure class="stadtplan">'
             f'<span class="stadtkarte">'
             f'<img src="../bilder/towns/{k["map"]}" alt="">'
             f'{"".join(marken)}</span>'
             f'<figcaption>Der Stadtplan — auf eine Figur zeigen, '
-            f'um zu sehen, wer dort steht</figcaption></figure>'
+            f'um zu sehen, wer dort steht{statuenhinweis}'
+            f'</figcaption></figure>'
             if marken else
             f'<figure><img src="../bilder/towns/{k["map"]}" alt="">'
             f'<figcaption>Der Stadtplan</figcaption></figure>')

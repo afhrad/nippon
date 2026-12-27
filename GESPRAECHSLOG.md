@@ -7606,3 +7606,31 @@ Endblöcke bestätigen die Position unabhängig.
 Beim Nachzählen zunächst eine falsche Zahl gehabt: Leere steht im Eck
 sowohl als 254 wie als 190. `karte.py` maskiert mit `& 63`, und beide
 ergeben Kachel 62. Wer nur die 254 zählt, sieht 213 statt 416.
+
+### Teil 90 — Die Opferstatuen sagen, was sie verlangen
+
+Vierundzwanzig der vierzig Städte haben eine Opferstatue. Ihre Marke
+auf dem Stadtplan hieß bisher nur „Opferstatue"; jetzt steht dort,
+welche Ware sie verlangt — „Opferstatue — verlangt Weihrauch". Der
+Name kommt über `CBUDDAT+6` aus den Händlerdaten, wo die Waren mit
+ihren Nummern stehen; alle 24 ließen sich auflösen.
+
+Und wer auf die Statue zeigt, sieht **was ihr Opfer öffnet**: die
+Kacheln, die `STATUEEXE` dann in die Stadt schreibt, erscheinen rot
+umrandet an ihrer Stelle. Dafür brauchte es die zehn Kachelbilder,
+die überhaupt vorkommen; sie liegen jetzt unter
+`quelle/bilder/stadtkacheln/`. Das Einblenden macht das Stilblatt
+allein — die Durchgangsfelder stehen nach der Statue im Papier,
+darum genügt `.statue:hover ~ .durchgang`.
+
+#### Ein Beleg nebenbei
+
+Beim Prüfen gegen `stadtkarten.bin`: **alle 24 Statuenmarken stehen
+auf Kachel 20**, der Buddhakachel aus dem Quelltext. Das bestätigt
+die Einheit (halbe Kacheln) und die Positionen unabhängig.
+Festgehalten in [Datenformate.md](Dokumentation/Datenformate.md).
+
+Ein stiller Fehler dabei gefunden: `kachelflaeche()` endete ohne
+Semikolon. Solange nur sie den Stil einer Marke setzte, fiel das
+nicht auf — sobald etwas dahinterkam, verschmolz es mit der
+Höhenangabe und das Hintergrundbild blieb weg.

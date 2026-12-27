@@ -1534,3 +1534,17 @@ keine Rolle, denn gezeigt wird die Stelle, die das Spiel ansteuert.
 Zur Erinnerung: Die **Personen** einer Stadt zählen ebenfalls in
 halben Kacheln. Eine Stadtkarte ist 64 × 64 Kacheln groß, als Bild
 1024 × 1024 Punkte; eine halbe Kachel ist also 8 Punkte.
+
+### Die Statuenmarken stehen alle auf einer Buddhakachel ✅
+
+Beim Einbau der Opferstatuen in die Stadtpläne der Webseite geprüft:
+Von den **24 Städten mit `CBUDDAT`** steht die Marke in **allen 24**
+auf Kachel **20** (`20Buddha.png`, `KLBUDDHA` im Quelltext) —
+gerechnet in halben Kacheln, wie
+[oben](#die-vier-besonderen-stellen-einer-stadt-zählen-verschieden)
+festgehalten. Das bestätigt Einheit und Position unabhängig.
+
+`STATUEEXE` schreibt `anzahl` mal dieselbe Kachel, waagerecht oder
+senkrecht; über alle 24 Statuen hinweg werden zehn verschiedene
+Kacheln gesetzt (0, 1, 2, 3, 5, 6, 7, 15, 25, 31). Was sie ersetzen,
+ist bunt gemischt — darunter dreimal eine weitere Buddhakachel.

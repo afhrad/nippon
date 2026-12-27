@@ -673,3 +673,19 @@ blockquote p:last-child { margin-bottom: 0; }
   font-size: 11px;
   opacity: 0.92;
 }
+
+/* Was das Opfer an der Statue öffnet: die Kacheln, die dort
+ * erscheinen. Sie liegen unsichtbar an ihrer Stelle und kommen
+ * hervor, sobald man auf die Statue zeigt. */
+.durchgang {
+  position: absolute;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+  outline: 1px solid var(--rot);
+  outline-offset: -1px;
+  transition: opacity 120ms ease-in;
+  pointer-events: none;
+}
+.stadtmarke.statue:hover ~ .durchgang,
+.stadtmarke.statue:focus ~ .durchgang { opacity: 1; }
