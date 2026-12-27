@@ -7471,3 +7471,37 @@ Sie hätte eine Überschrift »Sie stellt ein Rätsel« erzeugt und hat
 nie gegriffen. Die Rätsel hängen an der Stadt, nicht an einer Person;
 `riddle` ist bei allen 543 Personen nur ein Ja/Nein und steht bei
 genau zweien auf »yes«.
+
+### Teil 85 — Die Teleporter, und drei vertauschte Koordinaten
+
+Die Übersicht zeigt wie im Museum beide Enden untereinander: das Tor
+und, durch einen Pfeil getrennt, die Stadt, in die es führt. Auf der
+Einzelseite steht das Tor, und in der Leiste die Stadt und die
+Umgebung des Tores.
+
+#### Welcher Teleporter steht wo?
+
+`welt.json` führt dreizehn Tore mit ihrem Ort und in `torziele` die
+Zielstadt. Da **jede Zielstadt genau ein Tor** hat, ist die
+Zuordnung eindeutig — über die Stadt, nicht über eine Koordinate.
+
+Zur Gegenprobe habe ich die `lat`/`long` der alten Webseite
+umgerechnet (sechzehn Bildpunkte je Feld, y negativ). Zehn der
+dreizehn treffen ihr Tor auf ein Feld genau. **Drei nicht:** Bei
+Kokai und Mori sind die Koordinaten gegeneinander vertauscht, und
+Kodoku trägt die von Kazan.
+
+Welche Angabe der alten Seite der Fehler ist — Stadt oder Koordinate
+— läßt sich nicht entscheiden, denn **die Namen der Teleporter stehen
+nirgends im Quelltext.** Genkan, Kokai, Mori: alle dreizehn sind eine
+spätere Zutat der Webseite. Die Orte nehme ich darum aus `welt.json`
+und ordne über die Zielstadt zu. Festgehalten in
+[Originalanalyse.md](Dokumentation/Originalanalyse.md).
+
+#### Ein Nachtrag zu den Sprüchen
+
+Beim Suchen nach den Torbildern fiel auf, daß die `artifact-*.png`
+doch vorhanden sind — nur liegen sie unter `misc/` und nicht bei den
+Siegeln, wo ich sie gesucht hatte. Neun der elf Spruchseiten zeigen
+jetzt zusätzlich **das Bild ihrer Fundstelle**, über der Karte. Für
+Deguchi und »Am Ende des Spiels« gibt es keines.

@@ -604,3 +604,64 @@ blockquote p:last-child { margin-bottom: 0; }
 /* Die richtige Antwort hebt sich ab. */
 .antworten .richtig td { background: #eef7ee; font-weight: 600; }
 .antworten .richtig td:last-child { color: #2e7d32; font-weight: normal; }
+
+/* Die Teleporter zeigen beide Enden: das Tor und die Stadt, in die
+ * es führt — wie auf der Seite des Museums. */
+.telegitter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.telekachel {
+  text-align: center;
+  padding: 14px;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  background: var(--kasten);
+}
+.telekachel a { text-decoration: none; display: block; }
+.telekachel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.telekachel strong {
+  display: block;
+  margin-bottom: 8px;
+  font-family: Torii, Georgia, serif;
+  font-size: 19px;
+  font-weight: normal;
+  color: var(--rot);
+}
+.telekachel .ziel { margin: 8px 0 0; }
+.telekachel .ziel a { color: var(--rot); }
+.telekachel .pfeil {
+  display: block;
+  margin: 8px 0;
+  color: var(--grau-hell);
+  font-size: 20px;
+  line-height: 1;
+}
+@media (max-width: 860px) { .telegitter { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 520px) { .telegitter { grid-template-columns: 1fr; } }
+
+/* Ein Bild in der Seitenleiste. */
+.leistenbild {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  border: 1px solid var(--linie);
+}
+
+/* Die Umgebungsbilder der Tore und Fundstellen sind kleine
+ * Ausschnitte; in Originalgröße gehen sie unter, über die ganze
+ * Spalte gezogen werden sie grob. */
+.inhalt figure img[src*="/misc/"],
+.inhalt figure img[src*="townsurr-"] {
+  max-width: 340px;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}

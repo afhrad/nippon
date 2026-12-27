@@ -1353,3 +1353,53 @@ Scrolltext des Laders mit den Danksagungen der Autoren. Er nennt die
 Werkzeuge von damals — Milan Ass, Hypra Basic, Vizawrite, Koala Painter
 — und verrät, daß das Spiel in sieben Stunden Spielzeit lösbar sei.
 Datiert ist er auf die „zweite überarbeitete Auflage", MCMLXXXIX.
+
+## Die dreizehn Tore und ihre Namen 🟡
+
+Beim Bau der Teleporterseiten für die Webseite geprüft.
+
+`welt.json` führt dreizehn `tore` mit ihrem Ort und in `torziele` die
+Nummer der Stadt, in die jedes führt. **Jede Zielstadt hat genau ein
+Tor**, darum ist die Zuordnung eindeutig:
+
+| Tor | Feld | führt nach |
+|---|---|---|
+| 0 | 67/196 | Atatakami |
+| 1 | 124/111 | Funatabi |
+| 2 | 62/60 | Akuji |
+| 3 | 250/35 | Arfni-do |
+| 4 | 165/188 | Yogan-haikyo |
+| 5 | 223/141 | Mawari-michi |
+| 6 | 131/321 | Janguru |
+| 7 | 145/343 | Tsusho-jo |
+| 8 | 60/301 | Taiyo-hoka |
+| 9 | 171/403 | Samusa-toshi |
+| 10 | 26/250 | Kokoro-hi |
+| 11 | 133/177 | Atsamui |
+| 12 | 71/510 | Maho-tori |
+
+**Die Namen der Teleporter stehen nicht im Quelltext.** Genkan,
+Kokai, Mori und die übrigen zehn kommen allein aus den Daten der
+alten Webseite und sind damit eine spätere Zutat, keine Quelle.
+
+### Drei Koordinaten der alten Webseite zeigen auf ein fremdes Tor 🟡
+
+Die Grav-Daten führen zu jedem Teleporter ein `lat`/`long` in
+Bildpunkten (sechzehn je Feld, y negativ). Zehn der dreizehn treffen
+ihr Tor auf ein Feld genau — der Wert liegt durchweg eine Einheit
+tiefer, das ist der Ankerpunkt des Kartenzeichens. Drei aber nicht:
+
+| Teleporter | führt laut Grav nach | Grav-Koordinate zeigt auf |
+|---|---|---|
+| Kodoku | Kokoro-hi (Tor 10, 26/250) | 172/402 — das ist Tor 9, Samusa-toshi |
+| Kokai | Atatakami (Tor 0, 67/196) | 124/110 — das ist Tor 1, Funatabi |
+| Mori | Funatabi (Tor 1, 124/111) | 68/195 — das ist Tor 0, Atatakami |
+
+Bei **Kokai und Mori** sind die Koordinaten gegeneinander
+vertauscht, bei **Kodoku** steht die von Kazan. Welche der beiden
+Angaben der alten Seite der Fehler ist — Stadt oder Koordinate —
+läßt sich nicht entscheiden, denn die Namen kennt nur sie selbst.
+
+Die Webseite zeigt darum die Orte aus `welt.json`, zugeordnet über
+die **Zielstadt**, nicht über die Koordinate
+([E-002](Entscheidungen.md)).

@@ -591,10 +591,114 @@ def sammlungsseiten(ziel, inhalt, spielorte):
         raetselseiten(ziel, raetsel, orte if staedte else {})
 
 
+    # ---- die Teleporter, mit beiden Enden
+    tele = nach_kennung.get("teleporter")
+    if tele and tele["eintraege"]:
+        teleporterseiten(ziel, tele, orte if staedte else {},
+                         staedte_slugs)
+
+def liste_mit_bildern(eintraege, ordner, bildschluessel, ziel_kennung):
+    """Ein Gitter aus Bildkacheln — Name oben, Bild darunter."""
+    stuecke = []
+    for e in eintraege:
+        bild = e["kopf"].get(bildschluessel, "")
+        quelle = (f'<img src="bilder/{ordner}/{bild}" alt="" loading="lazy">'
+                  if bild_da(ordner, bild) else "")
+        stuecke.append(
+            f'<a href="{ziel_kennung}/{e["kennung"]}.html">'
+            f'{html.escape(e["titel"])}{quelle}</a>')
+    return f'<div class="gitter">{chr(10).join(stuecke)}</div>'
+
+
+def sammlungsseiten(ziel, inhalt, spielorte):
+    """Je Sammlung eine Übersicht und je Eintrag eine Unterseite."""
+    nach_kennung = {s["kennung"]: s for s in inhalt["sammlungen"]}
+    # Welche Stadtseiten es gibt — damit eine Person nur dann auf ihre
+    # Stadt verweist, wenn die Seite auch da ist.
+    staedte_slugs = {e["kennung"] for e
+                     in nach_kennung.get("staedte", {}).get("eintraege", [])}
+
+    # ---- Städte, mit Region und Koordinaten aus den Spieldaten
+    staedte = nach_kennung.get("staedte")
+    if staedte:
+        orte = stadtorte(staedte, spielorte)
+        # Welche Person welche Seite hat, Stadt für Stadt — Namen wie
+        # „Buddha" oder „Daimyo" gibt es in mehreren Städten.
+        seiten = {}
+        titel_je_seite = {}
+        for e in nach_kennung.get("personen", {}).get("eintraege", []):
+            kp = e["kopf"]
+            stadt = nackt(kp.get("townslug") or kp.get("town", ""))
+            seiten.setdefault(stadt, {})[nackt(kp.get("name", ""))] = \
+                e["kennung"]
+            titel_je_seite[e["kennung"]] = e["titel"]
+        for e in staedte["eintraege"]:
+            e["seiten_je_name"] = seiten.get(nackt(e["kennung"]),
+                                             seiten.get(nackt(e["titel"]), {}))
+            e["namen_je_seite"] = titel_je_seite
+        # Gezeigt werden sie in der Folge des Spiels, wie bisher auch:
+        # Akuji zuerst, dann Takedo. Die Seiten selbst liegen
+        # alphabetisch auf der Platte, darum die eigene Ordnung.
+        kaestchen = []
+        for e in in_spielfolge(staedte):
+            ort = orte.get(e["kennung"])
+            # Die Übersicht zeigt die Umgebung, nicht den Stadtplan —
+            # so hielt es die alte Seite auch.
+            bild = e["kopf"].get("surrounding", "")
+            vorschau = (f'<img src="bilder/towns/{bild}" alt="" loading="lazy">'
+                        if bild_da("towns", bild) else "")
+            unten = []
+            if ort and ort.get("region"):
+                unten.append(f'<span class="region">{html.escape(ort["region"])}'
+                             f'</span>')
+            if ort:
+                unten.append(f'<span class="koordinate">'
+                             f'{ort["spalte"]}/{ort["zeile"]}</span>')
+            kaestchen.append(
+                f'<a href="staedte/{e["kennung"]}.html">'
+                f'{html.escape(e["titel"])}{vorschau}{"".join(unten)}</a>')
+        text = (f'<h1>Städte</h1><p class="vorspann">'
+                f'Städte waren eigenständige Karten in Nippon. '
+                f'{len(staedte["eintraege"])} gibt es; unter jedem Namen steht '
+                f'die Gegend und das Feld der Weltkarte, auf dem sie liegt.</p>'
+                f'<div class="gitter gitter-weit">'
+                f'{chr(10).join(kaestchen)}</div>')
+        schreiben(ziel, "staedte.html",
+                  seite("Städte", text, "staedte.html"))
+        for e in staedte["eintraege"]:
+            einzelne_stadt(ziel, e, orte)
+
+    # ---- die Personen bekommen eine eigene Übersicht mit Suche
+    leute = nach_kennung.get("personen")
+    if leute and leute["eintraege"]:
+        personenliste(ziel, leute)
+        for e in leute["eintraege"]:
+            personenseite(ziel, e, staedte_slugs)
+
+    # ---- die Händler, mit Preisliste und Vorkommen
+    haendler = nach_kennung.get("haendler")
+    if haendler and haendler["eintraege"]:
+        haendlerseiten(ziel, haendler, staedte_slugs)
+
+    # ---- die Zaubersprüche, mit Wirkung und Fundort
+    sprueche = nach_kennung.get("sprueche")
+    if sprueche and sprueche["eintraege"]:
+        spruchseiten(ziel, sprueche)
+
+    # ---- die Rätsel, mit Antworten und Stadt
+    raetsel = nach_kennung.get("raetsel")
+    if raetsel and raetsel["eintraege"]:
+        raetselseiten(ziel, raetsel, orte if staedte else {})
+
+
+    # ---- die Teleporter, mit beiden Enden
+    tele = nach_kennung.get("teleporter")
+    if tele and tele["eintraege"]:
+        teleporterseiten(ziel, tele, orte if staedte else {},
+                         staedte_slugs)
+
     # ---- die übrigen Sammlungen als schlichte Listen
-    for kenn, titel, bildordner, bildfeld in (
-        ("teleporter", "Teleporter", "", ""),
-    ):
+    for kenn, titel, bildordner, bildfeld in ():
         s = nach_kennung.get(kenn)
         if not s or not s["eintraege"]:
             continue
@@ -1135,6 +1239,141 @@ def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
               seite(e["titel"], text, f"{ordner}.html", tiefe=1))
 
 
+def torstellen():
+    """Wo die dreizehn Tore stehen, nach ihrer Zielstadt.
+
+    `welt.json` führt zu jedem Tor seinen Ort und in `torziele` die
+    Nummer der Stadt, in die es führt. Jede Zielstadt hat **genau
+    ein** Tor, darum ist die Zuordnung eindeutig — die Namen der
+    Teleporter stehen dagegen nirgends im Quelltext und kommen aus
+    den Daten der alten Webseite.
+    """
+    try:
+        with open(os.path.join(WURZEL, "Spiel", "public", "daten",
+                               "welt.json"), encoding="utf-8") as f:
+            welt = json.load(f)
+        with open(os.path.join(WURZEL, "Spiel", "public", "daten",
+                               "staedte.json"), encoding="utf-8") as f:
+            staedte = json.load(f)["staedte"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    namen = {s["nr"]: s["name"] for s in staedte}
+    aus = {}
+    for tor, nr in zip(welt.get("tore", []), welt.get("torziele", [])):
+        name = namen.get(nr)
+        if name and tor.get("spalte") is not None:
+            aus[nackt(name)] = tor
+    return aus
+
+
+def teleporterseiten(ziel, sammlung, orte, staedte_slugs):
+    """Die Teleporter, gebaut wie auf der Seite des Museums.
+
+    Die Übersicht zeigt beide Enden untereinander: das Tor und die
+    Stadt, in die es führt. Auf der Einzelseite steht das Tor, und in
+    der Leiste die Stadt und die Umgebung des Tores.
+    """
+    nach_kennung = {e["kennung"]: e for e in sammlung["eintraege"]}
+    reihe = [x for x in sammlung.get("kopf", {}).get("teleporters", [])
+             if isinstance(x, dict) and x.get("slug")]
+    genannt = {x["slug"] for x in reihe}
+    folge = ([nach_kennung[x["slug"]] for x in reihe
+              if x["slug"] in nach_kennung]
+             + [e for k, e in sorted(nach_kennung.items())
+                if k not in genannt])
+    tore = torstellen()
+
+    kacheln = []
+    for e in folge:
+        k = e["kopf"]
+        tor_bild = k.get("imagesurr", "")
+        oben = (f'<img src="bilder/misc/{tor_bild}" alt="" loading="lazy">'
+                if bild_da("misc", tor_bild) else "")
+        slug = k.get("townref", "")
+        stadt_bild = f"townsurr-{slug}.png"
+        unten = (f'<img src="bilder/towns/{stadt_bild}" alt="" '
+                 f'loading="lazy">' if bild_da("towns", stadt_bild) else "")
+        stadt = html.escape(k.get("town", ""))
+        if slug in staedte_slugs:
+            stadt = f'<a href="staedte/{slug}.html">{stadt}</a>'
+        kacheln.append(
+            f'<div class="telekachel">'
+            f'<a href="teleporter/{e["kennung"]}.html">'
+            f'<strong>{html.escape(e["titel"])}</strong>{oben}</a>'
+            f'<span class="pfeil" aria-hidden="true">&#8595;</span>'
+            f'<a href="teleporter/{e["kennung"]}.html">{unten}</a>'
+            f'<strong class="ziel">{stadt}</strong>'
+            f'</div>')
+
+    text = (f'<h1>Teleporter</h1>'
+            f'<p class="vorspann">Dreizehn Tore stehen in der Welt, und '
+            f'jedes führt in eine andere Stadt.</p>'
+            + mit_platzhaltern(
+                seitentext("teleporter.md", sammlung["text"]),
+                {"liste": f'<div class="telegitter">'
+                          f'{chr(10).join(kacheln)}</div>'},
+                "bilder/misc", vorspann=False))
+    schreiben(ziel, "teleporter.html",
+              seite("Teleporter", text, "teleporter.html"))
+
+    for e in folge:
+        einzelner_teleporter(ziel, e, tore, staedte_slugs)
+
+
+def einzelner_teleporter(ziel, e, tore, staedte_slugs):
+    k = e["kopf"]
+    bild = k.get("imagesurr", "")
+    bilder = (f'<figure><img src="../bilder/misc/{bild}" alt="">'
+              f'<figcaption>Das Tor</figcaption></figure>'
+              if bild_da("misc", bild) else "")
+
+    slug = k.get("townref", "")
+    stadt = html.escape(k.get("town", ""))
+    angaben = ""
+    if slug in staedte_slugs:
+        angaben = (f'<p class="vorspann">Dieses Tor führt nach '
+                   f'<a href="../staedte/{slug}.html">{stadt}</a>.</p>')
+    elif stadt:
+        angaben = f'<p class="vorspann">Dieses Tor führt nach {stadt}.</p>'
+
+    # In der Leiste erst die Stadt, dann der Ort des Tores. Der Ort
+    # kommt aus `welt.json`, nicht aus den Angaben der alten Seite:
+    # dort zeigen drei der dreizehn auf ein fremdes Tor.
+    leiste = leiste_bauen("teleporter.html", tiefe=1)
+    kopfzusatz = ""
+    stadt_bild = f"townsurr-{slug}.png"
+    if bild_da("towns", stadt_bild) and slug in staedte_slugs:
+        leiste += (f'<h2>Zur Stadt</h2>'
+                   f'<p><a href="../staedte/{slug}.html">'
+                   f'<img class="leistenbild" src="../bilder/towns/'
+                   f'{stadt_bild}" alt=""></a></p>'
+                   f'<p><a href="../staedte/{slug}.html">{stadt}</a></p>')
+    tor = tore.get(nackt(k.get("town", "")))
+    if tor:
+        leiste += (f'<h2>Wo das Tor steht</h2>'
+                   f'<div id="umgebung" class="umgebungskarte"'
+                   f' data-spalte="{tor["spalte"]}"'
+                   f' data-zeile="{tor["zeile"]}"'
+                   f' data-name="{html.escape(e["titel"], quote=True)}">'
+                   f'</div>'
+                   f'<p class="hinweis">Feld {tor["spalte"]}/{tor["zeile"]} '
+                   f'auf der <a href="../karte.html">Weltkarte</a>.</p>'
+                   f'<script src="../skript/umgebung.js"></script>')
+        kopfzusatz = LEAFLET
+
+    titel = f'Teleporter {e["titel"]}'
+    text = (f'<h1>{html.escape(titel)}</h1>{angaben}'
+            + mit_platzhaltern(
+                seitentext(f"teleporter/{e['kennung']}.md", e["text"]),
+                {"bilder": bilder},
+                "bilder/misc", tiefe=1, vorspann=False)
+            + '<p><a href="../teleporter.html">Zurück zu den '
+              'Teleportern</a></p>')
+    schreiben(ziel, f"teleporter/{e['kennung']}.html",
+              seite(titel, text, "teleporter.html", leiste=leiste,
+                    kopfzusatz=kopfzusatz, tiefe=1))
+
+
 #: Welche Fähigkeit ein gelöstes Rätsel hebt. Die Zahl steht als
 #: `wert` in `welt.json` und geht über `SHOPRAM+4` in den
 #: Wertesprung ein — siehe Raetselsystem.md.
@@ -1322,6 +1561,13 @@ def einzelner_spruch(ziel, e, nr, orte):
     leiste = leiste_bauen("sprueche.html", tiefe=1)
     kopfzusatz = ""
     ort = orte[nr] if nr is not None and nr < len(orte) else None
+    # Das Bild der Fundstelle liegt unter `misc/`, nicht bei
+    # den Siegeln — darum war es bisher übersehen worden.
+    fundbild = k.get("imagesurr", "")
+    if ort and bild_da("misc", fundbild):
+        leiste += (f'<h2>Die Fundstelle</h2>'
+                   f'<p><img class="leistenbild" src="../bilder/misc/'
+                   f'{fundbild}" alt=""></p>')
     if ort and ort.get("spalte") is not None:
         leiste += (f'<h2>Zu finden</h2>'
                    f'<div id="umgebung" class="umgebungskarte"'
