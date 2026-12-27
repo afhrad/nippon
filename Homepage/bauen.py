@@ -1360,8 +1360,10 @@ def gegnerwerte(w, hoechst):
         besonders.append("greift immer an")
     if not w["kaempft"]:
         besonders.append("kämpft nicht")
-    if w["gelaendeKachel"] is not None:
-        besonders.append(f'nur auf Gelände {w["gelaendeKachel"]}')
+    if w.get("gelaende"):
+        besonders.append(f'nur {html.escape(w["gelaende"])}')
+    elif w["gelaendeKachel"] is not None:
+        besonders.append(f'nur auf Kachel {w["gelaendeKachel"]}')
     if besonders:
         zeilen.append(("Besonderes", ", ".join(besonders)))
     return ('<table class="angaben">'

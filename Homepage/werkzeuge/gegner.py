@@ -31,6 +31,20 @@ WURZEL = os.path.dirname(os.path.dirname(HIER))
 QUELLE = os.path.join(WURZEL, "Homepage", "quelle")
 
 
+#: Woran eine Art gebunden sein kann. Die Zahl meint **draußen**
+#: eine Kachel des Land- und **in der Stadt** eine des
+#: Stadtzeichensatzes — dieselbe Zahl, zwei Bedeutungen.
+GELAENDE_LAND = {
+    0: "auf Wasser", 4: "auf Schnee", 18: "auf Feuer",
+    35: "im Wald", 62: "in der Leere",
+}
+GELAENDE_STADT = {
+    0: "auf Wasser", 4: "auf einem Teppich",
+    18: "auf einem Teppich", 35: "auf einem freien Platz",
+    62: "in der Leere",
+}
+
+
 def nackt(text):
     return re.sub(r"[^a-z0-9]", "", str(text).lower())
 
@@ -107,7 +121,7 @@ def sammeln():
             "bildLand": bild.get(nr, {}).get("land"),
             "bildStadt": bild.get(nr, {}).get("stadt"),
             "draussen": werte(draussen, waffen),
-            "drinnen": werte(drinnen, waffen),
+            "drinnen": werte(drinnen, waffen, drinnen=True),
             "gleich": alles_gleich(draussen, drinnen),
         }
         aus.append(eintrag)
@@ -122,8 +136,10 @@ def sammeln():
     return aus
 
 
-def werte(g, waffen):
+def werte(g, waffen, drinnen=False):
     waffe = waffen.get(g.get("waffe"))
+    kachel = g.get("geländeKachel")
+    tabelle = GELAENDE_STADT if drinnen else GELAENDE_LAND
     return {
         "trefferpunkte": g["trefferpunkte"],
         "treffer": g["treffer"],
@@ -135,7 +151,8 @@ def werte(g, waffen):
         "farbe": "#%02x%02x%02x" % tuple(g["farbe"]),
         "nurNachts": g["nurNachts"],
         "immerFeindlich": g["immerFeindlich"],
-        "gelaendeKachel": g.get("geländeKachel"),
+        "gelaendeKachel": kachel,
+        "gelaende": tabelle.get(kachel) if kachel is not None else None,
         "kaempft": g["kaempft"],
         "schwelle": g.get("schwelle", 0),
         "gestalt": g["gestalt"],
@@ -143,7 +160,12 @@ def werte(g, waffen):
 
 
 def alles_gleich(a, b):
-    return all(a[f] == b[f] for f in a if f != "nr")
+    if not all(a[f] == b[f] for f in a if f != "nr"):
+        return False
+    # Gleiche Werte sind noch nicht gleiche Bedeutung: die
+    # Geländezahl meint drinnen eine andere Kachel als draußen.
+    k = a.get("geländeKachel")
+    return k is None or GELAENDE_LAND.get(k) == GELAENDE_STADT.get(k)
 
 
 def main():

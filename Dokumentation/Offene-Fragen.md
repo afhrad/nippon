@@ -372,3 +372,17 @@ brauchen. Vier Lücken waren echte Spielmechanik und sind geschlossen:
   bei uns sichtbar fehlt, ist offen — wir haben Wurfwaffen bisher nur grob.
 - **`MYSHPCHK`, `SETCSHIP`** — eigenes Schiff in der Stadt. Teilweise da,
   nicht systematisch geprüft.
+
+
+## A41 — Erscheinen „Etwas" und Buddha überhaupt? 🟡
+
+Beide Stadtgegner (Plätze 8 und 24) sind an Geländekachel **62**
+gebunden, und 62 ist im Stadtzeichensatz `62Void.png` — die Leere,
+die in einer Stadt nur außerhalb des sichtbaren Bereichs liegt.
+
+Wenn `MONSTERSET` eine Art nur auf ihrer Kachel absetzt, könnten
+diese beiden nie auftauchen. Dagegen spricht, daß `monster.xml` für
+beide ein Bild führt (`08tengufront1.gif`, `24buddhafront1.gif`) und
+Buddha in zwei Städten als Person vorkommt.
+
+Zu klären am Quelltext von `MONSTERSET`.

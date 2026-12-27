@@ -7694,3 +7694,23 @@ dunkler Platzhalter, was einem Schatten ohnehin ansteht.
 WELT" erschien als „DRAU EN IN DER WELT", mit einer Lücke. Die
 Überschrift heißt jetzt „In der Welt". Das ist beim Schreiben
 künftiger Überschriften zu beachten; Umlaute gehen, nur das ß nicht.
+
+### Teil 93 — Was die Geländezahl bedeutet
+
+Nachbesserung am Bestiarium: Die Bindung an eine Kachel stand dort
+als nackte Zahl — „nur auf Gelände 18". Beim Auflösen in Namen fiel
+auf, daß **dieselbe Zahl draußen und drinnen Verschiedenes meint**:
+draußen eine Kachel des Land-, in der Stadt eine des
+Stadtzeichensatzes. Der Magman, draußen ein Feuerwesen, steht in der
+Stadt auf einem Teppich; die Uba wechselt von Schnee auf Teppich,
+die Shikome vom Wald auf einen freien Platz.
+
+Das hatte eine Folge für die Seite: Drei Gegner galten mir als
+„drinnen wie draußen dasselbe", weil alle Zahlen übereinstimmten —
+die Bedeutung aber nicht. Sie bekommen jetzt beide Abschnitte, und
+aus 20 gleichen wurden 17.
+
+Dabei eine neue offene Frage (**A41**): „Etwas" und Buddha sind an
+Kachel 62 gebunden, die Leere. In einer Stadt liegt die nur
+außerhalb des sichtbaren Bereichs — ob die beiden überhaupt
+erscheinen können, ist am Quelltext von `MONSTERSET` zu klären.

@@ -368,3 +368,28 @@ Zeichenprüfung.
 Nachgebaut in `gegnerwelt.ts` als `gegnerfeld()`, geprüft in
 `test/gegnerfeld.test.ts` gegen alle 2392 VOID-Felder der Weltkarte.
 
+
+### Die Geländezahl bedeutet drinnen etwas anderes ✅
+
+Beim Bau des Bestiariums für die Webseite aufgefallen: Die Kachel,
+an die eine Art gebunden ist, steht in beiden Tabellen als **Zahl**
+— und die meint draußen eine Kachel des Land-, in der Stadt aber
+eine des Stadtzeichensatzes.
+
+| Zahl | draußen | in der Stadt | wer |
+|---|---|---|---|
+| 0 | Wasser | Wasser | Wani, See Spinne, See-Wurm |
+| 4 | Schnee | Teppich 1 | Uba |
+| 18 | Feuer | Teppich 3 | Magman |
+| 35 | Wald | freier Platz | Shikome |
+| 62 | die Leere | die Leere | „Etwas" und Buddha, **nur in der Stadt** |
+
+Dreimal fällt die Bedeutung also auseinander: Der Magman, draußen
+ein Feuerwesen, steht in der Stadt auf einem Teppich. Das ist kein
+Entwurf, sondern folgt daraus, daß beide Tabellen dasselbe Feld
+führen.
+
+Bemerkenswert ist die **62**: „Etwas" und Buddha sind an die Leere
+gebunden, die in einer Stadt nur außerhalb des sichtbaren Bereichs
+liegt. Ob die beiden damit überhaupt erscheinen können, ist offen —
+siehe [Offene-Fragen.md](Offene-Fragen.md).
