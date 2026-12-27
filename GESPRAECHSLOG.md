@@ -7404,3 +7404,36 @@ Und beim Prüfen im Browser sah ich das neue Gitter zunächst zerfallen
 mein Problem gewesen, sondern das jedes Besuchers, der die Seite
 schon einmal gesehen hat. Die Stildatei trägt jetzt eine Kennzahl im
 Namen, die sich mit ihr ändert.
+
+### Teil 83 — Die Zaubersprüche, und ein Fundort, den das Museum nicht zeigen konnte
+
+Nach den Händlern die Sprüche, wieder nach `spell.html.twig` und
+`spells.html.twig`. Die Übersicht steht jetzt zu vieren in der Reihe,
+der Name über dem Siegel, in der Reihenfolge des Spiels. Auf der
+Einzelseite das Siegel, darunter die **Wirkung** als Zitat — so wie
+die Schriftrolle sie im Spiel ausspricht.
+
+#### Der Fundort
+
+Das Museum hatte dafür eine Karte in der Seitenleiste vorgesehen,
+unter der Überschrift »Zu finden«. Sie zeigte nichts: In den Daten
+steht bei jedem Spruch `lat: '0', long: '0'`.
+
+Wir haben die Orte: zehn `spruchorte` in `welt.json`, aus dem
+Original. Die Frage war nur, welcher zu welchem Spruch gehört — und
+die ließ sich belegen statt raten.
+
+Die Reihenfolge im Kopf der Grav-Seite ist die des Quelltextes, von 0
+Saimuji bis 9 Deguchi. Und auf dem Zettel der Autoren
+([Magiesystem.md](Dokumentation/Magiesystem.md)) steht zu neun
+Sprüchen eine Weltposition — **jede genau das Doppelte** der Werte
+aus `welt.json`: 88/478 gegen 44/239, 338/308 gegen 169/154. Es sind
+dieselben Orte in halben Feldern, und damit ist die Zuordnung über
+den Index doppelt gesichert.
+
+Nachgerechnet für alle elf Einträge: zehn Sprüche auf ihrem Feld,
+und »Am Ende des Spiels« ohne Ort — der ist kein Spruch, sondern der
+Text, der am Ende erscheint.
+
+Für **Deguchi** nennt der Zettel keinen Ort, `welt.json` aber Feld
+77/229. Da gilt der Quelltext.

@@ -195,6 +195,17 @@ sieben von ihnen eine **Weltposition**, also den Fundort der Schriftrolle:
 | 8 | Kyofu | Fear | 74 | 602 | **Alle Personen flüchten** |
 | 9 | Deguchi | Leave | — | — | Exit aus Stadt/Dungeon |
 
+**Die Fundorte sind damit doppelt belegt.** Die Xp/Yp der Autoren
+stehen in halben Feldern und sind genau das Doppelte der Werte aus
+`spruchorte` in `welt.json` — 88/478 gegen 44/239, 338/308 gegen
+169/154, und so fort für alle neun, die der Zettel nennt. Zugleich
+ist damit die **Zuordnung über den Index** gesichert: Der wievielte
+Spruch, der wievielte Fundort. Die Spruchseiten der Webseite zeigen
+den Ort auf dieser Grundlage.
+
+Für **Deguchi** nennt der Zettel keinen Ort, `welt.json` aber Feld
+77/229. Hier gilt der Quelltext ([E-002](Entscheidungen.md)).
+
 Zwei Punkte sind damit geklärt:
 
 - **Frage A24 (Kyofu):** „Alle Personen flüchten" — `FEARFLG` lässt die Gegner

@@ -580,9 +580,13 @@ def sammlungsseiten(ziel, inhalt, spielorte):
     if haendler and haendler["eintraege"]:
         haendlerseiten(ziel, haendler, staedte_slugs)
 
+    # ---- die Zaubersprüche, mit Wirkung und Fundort
+    sprueche = nach_kennung.get("sprueche")
+    if sprueche and sprueche["eintraege"]:
+        spruchseiten(ziel, sprueche)
+
     # ---- die übrigen Sammlungen als schlichte Listen
     for kenn, titel, bildordner, bildfeld in (
-        ("sprueche", "Zaubersprüche", "spells", "image"),
         ("raetsel", "Rätsel", "", ""),
         ("teleporter", "Teleporter", "", ""),
     ):
@@ -1124,6 +1128,109 @@ def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
               f'{sammlungstitel}</a></p>')
     schreiben(ziel, f"{ordner}/{e['kennung']}.html",
               seite(e["titel"], text, f"{ordner}.html", tiefe=1))
+
+
+def spruchorte():
+    """Wo die zehn Schriftrollen in der Welt liegen.
+
+    Die Zuordnung Spruch zu Fundort ist über den **Index** belegt und
+    nicht geraten: Die Reihenfolge im Kopf der Grav-Seite ist die des
+    Quelltextes (0 Saimuji bis 9 Deguchi), und die Koordinaten, die
+    die Autoren auf ihrem Zettel notiert haben, sind genau das
+    Doppelte der Werte aus `welt.json` — dieselben Orte in halben
+    Feldern. Siehe Magiesystem.md.
+    """
+    pfad = os.path.join(WURZEL, "Spiel", "public", "daten", "welt.json")
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            return json.load(f).get("spruchorte", [])
+    except (OSError, ValueError):
+        return []
+
+
+def spruchseiten(ziel, sammlung):
+    """Die Zaubersprüche, gebaut wie auf der Seite des Museums.
+
+    Vier je Reihe in der Übersicht, der Name über dem Siegel. Auf der
+    Einzelseite das Siegel, die Wirkung als Zitat und — das hatte das
+    Museum vor, bekam es aber nicht hin — der Fundort auf der Karte.
+    """
+    nach_kennung = {e["kennung"]: e for e in sammlung["eintraege"]}
+    reihe = [x for x in sammlung.get("kopf", {}).get("spells", [])
+             if isinstance(x, dict) and x.get("slug")]
+    genannt = {x["slug"] for x in reihe}
+    folge = ([nach_kennung[x["slug"]] for x in reihe
+              if x["slug"] in nach_kennung]
+             + [e for k, e in sorted(nach_kennung.items())
+                if k not in genannt])
+
+    # Der wievielte Spruch ist er? Das ist zugleich sein Fundort.
+    nummer = {x["slug"]: i for i, x in enumerate(reihe)}
+    orte = spruchorte()
+
+    kacheln = []
+    for e in folge:
+        bild = e["kopf"].get("image", "")
+        quelle = (f'<img src="bilder/spells/{bild}" alt="" loading="lazy">'
+                  if bild_da("spells", bild) else "")
+        kacheln.append(
+            f'<a class="spruchkachel" href="sprueche/{e["kennung"]}.html">'
+            f'<strong>{html.escape(e["titel"])}</strong>{quelle}</a>')
+
+    text = (f'<h1>Zaubersprüche</h1>'
+            f'<p class="vorspann">Zehn Sprüche liegen als Schriftrollen in '
+            f'der Welt verstreut; wer sie findet, kann sie fortan '
+            f'sprechen.</p>'
+            + mit_platzhaltern(
+                seitentext("sprueche.md", sammlung["text"]),
+                {"liste": f'<div class="spruchgitter">'
+                          f'{chr(10).join(kacheln)}</div>'},
+                "bilder/spells", vorspann=False))
+    schreiben(ziel, "sprueche.html",
+              seite("Zaubersprüche", text, "sprueche.html"))
+
+    for e in folge:
+        einzelner_spruch(ziel, e, nummer.get(e["kennung"]), orte)
+
+
+def einzelner_spruch(ziel, e, nr, orte):
+    k = e["kopf"]
+    bild = k.get("image", "")
+    bilder = (f'<figure class="siegel">'
+              f'<img src="../bilder/spells/{bild}" alt=""></figure>'
+              if bild_da("spells", bild) else "")
+
+    # Die Wirkung, wie sie die Schriftrolle im Spiel ausspricht.
+    wirkung = k.get("text", "")
+    angaben = (f'<h2>Wirkung</h2><blockquote>{markdown(wirkung)}</blockquote>'
+               if isinstance(wirkung, str) and wirkung.strip() else "")
+
+    # Der Fundort in der Seitenleiste, wie bei den Städten.
+    leiste = leiste_bauen("sprueche.html", tiefe=1)
+    kopfzusatz = ""
+    ort = orte[nr] if nr is not None and nr < len(orte) else None
+    if ort and ort.get("spalte") is not None:
+        leiste += (f'<h2>Zu finden</h2>'
+                   f'<div id="umgebung" class="umgebungskarte"'
+                   f' data-spalte="{ort["spalte"]}"'
+                   f' data-zeile="{ort["zeile"]}"'
+                   f' data-name="Schriftrolle">'
+                   f'</div>'
+                   f'<p class="hinweis">Feld {ort["spalte"]}/{ort["zeile"]} '
+                   f'auf der <a href="../karte.html">Weltkarte</a>.</p>'
+                   f'<script src="../skript/umgebung.js"></script>')
+        kopfzusatz = LEAFLET
+
+    text = (f'<h1>{html.escape(e["titel"])}</h1>'
+            + mit_platzhaltern(
+                seitentext(f"sprueche/{e['kennung']}.md", e["text"]),
+                {"bilder": bilder, "angaben": angaben},
+                "bilder/spells", tiefe=1, vorspann=False)
+            + '<p><a href="../sprueche.html">Zurück zu den '
+              'Zaubersprüchen</a></p>')
+    schreiben(ziel, f"sprueche/{e['kennung']}.html",
+              seite(e["titel"], text, "sprueche.html", leiste=leiste,
+                    kopfzusatz=kopfzusatz, tiefe=1))
 
 
 def haendlerseiten(ziel, sammlung, staedte_slugs):

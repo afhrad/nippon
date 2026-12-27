@@ -502,3 +502,61 @@ td.zahl { text-align: right; font-variant-numeric: tabular-nums; }
   color: var(--rot);
   border-bottom: 1px dotted var(--rot);
 }
+
+/* Die Zaubersprüche: vier je Reihe, der Name über dem Siegel — wie
+ * auf der Seite des Museums. */
+.spruchgitter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+.spruchkachel {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 14px;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  background: var(--kasten);
+  transition: border-color .15s;
+}
+.spruchkachel:hover { border-color: var(--rot); }
+.spruchkachel strong {
+  display: block;
+  margin-bottom: 10px;
+  font-family: Torii, Georgia, serif;
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--rot);
+}
+.spruchkachel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+@media (max-width: 860px) { .spruchgitter { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 480px) { .spruchgitter { grid-template-columns: 1fr; } }
+
+/* Das Siegel auf der Spruchseite steht für sich, nicht über die
+ * ganze Spaltenbreite gezerrt. */
+.siegel { margin: 0 0 24px; }
+.siegel img {
+  max-width: 320px;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* Ein Zitat: so spricht die Schriftrolle. */
+blockquote {
+  margin: 0 0 24px;
+  padding: 2px 0 2px 20px;
+  border-left: 3px solid var(--rot);
+  color: var(--text);
+}
+blockquote p { margin: 0 0 10px; }
+blockquote p:last-child { margin-bottom: 0; }
+
+/* Die kleine Zeile unter der Fundortkarte. */
+.hinweis { font-size: 13px; color: var(--grau); margin: 8px 0 28px; }
