@@ -7634,3 +7634,24 @@ Ein stiller Fehler dabei gefunden: `kachelflaeche()` endete ohne
 Semikolon. Solange nur sie den Stil einer Marke setzte, fiel das
 nicht auf — sobald etwas dahinterkam, verschmolz es mit der
 Höhenangabe und das Hintergrundbild blieb weg.
+
+### Teil 91 — „Ganze Karte" führt jetzt auf die Stelle
+
+Der Verweis unter den kleinen Umgebungskarten führte auf die große
+Karte, und die öffnete seit Teil 86 immer auf dem Startpunkt — man
+stand also irgendwo in der Welt und mußte die Stelle wiedersuchen,
+von der man gerade gekommen war.
+
+Jetzt trägt der Verweis das Feld mit: `karte.html?feld=54,104`. Die
+große Karte sucht sich den Marker dazu **selbst**, schaltet dessen
+Ebene ein, fährt auf der feinsten Stufe hin und öffnet sein Popup.
+Dadurch braucht die kleine Karte nicht zu wissen, was für ein Ding
+sie zeigt — Stadt, Tor oder Schriftrolle ergibt sich aus dem Feld.
+
+Liegt dort kein Marker, fährt die Karte trotzdem hin; ohne
+`?feld=` bleibt es beim Startpunkt wie bisher.
+
+Nachgemessen: Von den **79 Seiten mit Umgebungskarte treffen alle
+79** einen Marker. Bei Ochi-na steht die Stadt waagerecht genau in
+der Mitte, bei Saimuji die Schriftrolle — und die richtige Ebene ist
+jeweils an.

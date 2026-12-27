@@ -97,6 +97,8 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte",
 
   // Je Art eine Ebene, damit man sie einzeln ab- und anschalten kann.
   const ebenen = {};
+  // Und jeden Marker bei seiner Kennung, um ihn später zu finden.
+  const kreise = {};
   for (const [art, eigenschaft] of Object.entries(ARTEN)) {
     ebenen[art] = { gruppe: L.layerGroup(), titel: eigenschaft.titel, anzahl: 0 };
   }
@@ -154,6 +156,7 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte",
       }).addTo(ebene.gruppe);
     }
     kreis.addTo(ebene.gruppe);
+    kreise[`${ort.art}:${ort.nr}`] = kreis;
     ebene.anzahl++;
   }
 
@@ -168,14 +171,39 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte",
   }
   L.control.layers(null, auswahl, { collapsed: false }).addTo(karte);
 
-  // Die Karte öffnet dort, wo das Spiel beginnt, und so nah wie
-  // möglich. Fehlt der Startpunkt, zeigt sie die ganze Welt.
-  const anfang = marker.find((o) => o.art === "start");
-  if (anfang) {
-    karte.setView(punkt(anfang.spalte + 0.5, anfang.zeile + 0.5),
+  // `?feld=spalte,zeile` führt auf eine bestimmte Stelle — so kommt
+  // man aus der kleinen Umgebungskarte einer Seite hierher, ohne die
+  // Stelle wiederzusuchen. Liegt dort ein Marker, wird seine Ebene
+  // eingeschaltet und sein Popup geöffnet.
+  const gesucht = (new URLSearchParams(location.search).get("feld") || "")
+    .split(",").map(Number);
+  const [zielSpalte, zielZeile] = gesucht;
+  const dort = (Number.isFinite(zielSpalte) && Number.isFinite(zielZeile))
+    ? marker.find((o) => o.spalte === zielSpalte && o.zeile === zielZeile)
+    : null;
+
+  if (dort) {
+    const ebene = ebenen[dort.art];
+    if (ebene && !karte.hasLayer(ebene.gruppe)) ebene.gruppe.addTo(karte);
+    karte.setView(punkt(dort.spalte + 0.5, dort.zeile + 0.5),
+                  HOECHSTER_ZOOM);
+    if (kreise[`${dort.art}:${dort.nr}`]) {
+      kreise[`${dort.art}:${dort.nr}`].openPopup();
+    }
+  } else if (Number.isFinite(zielSpalte) && Number.isFinite(zielZeile)) {
+    // Kein Marker da, aber die Stelle gibt es: trotzdem hinfahren.
+    karte.setView(punkt(zielSpalte + 0.5, zielZeile + 0.5),
                   HOECHSTER_ZOOM);
   } else {
-    karte.fitBounds(grenzen);
+    // Sonst öffnet die Karte dort, wo das Spiel beginnt, und so nah
+    // wie möglich. Fehlt der Startpunkt, zeigt sie die ganze Welt.
+    const anfang = marker.find((o) => o.art === "start");
+    if (anfang) {
+      karte.setView(punkt(anfang.spalte + 0.5, anfang.zeile + 0.5),
+                    HOECHSTER_ZOOM);
+    } else {
+      karte.fitBounds(grenzen);
+    }
   }
 
   // Unten rechts: wo der Zeiger gerade steht, in Feldern.

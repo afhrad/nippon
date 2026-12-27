@@ -67,9 +67,12 @@
     permanent: true,
   });
 
-  // Ein Klick führt auf die große Karte.
+  // Ein Klick führt auf die große Karte — und zwar auf dieselbe
+  // Stelle, nicht auf deren Anfangsansicht. Das Feld steht in der
+  // Adresse; die große Karte sucht sich den Marker dazu selbst.
+  const gross = (behaelter.dataset.gross || "../karte.html")
+                + `?feld=${spalte},${zeile}`;
   L.control.attribution({
-    prefix: '<a href="' + (behaelter.dataset.gross || "../karte.html")
-            + '">Ganze Karte</a>',
+    prefix: `<a href="${gross}">Ganze Karte</a>`,
   }).addTo(karte);
 })();
