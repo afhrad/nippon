@@ -81,18 +81,31 @@ def leiste_bauen(aktiv, tiefe=0):
 # ---------------------------------------------------------------- Markdown
 
 def fassung():
-    """Eine Kennzahl, die sich mit dem Stil ändert.
+    """Eine Kennzahl, die sich mit Stil, Skripten und Markern ändert.
 
-    Ohne sie hielte der Browser sein altes `seite.css` fest, und wer
-    die Seite schon einmal besucht hat, sähe eine neue Fassung im
-    alten Gewand — mit allem, was dann verrutscht. Die Zahl ist der
-    Zeitpunkt der letzten Änderung an der Stildatei.
+    Ohne sie hält der Browser seine alten Dateien fest, und wer die
+    Seite schon einmal besucht hat, sieht eine neue Fassung im alten
+    Gewand — mit allem, was dann verrutscht oder ins Leere zeigt. Die
+    Zahl ist die letzte Änderung an einer dieser Dateien.
     """
-    pfad = os.path.join(QUELLE, "stil", "seite.css")
+    zeiten = [0]
+    for ordner in ("stil", "skript"):
+        weg = os.path.join(QUELLE, ordner)
+        if not os.path.isdir(weg):
+            continue
+        for name in os.listdir(weg):
+            try:
+                zeiten.append(os.path.getmtime(os.path.join(weg, name)))
+            except OSError:
+                pass
+    # Die Marker der Weltkarte gehören dazu: ändert sich eine
+    # Kennung, zeigen die Verweise sonst weiter ins Leere.
     try:
-        return int(os.path.getmtime(pfad))
+        zeiten.append(os.path.getmtime(
+            os.path.join(QUELLE, "bilder", "karte", "marker.json")))
     except OSError:
-        return 0
+        pass
+    return int(max(zeiten))
 
 
 #: Hier liegen die Seitentexte, einer je Datei, von Hand zu pflegen.
@@ -474,8 +487,8 @@ def kartenseite(ziel):
     kopf = LEAFLET
     karte = ('<div id="karte"></div>\n'
              '<script type="module">\n'
-             '  import { karteAufbauen } from "./skript/karte.js";\n'
-             '  karteAufbauen("karte", "bilder/karte");\n'
+             f'  import {{ karteAufbauen }} 'f'from "./skript/karte.js?v={fassung()}";\n'
+             f'  karteAufbauen("karte", "bilder/karte", 'f'"{fassung()}");\n'
              '</script>')
     text = '<h1>Die Welt von Nippon</h1>' + mit_platzhaltern(
         seitentext("karte.md"), {"karte": karte})
@@ -1006,7 +1019,8 @@ def einzelne_stadt(ziel, e, orte):
                    f' data-zeile="{ort["zeile"]}"'
                    f' data-name="{html.escape(e["titel"], quote=True)}">'
                    f'</div>'
-                   f'<script src="../skript/umgebung.js"></script>')
+                   f'<script src="../skript/umgebung.js?v={fassung()}">'
+                   f'</script>')
         kopfzusatz = LEAFLET
     schreiben(ziel, f"staedte/{e['kennung']}.html",
               seite(e["titel"], text, "staedte.html", leiste=leiste,
@@ -1088,7 +1102,7 @@ def personenliste(ziel, sammlung):
             f'<div class="gitter gitter-eng" id="liste">'
             f'{chr(10).join(stuecke)}</div>'
             f'<p id="nichts" hidden>Niemand gefunden.</p>'
-            f'<script src="skript/suche.js"></script>')
+            f'<script src="skript/suche.js?v={fassung()}"></script>')
     schreiben(ziel, "personen.html", seite("Personen", text, "personen.html"))
 
 
@@ -1358,7 +1372,8 @@ def einzelner_teleporter(ziel, e, tore, staedte_slugs):
                    f'</div>'
                    f'<p class="hinweis">Feld {tor["spalte"]}/{tor["zeile"]} '
                    f'auf der <a href="../karte.html">Weltkarte</a>.</p>'
-                   f'<script src="../skript/umgebung.js"></script>')
+                   f'<script src="../skript/umgebung.js?v={fassung()}">'
+                   f'</script>')
         kopfzusatz = LEAFLET
 
     titel = f'Teleporter {e["titel"]}'
@@ -1467,7 +1482,8 @@ def einzelnes_raetsel(ziel, e, orte):
                    f' data-zeile="{ort["zeile"]}"'
                    f' data-name="{html.escape(k.get("town") or "", quote=True)}">'
                    f'</div>'
-                   f'<script src="../skript/umgebung.js"></script>')
+                   f'<script src="../skript/umgebung.js?v={fassung()}">'
+                   f'</script>')
         kopfzusatz = LEAFLET
 
     titel = f'Rätsel von {e["titel"]}'
@@ -1577,7 +1593,8 @@ def einzelner_spruch(ziel, e, nr, orte):
                    f'</div>'
                    f'<p class="hinweis">Feld {ort["spalte"]}/{ort["zeile"]} '
                    f'auf der <a href="../karte.html">Weltkarte</a>.</p>'
-                   f'<script src="../skript/umgebung.js"></script>')
+                   f'<script src="../skript/umgebung.js?v={fassung()}">'
+                   f'</script>')
         kopfzusatz = LEAFLET
 
     text = (f'<h1>{html.escape(e["titel"])}</h1>'

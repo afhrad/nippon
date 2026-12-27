@@ -14,6 +14,7 @@ Nur Lesezugriff auf `Spiel/public/daten/`.
 """
 
 import json
+import re
 import os
 import sys
 
@@ -28,8 +29,13 @@ def lies(name):
 
 
 def kennung(name):
-    """Aus „ULTI-TORI" wird „ulti-tori" — so hießen die Seiten in Grav."""
-    return name.lower().replace(" ", "-").replace("'", "")
+    """Aus „ULTI-TORI" wird „ultitori", wie die Stadtseite heißt.
+
+    Der Bindestrich muß weg: die Seiten tragen den Namen aus den
+    Grav-Daten, und der kennt nur Buchstaben und Ziffern. Mit
+    Bindestrich zeigten 23 der 40 Stadtmarker ins Leere.
+    """
+    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def sammeln():

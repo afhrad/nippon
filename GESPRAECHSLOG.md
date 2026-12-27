@@ -7521,3 +7521,37 @@ in der Mitte, ein einziger Marker sichtbar. Die geladene Kachel
 `4/7/8` deckt die Felder 112–127 und 128–143 ab — da liegt er drin.
 Beim Anhaken der Städte kommen vierzig Punkte dazu und beim
 Abhaken wieder weg.
+
+### Teil 87 — Die Stadtpunkte decken nichts mehr zu, und 23 tote Verweise
+
+Zwei Befunde auf der Weltkarte, beide behoben.
+
+#### Der Punkt saß auf der Stadt
+
+Jeder Marker lag mittig auf seinem Feld — bei einer Stadt also genau
+auf der Kachel, die er zeigen soll. Städte bekommen jetzt einen
+Versatz von einem Feld nach unten. Die Rechnung geht auf: bei Zoom 4
+ist ein Feld sechzehn Punkte, der Punkt hat Radius sieben, die halbe
+Kachel acht — acht plus sieben ist fünfzehn, also bleibt ein Punkt
+Luft. Im Bild nachgesehen: die Stadtkachel liegt frei.
+
+#### 23 von 40 Stadtverweisen zeigten ins Leere
+
+`marker.py` baute die Kennung als `ulti-tori`, die Stadtseiten heißen
+aber `ultitori` — ohne Bindestrich, wie die Grav-Daten sie führen.
+Betroffen war **jede Stadt mit Bindestrich oder Leerzeichen im
+Namen**, also genau die, die der Nutzer gemeldet hat. Mit
+`nackt(name)` treffen jetzt alle vierzig.
+
+Warum es mir entgangen war: `pruefen.py` liest die Verweise aus dem
+HTML, diese aber stehen in `marker.json` und wurden nie geprüft. Die
+Prüfung sieht sie jetzt.
+
+#### Und ein drittes, das erst die Probe zeigte
+
+Nach der Reparatur zeigte der Browser weiter 404 — er hielt seine
+alte `marker.json` fest. Das träfe jeden Besucher, der die Seite
+schon einmal gesehen hat. Die Fassungskennung, die bisher nur an
+`seite.css` hing, gilt jetzt für **alle Skripte und die
+Markerdatei** und richtet sich nach der jüngsten Änderung an einer
+von ihnen.

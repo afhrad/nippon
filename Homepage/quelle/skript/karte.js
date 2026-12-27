@@ -43,7 +43,8 @@ const CRS_FELD = L.Util.extend({}, L.CRS.Simple, {
 
 /** Die Marker, nach Art: Farbe, Beschriftung, Ebene. */
 const ARTEN = {
-  stadt:    { farbe: "#e8c547", rand: "#6b4e00", gross: true,  titel: "Städte" },
+  stadt:    { farbe: "#e8c547", rand: "#6b4e00", gross: true,  titel: "Städte",
+              versetzt: 1 },
   tor:      { farbe: "#7fb3d5", rand: "#1a4a6b", gross: false, titel: "Tore" },
   zeitberg: { farbe: "#c39bd3", rand: "#5b2c6f", gross: false, titel: "Zeitberge" },
   artefakt: { farbe: "#f0a070", rand: "#7e3200", gross: false, titel: "Artefakte" },
@@ -52,8 +53,12 @@ const ARTEN = {
   start:    { farbe: "#ec7063", rand: "#641e16", gross: true,  titel: "Startpunkt" },
 };
 
-export async function karteAufbauen(behaelter, pfad = "bilder/karte") {
-  const antwort = await fetch(`${pfad}/marker.json`);
+export async function karteAufbauen(behaelter, pfad = "bilder/karte",
+                                    fassung = "") {
+  // Die Kennzahl hängt an der Markerdatei, sonst hält der Browser
+  // seine alte fest — mit Kennungen, die es nicht mehr gibt.
+  const antwort = await fetch(
+    `${pfad}/marker.json${fassung ? `?v=${fassung}` : ""}`);
   const marker = await antwort.json();
 
   const karte = L.map(behaelter, {
@@ -93,8 +98,11 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte") {
     const art = ARTEN[ort.art];
     const ebene = ebenen[ort.art];
     if (!art || !ebene) continue;
-    // Der Marker sitzt in der Mitte des Feldes, nicht auf seiner Ecke.
-    const stelle = punkt(ort.spalte + 0.5, ort.zeile + 0.5);
+    // Der Marker sitzt in der Mitte des Feldes, nicht auf seiner
+    // Ecke — und bei einer Stadt eine Reihe darunter, sonst deckt
+    // der Punkt genau das zu, was er zeigen soll.
+    const stelle = punkt(ort.spalte + 0.5,
+                         ort.zeile + 0.5 + (art.versetzt || 0));
     const kreis = L.circleMarker(stelle, {
       radius: art.gross ? 7 : 5,
       color: art.rand,

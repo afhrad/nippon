@@ -8,6 +8,7 @@ Geprüft wird, ob jedes `href` und `src` auf eine Datei zeigt, die es
 wirklich gibt — Verweise nach außen und Anker bleiben außen vor.
 """
 
+import json
 import os
 import re
 import sys
@@ -15,6 +16,11 @@ from collections import Counter
 from urllib.parse import unquote, urlparse
 
 VERWEIS = re.compile(r'(?:href|src)="([^"]+)"')
+
+#: Die Karte verweist aus `marker.json` heraus auf die Stadtseiten —
+#: diese Verweise stehen in keinem HTML und blieben darum lange
+#: ungeprüft. 23 der 40 zeigten ins Leere.
+MARKERDATEI = os.path.join("bilder", "karte", "marker.json")
 
 
 def main():
@@ -25,9 +31,23 @@ def main():
         sys.exit(f"{wurzel} gibt es nicht")
 
     kaputt = Counter()
+    marker_kaputt = []
     betroffen = {}
     seiten = 0
     geprueft = 0
+
+    # Erst die Verweise der Weltkarte auf die Stadtseiten.
+    pfad_marker = os.path.join(wurzel, MARKERDATEI)
+    if os.path.exists(pfad_marker):
+        with open(pfad_marker, encoding="utf-8") as f:
+            for ort in json.load(f):
+                kenn = ort.get("kennung")
+                if not kenn:
+                    continue
+                geprueft += 1
+                if not os.path.exists(os.path.join(
+                        wurzel, "staedte", f"{kenn}.html")):
+                    marker_kaputt.append(f'{ort.get("name")} -> {kenn}')
 
     for ordner, _, dateien in os.walk(wurzel):
         for name in dateien:
@@ -53,9 +73,17 @@ def main():
                     betroffen.setdefault(rel, os.path.relpath(pfad, wurzel))
 
     print(f"{seiten} Seiten, {geprueft} Verweise geprüft")
-    if not kaputt:
+    if marker_kaputt:
+        print(f"\n{len(marker_kaputt)} Marker der Weltkarte zeigen ins Leere:")
+        for zeile in marker_kaputt[:20]:
+            print(f"  {zeile}")
+        if len(marker_kaputt) > 20:
+            print(f"  … und {len(marker_kaputt) - 20} weitere")
+    if not kaputt and not marker_kaputt:
         print("alle Ziele vorhanden")
         return 0
+    if not kaputt:
+        return 1
     print(f"\n{len(kaputt)} Ziele fehlen ({sum(kaputt.values())} Verweise):")
     for ziel, wie_oft in kaputt.most_common(30):
         print(f"  {wie_oft:4d}×  {ziel}   (z.B. in {betroffen[ziel]})")
