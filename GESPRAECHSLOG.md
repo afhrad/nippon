@@ -7094,3 +7094,53 @@ Spiels entspricht.
 Die Versalien der Spieldaten werden dabei zu lesbarer Schrift:
 „OASE DER RUHE" wird „Oase der Ruhe", mit kleinen Artikeln und
 großen Buchstaben hinter dem Bindestrich.
+
+### Teil 76 — Die Personenseiten, und was die Verweisprüfung zutage brachte
+
+Der neue YAML-Leser hatte mehr freigelegt, als die Seiten zeigten: In
+jedem Personenkopf stehen Haupttext, Antworten mit ihren Fragen, die
+Tonfälle mit ihren Gewichten, Gewerbe, Warenliste und die Stelle in
+der Stadt. Daraus sind jetzt richtige Seiten geworden.
+
+#### Was die Zahl hinter dem Tonfall bedeutet
+
+`answertype: bestechen:2, freundlich:2, normal:2` — die Zahl ist die
+**Zahl der Zusatzfragen**. Das stand schon in unserer eigenen
+Dokumentation: `FIXPAANZ1` bis `FIXPAANZ3`, und entscheidend ist nicht
+welcher Tonfall gewählt wurde, sondern **der wievielte angenommene**
+er ist. Darum werden die Tonfälle auf der Seite in der Folge ihrer
+Bits sortiert und nicht in der, in der Grav sie notiert hat — sonst
+stünde der Rang falsch.
+
+Dazu der Hinweis, den das Spiel nirgends gibt: Wer den falschen
+Tonfall wählt, bekommt bei dieser Person **nie wieder** ein Gespräch.
+
+Die 544 Personen haben jetzt ein Suchfeld. Die Probe: „badehaus"
+findet 19, „akuji" findet 16 — und sechzehn ist genau die Zahl, die
+eine Stadt fassen kann.
+
+#### Die Verweisprüfung
+
+Bei 659 Seiten sieht man einen falschen Bildpfad nicht mehr von Hand,
+also habe ich `pruefen.py` geschrieben: jedes `href` und `src` gegen
+die Platte. Beim ersten Lauf waren **58 Ziele tot**, in drei Gruppen,
+die ich einzeln nie gefunden hätte:
+
+- **Die Händlerbilder** lagen im falschen Ordner — meine Einzelseite
+  suchte sie stur unter `persons/`.
+- **Die Galerie** verwies ins Leere, weil mein Markdown-Wandler
+  **Bilder gar nicht kannte**. Er machte aus `![Engl1](Engl1.png)`
+  einen Link. Daß die Galerie trotzdem Bilder zeigte, lag daran, daß
+  ich sie daneben noch einmal selbst aus dem Ordner einhängte.
+- **Das Handbuch fehlte ganz.** Die Story-Fassungen und das Handbuch
+  liegen als Unterseiten unter `03.story/`, und mein Sammler nahm von
+  jeder Seite nur die Hauptdatei. Fünf Seiten, darunter das ganze
+  Handbuch von 1988, waren nie gebaut worden — und ohne die Prüfung
+  wäre mir nur aufgefallen, daß ein Link nicht geht.
+
+Die restlichen Fehlstellen waren keine: `artifact-*.png` zu den
+Sprüchen und die Kartenausschnitte von zwölf Personen fehlen schon in
+Grav, sind also auf der echten Seite auch kaputt. Dort wird das Bild
+jetzt weggelassen statt gebrochen angezeigt.
+
+Am Ende: 659 Seiten, 17.980 Verweise, alle Ziele vorhanden.

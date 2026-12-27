@@ -74,11 +74,15 @@ def leiste_bauen(aktiv, tiefe=0):
 
 # ---------------------------------------------------------------- Markdown
 
-def markdown(text):
+def markdown(text, bilder="", tiefe=0):
     """So viel Markdown, wie in den Texten vorkommt.
 
-    Überschriften, Absätze, Listen, Links, fett und kursiv. Mehr steht
-    in den Seiten nicht drin — nachgesehen, nicht vermutet.
+    Überschriften, Absätze, Listen, Links, Bilder, fett und kursiv.
+    Mehr steht in den Seiten nicht drin — nachgesehen, nicht vermutet.
+
+    `bilder` ist der Ordner, in dem die Bilder dieser Seite liegen:
+    Grav schrieb sie als bloßen Dateinamen neben die Seite, bei uns
+    liegen sie gesammelt unter `bilder/`.
     """
     aus, liste, absatz = [], False, []
 
@@ -119,13 +123,28 @@ def markdown(text):
         absatz.append(roh.strip())
     absatz_schliessen()
     liste_schliessen()
-    return "\n".join(aus)
+    ergebnis = "\n".join(aus)
+    hoch = "../" * tiefe
+    # Erst die Bilder mit alter, absoluter Adresse; was danach noch
+    # ohne Pfad dasteht, lag in Grav neben seiner Seite.
+    for alt, neu in ALTE_BILDPFADE:
+        ergebnis = ergebnis.replace(f'<img src="{alt}', f'<img src="{hoch}{neu}')
+    if bilder:
+        ergebnis = re.sub(r'<img src="(?!\.\./|/|https?:|bilder/)',
+                          f'<img src="{hoch}{bilder}/', ergebnis)
+    return ergebnis
 
 
 def inline(t):
-    """Links, fett, kursiv, Code — und alles andere wird entschärft."""
+    """Bilder, Links, fett, kursiv, Code — alles andere wird entschärft."""
     t = html.escape(t, quote=False)
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    # Bilder vor Links, sonst frißt der Linkausdruck das Ausrufezeichen
+    # nicht mit. Grav hängte Anweisungen wie `?resize=,210` an den
+    # Dateinamen; die fallen hier weg.
+    t = re.sub(r"!\[([^\]]*)\]\(([^)?]+)(?:\?[^)]*)?\)",
+               lambda m: f'<img src="{m.group(2)}" alt="{m.group(1)}"'
+                         f' loading="lazy">', t)
     t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
                lambda m: f'<a href="{pfad_umbiegen(m.group(2))}">'
                          f'{m.group(1)}</a>', t)
@@ -133,6 +152,15 @@ def inline(t):
     t = re.sub(r"(?<![*\w])\*([^*]+)\*(?!\w)", r"<em>\1</em>", t)
     return t
 
+
+#: Das Handbuch verweist auf die Symbole unter einer Adresse, die es
+#: auf der neuen Seite nicht gibt. Dieselben Dateien liegen bei uns
+#: in `Referenzen/sprites/` und werden nach `bilder/sprites/` kopiert.
+ALTE_BILDPFADE = [
+    ("/assets/nipponimages/sprites/", "bilder/sprites/"),
+    ("/assets/nipponimages/", "bilder/"),
+    ("/images/", "bilder/"),
+]
 
 #: Wie die alten Grav-Adressen auf die neuen Dateien zeigen.
 UMLEITUNG = {
@@ -223,6 +251,19 @@ def schreiben(ziel, name, text):
 
 
 # ---------------------------------------------------------------- Inhalte
+
+def bild_da(ordner, datei):
+    """Gibt es diese Bilddatei im Quellverzeichnis?
+
+    Manche Köpfe nennen Bilder, die schon in Grav fehlten — etwa
+    `artifact-*.png` zu den Sprüchen oder die Kartenausschnitte einiger
+    Personen. Ein leeres Bildfeld sieht besser aus als ein gebrochenes
+    Bild, darum wird vor dem Einbinden nachgesehen.
+    """
+    if not datei or not ordner:
+        return False
+    return os.path.isfile(os.path.join(QUELLE, "bilder", ordner, datei))
+
 
 def lies_json(pfad):
     with open(pfad, encoding="utf-8") as f:
@@ -359,7 +400,7 @@ def liste_mit_bildern(eintraege, ordner, bildschluessel, ziel_kennung):
     for e in eintraege:
         bild = e["kopf"].get(bildschluessel, "")
         quelle = (f'<img src="bilder/{ordner}/{bild}" alt="" loading="lazy">'
-                  if bild else "")
+                  if bild_da(ordner, bild) else "")
         stuecke.append(
             f'<a href="{ziel_kennung}/{e["kennung"]}.html">'
             f'{html.escape(e["titel"])}{quelle}</a>')
@@ -369,6 +410,10 @@ def liste_mit_bildern(eintraege, ordner, bildschluessel, ziel_kennung):
 def sammlungsseiten(ziel, inhalt, spielorte):
     """Je Sammlung eine Übersicht und je Eintrag eine Unterseite."""
     nach_kennung = {s["kennung"]: s for s in inhalt["sammlungen"]}
+    # Welche Stadtseiten es gibt — damit eine Person nur dann auf ihre
+    # Stadt verweist, wenn die Seite auch da ist.
+    staedte_slugs = {e["kennung"] for e
+                     in nach_kennung.get("staedte", {}).get("eintraege", [])}
 
     # ---- Städte, mit Region und Koordinaten aus den Spieldaten
     staedte = nach_kennung.get("staedte")
@@ -384,7 +429,7 @@ def sammlungsseiten(ziel, inhalt, spielorte):
             # so hielt es die alte Seite auch.
             bild = e["kopf"].get("surrounding", "")
             vorschau = (f'<img src="bilder/towns/{bild}" alt="" loading="lazy">'
-                        if bild else "")
+                        if bild_da("towns", bild) else "")
             unten = []
             if ort and ort.get("region"):
                 unten.append(f'<span class="region">{html.escape(ort["region"])}'
@@ -406,9 +451,15 @@ def sammlungsseiten(ziel, inhalt, spielorte):
         for e in staedte["eintraege"]:
             einzelne_stadt(ziel, e, orte)
 
+    # ---- die Personen bekommen eine eigene Übersicht mit Suche
+    leute = nach_kennung.get("personen")
+    if leute and leute["eintraege"]:
+        personenliste(ziel, leute)
+        for e in leute["eintraege"]:
+            personenseite(ziel, e, staedte_slugs)
+
     # ---- die übrigen Sammlungen als schlichte Listen
     for kenn, titel, bildordner, bildfeld in (
-        ("personen", "Personen", "persons", "image"),
         ("haendler", "Händler", "merchants", "image"),
         ("sprueche", "Zaubersprüche", "spells", "image"),
         ("raetsel", "Rätsel", "", ""),
@@ -427,10 +478,11 @@ def sammlungsseiten(ziel, inhalt, spielorte):
                 for e in eintraege) + '</ul>')
         text = (f'<h1>{titel}</h1>'
                 f'<p class="vorspann">{len(eintraege)} Einträge.</p>'
-                f'{markdown(s["text"])}{liste}')
+                + markdown(s["text"], f"bilder/{bildordner}"
+                           if bildordner else "") + liste)
         schreiben(ziel, f"{kenn}.html", seite(titel, text, f"{kenn}.html"))
         for e in eintraege:
-            einzelseite(ziel, kenn, titel, e)
+            einzelseite(ziel, kenn, titel, e, bildordner)
 
 
 def nackt(text):
@@ -515,7 +567,7 @@ def einzelne_stadt(ziel, e, orte):
     bilder = []
     for feld, beschriftung in (("map", "Der Stadtplan"),
                                ("surrounding", "Die Umgebung")):
-        if k.get(feld):
+        if bild_da("towns", k.get(feld)):
             bilder.append(
                 f'<figure><img src="../bilder/towns/{k[feld]}" alt="">'
                 f'<figcaption>{beschriftung}</figcaption></figure>')
@@ -532,7 +584,8 @@ def einzelne_stadt(ziel, e, orte):
         # steht. Hier zeigt die Figur sich selbst.
         bild = person.get("image", "")
         vorschau = (f'<img class="sprite" src="../bilder/townsprites/{bild}"'
-                    f' alt="" loading="lazy">' if bild else "")
+                    f' alt="" loading="lazy">'
+                    if bild_da("townsprites", bild) else "")
         beruf = person.get("merchant", "")
         was = (f'<span class="region">{html.escape(beruf)}</span>'
                if beruf else "")
@@ -554,15 +607,202 @@ def einzelne_stadt(ziel, e, orte):
               seite(e["titel"], text, "staedte.html", tiefe=1))
 
 
-def einzelseite(ziel, ordner, sammlungstitel, e):
+#: Wie die Tonfälle in den Grav-Köpfen heißen und wie im Spiel.
+#: Die Reihenfolge ist die der Bits in `FIXPTLKDT`; sie entscheidet,
+#: der wievielte angenommene Tonfall ein gewählter ist, und damit die
+#: Zahl der Zusatzfragen (siehe Dokumentation/Gespraeche.md).
+TONFAELLE = [
+    ("untertänig", "Untertänig"),
+    ("fromm", "Fromm"),
+    ("normal", "Normal"),
+    ("freundlich", "Freundlich"),
+    ("bestechen", "Gold bietend"),
+    ("überlegen", "Überlegen"),
+    ("bedrohen", "Bedrohend"),
+]
+TONFALLNAMEN = dict(TONFAELLE)
+TONFALLRANG = {k: i for i, (k, _) in enumerate(TONFAELLE)}
+
+
+def toene(angabe):
+    """`"bestechen:2, freundlich:2"` → [(Name, Zusatzfragen), …].
+
+    Sortiert nach der Folge der Bits, denn in dieser Folge zählt das
+    Spiel die angenommenen Tonfälle ab.
+    """
+    aus = []
+    for stueck in str(angabe or "").split(","):
+        stueck = stueck.strip()
+        if not stueck:
+            continue
+        name, _, zahl = stueck.partition(":")
+        name = name.strip().lower()
+        aus.append((TONFALLRANG.get(name, 99),
+                    TONFALLNAMEN.get(name, name.capitalize()),
+                    zahl.strip()))
+    aus.sort()
+    return [(n, z) for _, n, z in aus]
+
+
+def personenliste(ziel, sammlung):
+    """Alle Personen, mit Sprite, Stadt und Gewerbe — und einer Suche.
+
+    544 Namen sind zu viele zum Durchblättern. Das Suchfeld filtert im
+    Browser über Name, Stadt und Gewerbe; ohne JavaScript steht die
+    vollständige Liste da, nur eben ungefiltert.
+    """
+    eintraege = sorted(sammlung["eintraege"], key=lambda x: x["titel"])
+    stuecke = []
+    for e in eintraege:
+        k = e["kopf"]
+        sprite = (f'<img class="sprite" src="bilder/townsprites/{k["image"]}"'
+                  f' alt="" loading="lazy">'
+                  if bild_da("townsprites", k.get("image")) else "")
+        stadt = k.get("town", "")
+        beruf = k.get("merchant", "")
+        unten = []
+        if stadt:
+            unten.append(f'<span class="region">{html.escape(stadt)}</span>')
+        if beruf:
+            unten.append(f'<span class="koordinate">{html.escape(beruf)}'
+                         f'</span>')
+        suchwort = html.escape(" ".join(
+            (e["titel"], stadt, beruf)).lower(), quote=True)
+        stuecke.append(
+            f'<a href="personen/{e["kennung"]}.html" data-suche="{suchwort}">'
+            f'{html.escape(e["titel"])}{sprite}{"".join(unten)}</a>')
+
+    text = (f'<h1>Personen</h1>'
+            f'<p class="vorspann">{len(eintraege)} Figuren leben in den '
+            f'vierzig Städten — Händler, Wachen, Mönche, Bettler. Jede hat '
+            f'ihren eigenen Wortlaut und ihre eigenen Tonfälle.</p>'
+            f'{markdown(sammlung["text"])}'
+            f'<p><input type="search" id="suche" placeholder="Suchen nach '
+            f'Name, Stadt oder Gewerbe …" autocomplete="off"></p>'
+            f'<div class="gitter gitter-eng" id="liste">'
+            f'{chr(10).join(stuecke)}</div>'
+            f'<p id="nichts" hidden>Niemand gefunden.</p>'
+            f'<script src="skript/suche.js"></script>')
+    schreiben(ziel, "personen.html", seite("Personen", text, "personen.html"))
+
+
+def personenseite(ziel, e, staedte_nach_slug):
+    """Eine Person: was sie sagt, wie man sie anspricht, was sie hat."""
+    k = e["kopf"]
+    teile = []
+
+    # Der Ausschnitt der Stadtkarte, auf dem sie steht.
+    if bild_da("persons", k.get("surrounding")):
+        teile.append(f'<figure><img src="../bilder/persons/'
+                     f'{k["surrounding"]}" alt="">'
+                     f'<figcaption>Wo sie zu finden ist</figcaption></figure>')
+
+    # Woher sie kommt und was sie treibt.
+    angaben = []
+    stadt = k.get("town", "")
+    slug = k.get("townslug", "")
+    if stadt:
+        verweis = (f'<a href="../staedte/{slug}.html">{html.escape(stadt)}</a>'
+                   if slug in staedte_nach_slug else html.escape(stadt))
+        angaben.append(("Stadt", verweis))
+    if k.get("merchant"):
+        angaben.append(("Gewerbe", html.escape(k["merchant"])))
+    lauf = k.get("move", "")
+    if lauf:
+        angaben.append(("Bewegung", html.escape(bewegung(lauf))))
+    if k.get("position"):
+        angaben.append(("Stelle in der Stadt",
+                        f'<span class="koordinate">{html.escape(k["position"])}'
+                        f'</span>'))
+    if angaben:
+        teile.append('<table class="angaben">' + "".join(
+            f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in angaben)
+            + "</table>")
+
+    # Wie man sie ansprechen darf.
+    arten = toene(k.get("answertype"))
+    if arten:
+        zeilen = "".join(
+            f"<tr><td>{html.escape(n)}</td>"
+            f"<td>{html.escape(z) if z else '—'}</td></tr>"
+            for n, z in arten)
+        teile.append(
+            '<h2>Wie man sie anspricht</h2>'
+            '<p>Nur auf diese Tonfälle geht sie ein. Wer einen anderen '
+            'wählt, bekommt bei ihr nie wieder ein Gespräch — die '
+            'Ablehnung ist endgültig. Die zweite Spalte sagt, wie viele '
+            'Zusatzfragen danach offenstehen.</p>'
+            f'<table><tr><th>Tonfall</th><th>Fragen</th></tr>'
+            f'{zeilen}</table>')
+
+    # Was sie sagt.
+    gespraech = []
+    if k.get("maintext"):
+        gespraech.append(f'<tr><td>Anrede</td><td>—</td>'
+                         f'<td>{html.escape(k["maintext"])}</td></tr>')
+    for i in range(1, 5):
+        antwort = k.get(f"answer{i}")
+        if not antwort:
+            continue
+        frage = k.get(f"question{i}", "")
+        gespraech.append(
+            f'<tr><td>Antwort {i}</td><td>{html.escape(frage)}</td>'
+            f'<td>{html.escape(antwort)}</td></tr>')
+    if gespraech:
+        teile.append('<h2>Was sie sagt</h2><table>'
+                     '<tr><th>Art</th><th>Auf</th><th>Wortlaut</th></tr>'
+                     + "".join(gespraech) + "</table>")
+
+    # Was sie verkauft.
+    waren = k.get("items") or []
+    if isinstance(waren, dict):
+        waren = list(waren.values())
+    zeilen = "".join(
+        f'<tr><td>{html.escape(str(w.get("name", "")))}</td>'
+        f'<td class="zahl">{html.escape(str(w.get("value", "")))}</td></tr>'
+        for w in waren if isinstance(w, dict) and w.get("name"))
+    if zeilen:
+        teile.append(f'<h2>{html.escape(k.get("merchant") or "Waren")}</h2>'
+                     f'<table><tr><th>Ware</th><th>Preis</th></tr>'
+                     f'{zeilen}</table>')
+
+    # Ein Rätsel?
+    if str(k.get("riddle", "")).lower() not in ("", "no", "false"):
+        ziel_r = k.get("riddleslug", "")
+        teile.append('<h2>Sie stellt ein Rätsel</h2><p>' + (
+            f'<a href="../raetsel/{ziel_r}.html">Zur Lösung</a>'
+            if ziel_r else "Die Lösung steht bei den Rätseln.") + "</p>")
+
+    teile.append(markdown(e["text"]))
+    teile.append('<p><a href="../personen.html">Zurück zu den Personen</a></p>')
+
+    kopfbild = (f'<img class="sprite gross" src="../bilder/townsprites/'
+                f'{k["image"]}" alt="">'
+                if bild_da("townsprites", k.get("image")) else "")
+    text = (f'<h1>{kopfbild}{html.escape(e["titel"])}</h1>'
+            + "".join(teile))
+    schreiben(ziel, f"personen/{e['kennung']}.html",
+              seite(e["titel"], text, "personen.html", tiefe=1))
+
+
+#: Die Bewegungsangabe ist entweder ein Wort oder der Dateiname der
+#: Kachel, auf der die Person sich aufhalten darf.
+def bewegung(angabe):
+    if not angabe.endswith(".gif"):
+        return angabe
+    stamm = angabe[:-4]
+    while stamm and stamm[0].isdigit():
+        stamm = stamm[1:]
+    return f"läuft über {stamm}" if stamm else angabe
+
+
+def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
     k = e["kopf"]
     bilder = []
-    for feld, unter in (("image", "persons"), ("imagesurr", "misc"),
-                        ("personsurround", "persons"),
-                        ("imagespell", "spells")):
-        if k.get(feld):
-            bilder.append(f'<figure><img src="../bilder/{unter}/{k[feld]}"'
-                          f' alt=""></figure>')
+    for feld in ("image", "imagesurr", "personsurround", "imagespell"):
+        if bild_da(bildordner, k.get(feld)):
+            bilder.append(f'<figure><img src="../bilder/{bildordner}/'
+                          f'{k[feld]}" alt=""></figure>')
     angaben = []
     for feld, beschriftung in (("town", "Stadt"), ("region", "Region"),
                                ("name", "Name"), ("answertype", "Tonfall"),
@@ -570,7 +810,8 @@ def einzelseite(ziel, ordner, sammlungstitel, e):
         if k.get(feld) and isinstance(k[feld], str):
             angaben.append(f"<tr><th>{beschriftung}</th>"
                            f"<td>{html.escape(k[feld])}</td></tr>")
-    tabelle = f"<table>{''.join(angaben)}</table>" if angaben else ""
+    tabelle = (f'<table class="angaben">{"".join(angaben)}</table>'
+               if angaben else "")
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
             f'{"".join(bilder)}{tabelle}{markdown(e["text"])}'
             f'<p><a href="../{ordner}.html">Zurück zu {sammlungstitel}</a></p>')
@@ -619,19 +860,40 @@ def galerieseite(ziel, inhalt):
                     f'<img src="bilder/galerie/{datei}" alt="" loading="lazy">'
                     f'</a><figcaption>{html.escape(datei)}</figcaption>'
                     f'</figure>')
-    text = (f'<h1>Galerie</h1>{markdown((s or {}).get("text", ""))}'
-            f'{"".join(bilder)}')
+    text = (f'<h1>Galerie</h1>'
+            + markdown((s or {}).get("text", ""), "bilder/galerie")
+            + "".join(bilder))
     schreiben(ziel, "galerie.html", seite("Galerie", text, "galerie.html"))
 
 
 def einfache_seiten(ziel, inhalt):
-    """Texte, Quelltext, Impressum, Datenschutz — nur Markdown."""
+    """Texte, Quelltext, Impressum, Datenschutz — nur Markdown.
+
+    Wo eine Seite Unterseiten hat (die Story-Fassungen, das Handbuch),
+    bekommt jede ihre eigene Datei und die Hauptseite ein Verzeichnis.
+    """
     for s in inhalt["seiten"]:
         if s["kennung"] in ("start", "galerie", "karte"):
             continue
-        datei = f'{s["kennung"]}.html'
-        text = f'<h1>{html.escape(s["titel"])}</h1>{markdown(s["text"])}'
+        kenn = s["kennung"]
+        datei = f"{kenn}.html"
+        kinder = s.get("unterseiten") or []
+        text = f'<h1>{html.escape(s["titel"])}</h1>' + markdown(
+            s["text"], f"bilder/{kenn}")
+        if kinder:
+            text += ('<h2>Alles darin</h2><ul>' + "".join(
+                f'<li><a href="{kenn}/{k["kennung"]}.html">'
+                f'{html.escape(k["titel"])}</a></li>' for k in kinder)
+                + "</ul>")
         schreiben(ziel, datei, seite(s["titel"], text, datei))
+
+        for k in kinder:
+            unter = (f'<h1>{html.escape(k["titel"])}</h1>'
+                     + markdown(k["text"], f"bilder/{kenn}", tiefe=1)
+                     + f'<p><a href="../{datei}">Zurück zu '
+                       f'{html.escape(s["titel"])}</a></p>')
+            schreiben(ziel, f'{kenn}/{k["kennung"]}.html',
+                      seite(k["titel"], unter, datei, tiefe=1))
 
 
 # ---------------------------------------------------------------- Bauen

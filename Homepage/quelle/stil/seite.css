@@ -311,3 +311,26 @@ audio { width: 100%; max-width: 420px; }
 
 /* Die Sprites sind winzig; vergrößert bleiben sie scharf. */
 .gitter .sprite { max-width: 48px; image-rendering: pixelated; }
+
+/* Das Sprite neben dem Namen einer Person. */
+.sprite.gross { max-width: 56px; vertical-align: middle;
+                margin-right: 14px; image-rendering: pixelated; }
+td.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* In einer Angabentabelle steht links der Name der Angabe; die Spalte
+ * soll nur so breit sein wie ihr längster Eintrag. Tabellen mit einer
+ * Kopfzeile dürfen dagegen gleichmäßig verteilen. */
+.angaben th { width: 1%; white-space: nowrap; }
+.angaben td { width: auto; }
+
+/* Das Suchfeld über langen Listen. */
+#suche {
+  width: 100%; max-width: 440px;
+  padding: 10px 14px;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  font: inherit;
+  color: var(--text);
+}
+#suche:focus { outline: none; border-color: var(--rot); }
+.gitter a[hidden] { display: none; }

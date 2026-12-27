@@ -39,6 +39,13 @@ SEITEN = [
     ("datenschutzerklaerung", "default.de.md", "datenschutz", "Datenschutz"),
 ]
 
+#: Seiten, die Unterseiten haben, aber keine Sammlung im engeren
+#: Sinn sind: die Story-Fassungen und die Quelltextbeispiele.
+MIT_UNTERSEITEN = [
+    ("03.story", "texte"),
+    ("04.source", "quelltext"),
+]
+
 #: Sammelseiten mit Unterseiten je Eintrag.
 SAMMLUNGEN = [
     ("towns", "towns.de.md", "staedte", "Städte"),
@@ -217,6 +224,23 @@ def main():
             inhalt["seiten"].append(s)
             print(f"  {kennung}: {len(s['text'])} Zeichen, "
                   f"{s['bilder']} Bilder")
+
+    # Die Unterseiten der Textbereiche — Story-Fassungen, Handbuch,
+    # Quelltextbeispiele. Sie hängen an ihrer Hauptseite.
+    for ordner, kennung in MIT_UNTERSEITEN:
+        kinder = unterseiten(ordner)
+        if not kinder:
+            continue
+        bilder = 0
+        for k in kinder:
+            bilder += bilder_kopieren(
+                os.path.join(GRAV, ordner, k["ordner"]),
+                os.path.join(QUELLE, "bilder", kennung))
+        for seite in inhalt["seiten"]:
+            if seite["kennung"] == kennung:
+                seite["unterseiten"] = kinder
+                break
+        print(f"  {kennung}: {len(kinder)} Unterseiten, {bilder} Bilder")
 
     for ordner, datei, kennung, titel in SAMMLUNGEN:
         s = eine_seite(ordner, datei, kennung, titel, mit_bildern=False)

@@ -40,6 +40,16 @@ sind nicht eingecheckt; fehlen die Kacheln, erzeugt `bauen.py` sie.
 | `werkzeuge/karte.py` | erzeugt die Kachelpyramide für Leaflet |
 | `werkzeuge/marker.py` | sammelt die Punkte für die Karte |
 | `werkzeuge/png.py` | liest und schreibt PNG (ohne PIL) |
+| `werkzeuge/pruefen.py` | sucht tote Verweise in der gebauten Seite |
+
+Nach einem Umbau lohnt die Prüfung:
+
+```bash
+python3 -I Homepage/werkzeuge/pruefen.py
+```
+
+Sie geht jedes `href` und `src` der gebauten Seiten durch und sagt,
+welche Ziele fehlen.
 
 ## Die Karte
 
