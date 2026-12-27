@@ -8,9 +8,14 @@ Alles Weitere auf der Seite — Karten, Tabellen, Listen — wird aus den
 Spieldaten erzeugt und steht nicht hier. Die Datei darf leer sein;
 dann hat die Seite keinen einleitenden Text.
 
-Platzhalter, den der Bau ersetzt:
+Die Bilder stehen unten einzeln im Text, mit ihrer
+Unterschrift. Der Platzhalter {{bilder}} würde sie alle
+noch einmal anhängen und ist darum nicht gesetzt.
 
-  {{bilder}}   alle Bilder aus bilder/galerie/
+Früher stand hier:
+
+  
+   alle Bilder aus bilder/galerie/
 -->
 
 ## Die englischen Bildschirmfotos
@@ -21,9 +26,9 @@ Rudimente der englischen Übersetzung findet man noch in allen Editoren, die wir
 
 Es gab nur einen kleinen Prototypen, und den hatten wir damals vom Bildschirm regelrecht abfotografiert.
 
-![Engl1](Engl1.png){.center}
-![Engl2](Engl2.png){.center}
-![Engl3](Engl3.png){.center}
+![Engl1](Engl1.png)
+![Engl2](Engl2.png)
+![Engl3](Engl3.png)
 
 ## Startscreens
 
@@ -33,8 +38,8 @@ Desweiteren ist das Titelbild abgebildet (und leicht verfremdet), sowie die "ent
 
 Ein Willkommensscreen einer Demoversion habe ich auch noch gefunden. Inwiefern diese Version Relevanz bei anderen Interessenten hatte, weiss ich nicht mehr. Ich würde sie mal als Technikdemo einstufen.
 
-![Demoscreen](willkommen.gif?resize=,210) ![Ladebildschirm](startscreen.gif?resize=,210) ![Startbildschirm](initial.gif?resize=,210)
-![Entrollte Startsequenz](StartSequenz.gif?resize=,100)
+![Demoscreen](willkommen.gif) ![Ladebildschirm](startscreen.gif) ![Startbildschirm](initial.gif)
+![Entrollte Startsequenz](StartSequenz.gif)
 
 ## Anzeige M&T, Packung
 
@@ -42,9 +47,9 @@ Natrlich muss hier noch das eingescannte Heft aufgeführt werden, von dem ich ma
 
 In welchem Heft wir die Anzeige für Nippon gefunden haben, weiss ich nicht mehr genau. Es kann auch sein, dass M&T uns ein Heft zuschickte, wo wir unsere erste Anzeige bestaunen durften.
 
-![Cover](Cover.png){.center}
-![Back](Back.png){.center}
-![Anzeige](Anzeige.png){.center}
+![Cover](Cover.png)
+![Back](Back.png)
+![Anzeige](Anzeige.png)
 
 ## Diskettensektoren
 
@@ -52,12 +57,10 @@ Zu den Diskettensektoren kann ich heute wenig sagen. Es wird hier die Art und We
 
 Ich weiss nur noch, dass es ein Druckprogramm gab, mit dem man Leerblätter mit Disksektoren ausdrucken konnte.
 
-![Hauptdisk](sectormain.gif?resize=,300) ![Hauptkarte](sectormainmap.gif?resize=,300) ![Stadt](sectortown.gif?resize=,300)
+![Hauptdisk](sectormain.gif) ![Hauptkarte](sectormainmap.gif) ![Stadt](sectortown.gif)
 
 ## Foto
 
 Das Foto kommentiere ich lieber nicht, wir waren damals halt richtig jung (23 und 21 Jahre). Aufgenommen wurden sie als Werbebilder von Jan.
 
-![Damals war's](DamalsWars.png) {.center}
-
-{{bilder}}
+![Damals war's](DamalsWars.png)

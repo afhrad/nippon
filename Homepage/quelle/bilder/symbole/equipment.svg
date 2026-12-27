@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512px" height="512px" viewBox="0 0 512 512" version="1.1"
+     xmlns="http://www.w3.org/2000/svg">
+    <title>equipment</title>
+    <desc>Zwei gekreuzte Klingen — bei kleiner Größe noch lesbar.</desc>
+    <g fill="#000000" fill-rule="evenodd">
+        <!-- Klinge von links unten nach rechts oben -->
+        <path d="M392,64 L448,120 L232,336 L176,280 Z"/>
+        <!-- ihr Griff -->
+        <path d="M168,288 L224,344 L120,448 L64,392 Z
+                 M152,344 L168,360 L120,408 L104,392 Z"/>
+        <!-- Klinge von rechts unten nach links oben -->
+        <path d="M120,64 L64,120 L280,336 L336,280 Z"/>
+        <!-- ihr Griff -->
+        <path d="M344,288 L288,344 L392,448 L448,392 Z
+                 M360,344 L344,360 L392,408 L408,392 Z"/>
+    </g>
+</svg>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512px" height="512px" viewBox="0 0 512 512" version="1.1"
+     xmlns="http://www.w3.org/2000/svg">
+    <title>enemies</title>
+    <desc>Eine Oni-Maske: die Hörner, die Augen, der Mund.</desc>
+    <g fill="#000000" fill-rule="evenodd">
+        <!-- Die beiden Hörner -->
+        <path d="M118,96 L160,44 L176,116 L146,132 Z"/>
+        <path d="M394,96 L352,44 L336,116 L366,132 Z"/>
+        <!-- Der Kopf -->
+        <path d="M256,112 C344,112 404,168 404,254 C404,352 340,436 256,436
+                 C172,436 108,352 108,254 C108,168 168,112 256,112 Z
+                 M256,152 C190,152 148,194 148,254 C148,330 198,396 256,396
+                 C314,396 364,330 364,254 C364,194 322,152 256,152 Z"/>
+        <!-- Die Augen, schräg nach innen -->
+        <path d="M176,232 L240,258 L232,290 L168,268 Z"/>
+        <path d="M336,232 L272,258 L280,290 L344,268 Z"/>
+        <!-- Der Mund mit zwei Zähnen -->
+        <path d="M186,322 L326,322 L326,344 L300,344 L292,372 L274,344
+                 L238,344 L220,372 L212,344 L186,344 Z"/>
+    </g>
+</svg>

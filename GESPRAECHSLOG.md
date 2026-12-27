@@ -7774,3 +7774,29 @@ tragen nur die ersten sechzehn einen Preis.
 **Shuriken und Nunchaku blieben unsichtbar.** Beide sind ganz in
 Weiß gezeichnet und verschwanden auf dem hellen Grund der Seite. Sie
 stehen jetzt, wie im Spiel, auf einem dunklen Feld.
+
+### Teil 96 — Feinschliff: die Startseite und die Galerie
+
+Beim Nachsehen, was die Seite noch braucht, fielen zwei Dinge auf,
+die nichts mit neuen Bereichen zu tun hatten.
+
+**Die Startseite kannte die neuen Bereiche nicht.** Ihre Kacheln
+stammen aus den `sections` der alten Grav-Daten — was seither
+dazugekommen ist, kann dort nicht stehen. Gegner und Ausrüstung
+waren über die Leiste rechts erreichbar, aber nicht von der
+Startseite aus. Dafür gibt es jetzt eine eigene Liste im Bau, und
+zwei neue Zeichen: eine Oni-Maske und zwei gekreuzte Klingen. Das
+erste Klingenzeichen las sich bei vierzig Punkten wie eine Ziffer
+und wurde noch einmal gezeichnet.
+
+**Die Galerie zeigte jedes Bild zweimal.** Der übernommene Text
+führt die vierzehn Bilder schon einzeln auf, jedes mit seiner
+Unterschrift und oft einem Satz dazu — darunter hängte der
+Platzhalter `{{bilder}}` noch einmal alle vierzehn an, ohne
+Erklärung. Der Platzhalter ist jetzt weg.
+
+Dazu standen in demselben Text noch Reste der alten Seite: siebenmal
+`{.center}`, eine Grav-Anweisung, die hier niemand mehr deutet und
+die darum wörtlich auf der Seite erschien, und Größenangaben wie
+`?resize=,210` an den Dateinamen. Beides entfernt. Kein anderer Text
+hat solche Reste.

@@ -461,6 +461,12 @@ def startseite(ziel, inhalt):
             teil.get("title", schluessel),
             teil.get("description", "")))
 
+    # Was nach dem Umzug von Grav dazugekommen ist und darum in
+    # dessen `sections` nicht stehen kann.
+    for adresse, zeichen, titel, satz in ZUSATZKACHELN:
+        if os.path.exists(os.path.join(ziel, adresse)):
+            kacheln.append(kachel(adresse, zeichen, titel, satz))
+
     text = '<h1>Willkommen</h1>' + mit_platzhaltern(
         seitentext("start.md"),
         {"kacheln": f'<div class="kacheln">{chr(10).join(kacheln)}</div>'})
@@ -473,6 +479,15 @@ def startseite(ziel, inhalt):
 #: Logo des Museums ist selbst ein roter Kreis und verschwände im
 #: roten Kreis der Kachel.
 SYMBOLE = {}
+
+#: Bereiche, die es in Grav nicht gab. Die Reihenfolge ist die, in
+#: der sie unten an die Kacheln der Startseite kommen.
+ZUSATZKACHELN = [
+    ("gegner.html", "enemies", "Gegner",
+     "Zweiunddreißig Wesen, draußen und in den Städten"),
+    ("ausruestung.html", "equipment", "Waffen und Rüstungen",
+     "Was ein Händler führt, und was es taugt"),
+]
 
 
 def kachel(adresse, zeichen, titel, beschreibung):
