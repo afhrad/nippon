@@ -7555,3 +7555,32 @@ schon einmal gesehen hat. Die Fassungskennung, die bisher nur an
 `seite.css` hing, gilt jetzt für **alle Skripte und die
 Markerdatei** und richtet sich nach der jüngsten Änderung an einer
 von ihnen.
+
+### Teil 88 — Die Punkte bekommen Namen, die Tore ihre Linie
+
+Bisher trugen nur Städte, Schädel und Startpunkt einen Namen; Tore,
+Sprüche und Artefakte waren namenlose Punkte mit einem Platzhalter
+(„Tor 1", „Spruch 1") im Popup.
+
+Woher die Namen kommen:
+
+- **Tore** — die Teleporternamen der alten Webseite, zugeordnet über
+  die Zielstadt. Das geht eindeutig auf, weil jede Zielstadt genau
+  ein Tor hat (Teil 85).
+- **Zaubersprüche** — aus derselben Quelle, über die Reihenfolge in
+  `spruchorte`, die mit der Liste der alten Seite übereinstimmt.
+- **Artefakte** — aus `ARTEFLIST` in TEXTE.asm. Dort stehen sie
+  verschlüsselt (EOR 105, EOR 38); entziffert liegen sie in
+  `Spiel/src/artefakte.ts`, von wo sie übernommen sind. Das sind die
+  einzigen Namen hier, die **aus dem Original** stammen.
+- **Zeitberge** behalten ihren Platzhalter: einen Namen haben sie
+  nirgends.
+
+Tore und Sprüche verweisen jetzt auch auf ihre eigenen Seiten, nicht
+nur die Städte. Und jedes Tor zieht, wenn seine Ebene an ist, eine
+gestrichelte Linie zu der Stadt, in die es führt — zwei Linien
+übereinander, eine dunkle als Saum, damit sie über grüner Wiese und
+blauem Wasser gleich gut zu lesen ist.
+
+Nachgemessen: 76 Verweise aus den Markern, keiner tot; 72 von 78
+Markern mit echtem Namen; dreizehn Linien.

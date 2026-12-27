@@ -665,3 +665,11 @@ blockquote p:last-child { margin-bottom: 0; }
   height: auto;
   image-rendering: pixelated;
 }
+
+/* Die Namen der kleineren Marker treten zurück, sonst überlagern
+ * sich auf der Weltkarte zu viele. */
+.leaflet-tooltip.klein {
+  padding: 1px 5px;
+  font-size: 11px;
+  opacity: 0.92;
+}

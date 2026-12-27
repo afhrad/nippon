@@ -41,6 +41,13 @@ const CRS_FELD = L.Util.extend({}, L.CRS.Simple, {
   transformation: new L.Transformation(1, 0, 1, 0),
 });
 
+/** Wohin der Name eines Markers verweist, je Art. */
+const ORDNER = {
+  stadt: "staedte",
+  tor: "teleporter",
+  spruch: "sprueche",
+};
+
 /** Die Marker, nach Art: Farbe, Beschriftung, Ebene. */
 const ARTEN = {
   stadt:    { farbe: "#e8c547", rand: "#6b4e00", gross: true,  titel: "Städte",
@@ -111,15 +118,40 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte",
       fillOpacity: 0.95,
     });
     const wo = `${ort.spalte}/${ort.zeile}`;
-    const name = ort.kennung
-      ? `<a href="staedte/${ort.kennung}.html">${ort.name}</a>`
+    const ordner = ORDNER[ort.art];
+    const name = (ort.kennung && ordner)
+      ? `<a href="${ordner}/${ort.kennung}.html">${ort.name}</a>`
       : ort.name;
+    // Ein Tor sagt im Popup auch, wohin es führt.
+    const ziel = ort.zielKennung
+      ? `<br>führt nach <a href="staedte/${ort.zielKennung}.html">`
+        + `${ort.zielName}</a>`
+      : "";
     kreis.bindPopup(
       `<strong>${name}</strong><br><span class="koordinate">${wo}</span>`
-      + (ort.region ? `<br>${ort.region}` : ""),
+      + (ort.region ? `<br>${ort.region}` : "") + ziel,
     );
-    if (art.gross) {
-      kreis.bindTooltip(ort.name, { direction: "right", offset: [8, 0] });
+    // Jeder Marker trägt seinen Namen, nicht nur die großen: sonst
+    // bliebe ein Spruch oder Artefakt ein namenloser Punkt.
+    kreis.bindTooltip(ort.name, {
+      direction: "right",
+      offset: [art.gross ? 8 : 6, 0],
+      className: art.gross ? "" : "klein",
+    });
+    // Ein Tor und seine Stadt gehören zusammen — die Linie zeigt es.
+    // Sie liegt in derselben Ebene und erscheint mit den Toren.
+    if (ort.zielSpalte !== undefined) {
+      const weg = [stelle,
+                   punkt(ort.zielSpalte + 0.5, ort.zielZeile + 0.5)];
+      // Zwei Linien übereinander: ein dunkler Saum, damit die helle
+      // auch über grüner Wiese und blauem Wasser zu lesen bleibt.
+      L.polyline(weg, {
+        color: art.rand, weight: 4, opacity: 0.5, interactive: false,
+      }).addTo(ebene.gruppe);
+      L.polyline(weg, {
+        color: art.farbe, weight: 2, opacity: 0.95,
+        dashArray: "7 5", interactive: false,
+      }).addTo(ebene.gruppe);
     }
     kreis.addTo(ebene.gruppe);
     ebene.anzahl++;

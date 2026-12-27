@@ -22,6 +22,14 @@ VERWEIS = re.compile(r'(?:href|src)="([^"]+)"')
 #: ungeprüft. 23 der 40 zeigten ins Leere.
 MARKERDATEI = os.path.join("bilder", "karte", "marker.json")
 
+#: Wohin ein Marker verweist, je nach Art — dasselbe wie in
+#: `quelle/skript/karte.js`.
+MARKERORDNER = {
+    "stadt": "staedte",
+    "tor": "teleporter",
+    "spruch": "sprueche",
+}
+
 
 def main():
     wurzel = (sys.argv[1] if len(sys.argv) > 1 else
@@ -41,13 +49,19 @@ def main():
     if os.path.exists(pfad_marker):
         with open(pfad_marker, encoding="utf-8") as f:
             for ort in json.load(f):
-                kenn = ort.get("kennung")
-                if not kenn:
-                    continue
-                geprueft += 1
-                if not os.path.exists(os.path.join(
-                        wurzel, "staedte", f"{kenn}.html")):
-                    marker_kaputt.append(f'{ort.get("name")} -> {kenn}')
+                # Der eigene Verweis und, bei einem Tor, der auf
+                # seine Zielstadt.
+                for kenn, ordner in (
+                        (ort.get("kennung"),
+                         MARKERORDNER.get(ort.get("art"))),
+                        (ort.get("zielKennung"), "staedte")):
+                    if not kenn or not ordner:
+                        continue
+                    geprueft += 1
+                    if not os.path.exists(os.path.join(
+                            wurzel, ordner, f"{kenn}.html")):
+                        marker_kaputt.append(
+                            f'{ort.get("name")} -> {ordner}/{kenn}')
 
     for ordner, _, dateien in os.walk(wurzel):
         for name in dateien:

@@ -22,6 +22,22 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.dirname(os.path.dirname(HIER))
 DATEN = os.path.join(WURZEL, "Spiel", "public", "daten")
 
+#: Die Namen der Teleporter und Sprüche stehen nicht im Original —
+#: sie kommen aus den Daten der alten Webseite, auf deren Seiten die
+#: Marker auch verweisen.
+INHALT = os.path.join(WURZEL, "Homepage", "quelle", "seiten",
+                      "inhalt.json")
+
+#: `ARTEFLIST` in TEXTE.asm, im vierten Fall — „IHR FINDET …". Die
+#: Liste steht dort verschlüsselt (EOR 105, EOR 38); entziffert ist
+#: sie in `Spiel/src/artefakte.ts`, von wo sie hier übernommen ist.
+ARTEFAKTE = [
+    "Der Stein von Toshi", "Die Perle von Ki", "Die Flöte",
+    "Der Spiegel der Erde", "Drei Räder aus Stein", "Das Amulett von Hi",
+    "Der Ring von Igaku", "Die Kristallkugel", "Das Spruchbuch",
+    "Eine Inschrift",
+]
+
 
 def lies(name):
     with open(os.path.join(DATEN, name), encoding="utf-8") as f:
@@ -36,6 +52,19 @@ def kennung(name):
     Bindestrich zeigten 23 der 40 Stadtmarker ins Leere.
     """
     return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def sammlung(kennung):
+    """Eine Sammlung der alten Webseite, für die Namen und Verweise."""
+    try:
+        with open(INHALT, encoding="utf-8") as f:
+            inhalt = json.load(f)
+    except (OSError, ValueError):
+        return None
+    for s in inhalt.get("sammlungen", []):
+        if s.get("kennung") == kennung:
+            return s
+    return None
 
 
 def sammeln():
@@ -56,18 +85,47 @@ def sammeln():
             "zeile": s["weltZeile"],
         })
 
-    # `GPOSRAM`, dreizehn Tore — die Teleporter der Weltkarte.
+    # `GPOSRAM`, dreizehn Tore — die Teleporter der Weltkarte. Jedes
+    # führt in genau eine Stadt und jede Stadt hat genau ein Tor,
+    # darum läßt sich der Name der alten Webseite eindeutig zuordnen.
+    nach_stadt = {}
+    tele = sammlung("teleporter")
+    if tele:
+        for e in tele.get("eintraege", []):
+            k = e.get("kopf", {})
+            if k.get("town"):
+                nach_stadt[kennung(k["town"])] = (e["titel"], e["kennung"])
+
+    stadtname = {o["nr"]: o for o in orte if o["art"] == "stadt"}
     ziele = welt.get("torziele", [])
     for nr, t in enumerate(welt.get("tore", [])):
         ziel = ziele[nr] if nr < len(ziele) else None
+        stadt = stadtname.get(ziel)
+        name, slug = (nach_stadt.get(kennung(stadt["name"]), (None, None))
+                      if stadt else (None, None))
         orte.append({
             "art": "tor",
             "nr": nr,
-            "name": f"Tor {nr + 1}",
+            "name": name or f"Tor {nr + 1}",
+            **({"kennung": slug} if slug else {}),
             "spalte": t["spalte"],
             "zeile": t["zeile"],
-            **({"ziel": ziel} if ziel else {}),
+            # Wohin es führt — damit die Karte die Linie ziehen kann.
+            **({"ziel": ziel,
+                "zielName": stadt["name"],
+                "zielKennung": stadt["kennung"],
+                "zielSpalte": stadt["spalte"],
+                "zielZeile": stadt["zeile"]} if stadt else {}),
         })
+
+    # Die Sprüche stehen in `spruchorte` in derselben Reihenfolge wie
+    # auf der alten Webseite — geprüft beim Bau der Spruchseiten.
+    spruchname = {}
+    sp = sammlung("sprueche")
+    if sp:
+        for i, x in enumerate(sp.get("kopf", {}).get("spells", [])):
+            if isinstance(x, dict) and x.get("slug"):
+                spruchname[i] = (x.get("name") or x["slug"], x["slug"])
 
     # Die sechs Zeitberge und die Fundorte von Artefakten und Sprüchen.
     for schluessel, art, titel in (
@@ -79,10 +137,16 @@ def sammeln():
             spalte = o.get("spalte") if isinstance(o, dict) else None
             if spalte is None:
                 continue
+            name, slug = None, None
+            if art == "artefakt" and nr < len(ARTEFAKTE):
+                name = ARTEFAKTE[nr]
+            elif art == "spruch":
+                name, slug = spruchname.get(nr, (None, None))
             orte.append({
                 "art": art,
                 "nr": nr,
-                "name": o.get("name") or f"{titel} {nr + 1}",
+                "name": o.get("name") or name or f"{titel} {nr + 1}",
+                **({"kennung": slug} if slug else {}),
                 "spalte": spalte,
                 "zeile": o["zeile"],
             })

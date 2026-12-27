@@ -23,5 +23,8 @@ Zu Anfang ist nur der Startpunkt eingezeichnet; alles auf einmal
 ergäbe ein Feld aus Punkten, in dem man nichts mehr erkennt. Rechts
 oben lassen sich die Ebenen einzeln dazunehmen: die vierzig Städte,
 die dreizehn Tore, die sechs Zeitberge und die Fundorte der
-Artefakte und Zaubersprüche. Sie stehen alle an den Stellen, an
+Artefakte und Zaubersprüche. Wer auf einen Punkt zeigt, sieht seinen
+Namen; ein Klick öffnet, was dazu auf dieser Seite steht. Schaltet
+man die Tore ein, zieht jedes eine Linie zu der Stadt, in die es
+führt. Sie stehen alle an den Stellen, an
 denen das Spiel sie auch hat — sie stammen aus denselben Dateien.
