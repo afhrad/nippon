@@ -7144,3 +7144,45 @@ Grav, sind also auf der echten Seite auch kaputt. Dort wird das Bild
 jetzt weggelassen statt gebrochen angezeigt.
 
 Am Ende: 659 Seiten, 17.980 Verweise, alle Ziele vorhanden.
+
+### Teil 77 — Die Figuren auf den Stadtplänen
+
+Auf jeder der vierzig Stadtkarten stehen jetzt die Bewohner als
+Marken: ein Punkt an ihrer Stelle, beim Zeigen der Name, ein Klick
+führt auf ihre Seite. 565 Figuren, davon 544 mit eigener Seite.
+
+#### Wo die Figuren stehen
+
+Die Grav-Köpfe führen eine `position` wie `128,160,144,176`, unsere
+Spieldaten für dieselbe Person `spalte: 16, zeile: 20`. Der Faktor 8
+zwischen beiden erklärt sich damit, daß unsere Daten **in halben
+Kacheln** zählen — genau wie `PLRPOSX` auf der Weltkarte, was in
+Sitzung 22 schon einmal für Verwirrung gesorgt hatte. Eine Stadtkarte
+ist 64 × 64 Kacheln groß und wird als Bild von 1024 × 1024 Punkten
+gezeigt; Spalte 16 meint also Kachel 8 und damit Punkt 128.
+
+Nachgerechnet an 542 Personen: 526 stimmten. Die 16 Abweichungen
+waren kein Fehler in den Daten, sondern in meiner Prüfung — Namen wie
+„Buddha" und „Daimyo" gibt es in mehreren Städten, und mein
+Wörterbuch ließ nur den letzten übrig. Stadt für Stadt verglichen
+stimmt alles.
+
+Genommen werden die Stellen aus den Spieldaten, nicht aus den
+Grav-Köpfen. Beide sind gleich, aber die einen kommen aus den
+Disketten.
+
+#### Der Name kommt von der Seite
+
+Ein Detail, das erst im Browser auffiel: Unsere Daten führen alles in
+Versalien, und aus „CHA-IN-MA-IL" machte meine Verschönerung
+„Cha-In-Ma-Il". Auf seiner eigenen Seite heißt er aber
+**„Cha-in-ma-il"**, von Hand so geschrieben. Aus Versalien läßt sich
+das nicht wiederherstellen, also nimmt die Blase den Namen von der
+Seite, wo es eine gibt.
+
+#### Ohne JavaScript
+
+Die Marken sind Links mit einem Punkt und einer Blase darin; die
+Blase erscheint über CSS bei `:hover` und `:focus`. Das genügt — auf
+dem Telefon öffnet das Antippen den Fokus, und ohne JavaScript
+funktioniert es genauso.

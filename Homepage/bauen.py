@@ -419,6 +419,20 @@ def sammlungsseiten(ziel, inhalt, spielorte):
     staedte = nach_kennung.get("staedte")
     if staedte:
         orte = stadtorte(staedte, spielorte)
+        # Welche Person welche Seite hat, Stadt für Stadt — Namen wie
+        # „Buddha" oder „Daimyo" gibt es in mehreren Städten.
+        seiten = {}
+        titel_je_seite = {}
+        for e in nach_kennung.get("personen", {}).get("eintraege", []):
+            kp = e["kopf"]
+            stadt = nackt(kp.get("townslug") or kp.get("town", ""))
+            seiten.setdefault(stadt, {})[nackt(kp.get("name", ""))] = \
+                e["kennung"]
+            titel_je_seite[e["kennung"]] = e["titel"]
+        for e in staedte["eintraege"]:
+            e["seiten_je_name"] = seiten.get(nackt(e["kennung"]),
+                                             seiten.get(nackt(e["titel"]), {}))
+            e["namen_je_seite"] = titel_je_seite
         # Gezeigt werden sie in der Folge des Spiels, wie bisher auch:
         # Akuji zuerst, dann Takedo. Die Seiten selbst liegen
         # alphabetisch auf der Platte, darum die eigene Ordnung.
@@ -502,9 +516,20 @@ def stadtorte(staedte, spielorte):
     Seiten liegen alphabetisch auf der Platte, die Spieldaten stehen
     in der Folge des Spiels. An allen vierzig Städten nachgeprüft,
     daß der entkleidete Name eindeutig trifft.
+
+    Die Angaben zu den Bewohnern kommen aus `staedte.json` selbst, weil
+    `marker.json` nur die Lage auf der Weltkarte führt.
     """
     aus_spiel = {nackt(o["name"]): o for o in spielorte
                  if o["art"] == "stadt"}
+    try:
+        roh = lies_json(os.path.join(DATEN, "staedte.json"))
+        for stadt in roh.get("staedte", []):
+            eintrag = aus_spiel.get(nackt(stadt["name"]))
+            if eintrag is not None:
+                eintrag["personen"] = stadt.get("personen", [])
+    except (OSError, ValueError):
+        pass
     aus = {}
     for e in staedte["eintraege"]:
         o = (aus_spiel.get(nackt(e["kennung"]))
@@ -515,6 +540,7 @@ def stadtorte(staedte, spielorte):
             "spalte": o["spalte"], "zeile": o["zeile"],
             "region": schoen(o.get("region", "")),
             "name": o["name"],
+            "personen": o.get("personen", []),
         }
     return aus
 
@@ -561,16 +587,72 @@ def schoen(text):
     return " ".join(ein_wort(w, i == 0) for i, w in enumerate(text.split()))
 
 
+#: Eine Stadtkarte ist 64 × 64 Kacheln groß und wird als Bild von
+#: 1024 × 1024 Punkten gezeigt.
+STADT_PUNKTE = 1024
+#: Die Personendaten zählen in halben Kacheln, wie `PLRPOSX` auf der
+#: Weltkarte: Spalte 16 meint Kachel 8, also Punkt 128. An 526 von 542
+#: Personen gegen die Angaben der alten Seite nachgerechnet; die
+#: restlichen 16 wichen nur ab, weil ihr Name in mehreren Städten
+#: vorkommt und der Vergleich sie verwechselte.
+HALBE_KACHEL = 8
+#: Wie breit eine Kachel im Bild ist — der Marker sitzt in ihrer Mitte.
+KACHEL_PUNKTE = 16
+
+
+def stadtmarken(personen, seiten_je_name, namen_je_seite):
+    """Die Figuren einer Stadt als Marken auf ihrem Stadtplan.
+
+    Die Stellen kommen aus den Spieldaten, nicht aus den Grav-Köpfen:
+    beide stimmen überein, aber die einen sind aus den Disketten
+    erzeugt und die anderen abgeschrieben. Der Name dagegen wird von
+    der Personenseite genommen, wo er da ist — „Cha-in-ma-il" ist von
+    Hand so geschrieben worden, und aus Versalien ließe sich das nicht
+    wiederherstellen.
+    """
+    marken = []
+    for person in personen:
+        if person.get("spalte") is None:
+            continue
+        mitte = KACHEL_PUNKTE / 2
+        links = (person["spalte"] * HALBE_KACHEL + mitte) / STADT_PUNKTE * 100
+        oben = (person["zeile"] * HALBE_KACHEL + mitte) / STADT_PUNKTE * 100
+        stelle = f'left:{links:.3f}%;top:{oben:.3f}%'
+        kennung = seiten_je_name.get(nackt(person["name"]))
+        name = namen_je_seite.get(kennung) or schoen(person["name"])
+        inneres = (f'<span class="punkt"></span>'
+                   f'<span class="blase">{html.escape(name)}</span>')
+        if kennung:
+            marken.append(f'<a class="stadtmarke" style="{stelle}"'
+                          f' href="../personen/{kennung}.html">{inneres}</a>')
+        else:
+            # Wer keine eigene Seite hat, bekommt trotzdem seinen Namen.
+            marken.append(f'<span class="stadtmarke ohneseite"'
+                          f' style="{stelle}" tabindex="0">{inneres}</span>')
+    return marken
+
+
 def einzelne_stadt(ziel, e, orte):
     k = e["kopf"]
     ort = orte.get(e["kennung"])
     bilder = []
-    for feld, beschriftung in (("map", "Der Stadtplan"),
-                               ("surrounding", "Die Umgebung")):
-        if bild_da("towns", k.get(feld)):
-            bilder.append(
-                f'<figure><img src="../bilder/towns/{k[feld]}" alt="">'
-                f'<figcaption>{beschriftung}</figcaption></figure>')
+    if bild_da("towns", k.get("map")):
+        marken = stadtmarken((ort or {}).get("personen", []),
+                             e.get("seiten_je_name", {}),
+                             e.get("namen_je_seite", {}))
+        bilder.append(
+            f'<figure class="stadtkarte">'
+            f'<img src="../bilder/towns/{k["map"]}" alt="">'
+            f'{"".join(marken)}'
+            f'<figcaption>Der Stadtplan — auf einen Punkt zeigen, '
+            f'um zu sehen, wer dort steht</figcaption></figure>'
+            if marken else
+            f'<figure><img src="../bilder/towns/{k["map"]}" alt="">'
+            f'<figcaption>Der Stadtplan</figcaption></figure>')
+    if bild_da("towns", k.get("surrounding")):
+        bilder.append(
+            f'<figure><img src="../bilder/towns/{k["surrounding"]}" alt="">'
+            f'<figcaption>Die Umgebung</figcaption></figure>')
     personen = k.get("persons") or []
     if isinstance(personen, dict):          # ältere Köpfe
         personen = list(personen.values())
