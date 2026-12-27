@@ -198,6 +198,7 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 | # | Frage | Entscheidung durch |
 |---|---|---|
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
+| D12 | Der Stadtplan von **Tokoro Chian** ist neu zu erzeugen — im Bild des Museums fehlen die Figuren (siehe unten). | offen |
 
 ## E — Projektumfeld
 
@@ -218,6 +219,37 @@ Quelle und waren es nie. Siehe
 nippon-museum.de), Identität von R. Hoppe (Rüdiger Hoppe, Mitautor), Rechtelage
 (von Markt & Technik an die Autoren zurückgegeben). Siehe
 [Originalanalyse.md](Originalanalyse.md) und [Projektziele.md](Projektziele.md).
+
+## D12 — Der Stadtplan von Tokoro Chian hat keine Figuren 🔜 vorgemerkt
+
+Beim Eintragen der Bewohner auf die Stadtpläne der Webseite sitzen 530
+der 565 Marken nachweislich auf einer Figur. Geprüft wurde gegen das
+Bild selbst: Die Stadtkarte als Bild zeigt die Figuren mit
+eingezeichnet, `stadtkarten.bin` kennt nur den Untergrund, und wo
+beide abweichen, steht eine Figur.
+
+In **Tokoro Chian** weicht an keiner der zwölf Stellen etwas ab. Die
+Häuser stehen leer; abweichend sind dort allein die Beschriftungen
+(HOTEL, ALCHEMIST, WAFFEN, WEIHER, FISCHE, EREMIT). Das Bild
+`town-tokorochian.png` des Museums wurde also ohne die Bewohner
+erzeugt. Die Marken zeigen auf die richtige Stelle — man sieht nur
+niemanden dort stehen.
+
+**Der Stadtplan ist später neu zu erzeugen.** Alles Nötige liegt
+bereits vor und muß nicht erst beschafft werden:
+
+* der Untergrund in `Spiel/public/daten/stadtkarten.bin`
+  (40 Städte zu 64 × 64 Feldern),
+* die 64 Kacheln in `Referenzen/Zeichensatz/Stadt/*.png`,
+* die Figuren mit Standort in `staedte.json` (`spalte`/`zeile` in
+  halben Kacheln) und ihre Sprites in `Referenzen/townsprites/`,
+* ein PNG-Schreiber in `Homepage/werkzeuge/png.py`.
+
+Zu klären wäre dabei, woher die Beschriftungen kommen (HOTEL, WAFFEN
+und so fort) — sie stehen nicht im Kachelsatz und müssen aus den
+Stadtdaten stammen. Wenn das geklärt ist, ließen sich **alle
+vierzig** Pläne selbst erzeugen statt sie vom Museum zu übernehmen;
+sie wären dann einheitlich und vollständig.
 
 ---
 

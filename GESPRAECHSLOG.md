@@ -7281,3 +7281,10 @@ Figur ins Bild gezeichnet. Die Häuser stehen leer, abweichend sind
 dort nur die Beschriftungen. Das liegt am Bildmaterial des Museums,
 nicht an den Daten; die Marken zeigen auch dort auf die richtige
 Stelle, man sieht nur niemanden stehen.
+
+Tokoro Chian soll später neu erzeugt werden; vorgemerkt als D12 in
+[Offene-Fragen.md](Dokumentation/Offene-Fragen.md). Alles Nötige liegt
+vor — Untergrund, Kachelsatz, Figuren mit Standort, PNG-Schreiber —,
+zu klären bleibt, woher die Beschriftungen im Plan stammen. Ist das
+geklärt, ließen sich alle vierzig Pläne selbst erzeugen statt sie vom
+Museum zu übernehmen.
