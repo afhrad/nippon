@@ -7234,3 +7234,50 @@ angegebenen `mapMaxZoom = 5`. Daß das überhaupt etwas anzeigte, lag
 daran, daß Leaflet den Wert stillschweigend begrenzt — es ist
 dieselbe Nachlässigkeit, aus der auch die Verzerrung der großen Karte
 kam.
+
+### Teil 79 — Der Punkt verschwindet, und ein Fehler wird sichtbar
+
+Die Punkte auf den Stadtplänen sollten weg: Die Figur ist im Bild ja
+schon gezeichnet, und wer auf sie zeigt, soll ihren Namen sehen. Dazu
+der Hinweis, einige Marken lägen weit unterhalb der Figur, andere
+genau darauf.
+
+#### Erst messen, dann ändern
+
+Statt die Positionen zu verschieben, bis es paßt, habe ich sie
+nachgemessen — und zwar gegen das Bild selbst. Die Stadtkarte als
+Bild zeigt die Figuren mit eingezeichnet, `stadtkarten.bin` kennt nur
+den Untergrund. Wo beide sich unterscheiden, steht eine Figur.
+
+Das Ergebnis war eindeutig: Die Figur sitzt genau auf dem
+berechneten Feld, die Abweichung ringsum ist fast null. **Die Daten
+waren nie falsch.**
+
+#### Zwei Fehler in der Darstellung
+
+Der erste: Die Marke war mit 22 Punkten fest bemessen, eine Kachel im
+dargestellten Bild aber nur dreizehneinhalb — und je schmaler das
+Fenster, desto größer der Unterschied. Jetzt ist sie in Prozent
+bemessen und genau eine Kachel groß.
+
+Der zweite wog schwerer und erklärt den Befund ganz. Die
+Bildunterschrift lag im selben Rahmen wie die Marken und machte ihn
+zweiunddreißig Punkte höher als das Bild. Die Marken stehen in
+Prozent dieses Rahmens — oben stimmte darum alles, und nach unten hin
+rutschte jede Zeile weiter ab, in der letzten um mehr als zwei
+Kacheln. Genau das war zu sehen. Die Unterschrift steht jetzt
+außerhalb.
+
+Nachgemessen: Rahmen und Bild sind beide 864 Punkte, jede Marke ist
+13,5 Punkte wie ihre Kachel, keine einzige liegt daneben.
+
+#### Ein Nebenbefund
+
+Beim Prüfen aller vierzig Städte sitzen 530 der 565 Marken auf einer
+Figur. Die Ausnahmen sind erklärbar — Buddha ist eine Kachel des
+Zeichensatzes und kein Sprite, einige Figuren ähneln ihrem
+Untergrund —, bis auf eine: In **Tokoro Chian** ist überhaupt keine
+Figur ins Bild gezeichnet. Die Häuser stehen leer, abweichend sind
+dort nur die Beschriftungen. Das liegt am Bildmaterial des Museums,
+nicht an den Daten; die Marken zeigen auch dort auf die richtige
+Stelle, man sieht nur niemanden stehen.

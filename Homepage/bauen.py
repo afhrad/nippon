@@ -597,6 +597,12 @@ def schoen(text):
 #: Eine Stadtkarte ist 64 × 64 Kacheln groß und wird als Bild von
 #: 1024 × 1024 Punkten gezeigt.
 STADT_PUNKTE = 1024
+#: Wie viele Kacheln eine Kante hat — eine Marke ist genau eine davon
+#: breit und hoch, in Prozent gerechnet. Fest in Punkten bemessen
+#: paßte sie nur bei einer einzigen Fenstergröße: eine Kachel ist im
+#: dargestellten Bild je nach Breite neun bis sechzehn Punkte groß,
+#: eine Marke von 22 Punkten ragte darum über die Figur hinaus.
+STADT_KACHELN = 64
 #: Die Personendaten zählen in halben Kacheln, wie `PLRPOSX` auf der
 #: Weltkarte: Spalte 16 meint Kachel 8, also Punkt 128. An 526 von 542
 #: Personen gegen die Angaben der alten Seite nachgerechnet; die
@@ -669,36 +675,46 @@ def stadtmarken(personen, seiten_je_name, namen_je_seite, stadt=None):
     for person in personen:
         if person.get("spalte") is None:
             continue
-        mitte = KACHEL_PUNKTE / 2
-        links = (person["spalte"] * HALBE_KACHEL + mitte) / STADT_PUNKTE * 100
-        oben = (person["zeile"] * HALBE_KACHEL + mitte) / STADT_PUNKTE * 100
-        stelle = f'left:{links:.3f}%;top:{oben:.3f}%'
+        stelle = kachelflaeche(person["spalte"], person["zeile"])
         kennung = seiten_je_name.get(nackt(person["name"]))
         name = namen_je_seite.get(kennung) or schoen(person["name"])
-        inneres = (f'<span class="punkt"></span>'
-                   f'<span class="blase">{html.escape(name)}</span>')
+        # Kein Punkt: die Figur ist im Bild schon zu sehen. Die Marke
+        # ist nur die Fläche über ihr, die beim Zeigen den Namen gibt.
+        blase = f'<span class="blase">{html.escape(name)}</span>'
         if kennung:
             marken.append(f'<a class="stadtmarke" style="{stelle}"'
-                          f' href="../personen/{kennung}.html">{inneres}</a>')
+                          f' href="../personen/{kennung}.html">{blase}</a>')
         else:
             # Wer keine eigene Seite hat, bekommt trotzdem seinen Namen.
             marken.append(f'<span class="stadtmarke ohneseite"'
-                          f' style="{stelle}" tabindex="0">{inneres}</span>')
+                          f' style="{stelle}" tabindex="0">{blase}</span>')
 
     # Die besonderen Stellen — Statue, magisches Feld, Liegeplatz, Bett.
     for feld, einheit, beschriftung, klasse in BESONDERE_STELLEN:
         wo = stelle_lesen((stadt or {}).get(feld), einheit)
         if wo is None:
             continue
-        mitte = KACHEL_PUNKTE / 2
-        links = (wo[0] * HALBE_KACHEL + mitte) / STADT_PUNKTE * 100
-        oben = (wo[1] * HALBE_KACHEL + mitte) / STADT_PUNKTE * 100
+        # Die besonderen Stellen behalten ihre Raute: anders als eine
+        # Figur ist ein magisches Feld im Bild nicht zu erkennen.
         marken.append(
             f'<span class="stadtmarke stelle {klasse}"'
-            f' style="left:{links:.3f}%;top:{oben:.3f}%" tabindex="0">'
+            f' style="{kachelflaeche(wo[0], wo[1])}" tabindex="0">'
             f'<span class="punkt"></span>'
             f'<span class="blase">{beschriftung}</span></span>')
     return marken
+
+
+def kachelflaeche(spalte, zeile):
+    """Die Fläche einer Kachel, in Prozent des Bildes.
+
+    `spalte` und `zeile` zählen in halben Kacheln. Angegeben wird die
+    linke obere Ecke und die Größe, damit die Marke die Kachel genau
+    deckt — bei jeder Bildbreite.
+    """
+    schritt = 100 / STADT_KACHELN
+    return (f'left:{spalte / 2 * schritt:.4f}%;'
+            f'top:{zeile / 2 * schritt:.4f}%;'
+            f'width:{schritt:.4f}%;height:{schritt:.4f}%')
 
 
 def einzelne_stadt(ziel, e, orte):
@@ -709,11 +725,17 @@ def einzelne_stadt(ziel, e, orte):
         marken = stadtmarken((ort or {}).get("personen", []),
                              e.get("seiten_je_name", {}),
                              e.get("namen_je_seite", {}), ort)
+        # Die Marken sitzen in einem Rahmen, der **nur** das Bild
+        # umschließt. Lag die Bildunterschrift mit darin, war der
+        # Rahmen 32 Punkte höher als das Bild, und weil die Marken in
+        # Prozent davon stehen, rutschten sie nach unten immer weiter
+        # ab — in der letzten Zeile um mehr als zwei Kacheln.
         bilder.append(
-            f'<figure class="stadtkarte">'
+            f'<figure class="stadtplan">'
+            f'<span class="stadtkarte">'
             f'<img src="../bilder/towns/{k["map"]}" alt="">'
-            f'{"".join(marken)}'
-            f'<figcaption>Der Stadtplan — auf einen Punkt zeigen, '
+            f'{"".join(marken)}</span>'
+            f'<figcaption>Der Stadtplan — auf eine Figur zeigen, '
             f'um zu sehen, wer dort steht</figcaption></figure>'
             if marken else
             f'<figure><img src="../bilder/towns/{k["map"]}" alt="">'
