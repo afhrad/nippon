@@ -7437,3 +7437,37 @@ Text, der am Ende erscheint.
 
 Für **Deguchi** nennt der Zettel keinen Ort, `welt.json` aber Feld
 77/229. Da gilt der Quelltext.
+
+### Teil 84 — Die Rätsel, und eine Doku-Anmerkung, die sich erledigt
+
+Nach `riddle.html.twig` und `riddles.html.twig`. Die Übersicht steht
+zu dreien in der Reihe, Stadt und Fähigkeit über dem Bild der
+Umgebung. Auf der Einzelseite heißt es wie im Museum »Rätsel von
+⟨Stadt⟩«, darunter die Frage als Zitat, die vier Antworten mit der
+richtigen hervorgehoben, und in der Leiste die Stadt auf der Karte.
+
+Dazu eine Zeile, die das Museum nur in der Übersicht hatte: **welche
+Fähigkeit ein gelöstes Rätsel hebt.** Das ist der Kern des Systems
+und gehört auf die Seite selbst.
+
+#### Zwei Prüfungen, zwei Ergebnisse
+
+Die richtige Antwort steht in beiden Quellen: in den Grav-Daten als
+`correct: yes`, in `welt.json` als Index `richtig`. Beide gegeneinander
+gehalten — **alle sechzehn stimmen überein.**
+
+Damit erledigt sich eine Anmerkung in
+[Raetselsystem.md](Dokumentation/Raetselsystem.md), die seit Sitzung
+17 mit 🟡 dastand: »Die Webseite führt 15 Rätsel auf — ein Rätsel der
+Kategorie Gesundheit fehlt dort.« Die Grav-Daten führen sechzehn, und
+die Städte decken sich vollständig. Die Lücke lag in `raetsel.xml`,
+nicht in der Webseite.
+
+#### Ein Fehler, der nie auffiel
+
+Beim Suchen nach dem Rätselsteller fand ich in `personenseite` eine
+Abfrage auf `riddleslug` — ein Feld, das es in den Daten nicht gibt.
+Sie hätte eine Überschrift »Sie stellt ein Rätsel« erzeugt und hat
+nie gegriffen. Die Rätsel hängen an der Stadt, nicht an einer Person;
+`riddle` ist bei allen 543 Personen nur ein Ja/Nein und steht bei
+genau zweien auf »yes«.

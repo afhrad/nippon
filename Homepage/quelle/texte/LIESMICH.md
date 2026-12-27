@@ -51,7 +51,8 @@ Reihenfolge auf der Seite:
 |---|---|---|
 | `{{stadtplan}}` | `staedte/*.md` | dem Stadtplan mit den Bewohnern darauf |
 | `{{umgebung}}` | `personen/*.md` | dem Ausschnitt der Stadtkarte |
-| `{{bilder}}` | `raetsel/*.md`, `teleporter/*.md` | den Bildern aus den Spieldaten |
+| `{{bilder}}` | `teleporter/*.md` | den Bildern aus den Spieldaten |
+| `{{liste}}` | `raetsel.md` | dem Gitter mit allen Rätseln |
 | `{{bilder}}` | `sprueche/*.md` | dem Siegel des Spruchs |
 | `{{angaben}}` | `sprueche/*.md` | seiner Wirkung |
 | `{{liste}}` | `sprueche.md` | dem Gitter mit allen Sprüchen |

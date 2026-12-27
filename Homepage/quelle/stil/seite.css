@@ -560,3 +560,47 @@ blockquote p:last-child { margin-bottom: 0; }
 
 /* Die kleine Zeile unter der Fundortkarte. */
 .hinweis { font-size: 13px; color: var(--grau); margin: 8px 0 28px; }
+
+/* Die Rätsel: drei je Reihe, Stadt und Fähigkeit über dem Bild der
+ * Umgebung — wie auf der Seite des Museums. */
+.raetselgitter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.raetselkachel {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 14px;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  background: var(--kasten);
+  transition: border-color .15s;
+}
+.raetselkachel:hover { border-color: var(--rot); }
+.raetselkachel strong {
+  display: block;
+  font-family: Torii, Georgia, serif;
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--rot);
+}
+.raetselkachel span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--grau);
+  font-size: 14px;
+}
+.raetselkachel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+@media (max-width: 860px) { .raetselgitter { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 520px) { .raetselgitter { grid-template-columns: 1fr; } }
+
+/* Die richtige Antwort hebt sich ab. */
+.antworten .richtig td { background: #eef7ee; font-weight: 600; }
+.antworten .richtig td:last-child { color: #2e7d32; font-weight: normal; }

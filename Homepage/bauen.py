@@ -585,9 +585,14 @@ def sammlungsseiten(ziel, inhalt, spielorte):
     if sprueche and sprueche["eintraege"]:
         spruchseiten(ziel, sprueche)
 
+    # ---- die Rätsel, mit Antworten und Stadt
+    raetsel = nach_kennung.get("raetsel")
+    if raetsel and raetsel["eintraege"]:
+        raetselseiten(ziel, raetsel, orte if staedte else {})
+
+
     # ---- die übrigen Sammlungen als schlichte Listen
     for kenn, titel, bildordner, bildfeld in (
-        ("raetsel", "Rätsel", "", ""),
         ("teleporter", "Teleporter", "", ""),
     ):
         s = nach_kennung.get(kenn)
@@ -1128,6 +1133,114 @@ def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
               f'{sammlungstitel}</a></p>')
     schreiben(ziel, f"{ordner}/{e['kennung']}.html",
               seite(e["titel"], text, f"{ordner}.html", tiefe=1))
+
+
+#: Welche Fähigkeit ein gelöstes Rätsel hebt. Die Zahl steht als
+#: `wert` in `welt.json` und geht über `SHOPRAM+4` in den
+#: Wertesprung ein — siehe Raetselsystem.md.
+FAEHIGKEITEN = {0: "Stärke", 1: "Geschick", 2: "Gesundheit", 4: "Magie"}
+
+
+def raetselseiten(ziel, sammlung, orte):
+    """Die Rätsel, gebaut wie auf der Seite des Museums.
+
+    Drei je Reihe in der Übersicht, darunter die Fähigkeit, die ein
+    gelöstes Rätsel hebt. Auf der Einzelseite die Frage als Zitat,
+    die vier Antworten mit der richtigen darunter, und die Stadt auf
+    der Karte.
+    """
+    nach_kennung = {e["kennung"]: e for e in sammlung["eintraege"]}
+    reihe = [x for x in sammlung.get("kopf", {}).get("riddles", [])
+             if isinstance(x, dict) and x.get("slug")]
+    genannt = {x["slug"] for x in reihe}
+    folge = ([nach_kennung[x["slug"]] for x in reihe
+              if x["slug"] in nach_kennung]
+             + [e for k, e in sorted(nach_kennung.items())
+                if k not in genannt])
+
+    kacheln = []
+    for e in folge:
+        bild = e["kopf"].get("townsurrounding", "")
+        quelle = (f'<img src="bilder/towns/{bild}" alt="" loading="lazy">'
+                  if bild_da("towns", bild) else "")
+        koennen = e["kopf"].get("abilityref", "")
+        kacheln.append(
+            f'<a class="raetselkachel" href="raetsel/{e["kennung"]}.html">'
+            f'<strong>{html.escape(e["titel"])}</strong>'
+            + (f'<span>{html.escape(koennen)}</span>' if koennen else "")
+            + f'{quelle}</a>')
+
+    text = (f'<h1>Rätsel</h1>'
+            f'<p class="vorspann">{len(folge)} Rätsel, und jedes gelöste hebt '
+            f'eine Fähigkeit auf die nächste Stufe. Es ist der einzige Weg, '
+            f'den Charakter zu steigern.</p>'
+            + mit_platzhaltern(
+                seitentext("raetsel.md", sammlung["text"]),
+                {"liste": f'<div class="raetselgitter">'
+                          f'{chr(10).join(kacheln)}</div>'},
+                "bilder/towns", vorspann=False))
+    schreiben(ziel, "raetsel.html", seite("Rätsel", text, "raetsel.html"))
+
+    for e in folge:
+        einzelnes_raetsel(ziel, e, orte)
+
+
+def einzelnes_raetsel(ziel, e, orte):
+    k = e["kopf"]
+    teile = []
+
+    koennen = k.get("abilityref", "")
+    if koennen:
+        teile.append(f'<p class="vorspann">Wer es löst, hebt '
+                     f'<strong>{html.escape(koennen)}</strong> auf die '
+                     f'nächste Stufe.</p>')
+
+    frage = k.get("text", "")
+    if isinstance(frage, str) and frage.strip():
+        teile.append(f'<h2>Die Frage</h2>'
+                     f'<blockquote>{markdown(frage)}</blockquote>')
+
+    # Die Antworten. `correct` steht im Grav-Kopf je Antwort.
+    antworten = [a for a in (k.get("texts") or []) if isinstance(a, dict)]
+    if antworten:
+        zeilen = []
+        for a in antworten:
+            richtig = str(a.get("correct", "")).lower() == "yes"
+            zeilen.append(
+                f'<tr class="{"richtig" if richtig else ""}">'
+                f'<td>{html.escape(str(a.get("answertext", "")))}</td>'
+                f'<td>{"richtig" if richtig else ""}</td></tr>')
+        teile.append('<h2>Die Antworten</h2>'
+                     '<table class="antworten"><tr><th>Antwort</th>'
+                     '<th>&nbsp;</th></tr>' + "".join(zeilen) + '</table>')
+
+    # Die Stadt, in der es gestellt wird.
+    stadt_slug = k.get("townslug") or ""
+    ort = orte.get(stadt_slug)
+    leiste = leiste_bauen("raetsel.html", tiefe=1)
+    kopfzusatz = ""
+    if ort:
+        leiste += (f'<h2>In der Stadt</h2>'
+                   f'<p><a href="../staedte/{stadt_slug}.html">'
+                   f'{html.escape(k.get("town") or e["titel"])}</a></p>'
+                   f'<div id="umgebung" class="umgebungskarte"'
+                   f' data-spalte="{ort["spalte"]}"'
+                   f' data-zeile="{ort["zeile"]}"'
+                   f' data-name="{html.escape(k.get("town") or "", quote=True)}">'
+                   f'</div>'
+                   f'<script src="../skript/umgebung.js"></script>')
+        kopfzusatz = LEAFLET
+
+    titel = f'Rätsel von {e["titel"]}'
+    text = (f'<h1>{html.escape(titel)}</h1>'
+            + "".join(teile)
+            + mit_platzhaltern(
+                seitentext(f"raetsel/{e['kennung']}.md", e["text"]),
+                {"bilder": ""}, "bilder/towns", tiefe=1, vorspann=False)
+            + '<p><a href="../raetsel.html">Zurück zu den Rätseln</a></p>')
+    schreiben(ziel, f"raetsel/{e['kennung']}.html",
+              seite(titel, text, "raetsel.html", leiste=leiste,
+                    kopfzusatz=kopfzusatz, tiefe=1))
 
 
 def spruchorte():

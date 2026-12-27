@@ -95,10 +95,21 @@ dauerhaft eine Fähigkeitsstufe. Das Spiel kennt hier keine zweite Chance.
 
 ---
 
-## 4. Die 16 Rätsel ✅ 🟡
+## 4. Die 16 Rätsel ✅
 
 Aus `raetsel.xml`. Die Webseite führt **15** Rätsel auf — ein Rätsel der
 Kategorie Gesundheit fehlt dort (Frage C6).
+
+**Nachgeprüft beim Bau der Rätselseiten:** Die Grav-Daten der alten
+Homepage führen sehr wohl **sechzehn**, und die Städte decken sich
+vollständig mit `welt.json`. Auch die **richtige Antwort stimmt bei
+allen sechzehn** überein — Grav markiert sie mit `correct: yes`,
+`welt.json` über den Index `richtig`. Die Lücke lag also in
+`raetsel.xml`, nicht in der Webseite.
+
+Der `wert` eines Rätsels ist die Fähigkeit, die es hebt: **0 Stärke,
+1 Geschick, 2 Gesundheit, 4 Magie**. Das deckt sich mit `abilityref`
+aus den Grav-Daten, Rätsel für Rätsel.
 
 | Stadt | Fähigkeit | Richtige Antwort |
 |---|---|---|
