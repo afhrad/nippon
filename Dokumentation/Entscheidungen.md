@@ -943,3 +943,76 @@ ihre Hiebe bleiben aus, solange `SHAPE` auf dem Pferd steht.
 Das ist die seltene Entscheidung gegen den Buchstaben des Originals zugunsten seines
 Sinnes. Sie steht hier, damit sie später nicht als Fehler
 zurückgebaut wird.
+
+## E-026 — Die Webseite wird statisch gebaut, aus einem eigenen Quellverzeichnis
+
+Die bisherige Webseite lief unter **Grav**, einem CMS in PHP. Thorsten
+will von PHP weg. Die neue Seite wird darum **einmal gebaut** und
+besteht danach nur noch aus HTML, CSS, Bildern und dem Spiel — das
+läuft auf jedem Webserver und braucht keine Laufzeitumgebung.
+
+**Die Inhalte ziehen um, einmalig.** `Homepage/werkzeuge/sammeln.py`
+liest `Homepage-Grav/user/pages/` und legt alles nach
+`Homepage/quelle/` — Texte als JSON, Bilder und Klänge als Dateien.
+Danach wird Grav nicht mehr gebraucht; der 2,5-GB-Ordner kann weg.
+Deshalb liegt `Homepage/quelle/` mit im Repository, obwohl es
+abgeleitete Daten sind: Es ist von da an die einzige Quelle.
+
+**Spieldaten kommen nicht aus Grav.** Die Grav-Seiten führten Städte,
+Personen und Teleporter mit eigenen Koordinaten (`lat`/`long` in
+Bildpunkten). Das war eine Abschrift von 2016, und Abschriften
+veralten. Die Karte nimmt ihre Punkte darum aus
+`Spiel/public/daten/`, also aus denselben Dateien, aus denen auch das
+Spiel liest und die unmittelbar aus den Disketten entstehen
+([E-002](#e-002)). Geprüft an Mokuteki: Grav sagt `lat: -8042,
+long: 5033`, geteilt durch 16 ergibt das 314/502 — genau unser Wert.
+
+**Keine fremden Bibliotheken im Bau.** `bauen.py` kommt mit der
+Standardbibliothek aus: ein kleiner YAML-Leser für die Seitenköpfe,
+ein Markdown-Wandler, der genau so viel kann wie die Texte verlangen,
+und Vorlagen als Python-Zeichenketten. Dasselbe gilt für die Bilder —
+`Homepage/werkzeuge/png.py` liest und schreibt PNG selbst, weil PIL
+hier nicht installiert ist.
+
+**Was gebaut wird, wird nicht eingecheckt.** `Homepage/dist/` und die
+856 Kartenkacheln entstehen beim Bau; fehlen die Kacheln, erzeugt
+`bauen.py` sie selbst. Nur `Homepage/quelle/` liegt im Repository.
+
+## E-027 — Die Karte rechnet in Feldern, nicht in Bildpunkten
+
+Die alte Leaflet-Karte war **verzerrt**, und der Grund ließ sich
+nachweisen: Ihre Kachelpyramide unter
+`user/pages/images/interactive/` reicht bis **Zoom 6** — das sind
+10240 × 16384 Punkte, also die doppelte Kartenbreite —, während das
+Skript der Seite `mapMaxZoom = 5` angibt. Dazu kam eine von
+gdal2tiles übernommene `crs.transformation` samt eigener `crs.scale`,
+die für Landkarten gedacht ist, nicht für ein Raster aus 16 × 16
+Punkten.
+
+Die neue Karte rechnet in der Einheit, in der die Karte selbst gemacht
+ist: **im Feld**. Die Welt ist 320 Felder breit und 512 hoch.
+`L.CRS.Simple` skaliert mit 2^zoom, eine 256er Kachel deckt also
+256 / 2^zoom Felder ab — bei Zoom 0 genau 256 Felder, bei Zoom 4
+genau 16. Danach schneidet `Homepage/werkzeuge/karte.py` die Kacheln,
+und beides paßt ohne Umrechnung zusammen. Der Nebengewinn: Die
+Koordinate eines Markers **ist** die Spalte und Zeile aus dem
+Spielstand.
+
+Zwei Dinge mußten dafür anders sein als bei Leaflet üblich:
+
+- **Die y-Achse zeigt nach unten.** `L.CRS.Simple` läßt sie nach oben
+  laufen (Transformation `(1, 0, -1, 0)`), dann wird aus Zeile 512 der
+  Bildpunkt −512 und Leaflet sucht Kacheln mit negativer Nummer. Mit
+  `(1, 0, 1, 0)` zählt die Karte von oben, wie das Spiel auch.
+- **Kleine Zoomstufen mitteln, große lassen weg.** Bei acht und
+  sechzehn Punkten je Feld bleibt die Zeichnung der Kachel erkennbar;
+  da wird nur jeder zweite Punkt genommen, und die harte C64-Kante
+  bleibt stehen. Bei vier Punkten und weniger entschiede der Zufall,
+  welcher Punkt die Farbe des ganzen Feldes bestimmt — dort steht
+  stattdessen die Durchschnittsfarbe der Kachel. Erst damit wird die
+  Übersicht lesbar: Wasser blau, Wald grün, Berge braun, die Lava im
+  Süden rot.
+
+Die Randkacheln ragen über die Karte hinaus. Sie bekommen einen
+Alphakanal, damit dort der Seitenhintergrund durchscheint statt eines
+schwarzen Balkens.

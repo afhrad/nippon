@@ -25,3 +25,9 @@ build/
 # kein Teil dieses Projekts. Sie bringt rund 14.000 Dateien mit und war
 # in Sitzung 22 einmal versehentlich mitcommittet.
 Homepage-Grav/
+
+# Die gebaute Webseite und die erzeugte Kachelpyramide.
+# Beides entsteht aus `Homepage/quelle/` und den Referenzen:
+#   python3 Homepage/bauen.py
+Homepage/dist/
+Homepage/quelle/bilder/karte/

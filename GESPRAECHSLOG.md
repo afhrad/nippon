@@ -6927,3 +6927,75 @@ Was ich gesehen, aber nicht umgesetzt habe, steht in den Offenen Fragen: das
 Original hatte sechs eingebaute **Cheats** (`CHEATDAT DAT CHEAT0..CHEAT5`),
 und `GAMEENDIN` lädt bei einem bestimmten Fluch am Spielende noch etwas nach.
 Beides ist notiert, keines eilt.
+
+### Teil 73 — Die Homepage, von PHP befreit
+
+Das Spiel steht, und Thorsten wendet sich der Webseite zu. Die alte
+läuft unter Grav, einem CMS in PHP, und genau davon will er weg. Was
+er stattdessen will, beschreibt er genau: ein Python-Skript, das die
+Seite statisch erzeugt, ein Quellverzeichnis, aus dem gebaut wird, das
+Spiel mit eingebettet — und, ihm besonders wichtig, **die zoombare
+Karte neu**. Die alte sei verzerrt.
+
+#### Warum die alte Karte verzerrt war
+
+Das ließ sich belegen statt vermuten. Unter
+`user/pages/images/interactive/` liegen 3417 Kacheln, und sie reichen
+bis **Zoom 6**. Das Skript der Seite gibt aber `mapMaxZoom = 5` an.
+Zoom 6 deckt die doppelte Kartenbreite ab — also zieht die Karte sich
+in die Breite. Dazu kam eine `crs.transformation`, wie gdal2tiles sie
+für Landkarten ausgibt, auf ein Raster aus 16 × 16 Punkten angewandt.
+
+#### Die neue Karte rechnet in Feldern
+
+Der Gedanke, der alles einfach machte: **nicht in Bildpunkten rechnen,
+sondern in Feldern** — in der Einheit, in der die Karte selbst gemacht
+ist. Leaflet skaliert mit 2^zoom, eine 256er Kachel deckt also
+256 / 2^zoom Felder ab. Schneidet man die Pyramide genau so, paßt
+beides ohne eine einzige Umrechnung zusammen. Und die Koordinate eines
+Markers ist dann unmittelbar die Spalte und Zeile aus dem Spielstand.
+
+Zwei Dinge gingen zuerst schief, beide lehrreich:
+
+Die **Zoomstufen** waren falsch herum gerechnet. Ich hatte `punkte =
+KACHEL // felder` geschrieben, was bei 512 Feldern auf 256 Punkte
+glatt null ergibt — Zoom 0 wurde schwarz. Umgedreht stimmt es:
+`punkte = 1 << zoom`, und die Felder folgen daraus.
+
+Die **y-Achse** zeigte nach oben. `L.CRS.Simple` ist für Breitengrade
+gemacht, und so suchte Leaflet brav Kacheln mit der Nummer −2. Ein
+eigenes Bezugssystem mit der Transformation `(1, 0, 1, 0)` dreht sie
+um, und die Karte zählt von oben wie das Spiel.
+
+Dazu kam eine Verbesserung, die nicht Fehlerbehebung war: Bei einem
+Punkt je Feld entschied anfangs der Punkt links oben über die Farbe
+des ganzen Feldes — ein Glücksspiel, und das Ergebnis war fast
+durchweg schwarz. Mit der Durchschnittsfarbe je Kachel wurde die
+Übersicht auf einmal lesbar: blaues Meer, grüne Wälder, braune Berge
+im Norden, rote Lava im Süden.
+
+#### Woher die Punkte auf der Karte kommen
+
+Die Grav-Seiten führten alle Städte, Personen und Teleporter mit
+eigenen Koordinaten, als `lat` und `long` in Bildpunkten. Das war eine
+Abschrift von 2016. Ich habe sie an Mokuteki geprüft — `lat: -8042,
+long: 5033`, geteilt durch 16 ergibt 314/502, genau unser Wert — und
+mich trotzdem dagegen entschieden. Die Marker kommen aus
+`Spiel/public/daten/`, aus denselben Dateien, aus denen das Spiel
+liest. Eine Abschrift, die zufällig stimmt, ist immer noch eine
+Abschrift.
+
+78 Punkte stehen jetzt auf der Karte: 40 Städte, 13 Tore, 10
+Spruchorte, 7 Artefaktorte, 6 Zeitberge, der Schädel und der Anfang.
+
+#### Was die Seite jetzt ist
+
+653 Seiten, aus `Homepage/quelle/` gebaut, ohne eine einzige fremde
+Bibliothek — der YAML-Leser für die Grav-Köpfe, der Markdown-Wandler
+und der PNG-Leser sind alle selbst geschrieben und können genau so
+viel, wie die Inhalte verlangen. Die 2,5 GB Grav werden nicht mehr
+gebraucht: Was von ihnen übrig bleiben muß, liegt jetzt in 10 MB
+Quellverzeichnis.
+
+Festgehalten als [E-026](Dokumentation/Entscheidungen.md) und
+[E-027](Dokumentation/Entscheidungen.md).

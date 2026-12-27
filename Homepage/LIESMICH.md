@@ -1,0 +1,63 @@
+# Die Webseite von Nippon
+
+Statische Seiten, aus Python gebaut. Kein PHP, keine Datenbank, keine
+Laufzeitumgebung — was herauskommt, läuft auf jedem Webserver.
+
+## Bauen
+
+```bash
+python3 Homepage/bauen.py              # alles, mit dem Spiel
+python3 Homepage/bauen.py --ohne-spiel # schneller, ohne npm
+python3 Homepage/bauen.py /pfad/zum/ziel
+```
+
+Das Ergebnis liegt in `Homepage/dist/` und ist fertig zum Hochladen.
+Zum Ansehen:
+
+```bash
+cd Homepage/dist && python3 -m http.server 8000
+```
+
+## Woher die Inhalte kommen
+
+| Was | Woher |
+|---|---|
+| Texte, Bilder, Klänge | `Homepage/quelle/` |
+| Städte, Tore, Fundorte auf der Karte | `Spiel/public/daten/` |
+| Die Kartenkacheln | aus `Referenzen/C64/` erzeugt |
+| Das Spiel | `npm run bauen` in `Spiel/` |
+
+`Homepage/quelle/` liegt mit im Repository und ist die eigentliche
+Quelle. `Homepage/dist/` und die Kartenkacheln entstehen beim Bau und
+sind nicht eingecheckt; fehlen die Kacheln, erzeugt `bauen.py` sie.
+
+## Die Werkzeuge
+
+| Werkzeug | Wofür |
+|---|---|
+| `bauen.py` | baut die Seite |
+| `werkzeuge/sammeln.py` | holt die Inhalte aus dem alten Grav (einmalig) |
+| `werkzeuge/karte.py` | erzeugt die Kachelpyramide für Leaflet |
+| `werkzeuge/marker.py` | sammelt die Punkte für die Karte |
+| `werkzeuge/png.py` | liest und schreibt PNG (ohne PIL) |
+
+## Die Karte
+
+Gerechnet wird in **Feldern**, nicht in Bildpunkten: Die Welt ist 320
+Felder breit und 512 hoch, eine Leaflet-Kachel deckt bei Zoom 0 genau
+256 Felder ab. Darum ist die Koordinate eines Markers unmittelbar die
+Spalte und Zeile aus dem Spielstand. Begründung in
+[E-027](../Dokumentation/Entscheidungen.md).
+
+Die Kacheln neu erzeugen, etwa nach einer Änderung an der Weltkarte:
+
+```bash
+python3 -I Homepage/werkzeuge/karte.py
+python3 -I Homepage/werkzeuge/marker.py
+```
+
+## Das alte Grav
+
+`Homepage-Grav/` wird nicht mehr gebraucht. Alles, was von dort
+gebraucht wird, steht in `Homepage/quelle/`. Der Ordner wird nur
+gelesen, nie geschrieben.

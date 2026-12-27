@@ -1,0 +1,144 @@
+/**
+ * Die zoombare Weltkarte von Nippon.
+ *
+ * Die alte Fassung rechnete in Bildpunkten und setzte dafür eine eigene
+ * `crs.transformation` samt `crs.scale`, wie gdal2tiles sie ausgibt.
+ * Ihre Kachelpyramide reichte bis Zoom 6, das Skript gab aber Zoom 5
+ * als Höchstwert an — und weil Zoom 6 die doppelte Kartenbreite
+ * abdeckt, stimmte das Seitenverhältnis nicht mehr.
+ *
+ * Hier wird stattdessen in **Feldern** gerechnet, also in der Einheit,
+ * in der die Karte selbst gemacht ist: 320 Felder breit, 512 hoch.
+ * `L.CRS.Simple` skaliert mit 2^zoom, eine 256er Kachel deckt also
+ * 256 / 2^zoom Felder ab — genau so, wie `Homepage/werkzeuge/karte.py`
+ * sie geschnitten hat. Damit ist nichts mehr umzurechnen: Die
+ * Koordinate eines Markers ist die Spalte und Zeile, die auch im
+ * Spielstand steht.
+ */
+
+/** Die Karte in Feldern — `WELT_SPALTEN`, `WELT_ZEILEN` im Export. */
+const SPALTEN = 320;
+const ZEILEN = 512;
+
+/** Leaflet rechnet [y, x]; bei uns ist y die Zeile und x die Spalte. */
+const punkt = (spalte, zeile) => [zeile, spalte];
+
+/**
+ * Ein Bezugssystem, in dem die Zeile nach **unten** zählt.
+ *
+ * `L.CRS.Simple` läßt die y-Achse nach oben laufen, wie es sich für
+ * Breitengrade gehört: seine Transformation ist `(1, 0, -1, 0)`, aus
+ * Zeile 512 wird also Bildpunkt −512, und Leaflet sucht dann Kacheln
+ * mit negativer Nummer. Eine Spielkarte zählt aber von oben, und die
+ * Kacheln auf der Platte heißen 0, 1, 2 … Mit `(1, 0, 1, 0)` stimmt
+ * beides überein, und eine Markerkoordinate ist dann unmittelbar die
+ * Spalte und Zeile aus dem Spielstand.
+ */
+const CRS_FELD = L.Util.extend({}, L.CRS.Simple, {
+  transformation: new L.Transformation(1, 0, 1, 0),
+});
+
+/** Die Marker, nach Art: Farbe, Beschriftung, Ebene. */
+const ARTEN = {
+  stadt:    { farbe: "#e8c547", rand: "#6b4e00", gross: true,  titel: "Städte" },
+  tor:      { farbe: "#7fb3d5", rand: "#1a4a6b", gross: false, titel: "Tore" },
+  zeitberg: { farbe: "#c39bd3", rand: "#5b2c6f", gross: false, titel: "Zeitberge" },
+  artefakt: { farbe: "#f0a070", rand: "#7e3200", gross: false, titel: "Artefakte" },
+  spruch:   { farbe: "#82e0aa", rand: "#145a32", gross: false, titel: "Zaubersprüche" },
+  schaedel: { farbe: "#ecf0f1", rand: "#000000", gross: true,  titel: "Der Schädel" },
+  start:    { farbe: "#ec7063", rand: "#641e16", gross: true,  titel: "Startpunkt" },
+};
+
+export async function karteAufbauen(behaelter, pfad = "bilder/karte") {
+  const antwort = await fetch(`${pfad}/marker.json`);
+  const marker = await antwort.json();
+
+  const karte = L.map(behaelter, {
+    crs: CRS_FELD,
+    minZoom: 0,
+    maxZoom: 4,
+    zoomControl: true,
+    attributionControl: true,
+    // Ohne Trägheit bleibt das Ziehen auf dem Raster ruhiger.
+    inertia: false,
+  });
+
+  // Die Grenzen in Feldern. Leaflet zählt y von oben, die Karte auch,
+  // darum ist das hier dieselbe Richtung wie im Spiel.
+  const grenzen = L.latLngBounds(punkt(0, 0), punkt(SPALTEN, ZEILEN));
+
+  L.tileLayer(`${pfad}/{z}/{x}/{y}.png`, {
+    minZoom: 0,
+    maxZoom: 4,
+    // Eine Kachel ist 256 Punkte groß und deckt bei Zoom 0 genau 256
+    // Felder ab. Mehr muss Leaflet nicht wissen.
+    tileSize: 256,
+    noWrap: true,
+    bounds: grenzen,
+    attribution: "Nippon &copy; 1986–1988 Thorsten Sommermann, Rüdiger Hoppe",
+  }).addTo(karte);
+
+  karte.setMaxBounds(grenzen.pad(0.1));
+  karte.fitBounds(grenzen);
+
+  // Je Art eine Ebene, damit man sie einzeln ab- und anschalten kann.
+  const ebenen = {};
+  for (const [art, eigenschaft] of Object.entries(ARTEN)) {
+    ebenen[art] = { gruppe: L.layerGroup(), titel: eigenschaft.titel, anzahl: 0 };
+  }
+
+  for (const ort of marker) {
+    const art = ARTEN[ort.art];
+    const ebene = ebenen[ort.art];
+    if (!art || !ebene) continue;
+    // Der Marker sitzt in der Mitte des Feldes, nicht auf seiner Ecke.
+    const stelle = punkt(ort.spalte + 0.5, ort.zeile + 0.5);
+    const kreis = L.circleMarker(stelle, {
+      radius: art.gross ? 7 : 5,
+      color: art.rand,
+      weight: 2,
+      fillColor: art.farbe,
+      fillOpacity: 0.95,
+    });
+    const wo = `${ort.spalte}/${ort.zeile}`;
+    const name = ort.kennung
+      ? `<a href="staedte/${ort.kennung}.html">${ort.name}</a>`
+      : ort.name;
+    kreis.bindPopup(
+      `<strong>${name}</strong><br><span class="koordinate">${wo}</span>`
+      + (ort.region ? `<br>${ort.region}` : ""),
+    );
+    if (art.gross) {
+      kreis.bindTooltip(ort.name, { direction: "right", offset: [8, 0] });
+    }
+    kreis.addTo(ebene.gruppe);
+    ebene.anzahl++;
+  }
+
+  const auswahl = {};
+  for (const ebene of Object.values(ebenen)) {
+    if (ebene.anzahl === 0) continue;
+    ebene.gruppe.addTo(karte);
+    auswahl[`${ebene.titel} (${ebene.anzahl})`] = ebene.gruppe;
+  }
+  L.control.layers(null, auswahl, { collapsed: false }).addTo(karte);
+
+  // Unten rechts: wo der Zeiger gerade steht, in Feldern.
+  const anzeige = L.control({ position: "bottomright" });
+  anzeige.onAdd = () => {
+    const d = L.DomUtil.create("div", "feldanzeige");
+    d.textContent = "–";
+    return d;
+  };
+  anzeige.addTo(karte);
+  karte.on("mousemove", (e) => {
+    const s = Math.floor(e.latlng.lng);
+    const z = Math.floor(e.latlng.lat);
+    const d = document.querySelector(".feldanzeige");
+    if (!d) return;
+    d.textContent = (s >= 0 && s < SPALTEN && z >= 0 && z < ZEILEN)
+      ? `${s}/${z}` : "–";
+  });
+
+  return karte;
+}
