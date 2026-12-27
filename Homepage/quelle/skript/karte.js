@@ -34,6 +34,9 @@ const punkt = (spalte, zeile) => [zeile, spalte];
  * beides überein, und eine Markerkoordinate ist dann unmittelbar die
  * Spalte und Zeile aus dem Spielstand.
  */
+/** Die feinste Stufe der Kachelpyramide: ein Feld, sechzehn Punkte. */
+const HOECHSTER_ZOOM = 4;
+
 const CRS_FELD = L.Util.extend({}, L.CRS.Simple, {
   transformation: new L.Transformation(1, 0, 1, 0),
 });
@@ -56,7 +59,7 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte") {
   const karte = L.map(behaelter, {
     crs: CRS_FELD,
     minZoom: 0,
-    maxZoom: 4,
+    maxZoom: HOECHSTER_ZOOM,
     zoomControl: true,
     attributionControl: true,
     // Ohne Trägheit bleibt das Ziehen auf dem Raster ruhiger.
@@ -69,7 +72,7 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte") {
 
   L.tileLayer(`${pfad}/{z}/{x}/{y}.png`, {
     minZoom: 0,
-    maxZoom: 4,
+    maxZoom: HOECHSTER_ZOOM,
     // Eine Kachel ist 256 Punkte groß und deckt bei Zoom 0 genau 256
     // Felder ab. Mehr muss Leaflet nicht wissen.
     tileSize: 256,
@@ -79,7 +82,6 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte") {
   }).addTo(karte);
 
   karte.setMaxBounds(grenzen.pad(0.1));
-  karte.fitBounds(grenzen);
 
   // Je Art eine Ebene, damit man sie einzeln ab- und anschalten kann.
   const ebenen = {};
@@ -115,13 +117,26 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte") {
     ebene.anzahl++;
   }
 
+  // Zu Anfang ist nur der Startpunkt eingeschaltet. Alles auf einmal
+  // ergäbe ein Feld aus Punkten, in dem man nichts erkennt; wer mehr
+  // sehen will, hakt es rechts oben an.
   const auswahl = {};
-  for (const ebene of Object.values(ebenen)) {
+  for (const [art, ebene] of Object.entries(ebenen)) {
     if (ebene.anzahl === 0) continue;
-    ebene.gruppe.addTo(karte);
+    if (art === "start") ebene.gruppe.addTo(karte);
     auswahl[`${ebene.titel} (${ebene.anzahl})`] = ebene.gruppe;
   }
   L.control.layers(null, auswahl, { collapsed: false }).addTo(karte);
+
+  // Die Karte öffnet dort, wo das Spiel beginnt, und so nah wie
+  // möglich. Fehlt der Startpunkt, zeigt sie die ganze Welt.
+  const anfang = marker.find((o) => o.art === "start");
+  if (anfang) {
+    karte.setView(punkt(anfang.spalte + 0.5, anfang.zeile + 0.5),
+                  HOECHSTER_ZOOM);
+  } else {
+    karte.fitBounds(grenzen);
+  }
 
   // Unten rechts: wo der Zeiger gerade steht, in Feldern.
   const anzeige = L.control({ position: "bottomright" });

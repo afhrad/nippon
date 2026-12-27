@@ -7505,3 +7505,19 @@ doch vorhanden sind — nur liegen sie unter `misc/` und nicht bei den
 Siegeln, wo ich sie gesucht hatte. Neun der elf Spruchseiten zeigen
 jetzt zusätzlich **das Bild ihrer Fundstelle**, über der Karte. Für
 Deguchi und »Am Ende des Spiels« gibt es keines.
+
+### Teil 86 — Die Weltkarte öffnet, wo das Spiel beginnt
+
+Die Karte zeigte bisher beim Aufruf die ganze Welt und alle Ebenen
+auf einmal — 78 Punkte über 320 mal 512 Felder, in denen nichts mehr
+zu erkennen war.
+
+Jetzt öffnet sie auf der feinsten Stufe und mittig auf dem
+Startpunkt, Feld 121/135; eingeschaltet ist allein dessen Ebene. Die
+übrigen stehen rechts oben bereit und lassen sich einzeln dazunehmen.
+
+Nachgemessen im Browser: Zoomstufe 4, der Startpunkt auf null Punkte
+in der Mitte, ein einziger Marker sichtbar. Die geladene Kachel
+`4/7/8` deckt die Felder 112–127 und 128–143 ab — da liegt er drin.
+Beim Anhaken der Städte kommen vierzig Punkte dazu und beim
+Abhaken wieder weg.
