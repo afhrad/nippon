@@ -53,6 +53,7 @@ export type Wirkung =
   | { art: "landkarte" }
   | { art: "erfahrung" }
   | { art: "jinwaffe" }
+  | { art: "zumEnde" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -179,6 +180,13 @@ export class Admin {
         // Tausend Punkte Erfahrung: genau ein Stand. Zum Durchsehen der
         // zehn Titel wäre sonst viel Kämpfen nötig.
         return { art: "erfahrung" };
+      case "z":
+      case "Z":
+        // Alles, was das Ende verlangt: die Inschrift, die sechs
+        // Zeitberge, alle sechzehn Rätsel, und die Stelle, an der
+        // meditiert werden muß. Den Weg dorthin zu spielen dauert im
+        // Original sieben Stunden.
+        return { art: "zumEnde" };
       case "l":
       case "L":
         // `ICON17C` setzt voraus, daß man in einer Stadt auf der
@@ -334,6 +342,7 @@ export class Admin {
       "L LANDKARTE",
       "E TAUSEND ERFAHRUNG",
       "J MAGISCHE WAFFE",
+      "Z ANS ENDE DES SPIELS",
     ];
   }
 }

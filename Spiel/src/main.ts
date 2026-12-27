@@ -63,6 +63,12 @@ import {
   amUebergang, ANKUNFT, beginn, schritt as einleitungsschritt,
   type Einleitungsdaten,
 } from "./einleitung";
+import {
+  ALLE_BERGE, ALLE_RAETSEL, AM_ANDEREN_UFER, ausgang, BRUECKE, ENDTEXTE,
+  INSCHRIFT, KREIS, meditationOeffnet, NUR_BEI_NACHT,
+  ORT_DER_MEDITATION, UFER, wegFreimachen, ZU_FRUEH,
+  type Endbloecke,
+} from "./ende";
 import { Einleitungsbild } from "./einleitungsbild";
 import {
   inRuhe, kampfschritt, rueckweg, ruhelage, RUHE_SPALTE, RUHE_ZEILE,
@@ -201,7 +207,7 @@ async function start(): Promise<void> {
     figur, figurEigen, symbole, gestalten, gestaltenEigen, fahrzeuge,
     ausruestung, waffenbild,
     statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten,
-     ladeninneres, einleitungsdaten] =
+     ladeninneres, einleitungsdaten, endbloecke] =
     await Promise.all([
       fetch("daten/welt.json").then((a) => a.json() as Promise<Weltdaten>),
       fetch("daten/weltkarte.bin").then((a) => a.arrayBuffer()),
@@ -227,6 +233,8 @@ async function start(): Promise<void> {
       bildLaden("daten/ladeninneres.png"),
       fetch("daten/einleitung.json").then((a) =>
         a.json() as Promise<Einleitungsdaten>),
+      fetch("daten/endbloecke.json").then((a) =>
+        a.json() as Promise<Endbloecke>),
     ]);
   const laeden = new Laeden(haendlerdaten);
   // Je Ladentyp ein Bild — im Original die 64 getauschten Zeichen.
@@ -237,8 +245,11 @@ async function start(): Promise<void> {
       bildLaden(`daten/laeden/${String(i).padStart(2, "0")}-kopf.png`))),
   ]);
 
+  // Die Kacheln der Welt liegen hier offen, damit das Meditieren drei
+  // ihrer Bloecke austauschen kann - `EBLCKCHK` tut im Original dasselbe.
+  const weltbytesRoh = new Uint8Array(weltbytes);
   const weltkarte = new Bytekarte(
-    new Uint8Array(weltbytes), weltdaten.breite, weltdaten.hoehe,
+    weltbytesRoh, weltdaten.breite, weltdaten.hoehe,
     weltdaten.kacheln.map((k) => k.name),
   );
   // Die Landkarte (`ICON17C`) braucht eine Farbe je Gelaendekachel. Das
@@ -1054,6 +1065,17 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "zumEnde": {
+        // Alles, was `ICON6C` und `ENDLOAD` verlangen.
+        held.artefakte |= 1 << INSCHRIFT;
+        held.berge = ALLE_BERGE;
+        held.raetsel = ALLE_RAETSEL;
+        held.stunde = 23;                      // `LIGHTFLG`: es muß Nacht sein
+        held.spalte = ORT_DER_MEDITATION.spalte;
+        held.zeile = ORT_DER_MEDITATION.zeile;
+        rolle.melde(["AM ORT DER MEDITATION", "SYMBOL 6 WÄHLEN"]);
+        return;
+      }
       case "jinwaffe":
         held.waffe = held.waffe === 13 ? 14 : held.waffe === 14 ? 15 : 13;
         rolle.melde([`WAFFE ${held.waffe}`,
@@ -1371,8 +1393,18 @@ async function start(): Promise<void> {
       ort.art === "welt"
         ? torAn(weltdaten.tore, held.spalte, held.zeile) : -1,
       aufFeld && feld ? feld[2] : null,
+      // Der Schaedel liegt nur dort, wo das Meditieren ihn hingelegt hat.
+      ort.art === "welt" && held.wegOffen === true
+        && staedte.aufSchaedel(held.spalte, held.zeile),
     );
-    if (was.art === "stadt") { betreten(was.stadt); return; }
+    if (was.art === "schaedel") {
+      void durchDenSchaedel();
+      return;
+    }
+    if (was.art === "stadt") {
+      betreten(was.stadt);
+      return;
+    }
     if (was.art === "schiff") { anBordGehen(); return; }
     if (was.art === "pferd") { aufsPferd(); return; }
     if (was.art === "tor") { void torGehen(was.nr); return; }
@@ -1664,9 +1696,71 @@ async function start(): Promise<void> {
       rolle.melde(IHR_BETET);
       return;
     }
+    // `ICON6C` steht vor allem anderen: Wer die Inschrift hat, alle
+    // sechs Zeitberge geweiht hat und an der richtigen Stelle sitzt,
+    // dem öffnet sich hier der Weg zur Schlußkarte.
+    if (meditationOeffnet(held, held.spalte, held.zeile)) {
+      void dieBrueckeSehen();
+      return;
+    }
     const folge = meditieren(held, weltdaten.zeitberge,
       held.spalte, held.zeile);
     rolle.melde(folge.text);
+  }
+
+  /**
+   * `ICON6CEXE` — die Meditation, die alles öffnet.
+   *
+   * ```asm
+   * ICON6CEXE  LDA #1
+   *            LDX ENDTXT
+   *            LDY ENDTXT+1
+   *            JSR GUPSTRING      ; die Bruecke ins Nichts
+   *            JSR WAITSTICK
+   *            LDA #1
+   *            STA ENDFLG
+   *            JSR GETMAP
+   *            JMP MAPONSCR       ; und eine neue Karte
+   * ```
+   */
+  async function dieBrueckeSehen(): Promise<void> {
+    await rolle.text([...(ENDTEXTE[BRUECKE] ?? [])]);
+    // `STA ENDFLG / JSR GETMAP`: dieselbe Karte, aber drei ihrer
+    // Bloecke kommen jetzt von anderer Stelle. Wo vorher Wasser und
+    // VOID waren, liegt nun der Weg nach Mokuteki.
+    wegFreimachen(weltbytesRoh, weltdaten.breite, endbloecke);
+    held.wegOffen = true;
+    klang.melde(GATE);
+    rolle.melde(AM_ANDEREN_UFER);
+  }
+
+  /**
+   * `ENDLOAD` — was am anderen Ufer geschieht.
+   *
+   * Die Schlußkarte ist im Original eine Stadt mit einer Nummer ab 40
+   * (`CITYLOAD / CPX #40 / BCC CITYLOADF / JMP ENDLOAD`). Betreten wird
+   * sie durch den Schädel.
+   */
+  async function durchDenSchaedel(): Promise<void> {
+    const wie = ausgang(held);
+    if (wie === "zuFrueh") {
+      // `LDA LIGHTFLG / BNE ENDLOADA / JMP ICONMAIN`: bei Tag gar nichts.
+      rolle.melde(NUR_BEI_NACHT);
+      return;
+    }
+    if (wie === "nichtGeloest") {
+      await rolle.text([...(ENDTEXTE[ZU_FRUEH] ?? [])]);
+      return;
+    }
+    // Erst das Ufer, dann die Heimfahrt, dann der Kreis — in dieser
+    // Reihenfolge, nicht in der des Speichers.
+    await rolle.text([...(ENDTEXTE[UFER] ?? [])]);
+    await einleitungSpielen(true);
+    await rolle.text([...(ENDTEXTE[KREIS] ?? [])]);
+    // `JMP GAMEENDIN` und von dort `WARMSTART`: Das Spiel fängt von
+    // vorn an. Wir lassen die Seite neu laden, das ist dasselbe.
+    await rolle.text(["EIN NEUES SPIEL", "BEGINNT"]);
+    location.reload();
   }
 
   /** Symbol 10 „Schwimmen" — `ICON10`. */
@@ -2699,7 +2793,9 @@ async function start(): Promise<void> {
       gelaendezaehler = GELAENDE_MINUTEN;
       gelaendeTakt();
     }
-    anzeige.zeichne(szene);
+    // Waehrend der Heimfahrt zeichnet die Einleitung selbst - die
+    // Hauptschleife wuerde ihr sonst ins Bild malen.
+    if (!einleitungLaeuft) anzeige.zeichne(szene);
     requestAnimationFrame(bild);
   }
 
@@ -2717,13 +2813,17 @@ async function start(): Promise<void> {
    *            STX PLRDIR
    * ```
    */
-  async function einleitungSpielen(): Promise<void> {
+  /** Haelt die Hauptschleife an, solange eine Szene laeuft. */
+  let einleitungLaeuft = false;
+
+  async function einleitungSpielen(rueckkehr = false): Promise<void> {
     const ctx = leinwand?.getContext("2d");
     if (!ctx) return;
+    einleitungLaeuft = true;
     const szenenbild = new Einleitungsbild(
       ctx, einleitungsdaten, statusfelddaten.palette,
       figur, figurEigen, fahrzeuge);
-    const stand = beginn();
+    const stand = beginn(rueckkehr);
     const taste = { links: false, rechts: false };
     const runter = (e: KeyboardEvent): void => {
       if (e.key === "a" || e.key === "ArrowLeft") taste.links = true;
@@ -2755,6 +2855,7 @@ async function start(): Promise<void> {
         await new Promise((f) => setTimeout(f, SCHRITT_MS));
       }
     } finally {
+      einleitungLaeuft = false;
       removeEventListener("keydown", runter);
       removeEventListener("keyup", hoch);
     }

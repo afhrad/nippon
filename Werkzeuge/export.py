@@ -1598,6 +1598,20 @@ if __name__ == "__main__":
         if i < len(orte):
             stadt["weltSpalte"] = orte[i]["x"] // 2
             stadt["weltZeile"] = orte[i]["y"] // 2
+    # `MECHKDTB DAT 41,13,6,10,10`: CPOSRAM hat einundvierzig Eintraege,
+    # aber es gibt nur vierzig Staedte. Der letzte ist keine; er ist der
+    # Schaedel, und wer ihn betritt, beendet das Spiel:
+    #
+    #     CITYLOAD   STX CITYNR
+    #                CPX #40
+    #                BCC CITYLOADF
+    #                JMP ENDLOAD
+    #
+    # Er erscheint erst, wenn das Meditieren die drei Kartenbloecke
+    # ausgewechselt hat -- vorher ist dort VOID.
+    schaedel = ({"weltSpalte": orte[40]["x"] // 2,
+                 "weltZeile": orte[40]["y"] // 2}
+                if len(orte) > 40 else None)
     with open(os.path.join(ZIEL, "stadtkarten.bin"), "wb") as f:
         f.write(karten)
     print(f"stadtkarten.bin {len(liste)} Städte à {STADT_KANTE}×{STADT_KANTE}")
@@ -1607,6 +1621,7 @@ if __name__ == "__main__":
             "kante": STADT_KANTE,
             "wechselzeichen": WECHSELZEICHEN,
             "kacheln": [{"nr": i, "name": n} for i, (n, _) in enumerate(STADT_KACHELN)],
+            "schaedel": schaedel,
             "staedte": liste,
             "tore": tore,
             "zeichenfarben": stadtTag,

@@ -26,6 +26,19 @@ import type { Stadtdaten } from "./stadt";
  */
 export type Knopfdruck =
   | { art: "stadt"; stadt: Stadtdaten }
+  /**
+   * Der einundvierzigste Eintrag in `CPOSRAM` - `MECHKDTB DAT 41,...`.
+   * Es gibt nur vierzig Staedte; der letzte Ort ist keine, sondern der
+   * Schaedel, und `CITYLOAD` schickt ihn weiter:
+   *
+   * ```asm
+   * CITYLOAD   STX CITYNR
+   *            CPX #40
+   *            BCC CITYLOADF
+   *            JMP ENDLOAD
+   * ```
+   */
+  | { art: "schaedel" }
   | { art: "schiff" }
   | { art: "pferd" }
   /** `SEARCHEXE` = 1: ein Tor der Weltkarte, `PLAYERCC`. */
@@ -44,11 +57,16 @@ export function knopfdruck(
   torNr = -1,
   /** Der Index aus `CMFPOS+2`, wenn sie in der Stadt auf dem Feld steht. */
   magfeld: number | null = null,
+  /** Ob sie auf dem Schaedel steht - dem einundvierzigsten Ort. */
+  aufSchaedel = false,
 ): Knopfdruck {
   if (aufSchiffskachel) return { art: "schiff" };
   // `SEARCHEXE` liefert 7 für das Pferd, und `PLAYERC` springt damit
   // nach `ENTERSTED`, bevor das Symbol überhaupt gelesen wird.
   if (aufPferdekachel) return { art: "pferd" };
+  // Der Schaedel steht in derselben Liste wie die Staedte, nur hinter
+  // ihnen - darum wird er hier geprueft und nicht anderswo.
+  if (aufWeltkarte && aufSchaedel) return { art: "schaedel" };
   if (aufWeltkarte && stadtHier) {
     return { art: "stadt", stadt: stadtHier };
   }

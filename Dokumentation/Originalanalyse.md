@@ -950,6 +950,158 @@ Im Browser bestätigt (Sitzung 22): brauner Grund, grüner Wald, graue
 Berge, blaue Flüsse, die Stadt als roter Punkt, das Kreuz an der
 richtigen Stelle. Der nächste Knopfdruck holt das Spiel zurück.
 
+## Das Spielende — der Weg nach Mokuteki ✅
+
+Nippon lässt sich gewinnen, und der Weg dahin steht vollständig im Quelltext.
+
+### Die Meditation öffnet den Weg
+
+Symbol 6 (Meditieren) prüft in `ICON6C` drei Dinge, bevor es etwas Besonderes
+tut:
+
+```asm
+ICON6CA    LDA ARTEFAKTS+1
+           AND #%00000010       ; die Inschrift
+           BEQ ICON6CX
+           LDA MOUNTAINS
+           AND #63
+           CMP #63              ; alle sechs Zeitberge
+           BNE ICON6CX
+           JSR MAPPOS
+           LDX #3
+ICON6CB    LDA PLRPOSX,X
+           CMP I6CEXEDAT,X      ; und der richtige Ort
+           BNE ICON6CX
+           DEX
+           BPL ICON6CB
+           JSR ICON6CEXE
+
+I6CEXEDAT  DAT 584,1014
+```
+
+**Die beiden Zahlen sind nicht Spalte und Zeile.** `PLRPOSX` und `PLRPOSY`
+sind je zwei Byte breit, und `MAPPOS` rechnet sie in **halben Feldern** aus
+(`ADC ATTACKSPA`, und das zählt in halben Feldern). 584 und 1014 geteilt durch
+zwei ergeben **Spalte 292, Zeile 507** — und dort steht, mitten in Hügeln, eine
+**Schule**.
+
+### Was dort geschieht: drei Blöcke werden ausgetauscht
+
+```asm
+ICON6CEXE  LDA #1
+           LDX ENDTXT
+           LDY ENDTXT+1
+           JSR GUPSTRING
+           JSR WAITSTICK
+           LDA #1
+           STA ENDFLG
+           JSR GETMAP
+           JMP MAPONSCR
+```
+
+`GETMAP` lädt **dieselbe Weltkarte** wie zuvor. Den Unterschied macht
+`EBLCKCHK`, das im Kartenlader sitzt und die Spur-und-Sektor-Angabe umbiegt,
+sobald `ENDFLG` steht:
+
+```asm
+EBLCKCHK   LDA ENDFLG
+           BEQ EBLCKCHKX
+           LDX #2
+           LDA NTRACK
+EBLCKCHKA  CMP ETRACK,X
+           BEQ EBLCKCHKB
+           DEX
+           BPL EBLCKCHKA
+           RTS
+EBLCKCHKB  LDA NSECTOR
+           CMP ESECTOR,X
+           BNE EBLCKCHKX
+           LDA #34
+           STA NTRACK
+           LDA CHGSECTOR,X
+           STA NSECTOR
+EBLCKCHKX  RTS
+
+ETRACK     DAT 31,32,33
+ESECTOR    DAT 1,4,7
+CHGSECTOR  DAT 10,11,12
+```
+
+Die drei betroffenen Blöcke sind 599, 619 und 639 — sie liegen übereinander in
+der **rechten unteren Ecke**, Spalten 304–319, Zeilen 464–511. Vorher ist dort
+nur Wasser und VOID, also kein Durchkommen. Nachher:
+
+```
+   ~~~~~~··~~,S,~~·      S = Schaedel (315/482)
+   ~~~~~~··~~~~~~~·
+   ~~~,~~~···^~^···      ^ = Berge, dazwischen ein Fahrwasser
+   ~~~~~~~···^~^^^·
+   ~~~~···,,,E~~~~^      E = Mokuteki (314/502)
+   ~~~····F·^~~~~~^      F = ein Pfad aus Feuer
+   ~~·····F··^^^^^·
+   ~······F········
+   ·······F········
+   =======,········      = die Bruecke
+```
+
+Damit ist der Endtext wörtlich zu nehmen: „VOR EUREM GEISTIGEN AUGE ERSCHEINT
+EINE BRÜCKE, DIE SICH WIE EIN WEITER BOGEN IN DAS NICHTS ERSTRECKT."
+
+### Der einundvierzigste Ort
+
+`SEARCHEXE` durchsucht fünf Positionslisten, und ihre Längen stehen in einer
+Tabelle:
+
+```asm
+MECHKDTA   DAT CPOSRAM,GPOSRAM,DPOSRAM,ARTPOS,SPELLPOS
+MECHKDTB   DAT 41,13,6,10,10
+```
+
+**`CPOSRAM` hat einundvierzig Einträge, aber es gibt nur vierzig Städte.** Der
+letzte ist keine; `CITYLOAD` schickt ihn weiter:
+
+```asm
+CITYLOAD   STX CITYNR
+           CPX #40
+           BCC CITYLOADF
+           JMP ENDLOAD
+```
+
+Ort 40 liegt bei x=630, y=964 — halbiert **Spalte 315, Zeile 482**, und das ist
+genau die Schädelkachel aus dem eingewechselten Block. Bis zur Meditation ist
+dort VOID; er ist unerreichbar, weil er noch gar nicht existiert.
+
+### Die Siegbedingung
+
+```asm
+ENDLOAD    LDA LIGHTFLG         ; nur bei Nacht
+           BNE ENDLOADA
+           JMP ICONMAIN
+ENDLOADA   JSR RESTLOAD
+           LDA RIDDLES
+           AND RIDDLES+1
+           CMP #255             ; alle sechzehn Raetsel
+           BNE ENDLOADX
+           ...
+           LDA #200
+           JSR EINLEIT          ; die Heimfahrt
+           ...
+           JMP GAMEENDIN
+ENDLOADX   LDA #3
+           JMP ENDPR            ; "IHR HABT DEN WILLEN, ABER NOCH NICHT
+                                ;  DIE FAEHIGKEITEN"
+```
+
+`LIGHTFLG` ist das Nachtflag, das `LIGHTCHK` zwischen 22 und 4 Uhr setzt — kein
+Lichtzauber. Wer tagsüber kommt, wird stumm abgewiesen; wer nachts kommt, aber
+nicht alle Rätsel gelöst hat, bekommt Abschnitt 3 des `ENDTXT` zu lesen.
+
+Das `LDA #200 / JSR EINLEIT` ist der Beleg dafür, dass die Heimfahrt genau die
+zweite Hälfte der Einleitung ist, von Spalte 200 aus: aus dem Schädel treten,
+aufs Schiff, zurück in den Hafen. Danach `GAMEENDIN` und von dort `WARMSTART` —
+ein neues Spiel.
+
+
 ## Die Einleitung — eine spielbare Szene ✅
 
 `Referenzen/C64/SourceA/EINLEITUNG.asm` ist kein Vorspanntext. Es ist

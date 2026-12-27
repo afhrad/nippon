@@ -238,6 +238,12 @@ export interface Charakter {
    */
   artefakte: number;
   /**
+   * `ENDFLG` - der Weg nach Mokuteki ist frei. Gesetzt wird es nur
+   * einmal, von `ICON6CEXE`, nach der Meditation am rechten Ort; von
+   * da an wechselt `EBLCKCHK` drei Bloecke der Weltkarte aus.
+   */
+  wegOffen?: boolean;
+  /**
    * `ARTEFCTR` — eine Ladung je Artefakt, acht Plätze. Bei Tagesanbruch
    * füllt `ARTEFSET` sie auf den Grundwert auf, der Spruch *Kajiboru*
    * darüber hinaus bis fünf.

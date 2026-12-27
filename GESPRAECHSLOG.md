@@ -6772,3 +6772,56 @@ betritt, und bekommt seine Fortsetzung erst beim Ausgeben.
 Ein Test war übrigens falsch, nicht der Code: Ich hatte erwartet, daß
 die Figur nach rechts bis zum Anschlag läuft, aber bei Spalte 221 liegt
 eine Schiffsmarke, und ohne Schiff ist dort zu Recht Schluß.
+
+## Teil 69 — Das Spielende: der Weg nach Mokuteki
+
+Nach der Einleitung war das Spielende an der Reihe. Mein erster Anlauf ging
+gründlich daneben, und zwar auf eine Art, die zweimal dieselbe Wurzel hatte:
+ich habe Zahlen aus dem Quelltext für bare Münze genommen, statt nachzusehen,
+wie sie entstehen.
+
+`I6CEXEDAT DAT 584,1014` hielt ich für Spalte und Zeile. Die Weltkarte ist aber
+nur 320 × 512 Felder groß, also hätte mir auffallen müssen, dass 1014 nicht
+hineinpasst. `MAPPOS` rechnet `PLRPOSX` in **halben Feldern** aus — halbiert
+ergeben die Zahlen Spalte 292, Zeile 507, und dort steht eine **Schule**. Das
+ist ein Ort, an dem man meditiert.
+
+Der zweite und wichtigere Fehler: Ich hatte das Meditieren als Wechsel auf eine
+eigene Schlusskarte gedeutet. Thorsten hat das richtiggestellt — es werden
+**neue Blöcke in die Hauptkarte geladen**, um den Weg freizumachen. Der Beleg
+steht in `EBLCKCHK`, einer Routine im Kartenlader, die ich vorher gar nicht
+angesehen hatte: Sobald `ENDFLG` gesetzt ist, biegt sie für drei bestimmte
+Blöcke die Spur-und-Sektor-Angabe um. `GETMAP` lädt dieselbe Karte wie immer;
+drei ihrer Blöcke kommen nur von anderer Stelle.
+
+Was dabei erscheint, ist der eigentliche Fund. Die drei Blöcke liegen
+übereinander in der rechten unteren Ecke der Welt, wo vorher nur Wasser und
+VOID war. Danach führt eine **Brücke** von Süden herein, ein Pfad aus **Feuer**
+nach Norden, vorbei an **Mokuteki**, durch ein Tal zwischen Bergen bis zu einer
+Insel mit einem **Schädel**. Damit ist der Endtext kein Bild, sondern eine
+Wegbeschreibung: „VOR EUREM GEISTIGEN AUGE ERSCHEINT EINE BRÜCKE, DIE SICH WIE
+EIN WEITER BOGEN IN DAS NICHTS ERSTRECKT."
+
+Offen blieb, wie man den Schädel betritt — `CITYLOAD` schickt alles ab Nummer
+40 zum Spielende, aber es gibt nur vierzig Städte (0 bis 39). Die Antwort stand
+in einer Längentabelle: `MECHKDTB DAT 41,13,6,10,10`. **`CPOSRAM` hat
+einundvierzig Einträge.** Der letzte ist keine Stadt, sondern der Schädel, und
+unser Export hatte ihn stillschweigend abgeschnitten, weil die Schleife nur
+über die vierzig Städte lief. Er liegt bei 315/482 — genau auf der
+Schädelkachel aus dem eingewechselten Block.
+
+Beim Durchspielen fiel noch auf, dass die Heimfahrt zwar startete, aber nicht
+zu sehen war: die Hauptschleife lief weiter und malte der Szene ins Bild.
+Beim Spielstart war das nie aufgefallen, weil die Einleitung dort läuft, bevor
+die Schleife überhaupt beginnt.
+
+Durchgespielt ist jetzt der ganze Bogen: Meditation an der Schule, die Brücke
+erscheint, über den Feuerpfad an Mokuteki vorbei zum Schädel, „IHR DURCHQUERT
+DIE HÖHLE IM INNERN DES SCHÄDELS", dann die Heimfahrt — aus dem Schädel
+heraus, aufs Schiff, in den Hafen mit dem Leuchtturm — und zuletzt „DER KREIS
+SCHLIESST SICH."
+
+Eine Lehre für mich aus dieser Sitzung, die über den Einzelfall hinausgeht:
+Als der Browsertest nicht weiterkam, habe ich zehnmal dasselbe versucht, statt
+innezuhalten. Das Meditieren-Symbol fehlte schlicht, weil der Held keinen
+Weihrauch hatte. Zwei Minuten in `symbole.ts` hätten das gezeigt.

@@ -259,6 +259,10 @@
    "name": "Leer"
   }
  ],
+ "schaedel": {
+  "weltSpalte": 315,
+  "weltZeile": 482
+ },
  "staedte": [
   {
    "nr": 0,

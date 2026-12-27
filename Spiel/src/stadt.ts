@@ -87,6 +87,14 @@ interface Beschreibung {
   /** Welche Kachel des Stadtzeichensatzes das Wechselzeichen ist: 61. */
   wechselzeichen: number;
   kacheln: { nr: number; name: string }[];
+  /**
+   * Der einundvierzigste Ort aus `CPOSRAM` - `MECHKDTB DAT 41,...`.
+   * Es gibt nur vierzig Staedte; der letzte Eintrag ist keine, sondern
+   * der Schaedel, aus dem man am Ende des Spiels heraustritt. Er liegt
+   * in einem der Bloecke, die das Meditieren einwechselt, und ist
+   * vorher gar nicht da.
+   */
+  schaedel: { weltSpalte: number; weltZeile: number } | null;
   staedte: Stadtdaten[];
   tore: { x: number; y: number }[];
   lagenJeGestalt: number;
@@ -116,6 +124,17 @@ export class Staedte {
   get wechselzeichen(): number { return this.beschreibung.wechselzeichen; }
   get lagenJeGestalt(): number { return this.beschreibung.lagenJeGestalt; }
   get alle(): readonly Stadtdaten[] { return this.beschreibung.staedte; }
+
+  /** Wo der Schaedel liegt, sobald der Weg offen ist. */
+  get schaedel(): { weltSpalte: number; weltZeile: number } | null {
+    return this.beschreibung.schaedel;
+  }
+
+  /** Steht die Figur darauf? `CITYLOAD` prueft dafuer `CPX #40`. */
+  aufSchaedel(spalte: number, zeile: number): boolean {
+    const s = this.beschreibung.schaedel;
+    return s !== null && s.weltSpalte === spalte && s.weltZeile === zeile;
+  }
 
   /**
    * Die nächstgelegene Stadt — für die Flöte (`ICON16R2`).
