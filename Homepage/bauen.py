@@ -36,19 +36,40 @@ QUELLE = os.path.join(HIER, "quelle")
 SPIEL = os.path.join(WURZEL, "Spiel")
 DATEN = os.path.join(SPIEL, "public", "daten")
 
-#: Die Navigation im Kopf, in dieser Reihenfolge.
+#: Oben im Kopf stehen nur die Hauptbereiche — wie auf der alten
+#: Seite, wo das Verzeichnis der Sammlungen in der Leiste rechts
+#: steht und nicht in der Kopfzeile.
 NAVIGATION = [
-    ("index.html", "Start"),
-    ("karte.html", "Karte"),
+    ("index.html", "Willkommen"),
+    ("spielen.html", "Spielen"),
+    ("galerie.html", "Galerie"),
+    ("texte.html", "Texte"),
+    ("quelltext.html", "Source"),
+    ("karte.html", "Karten"),
+]
+
+#: Die Leiste rechts: alles, was das Museum an Listen führt.
+LEISTE = [
+    ("index.html", "Home"),
     ("staedte.html", "Städte"),
     ("personen.html", "Personen"),
     ("haendler.html", "Händler"),
-    ("sprueche.html", "Sprüche"),
+    ("sprueche.html", "Zauber"),
     ("raetsel.html", "Rätsel"),
-    ("klaenge.html", "Klänge"),
-    ("galerie.html", "Galerie"),
-    ("spielen.html", "Spielen"),
+    ("karte.html", "Karten"),
+    ("teleporter.html", "Teleporter"),
+    ("klaenge.html", "Sounds"),
 ]
+
+
+def leiste_bauen(aktiv, tiefe=0):
+    """Das Verzeichnis rechts, wie es die alte Seite auch hatte."""
+    hoch = "../" * tiefe
+    eintraege = "".join(
+        f'<li><a href="{hoch}{datei}"'
+        f'{" class=\'hier\'" if datei == aktiv else ""}>{name}</a></li>'
+        for datei, name in LEISTE)
+    return f"<h2>Navigation</h2><ul>{eintraege}</ul>"
 
 
 # ---------------------------------------------------------------- Markdown
@@ -140,13 +161,20 @@ def pfad_umbiegen(ziel):
 
 # ---------------------------------------------------------------- Vorlagen
 
-def seite(titel, inhalt, aktiv="", leiste="", kopfzusatz="", tiefe=0):
-    """Das Grundgerüst jeder Seite."""
+def seite(titel, inhalt, aktiv="", leiste=None, kopfzusatz="", tiefe=0):
+    """Das Grundgerüst jeder Seite.
+
+    `leiste=None` heißt: das übliche Verzeichnis rechts. Ein leerer
+    String läßt die Spalte weg — das braucht die Karte, die die ganze
+    Breite will.
+    """
     hoch = "../" * tiefe
     nav = "\n".join(
         f'        <a href="{hoch}{datei}"'
         f'{" class=\'hier\'" if datei == aktiv else ""}>{name}</a>'
         for datei, name in NAVIGATION)
+    if leiste is None:
+        leiste = leiste_bauen(aktiv, tiefe)
     rumpf = (f'<div class="zweispaltig"><main>{inhalt}</main>'
              f'<aside class="leiste">{leiste}</aside></div>'
              if leiste else f"<main>{inhalt}</main>")
@@ -155,13 +183,19 @@ def seite(titel, inhalt, aktiv="", leiste="", kopfzusatz="", tiefe=0):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(titel)} — Nippon</title>
+<title>{html.escape(titel)} | Nippon Museum</title>
 <link rel="stylesheet" href="{hoch}stil/seite.css">
 {kopfzusatz}</head>
 <body>
 <header class="kopf">
+  <div class="animation"><div class="hype_container">
+    <div id="nippon_hype_container">
+      <script type="text/javascript" charset="utf-8"
+        src="{hoch}animation/nippon_hype_generated_script.js"></script>
+    </div>
+  </div></div>
   <div class="mitte">
-    <a class="marke" href="{hoch}index.html">NIPPON<span>.</span></a>
+    <a class="marke" href="{hoch}index.html">Nippon — das C64-Museum</a>
     <nav class="navigation">
 {nav}
     </nav>
@@ -211,36 +245,56 @@ def kennung(name):
 # ---------------------------------------------------------------- Seiten
 
 def startseite(ziel, inhalt):
-    """Die Kacheln, die in Grav als `sections` im Kopf standen."""
+    """Die Kacheln, die in Grav als `sections` im Kopf standen.
+
+    Die Symbole sind dieselben SVG wie bisher; sie werden im roten
+    Kreis weiß ausgefüllt (`filter: brightness(0) invert(1)`), damit
+    aus einer einfarbigen Zeichnung ein weißes Zeichen wird.
+    """
     anfang = next((s for s in inhalt["seiten"] if s["kennung"] == "start"), None)
-    kacheln = []
+    kacheln = [kachel("spielen.html", "spiel", "Spielen",
+                      "Nippon im Browser, aus dem Quelltext neu geschrieben")]
     for schluessel, teil in (anfang or {}).get("kopf", {}).get(
             "sections", {}).items():
         if not isinstance(teil, dict):
             continue
-        adresse = pfad_umbiegen(teil.get("url", "#"))
-        kacheln.append(
-            f'<a class="kachel" href="{adresse}">'
-            f'<strong>{html.escape(teil.get("title", schluessel))}</strong>'
-            f'<span>{html.escape(teil.get("description", ""))}</span></a>')
+        kacheln.append(kachel(
+            pfad_umbiegen(teil.get("url", "#")),
+            teil.get("icon", ""),
+            teil.get("title", schluessel),
+            teil.get("description", "")))
 
-    text = f"""<h1>Willkommen in Nippon</h1>
-<p class="vorspann">Ein Rollenspiel für den Commodore 64, 1986 geschrieben
-und 1988 bei Markt &amp; Technik erschienen. Diese Seiten sammeln, was von
-ihm überliefert ist — und seit Neuestem kann man es hier auch wieder
+    text = f"""<h1>Willkommen</h1>
+<p class="vorspann mittig">Es war im Jahr 1986/1987 als Rüdiger und ich das
+Rollenspiel <strong>Nippon</strong> programmiert hatten. Dies ist meine
+Widmung an ein Spiel, welches damals als „Spiel" anfing und als „Spiel"
+endete. Jetzt hat <strong>Nippon</strong> seine letzte Ruhestätte auf
+dieser Seite gefunden — und seit Neuestem kann man es hier auch wieder
 spielen.</p>
 
-<p><a class="kachel" href="spielen.html" style="display:inline-block;
-   border-color:var(--rot)"><strong>Jetzt spielen</strong>
-   <span>Nippon im Browser, aus dem Originalquelltext neu geschrieben</span>
-   </a></p>
-
-<h2>Was es hier gibt</h2>
 <div class="kacheln">
 {chr(10).join(kacheln)}
 </div>
 """
-    schreiben(ziel, "index.html", seite("Willkommen", text, "index.html"))
+    schreiben(ziel, "index.html", seite("Willkommen", text, "index.html",
+                                        leiste=""))
+
+
+#: Welches Symbol zu welchem Bereich gehört. Die Namen sind die der
+#: SVG-Dateien aus dem alten Theme. `spiel` ist neu gezeichnet: das
+#: Logo des Museums ist selbst ein roter Kreis und verschwände im
+#: roten Kreis der Kachel.
+SYMBOLE = {}
+
+
+def kachel(adresse, zeichen, titel, beschreibung):
+    name = SYMBOLE.get(zeichen, zeichen)
+    bild = (f'<span class="zeichen">'
+            f'<img src="bilder/symbole/{name}.svg" alt=""></span>'
+            if name else '<span class="zeichen"></span>')
+    return (f'<a class="kachel" href="{adresse}">{bild}<span>'
+            f'<strong>{html.escape(titel)}</strong>'
+            f'{html.escape(beschreibung)}</span></a>')
 
 
 def kartenseite(ziel):
@@ -265,7 +319,7 @@ Fundorte der Artefakte und Zaubersprüche stehen alle an den Stellen, an
 denen das Spiel sie auch hat — sie stammen aus denselben Dateien.</p>
 """
     schreiben(ziel, "karte.html",
-              seite("Karte", text, "karte.html", kopfzusatz=kopf))
+              seite("Karten", text, "karte.html", leiste="", kopfzusatz=kopf))
 
 
 def spielseite(ziel, mit_spiel):
@@ -295,11 +349,12 @@ Regeln, dieselben Karten, dieselbe Musik.</p>
 <em>Programm</em> läßt er sich auch als Datei sichern und wieder laden —
 oder einfach auf das Fenster ziehen.</p>
 """
-    schreiben(ziel, "spielen.html", seite("Spielen", text, "spielen.html"))
+    schreiben(ziel, "spielen.html",
+              seite("Spielen", text, "spielen.html", leiste=""))
 
 
 def liste_mit_bildern(eintraege, ordner, bildschluessel, ziel_kennung):
-    """Ein Gitter aus Bildkacheln für Städte, Händler und dergleichen."""
+    """Ein Gitter aus Bildkacheln — Name oben, Bild darunter."""
     stuecke = []
     for e in eintraege:
         bild = e["kopf"].get(bildschluessel, "")
@@ -307,7 +362,7 @@ def liste_mit_bildern(eintraege, ordner, bildschluessel, ziel_kennung):
                   if bild else "")
         stuecke.append(
             f'<a href="{ziel_kennung}/{e["kennung"]}.html">'
-            f'{quelle}{html.escape(e["titel"])}</a>')
+            f'{html.escape(e["titel"])}{quelle}</a>')
     return f'<div class="gitter">{chr(10).join(stuecke)}</div>'
 
 
@@ -319,21 +374,22 @@ def sammlungsseiten(ziel, inhalt, spielorte):
     staedte = nach_kennung.get("staedte")
     if staedte:
         orte = {kennung(o["name"]): o for o in spielorte if o["art"] == "stadt"}
-        zeilen = []
+        kaestchen = []
         for e in sorted(staedte["eintraege"], key=lambda x: x["titel"]):
             ort = orte.get(e["kennung"]) or orte.get(kennung(e["titel"]))
-            wo = (f'<a href="karte.html">{ort["spalte"]}/{ort["zeile"]}</a>'
-                  if ort else "—")
-            zeilen.append(
-                f'<tr><td><a href="staedte/{e["kennung"]}.html">'
-                f'{html.escape(e["titel"])}</a></td>'
-                f'<td>{html.escape(e["kopf"].get("region", ""))}</td>'
-                f'<td class="koordinate">{wo}</td></tr>')
-        text = (f'<h1>Die Städte</h1><p class="vorspann">'
-                f'{len(staedte["eintraege"])} Städte, Dörfer und Burgen. '
-                f'Die Koordinaten sind die Felder der Weltkarte.</p>'
-                f'<table><tr><th>Name</th><th>Region</th><th>Feld</th></tr>'
-                f'{chr(10).join(zeilen)}</table>')
+            bild = e["kopf"].get("map", "")
+            vorschau = (f'<img src="bilder/towns/{bild}" alt="" loading="lazy">'
+                        if bild else "")
+            wo = (f'<span class="koordinate">{ort["spalte"]}/{ort["zeile"]}'
+                  f'</span>' if ort else "")
+            kaestchen.append(
+                f'<a href="staedte/{e["kennung"]}.html">'
+                f'{html.escape(e["titel"])}{vorschau}{wo}</a>')
+        text = (f'<h1>Städte</h1><p class="vorspann">'
+                f'Städte waren eigenständige Karten in Nippon. '
+                f'{len(staedte["eintraege"])} gibt es, und unter jedem Namen '
+                f'steht das Feld der Weltkarte, auf dem sie liegt.</p>'
+                f'<div class="gitter">{chr(10).join(kaestchen)}</div>')
         schreiben(ziel, "staedte.html",
                   seite("Städte", text, "staedte.html"))
         for e in staedte["eintraege"]:
@@ -531,9 +587,9 @@ def main():
     galerieseite(ziel, inhalt)
     einfache_seiten(ziel, inhalt)
 
-    print(f"  Stil: {kopieren(os.path.join(QUELLE, 'stil'), os.path.join(ziel, 'stil'))} Dateien")
-    print(f"  Skript: {kopieren(os.path.join(QUELLE, 'skript'), os.path.join(ziel, 'skript'))} Dateien")
-    print(f"  Klänge: {kopieren(os.path.join(QUELLE, 'klaenge'), os.path.join(ziel, 'klaenge'))} Dateien")
+    for name in ("stil", "skript", "schriften", "animation", "klaenge"):
+        n = kopieren(os.path.join(QUELLE, name), os.path.join(ziel, name))
+        print(f"  {name}: {n} Dateien")
     if "--ohne-karte" in schalter:
         # Die Kacheln sind der größte Posten; beim schnellen Durchlauf
         # bleiben sie, wie sie liegen.

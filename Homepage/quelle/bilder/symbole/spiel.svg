@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ein Joystick, wie er 1986 am C64 steckte. Einfarbig und auf
+     512 gezeichnet wie die übrigen Symbole des Museums, damit er im
+     roten Kreis derselben Behandlung folgt. -->
+<svg width="512px" height="512px" viewBox="0 0 512 512" version="1.1"
+     xmlns="http://www.w3.org/2000/svg">
+  <title>Spielen</title>
+  <g fill="#333333" fill-rule="evenodd">
+    <!-- die Kugel oben -->
+    <circle cx="256" cy="96" r="60"/>
+    <!-- die Stange -->
+    <rect x="236" y="150" width="40" height="130" rx="10"/>
+    <!-- das Gehäuse -->
+    <path d="M150,280 L362,280 C388,280 404,296 408,320 L426,404
+             C431,426 416,444 394,444 L118,444 C96,444 81,426 86,404
+             L104,320 C108,296 124,280 150,280 Z"/>
+  </g>
+  <!-- der Feuerknopf, ausgespart -->
+  <circle cx="340" cy="360" r="26" fill="#ffffff"/>
+</svg>

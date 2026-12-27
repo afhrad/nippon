@@ -967,6 +967,17 @@ Spiel liest und die unmittelbar aus den Disketten entstehen
 ([E-002](#e-002)). Geprüft an Mokuteki: Grav sagt `lat: -8042,
 long: 5033`, geteilt durch 16 ergibt das 314/502 — genau unser Wert.
 
+**Das Aussehen bleibt das des Museums.** Hellerer Grund, die
+Bergsilhouette mit der aufgehenden Sonne im Kopf, Überschriften im
+Hausfont **Torii** in Rot (`#E42A36`), die Bereiche als weiße Zeichen
+in roten Kreisen. Übernommen sind der Font, die zwölf SVG-Zeichen und
+die Kopfanimation (Tumult Hype), alle unverändert aus dem alten Theme;
+neu gezeichnet ist nur ein Joystick für das Spiel, weil das Logo des
+Museums selbst ein roter Kreis ist und im roten Kreis der Kachel
+verschwände. Das Bootstrap darunter — 380 KB, von denen die Seite
+einen Bruchteil nutzte — ist durch knapp 300 Zeilen eigenes CSS
+ersetzt.
+
 **Keine fremden Bibliotheken im Bau.** `bauen.py` kommt mit der
 Standardbibliothek aus: ein kleiner YAML-Leser für die Seitenköpfe,
 ein Markdown-Wandler, der genau so viel kann wie die Texte verlangen,

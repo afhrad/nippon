@@ -6999,3 +6999,48 @@ Quellverzeichnis.
 
 Festgehalten als [E-026](Dokumentation/Entscheidungen.md) und
 [E-027](Dokumentation/Entscheidungen.md).
+
+### Teil 74 — „schön sieht die seite noch nicht aus"
+
+Mein erster Entwurf war ein dunkler, aufgeräumter Nachbau dessen, was
+ich im Grav-Theme an Farben gefunden hatte: `#212529` für den Kopf,
+`#DB3341` als Akzent. Thorstens Urteil war knapp und richtig. Er wollte
+die Seite im Stil von nippon-museum.de, „auch mit der animation oben
+und dem font".
+
+Mein Fehler war, aus dem CSS auf das Aussehen zu schließen, statt die
+Seite anzusehen. Die Farben hatte ich richtig gelesen, aber `#212529`
+ist dort die Schrift einer Tabellenkopfzeile, nicht der Kopf der Seite.
+Die echte Seite ist hell, luftig und zentriert, und das Erste, was man
+sieht, ist eine Bergsilhouette, hinter der die Sonne aufgeht.
+
+Ein Blick auf nippon-museum.de hätte das in zehn Sekunden geklärt.
+
+#### Was im alten Theme alles schon dalag
+
+Es war alles da, man mußte nur hinsehen:
+
+- **Torii**, der Hausfont — kantig, wie aus Balken gebaut, als
+  `woff2` im Theme.
+- Die **Animation** als fertige Tumult-Hype-Ausgabe, mit den beiden
+  Zeichnungen `Mountains.svg` und `NipponMuseum.svg`. Sie ließ sich
+  unverändert übernehmen; das Einbindungsschnipsel ist vier Zeilen
+  lang.
+- Zwölf **SVG-Zeichen** für die Bereiche, einfarbig gezeichnet und
+  deshalb mit `filter: brightness(0) invert(1)` im roten Kreis weiß.
+
+Eines fehlte: ein Zeichen fürs Spielen. Das Logo des Museums wäre das
+Naheliegende gewesen, aber es ist selbst ein roter Kreis und wurde im
+roten Kreis der Kachel zu einer weißen Scheibe. Dafür habe ich einen
+Joystick gezeichnet, wie er 1986 am C64 steckte — auf 512 wie die
+anderen, damit er derselben Behandlung folgt.
+
+#### Was sich noch änderte
+
+Die Navigation führt jetzt oben nur die Hauptbereiche und rechts das
+Verzeichnis der Listen, wie es die alte Seite auch hielt. Die Städte
+stehen wieder als Gitter ihrer Stadtpläne statt als Tabelle — die
+Koordinate der Weltkarte steht klein darunter, das ist der eine
+Zusatz, den wir haben und die alte Seite nicht hatte.
+
+Karte und Spiel bekommen die ganze Breite und keine Leiste.
