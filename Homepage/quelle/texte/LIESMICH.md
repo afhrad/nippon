@@ -53,6 +53,7 @@ Reihenfolge auf der Seite:
 | `{{umgebung}}` | `personen/*.md` | dem Ausschnitt der Stadtkarte |
 | `{{bilder}}` | `teleporter/*.md` | dem Bild des Tores |
 | `{{liste}}` | `teleporter.md` | dem Gitter mit allen Teleportern |
+| `loesung.md` | `{{vorwort}}` — das Vorwort der Autoren, `{{weg}}` — die 66 Schritte |
 | `{{liste}}` | `raetsel.md` | dem Gitter mit allen Rätseln |
 | `{{bilder}}` | `sprueche/*.md` | dem Siegel des Spruchs |
 | `{{angaben}}` | `sprueche/*.md` | seiner Wirkung |

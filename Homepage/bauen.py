@@ -512,6 +512,8 @@ ZUSATZKACHELN = [
      "Zweiunddreißig Wesen, draußen und in den Städten"),
     ("ausruestung.html", "equipment", "Waffen und Rüstungen",
      "Was ein Händler führt, und was es taugt"),
+    ("loesung.html", "solution", "Der Lösungsweg",
+     "Sechsundsechzig Schritte, von den Autoren nachgespielt"),
 ]
 
 
@@ -652,6 +654,9 @@ def sammlungsseiten(ziel, inhalt, spielorte):
     # ---- Waffen und Rüstungen, mit Preis und Leistung
     ausruestungsseite(ziel)
 
+    # ---- der Lösungsweg der Autoren
+    loesungsseite(ziel, inhalt)
+
     # ---- die Teleporter, mit beiden Enden
     tele = nach_kennung.get("teleporter")
     if tele and tele["eintraege"]:
@@ -757,6 +762,9 @@ def sammlungsseiten(ziel, inhalt, spielorte):
 
     # ---- Waffen und Rüstungen, mit Preis und Leistung
     ausruestungsseite(ziel)
+
+    # ---- der Lösungsweg der Autoren
+    loesungsseite(ziel, inhalt)
 
     # ---- die Teleporter, mit beiden Enden
     tele = nach_kennung.get("teleporter")
@@ -1670,6 +1678,134 @@ def torstellen():
         if name and tor.get("spalte") is not None:
             aus[nackt(name)] = tor
     return aus
+
+
+# ------------------------------------------------- Der Lösungsweg
+
+#: Wie eine Rätselantwort im Text steht: `Antwort:"Takedo"`.
+ANTWORT = re.compile(r'((?:Richtige\s+)?Antwort\s*:\s*)"([^"]+)"', re.I)
+
+
+def loesungsdaten():
+    pfad = os.path.join(QUELLE, "seiten", "loesung.json")
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def loesungsziele(inhalt):
+    """Namen, die in der Lösung auf eine Seite verweisen dürfen.
+
+    Städte und Sprüche sind eindeutige Eigennamen. Personen nicht:
+    die Lösung spricht von „dem Sensei" und „dem Buddha", und die
+    gibt es in vielen Städten. Rätsel tragen den Namen ihrer Stadt
+    und wären darum nicht von ihr zu unterscheiden.
+    """
+    ziele = {}
+    for sammlung, ordner in (("staedte", "staedte"),
+                             ("sprueche", "sprueche")):
+        for eintrag in sammlungsliste(inhalt, sammlung):
+            name = eintrag.get("name") or eintrag.get("title")
+            kenn = eintrag.get("slug")
+            if name and kenn:
+                ziele[name.lower()] = (f"{ordner}/{kenn}.html", name)
+    return ziele
+
+
+def sammlungsliste(inhalt, kennung):
+    """Die Einträge einer Sammlung, wie sie im Grav-Kopf stehen."""
+    for sammlung in inhalt.get("sammlungen", []):
+        if sammlung["kennung"] != kennung:
+            continue
+        kopf = sammlung.get("kopf", {})
+        for wert in kopf.values():
+            if isinstance(wert, list) and wert and isinstance(wert[0], dict):
+                return wert
+    return []
+
+
+def loesungszeile(zeile, ziele):
+    """Eine Anweisung: Antworten verdeckt, Namen verlinkt.
+
+    Die Reihenfolge ist wichtig. Eine Antwort lautet „Takedo" —
+    ein Verweis auf die Stadt Takedo stünde dann offen da und
+    verriete, was er verdecken soll. Darum werden die Antworten
+    zuerst herausgenommen und erst nach dem Verlinken wieder
+    eingesetzt.
+    """
+    beiseite = []
+
+    def merken(treffer):
+        beiseite.append(treffer.group(2))
+        return f"{treffer.group(1)}\x00{len(beiseite) - 1}\x00"
+
+    zeile = ANTWORT.sub(merken, zeile)
+    zeile = html.escape(zeile)
+
+    if ziele:
+        # Die längsten Namen zuerst, sonst verschluckt „Kokoro-hi“
+        # den Namen „Kokoro-kazan“ nicht, aber ein kurzer einen
+        # langen.
+        muster = re.compile(
+            "|".join(re.escape(n) for n in
+                     sorted(ziele, key=len, reverse=True)),
+            re.I)
+
+        def verlinken(treffer):
+            adresse, name = ziele[treffer.group(0).lower()]
+            # Die Lösung schreibt mitunter „Yogan-Haikyo“, die Stadt
+            # heißt „Yogan-haikyo“ — hier gilt die Schreibweise des
+            # Textes, der Verweis stimmt trotzdem.
+            return f'<a href="{adresse}">{treffer.group(0)}</a>'
+
+        zeile = muster.sub(verlinken, zeile)
+
+    def zurueck(treffer):
+        wort = html.escape(beiseite[int(treffer.group(1))])
+        return (f'<button class="spoiler" type="button" '
+                f'aria-label="Antwort zeigen">{wort}</button>')
+
+    return re.sub(r"\x00(\d+)\x00", zurueck, zeile)
+
+
+def loesungsseite(ziel, inhalt):
+    """Der Lösungsweg der Autoren, Schritt für Schritt."""
+    daten = loesungsdaten()
+    if not daten.get("schritte"):
+        return
+    ziele = loesungsziele(inhalt)
+
+    vorwort = "".join(
+        f"<p>{html.escape(a)}</p>" for a in daten.get("absaetze", []))
+    if daten.get("hinweise"):
+        vorwort += ("<ul class=\"hinweise\">" + "".join(
+            f"<li>{loesungszeile(h, ziele)}</li>"
+            for h in daten["hinweise"]) + "</ul>")
+
+    schritte = []
+    for schritt in daten["schritte"]:
+        anweisungen = "".join(
+            f"<li>{loesungszeile(a, ziele)}</li>"
+            for a in schritt["anweisungen"])
+        schritte.append(
+            f'<li class="schritt" id="schritt-{html.escape(schritt["nr"])}">'
+            f'<ol class="anweisungen">{anweisungen}</ol></li>')
+
+    weg = (f'<div class="loesungsschalter">'
+           f'<button type="button" id="alleAntworten">'
+           f'Alle Antworten zeigen</button></div>'
+           f'<ol class="loesung">{"".join(schritte)}</ol>')
+
+    text = "<h1>Der Lösungsweg</h1>" + mit_platzhaltern(
+        seitentext("loesung.md"),
+        {"vorwort": vorwort, "weg": weg})
+    schreiben(ziel, "loesung.html",
+              seite("Der Lösungsweg", text, "loesung.html",
+                    kopfzusatz=f'<script defer '
+                               f'src="skript/loesung.js?v={fassung()}">'
+                               f'</script>'))
 
 
 def teleporterseiten(ziel, sammlung, orte, staedte_slugs):

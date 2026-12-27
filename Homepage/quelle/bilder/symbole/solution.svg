@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512px" height="512px" viewBox="0 0 512 512" version="1.1"
+     xmlns="http://www.w3.org/2000/svg">
+    <title>solution</title>
+    <desc>Ein Schlüssel — die Lösung.</desc>
+    <g fill="#000000" fill-rule="evenodd">
+        <!-- Der Griff, ein Ring -->
+        <path d="M160,96 C213,96 256,139 256,192 C256,245 213,288 160,288
+                 C107,288 64,245 64,192 C64,139 107,96 160,96 Z
+                 M160,146 C134,146 114,166 114,192 C114,218 134,238 160,238
+                 C186,238 206,218 206,192 C206,166 186,146 160,146 Z"/>
+        <!-- Der Schaft, schräg nach rechts unten -->
+        <path d="M232,228 L268,264 L432,100 L396,64 Z"/>
+        <!-- Die beiden Bärte -->
+        <path d="M336,160 L380,204 L344,240 L300,196 Z"/>
+        <path d="M284,212 L328,256 L300,284 L256,240 Z"/>
+    </g>
+</svg>

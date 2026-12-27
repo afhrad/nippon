@@ -7857,3 +7857,49 @@ der Vorlage: das Spiel läuft auch allein auf dem
 Entwicklungsserver, und dort gibt es kein `../symbole/`. Der Bau
 setzt sie darum erst ein, nachdem das Gebaute im Unterordner
 `spiel/` liegt.
+
+### Teil 98 — Der Lösungsweg
+
+Beim Durchsehen, was von den alten Daten noch ungenutzt ist, blieb
+genau eine Datei übrig: `Referenzen/Daten/loesung.xml`. Alles andere
+— Städte, Händler, Rätsel, Sprüche, Teleporter, Klänge — steht
+längst auf der Seite, nur über die Grav-Sammlung statt über das XML.
+Und `story.xml` ist dort als „Finale Version" zu finden, was ich
+zunächst falsch in Erinnerung hatte.
+
+Die Lösung dagegen hat es **nie auf eine Seite geschafft**, auch
+nicht in Grav. Dabei ist sie bemerkenswert: ein vollständiger Weg
+durch das Spiel in sechsundsechzig Schritten, von den Autoren selbst
+geschrieben und nach eigener Angabe nachgespielt — sieben Stunden
+haben sie dafür gebraucht, mit Ortskenntnis.
+
+#### Was verlinkt wird, und was nicht
+
+Die Lösung nennt 27 der 40 Städte und 10 der 11 Sprüche beim Namen.
+Beides sind eindeutige Eigennamen; daraus wurden 61 Verweise auf 40
+verschiedene Seiten.
+
+Personen werden **nicht** verlinkt, obwohl 26 Namen zu treffen
+wären. Der Grund steht im Text selbst: Er spricht vom „Sensei" und
+vom „Buddha", und die gibt es in vielen Städten — welcher gemeint
+ist, weiß nur, wer den Schritt liest. Ein Verweis träfe
+zwangsläufig den falschen. Rätsel tragen den Namen ihrer Stadt und
+wären von ihr nicht zu unterscheiden.
+
+#### Die Reihenfolge entscheidet
+
+Sechzehn Anweisungen nennen eine Rätselantwort. Die sind verdeckt;
+ein Klick zeigt eine, der Schalter oben alle.
+
+Dabei steckte eine Falle: Die Antwort auf das Rätsel von Ochi-na
+lautet „Takedo" — ein Städtename. Wäre erst verlinkt und dann
+verdeckt worden, stünde dort ein Verweis auf die Stadt Takedo offen
+im Text und verriete genau das, was der Balken verbergen soll. Die
+Antworten werden darum **vor** dem Verlinken herausgenommen und
+erst danach wieder eingesetzt.
+
+Verdeckt wird durch den Stil, nicht durch das Skript: Wer kein
+JavaScript hat, sieht die Antworten offen daliegen statt gar nicht.
+
+Die Seite ist die 694. und bekam eine eigene Kachel mit einem
+Schlüssel — das Rätselzeichen war schon vergeben.
