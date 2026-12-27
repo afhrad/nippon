@@ -67,12 +67,42 @@ def gelaendekacheln():
 
 
 def weltkarte():
-    """Ein Byte je Feld, wie `Spiel/public/daten/weltkarte.bin` es ablegt."""
-    pfad = os.path.join(WURZEL, "Spiel", "public", "daten", "weltkarte.bin")
-    d = open(pfad, "rb").read()
+    """Ein Byte je Feld, wie `Spiel/public/daten/weltkarte.bin` es ablegt.
+
+    Mit den Endblöcken darüber. Das Spiel lädt sie erst nach, wenn
+    das Meditieren den Weg nach Mokuteki öffnet; bis dahin liegt im
+    unteren rechten Eck die Leere. Eine Karte zum Nachschlagen soll
+    aber zeigen, was dort am Ende steht — der Schädel ist ja auch
+    schon eingezeichnet.
+    """
+    daten = os.path.join(WURZEL, "Spiel", "public", "daten")
+    d = bytearray(open(os.path.join(daten, "weltkarte.bin"), "rb").read())
     if len(d) != SPALTEN * ZEILEN:
         sys.exit(f"weltkarte.bin: {len(d)} Bytes statt {SPALTEN * ZEILEN}")
-    return d
+
+    try:
+        with open(os.path.join(daten, "endbloecke.json"),
+                  encoding="utf-8") as f:
+            ende = json.load(f)
+    except (OSError, ValueError):
+        return bytes(d)
+
+    kante = ende.get("kante", 16)
+    gesetzt = 0
+    for block in ende.get("bloecke", []):
+        sp0, ze0 = block["spalte"], block["zeile"]
+        kacheln = block["kacheln"]
+        if len(kacheln) != kante * kante:
+            sys.exit(f"Endblock {sp0}/{ze0}: {len(kacheln)} statt "
+                     f"{kante * kante} Kacheln")
+        for i, kachel in enumerate(kacheln):
+            sp, ze = sp0 + i % kante, ze0 + i // kante
+            if 0 <= sp < SPALTEN and 0 <= ze < ZEILEN:
+                d[ze * SPALTEN + sp] = kachel
+                gesetzt += 1
+    print(f"  {len(ende.get('bloecke', []))} Endblöcke, "
+          f"{gesetzt} Felder gesetzt")
+    return bytes(d)
 
 
 #: Ab wie vielen Punkten je Feld scharf verkleinert wird.

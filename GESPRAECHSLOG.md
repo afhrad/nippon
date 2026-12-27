@@ -7584,3 +7584,25 @@ blauem Wasser gleich gut zu lesen ist.
 
 Nachgemessen: 76 Verweise aus den Markern, keiner tot; 72 von 78
 Markern mit echtem Namen; dreizehn Linien.
+
+### Teil 89 — Die Endblöcke im unteren rechten Eck
+
+Im Eck der Weltkarte fehlte, was das Spiel erst nachlädt. `weltkarte.bin`
+hält den Zustand vor dem Meditieren fest; die drei Blöcke, die den Weg
+nach Mokuteki öffnen, stehen getrennt in `endbloecke.json` — je 16 mal
+16 Felder bei Spalte 304, Zeilen 464, 480 und 496.
+
+Die Kartenwerkzeuge legen sie jetzt über die Grundkarte. Eine Karte zum
+Nachschlagen soll zeigen, was am Ende dort steht; der Schädel war als
+Marker ohnehin schon eingezeichnet.
+
+Nachgerechnet: 229 Felder ändern sich, alle zwischen Spalte 304 und 319
+und Zeile 472 und 510 — kein einziges außerhalb. Die Leere (`62Void`)
+geht von 416 der 768 Felder auf 231 zurück. Neu erscheinen die Kacheln
+1, 9, 18, 56 (Haus) und **44 — der Schädel**, genau einmal, auf Feld
+315/482. Das ist dasselbe Feld, auf dem auch sein Marker steht: die
+Endblöcke bestätigen die Position unabhängig.
+
+Beim Nachzählen zunächst eine falsche Zahl gehabt: Leere steht im Eck
+sowohl als 254 wie als 190. `karte.py` maskiert mit `& 63`, und beide
+ergeben Kachel 62. Wer nur die 254 zählt, sieht 213 statt 416.

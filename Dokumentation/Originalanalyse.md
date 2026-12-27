@@ -1403,3 +1403,19 @@ läßt sich nicht entscheiden, denn die Namen kennt nur sie selbst.
 Die Webseite zeigt darum die Orte aus `welt.json`, zugeordnet über
 die **Zielstadt**, nicht über die Koordinate
 ([E-002](Entscheidungen.md)).
+
+### Die Endblöcke setzen den Schädel ✅
+
+`endbloecke.json` hält drei Blöcke zu je 16 × 16 Feldern, die das
+Spiel beim Meditieren in die Weltkarte lädt (Spalte 304, Zeilen 464,
+480, 496). Beim Einbau in die Kartenwerkzeuge der Webseite geprüft:
+
+- Sie verändern **nur** den Bereich Spalte 304–319, Zeile 472–510.
+- Die Leere (`62Void`) geht dort von 416 der 768 Felder auf 231 zurück.
+- Kachel **44** (`44Skull.png`) erscheint genau **einmal**, auf Feld
+  **315/482** — demselben Feld, das `staedte.json` als Ort des
+  Schädels führt. Zwei unabhängige Quellen, dieselbe Stelle.
+
+Zu beachten: Die Leere steht in `weltkarte.bin` sowohl als 254 wie
+als 190. Die oberen zwei Bits eines Feldbytes sind Flags, die
+Kachelnummer ist `byte & 63`; 254 und 190 ergeben beide 62.
