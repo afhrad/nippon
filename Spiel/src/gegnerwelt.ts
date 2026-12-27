@@ -25,6 +25,40 @@ const RICHTUNGEN: readonly (readonly [number, number])[] = [
  * Verwaltet die höchstens drei Gegner auf dem Bildschirm:
  * Erscheinen, Umherziehen und Angreifen.
  */
+/**
+ * Die unterste Kachelnummer, die fuer Gegner gesperrt ist: VOID (62)
+ * und BLANK (63). `SECHRCHK` prueft das als allererstes, noch vor dem
+ * Sperrbit, vor dem Fliegen und vor der Gegnerart:
+ *
+ * ```asm
+ * SECHRCHK   STA IC
+ *            AND #63
+ *            CMP #62
+ *            BCC SECHRCHKA   ; kleiner: weiter pruefen
+ * SECHRCHKE  LDA #1          ; sonst: gesperrt
+ *            RTS
+ * ```
+ *
+ * Das ist keine Doppelung des Sperrbits. In der Weltkarte tragen von
+ * 2392 VOID-Feldern nur 214 das Bit; die uebrigen stehen dem Spieler
+ * offen - die Bruecke am Ende fuehrt ja ins Nichts hinaus. Gegner
+ * haelt allein diese Pruefung heraus.
+ */
+export const GEGNER_GESPERRT_AB = 62;
+
+/**
+ * Darf ein Gegner auf dieses Feld? `SECHRCHK`, auf seinen ersten
+ * Schritt eingedampft.
+ *
+ * Es wird an beiden Stellen gebraucht, an denen das Original es auch
+ * ruft: beim Setzen (`SETEPOS`, `JSR SECHRCHK / BNE SETEPOSX`) und bei
+ * jedem Schritt (`MESETJOBD`, `JSR SECHRCHK / BEQ MESETJOBG`).
+ */
+export function gegnerfeld(karte: Karte, spalte: number, zeile: number): boolean {
+  if ((karte.byteAn(spalte, zeile) & 63) >= GEGNER_GESPERRT_AB) return false;
+  return karte.begehbar(spalte, zeile);
+}
+
 export class Gegnerwelt {
   readonly gegner: Gegner[] = [];
   /**
@@ -96,7 +130,8 @@ export class Gegnerwelt {
       const x = links + (this.zufall() % FENSTER_SPALTEN);
       const y = oben + (this.zufall() % FENSTER_ZEILEN);
       if (Math.abs(x - held.spalte) <= 2 && Math.abs(y - held.zeile) <= 2) continue;
-      if (!karte.begehbar(x, y)) continue;
+      // `SETEPOS`: `JSR SECHRCHK / BNE SETEPOSX` - kein Platz im Nichts.
+      if (!gegnerfeld(karte, x, y)) continue;
       if (this.gegner.some((g) => g.spalte === x && g.zeile === y)) continue;
       return [x, y];
     }
@@ -186,7 +221,9 @@ export class Gegnerwelt {
       const x = g.spalte + ziel[0];
       const y = g.zeile + ziel[1];
       g.richtung = richtungAus(ziel);
-      if (!karte.begehbar(x, y)) continue;
+      // `MESETJOBD`: `JSR SECHRCHK / BEQ MESETJOBG` - und auch nicht
+      // hineinlaufen; wer es versucht, bleibt stehen (`MESETJOBE`).
+      if (!gegnerfeld(karte, x, y)) continue;
       if (x === held.spalte && y === held.zeile) continue;
       if (this.gegner.some((a) => a !== g && a.spalte === x && a.zeile === y)) continue;
       g.spalte = x;

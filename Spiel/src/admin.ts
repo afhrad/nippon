@@ -108,12 +108,37 @@ const GOLD_GRENZE = 65535;
  */
 const SKLAVEN_GRENZE = 255;
 
+/**
+ * Ob das Testmenue ueberhaupt zu haben ist.
+ *
+ * Es gehoert nicht zum Spiel. Wer Nippon auf einer Webseite spielt,
+ * soll es nicht finden - darum muss die aufrufende Adresse `cheat=1`
+ * tragen:
+ *
+ *     http://localhost:5173/?cheat=1
+ *
+ * Ohne das bleibt die Taste C stumm, und der Hinweis darauf
+ * verschwindet aus der Fusszeile.
+ */
+export function cheatErlaubt(suche = globalThis.location?.search ?? ""): boolean {
+  return new URLSearchParams(suche).get("cheat") === "1";
+}
+
 export class Admin {
+  /** Ohne `cheat=1` in der Adresse gibt es das Menue nicht. */
+  constructor(readonly erlaubt: boolean = cheatErlaubt()) {}
+
   offen = false;
   /** Aus: durch Wände, Personen und Gegner hindurch. */
   kollisionen = true;
   /** Aus: der Schattenwurf des Originals entfällt, alles ist sichtbar. */
   schattierung = true;
+  /**
+   * Aus: Gegner laufen und leben weiter, greifen aber nicht an - weder
+   * sie den Helden noch er sie. Zum Durchqueren der Karte, ohne alle
+   * paar Schritte in einen Kampf zu geraten.
+   */
+  angriffe = true;
   zeit: Zeitlage = "uhr";
   eingabe: Eingabe | null = null;
 
@@ -134,6 +159,7 @@ export class Admin {
    * `main.ts` sie wie gewohnt behandeln.
    */
   taste(key: string): Wirkung | null {
+    if (!this.erlaubt) return null;
     if (!this.offen) {
       if (key === "c" || key === "C") {
         this.offen = true;
@@ -149,6 +175,10 @@ export class Admin {
         return { art: "nichts" };
       case "2":
         this.schattierung = !this.schattierung;
+        return { art: "nichts" };
+      case "a":
+      case "A":
+        this.angriffe = !this.angriffe;
         return { art: "nichts" };
       case "3":
         this.zeit = this.zeit === "uhr" ? "tag" : this.zeit === "tag" ? "nacht" : "uhr";
@@ -329,6 +359,7 @@ export class Admin {
     return [
       `1 KOLLISIONEN   ${an(this.kollisionen)}`,
       `2 SCHATTIERUNG  ${an(this.schattierung)}`,
+      `A ANGRIFFE      ${an(this.angriffe)}`,
       `3 TAG/NACHT     ${zeit}`,
       `4 POSITION SETZEN  (${wo} ${hier.spalte}/${hier.zeile})`,
       "5 START MERKEN   6 VERGESSEN",

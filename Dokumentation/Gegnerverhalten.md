@@ -335,3 +335,36 @@ Vier Punkte sind für das Spielgefühl entscheidend:
 
 Offen bleibt die genaue Arbeitsweise von `SETATTACK` und `COMPMOVE` (erzwungene
 Bewegung, vermutlich Strömung oder Sog) — Frage A35.
+
+## Das Nichts ist für Gegner gesperrt ✅
+
+Gegner erscheinen nie im VOID und laufen auch nicht hinein. Das steht in
+`SECHRCHK`, und zwar als allererste Prüfung — noch vor dem Sperrbit, vor dem
+Fliegen und vor der Gegnerart:
+
+```asm
+SECHRCHK   STA IC
+           AND #63
+           CMP #62          ; VOID (62) oder BLANK (63)?
+           BCC SECHRCHKA    ; kleiner: weiter pruefen
+SECHRCHKE  LDA #1           ; sonst: gesperrt
+           RTS
+```
+
+Gerufen wird es an genau zwei Stellen, und beide Male entscheidet es über den
+Platz eines Gegners:
+
+| Stelle | Aufruf | Folge |
+|---|---|---|
+| `SETEPOS` | `JSR SECHRCHK / BNE SETEPOSX` | der Platz wird verworfen, der Gegner erscheint nicht |
+| `MESETJOBD` | `JSR SECHRCHK / BEQ MESETJOBG` | der Schritt wird verworfen (`MESETJOBE` setzt die alte Position zurück) |
+
+**Das ist keine Doppelung des Sperrbits.** In der Weltkarte stehen 2392 Felder
+auf VOID, aber nur 214 davon tragen Bit 6; die übrigen 2178 sind für den
+Spieler offen — die Brücke am Ende des Spiels führt ja ins Nichts hinaus, und
+sie wäre sonst nicht begehbar. Was Gegner heraushält, ist allein diese
+Zeichenprüfung.
+
+Nachgebaut in `gegnerwelt.ts` als `gegnerfeld()`, geprüft in
+`test/gegnerfeld.test.ts` gegen alle 2392 VOID-Felder der Weltkarte.
+

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Admin } from "../src/admin";
+import { Admin, cheatErlaubt } from "../src/admin";
 
 /**
  * Das Testmenü gehört nicht zum Original — hier wird nur geprüft, daß es
@@ -10,7 +10,7 @@ import { Admin } from "../src/admin";
 const HIER = { spalte: 10, zeile: 20, stadt: null };
 
 test("Taste C oeffnet und schliesst das Menue", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   assert.equal(a.offen, false);
   assert.equal(a.taste("x"), null, "geschlossen laesst andere Tasten durch");
 
@@ -22,7 +22,7 @@ test("Taste C oeffnet und schliesst das Menue", () => {
 });
 
 test("Das offene Menue zieht alle Tasten an sich", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   // Sonst wuerde "5" das fuenfte Symbol waehlen und "w" losmarschieren.
   assert.notEqual(a.taste("w"), null);
@@ -31,14 +31,14 @@ test("Das offene Menue zieht alle Tasten an sich", () => {
 });
 
 test("Escape schliesst ebenfalls", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   a.taste("Escape");
   assert.equal(a.offen, false);
 });
 
 test("Kollisionen und Schattierung schalten um", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   assert.equal(a.kollisionen, true, "im Spiel sind sie an");
   assert.equal(a.schattierung, true);
   a.taste("c");
@@ -51,7 +51,7 @@ test("Kollisionen und Schattierung schalten um", () => {
 });
 
 test("Tag und Nacht gehen im Kreis und melden sich", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   assert.equal(a.zeit, "uhr");
   assert.equal(a.nachtErzwungen(), null, "die Uhr entscheidet");
@@ -67,7 +67,7 @@ test("Tag und Nacht gehen im Kreis und melden sich", () => {
 });
 
 test("Position setzen nimmt zwei Zahlen und springt", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   a.taste("4");
   assert.equal(a.eingabe?.feld, "spalte");
@@ -85,7 +85,7 @@ test("Position setzen nimmt zwei Zahlen und springt", () => {
 });
 
 test("Backspace loescht, Escape bricht die Eingabe ab", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   a.taste("4");
   for (const z of "123") a.taste(z);
@@ -98,7 +98,7 @@ test("Backspace loescht, Escape bricht die Eingabe ab", () => {
 });
 
 test("Eine leere Eingabe springt nicht", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   a.taste("4");
   const w = a.taste("Enter");
@@ -107,7 +107,7 @@ test("Eine leere Eingabe springt nicht", () => {
 });
 
 test("Die Eingabe nimmt hoechstens vier Ziffern", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   a.taste("4");
   for (const z of "1234567") a.taste(z);
@@ -115,7 +115,7 @@ test("Die Eingabe nimmt hoechstens vier Ziffern", () => {
 });
 
 test("Buchstaben stoeren die Zifferneingabe nicht", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   a.taste("4");
   a.taste("1");
@@ -125,14 +125,14 @@ test("Buchstaben stoeren die Zifferneingabe nicht", () => {
 });
 
 test("Start merken und vergessen melden sich", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   assert.deepEqual(a.taste("5"), { art: "startMerken" });
   assert.deepEqual(a.taste("6"), { art: "startVergessen" });
 });
 
 test("Die Menuezeilen zeigen den Zustand", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   const aus = a.zeilen(HIER, null, 0).join("\n");
   assert.match(aus, /KOLLISIONEN\s+AN/);
@@ -149,7 +149,7 @@ test("Die Menuezeilen zeigen den Zustand", () => {
 });
 
 test("Waehrend der Eingabe zeigen die Zeilen die Eingabe", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   a.taste("4");
   a.taste("9");
@@ -159,7 +159,7 @@ test("Waehrend der Eingabe zeigen die Zeilen die Eingabe", () => {
 });
 
 test("Das Testmenü setzt die Zahl der Sklaven", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   a.taste("8");
   assert.match(a.zeilen(HIER, null, 0).join("\n"), /SKLAVEN/);
@@ -170,8 +170,43 @@ test("Das Testmenü setzt die Zahl der Sklaven", () => {
 });
 
 test("Das Menü zeigt, wie viele Sklaven man hat", () => {
-  const a = new Admin();
+  const a = new Admin(true);
   a.taste("c");
   assert.match(a.zeilen(HIER, null, 2).join("\n"),
                /8 SKLAVEN \(2\)/);
+});
+
+test("Ohne cheat=1 in der Adresse gibt es kein Testmenue", () => {
+  const zu = new Admin(false);
+  assert.equal(zu.taste("c"), null, "C tut nichts");
+  assert.equal(zu.taste("C"), null);
+  assert.equal(zu.offen, false);
+  // Auch sonst zieht es keine Taste an sich.
+  assert.equal(zu.taste("1"), null);
+  assert.equal(zu.faengtTasten, false);
+});
+
+test("Mit cheat=1 geht es auf", () => {
+  const auf = new Admin(true);
+  assert.notEqual(auf.taste("c"), null);
+  assert.equal(auf.offen, true);
+});
+
+test("cheatErlaubt liest den Parameter", () => {
+  assert.equal(cheatErlaubt("?cheat=1"), true);
+  assert.equal(cheatErlaubt("?spiel=1&cheat=1"), true);
+  assert.equal(cheatErlaubt(""), false);
+  assert.equal(cheatErlaubt("?cheat=0"), false);
+  assert.equal(cheatErlaubt("?cheat"), false);
+  assert.equal(cheatErlaubt("?cheat=ja"), false);
+});
+
+test("Der Schalter fuer die Angriffe", () => {
+  const a = new Admin(true);
+  a.taste("c");
+  assert.equal(a.angriffe, true, "zu Anfang greifen sie an");
+  a.taste("a");
+  assert.equal(a.angriffe, false);
+  a.taste("A");
+  assert.equal(a.angriffe, true, "und zurueck");
 });

@@ -6825,3 +6825,35 @@ Eine Lehre für mich aus dieser Sitzung, die über den Einzelfall hinausgeht:
 Als der Browsertest nicht weiterkam, habe ich zehnmal dasselbe versucht, statt
 innezuhalten. Das Meditieren-Symbol fehlte schlicht, weil der Held keinen
 Weihrauch hatte. Zwei Minuten in `symbole.ts` hätten das gezeigt.
+
+## Teil 70 — Kein Gegner im Nichts, und das Testmenü hinter einem Riegel
+
+Thorsten: Monster und Feinde spawnen nie im VOID und laufen da auch nicht rein.
+
+Das steht in `SECHRCHK`, und zwar als allererste Prüfung — noch vor dem
+Sperrbit, vor dem Fliegen und vor der Gegnerart: `AND #63 / CMP #62 / BCC`.
+Alles ab Kachel 62 ist für Gegner zu. Gerufen wird es an genau zwei Stellen,
+`SETEPOS` beim Setzen und `MESETJOBD` bei jedem Schritt.
+
+Warum uns das überhaupt gefehlt hat, zeigt ein Blick in die Kartendaten: Von
+2392 VOID-Feldern tragen nur 214 das Sperrbit. Die übrigen 2178 sind für den
+Spieler offen — und das muß auch so sein, sonst wäre die Brücke am Ende des
+Spiels nicht begehbar, die ja ins Nichts hinausführt. Unser `begehbar()` prüfte
+nur das Bit, und so standen den Gegnern über zweitausend Felder offen, die
+ihnen nie offengestanden haben. Nachgebaut als `gegnerfeld()`, geprüft gegen
+alle 2392 Felder der Weltkarte.
+
+Dazu ein Schalter im Testmenü: `A ANGRIFFE`. Aus heißt, die Gegner ziehen und
+leben weiter, schlagen aber nicht zu — zum Durchqueren der Karte, ohne alle
+paar Schritte in einen Kampf zu geraten.
+
+Und auf Zuruf noch ein Riegel: Das Testmenü erscheint nur, wenn die aufrufende
+Adresse `cheat=1` trägt. Ohne das bleibt `C` stumm und der Hinweis darauf
+verschwindet aus der Fußzeile. Der Riegel sitzt in `Admin` selbst, nicht in der
+Tastenweiche, damit er nirgends zu umgehen ist.
+
+Eine Anmerkung zum Prüfen: Ich habe zweimal versucht, die VOID-Sperre im
+Browser über Pixel nachzuweisen, und beide Male das Falsche gemessen — erst
+scrollte die Karte mit, dann flackerten die Zeichensatzanimationen, die selbst
+schwarze Punkte haben. Der Beweis liegt in den Tests, die alle 2392 Felder
+durchgehen; der Browser kann hier nur bestätigen, was ohnehin schon feststeht.

@@ -302,6 +302,11 @@ async function start(): Promise<void> {
   const sofort = new URLSearchParams(location.search).get("stadt");
   /** Das Testmenü, Taste C. Siehe admin.ts. */
   const admin = new Admin();
+  // Der Hinweis auf das Testmenue steht nur dann in der Fusszeile, wenn
+  // es das Menue auch gibt.
+  if (admin.erlaubt) {
+    document.getElementById("cheathinweis")?.removeAttribute("hidden");
+  }
   /** Speichern und Laden, Symbol 7 „Programm". Siehe spielstand.ts. */
   const standmenue = new Standmenue();
   const gemerkt = startplatzLesen();
@@ -2535,7 +2540,9 @@ async function start(): Promise<void> {
     // Gegner gar nicht erst überfliegen konnte — wer über ihnen steht,
     // sollte von ihnen auch nicht getroffen werden.
     const fliegt = held.gestalt === AUF_PFERD;
-    for (const g of fliegt ? [] : angreifer) {
+    // Der Schalter im Testmenue: die Gegner ziehen und leben weiter,
+    // nur schlagen sie nicht zu.
+    for (const g of fliegt || !admin.angriffe ? [] : angreifer) {
       const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall,
         (held.spruchWirkt[KAMBAN] ?? 0) > 0);
       if (hieb.klang !== null) klang.melde(hieb.klang, true);
