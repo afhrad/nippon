@@ -325,6 +325,30 @@ def pfad_umbiegen(ziel):
 
 # ---------------------------------------------------------------- Vorlagen
 
+#: Die Farbe des Logos — Laschenfarbe auf Android, Leiste auf iOS.
+GRUNDFARBE = "#E42A36"
+
+
+def symbolzeilen(hoch):
+    """Das Zeichen der Seite, für jeden Browser und jedes System.
+
+    `werkzeuge/favicon.py` erzeugt die Dateien aus `Logo.svg`. Die
+    Reihenfolge ist Absicht: Browser, die SVG können, nehmen die
+    erste Zeile und haben das Zeichen damit in jeder Größe scharf;
+    die übrigen fallen auf die `.ico` zurück, in der 16, 32 und 48
+    Punkte stecken. `apple-touch-icon` holt sich iOS für den
+    Startbildschirm, das Manifest ist für Android.
+    """
+    return "\n".join((
+        f'<link rel="icon" href="{hoch}symbole/favicon.svg" '
+        f'type="image/svg+xml">',
+        f'<link rel="icon" href="{hoch}favicon.ico" sizes="32x32">',
+        f'<link rel="apple-touch-icon" href="{hoch}symbole/icon-180.png">',
+        f'<link rel="manifest" href="{hoch}symbole/site.webmanifest">',
+        f'<meta name="theme-color" content="{GRUNDFARBE}">',
+    ))
+
+
 def seite(titel, inhalt, aktiv="", leiste=None, kopfzusatz="", tiefe=0):
     """Das Grundgerüst jeder Seite.
 
@@ -349,6 +373,7 @@ def seite(titel, inhalt, aktiv="", leiste=None, kopfzusatz="", tiefe=0):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titel)} | Nippon Museum</title>
 <link rel="stylesheet" href="{hoch}stil/seite.css?v={fassung()}">
+{symbolzeilen(hoch)}
 {kopfzusatz}</head>
 <body>
 <header class="kopf">
@@ -2238,7 +2263,8 @@ def main():
     galerieseite(ziel, inhalt)
     einfache_seiten(ziel, inhalt)
 
-    for name in ("stil", "skript", "schriften", "animation", "klaenge"):
+    for name in ("stil", "skript", "schriften", "animation", "klaenge",
+                 "symbole"):
         n = kopieren(os.path.join(QUELLE, name), os.path.join(ziel, name))
         print(f"  {name}: {n} Dateien")
     if "--ohne-karte" in schalter:
@@ -2247,6 +2273,10 @@ def main():
         print("  Bilder: übersprungen (--ohne-karte)")
     else:
         print(f"  Bilder: {kopieren(os.path.join(QUELLE, 'bilder'), os.path.join(ziel, 'bilder'))} Dateien")
+
+    wurzelsymbol = os.path.join(QUELLE, "symbole", "favicon.ico")
+    if os.path.exists(wurzelsymbol):
+        shutil.copy2(wurzelsymbol, os.path.join(ziel, "favicon.ico"))
 
     if "--ohne-spiel" not in schalter:
         spiel_bauen(ziel)

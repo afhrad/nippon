@@ -7800,3 +7800,50 @@ Dazu standen in demselben Text noch Reste der alten Seite: siebenmal
 die darum wörtlich auf der Seite erschien, und Größenangaben wie
 `?resize=,210` an den Dateinamen. Beides entfernt. Kein anderer Text
 hat solche Reste.
+
+### Teil 97 — Das Zeichen der Seite, für jeden Browser
+
+Die neue Seite hatte gar kein Favicon. Die alte hatte neun PNG im
+Theme-Ordner, eingebunden über ein Twig-Schnipsel: drei Größen für
+die Lasche und sechs Apple-Zeichen. Das deckte 2017 ab, was es zu
+decken gab, heute fehlt daran einiges.
+
+**Die Quelle ist besser als gedacht.** Unter den Zeichen der
+Startseite lag `Logo.svg` — derselbe rote Kreis mit dem schwarzen N,
+aber als Vektor. Aus ihm wird jede Größe scharf, auch die 512
+Punkte, die Android für den Startbildschirm will und die aus einem
+180er PNG nur unscharf zu gewinnen gewesen wären.
+
+Der Kreis sitzt im Logo nicht mittig und füllt seine Fläche nicht
+aus. `werkzeuge/favicon.py` schneidet darum auf ihn zu — das Zeichen
+soll randlos sein wie auf der alten Seite.
+
+Was jetzt da ist, und warum:
+
+- **`favicon.svg`** — wer es lesen kann, hat das Zeichen in jeder
+  Größe scharf, auch auf einem Bildschirm mit dreifacher Dichte.
+- **`favicon.ico`** mit 16, 32 und 48 Punkten, zusätzlich in der
+  Wurzel. Manches holt sich `/favicon.ico` blind, ohne das HTML zu
+  lesen — Feedleser etwa.
+- **`icon-180.png`** als `apple-touch-icon` für den iOS-Startbildschirm.
+- **`site.webmanifest`** mit 192 und 512 Punkten für Android.
+- **`theme-color`** in der Farbe des Kreises, `#E42A36`.
+
+#### Das `maskable`-Zeichen ist ein anderes Bild
+
+Android schneidet ein Zeichen auf seine eigene Form zu — Kreis,
+Quadrat oder Squircle, je nach Gerät. Ein randloses rundes Bild
+bekäme dabei durchsichtige Ecken. Darum liegt für `maskable` der
+Kreis kleiner auf einem Grund derselben Farbe: der Grund füllt jede
+Form, der Kreis geht in ihm auf, und das N bleibt weit innerhalb der
+Zone, die kein Gerät beschneidet.
+
+Nicht gebaut wurden zwei Dinge: Safaris `mask-icon` für angeheftete
+Laschen verlangt eine einfarbige Silhouette, bei der das N
+verschwände — seit Safari 15 nimmt Safari ohnehin das gewöhnliche
+Zeichen. Und `browserconfig.xml` für die Windows-Kacheln beschreibt
+eine Oberfläche, die es nicht mehr gibt; das heutige Edge liest das
+Manifest.
+
+Die Dateien sind eingecheckt. Das Werkzeug braucht ImageMagick, der
+Bau selbst nicht.
