@@ -107,7 +107,7 @@ def seitentext(pfad, rueckfall=""):
 _PLATZHALTER = re.compile(r"\{\{\s*([a-z]+)\s*\}\}")
 
 
-def mit_platzhaltern(text, teile, bilder="", tiefe=0):
+def mit_platzhaltern(text, teile, bilder="", tiefe=0, vorspann=True):
     """Markdown mit eingesetzten Platzhaltern wie `{{karte}}`.
 
     So bestimmt die Textdatei auch, **wo** auf der Seite die Karte,
@@ -127,7 +127,7 @@ def mit_platzhaltern(text, teile, bilder="", tiefe=0):
         return marke
 
     ergebnis = markdown(_PLATZHALTER.sub(merken, text), bilder, tiefe,
-                        vorspann=True)
+                        vorspann=vorspann)
     for marke, stueck in marken.items():
         ergebnis = ergebnis.replace(f"<p>{marke}</p>", stueck)
         ergebnis = ergebnis.replace(marke, stueck)
@@ -231,9 +231,13 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
     # ohne Pfad dasteht, lag in Grav neben seiner Seite.
     for alt, neu in ALTE_BILDPFADE:
         ergebnis = ergebnis.replace(f'<img src="{alt}', f'<img src="{hoch}{neu}')
-    if bilder:
-        ergebnis = re.sub(r'<img src="(?!\.\./|/|https?:|bilder/)',
-                          f'<img src="{hoch}{bilder}/', ergebnis)
+    # Was jetzt noch ohne Pfad dasteht, ist ein bloßer Dateiname:
+    # erst im Ordner der Seite suchen, dann unter `bilder/eigene/`.
+    kurz = bilder[len("bilder/"):] if bilder.startswith("bilder/") else bilder
+    ergebnis = re.sub(
+        r'<img src="(?!\.\./|/|https?:|bilder/)([^"]+)"',
+        lambda m: f'<img src="{hoch}{bildpfad(m.group(1), kurz)}"',
+        ergebnis)
     return ergebnis
 
 
@@ -353,6 +357,26 @@ def schreiben(ziel, name, text):
 
 
 # ---------------------------------------------------------------- Inhalte
+
+#: Hier liegen Bilder, die nachträglich von Hand dazugekommen sind.
+#: Ein Bild, das im Ordner der Seite nicht steht, wird hier gesucht —
+#: so genügt in einer Textdatei der bloße Dateiname.
+EIGENE_BILDER = "eigene"
+
+
+def bildpfad(datei, ordner):
+    """Wo ein im Text genanntes Bild liegt.
+
+    Gesucht wird erst im Ordner der Seite, dann unter `eigene/`. So
+    kann in `texte/staedte/akuji.md` schlicht `![](mein-bild.png)`
+    stehen, gleich wo die Datei abgelegt wurde.
+    """
+    if ordner and bild_da(ordner, datei):
+        return f"bilder/{ordner}/{datei}"
+    if bild_da(EIGENE_BILDER, datei):
+        return f"bilder/{EIGENE_BILDER}/{datei}"
+    return f"bilder/{ordner}/{datei}" if ordner else datei
+
 
 def bild_da(ordner, datei):
     """Gibt es diese Bilddatei im Quellverzeichnis?
@@ -834,8 +858,10 @@ def einzelne_stadt(ziel, e, orte):
     gegend = (ort or {}).get("region") or k.get("region", "")
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
             f'<p class="vorspann">{html.escape(gegend)}</p>'
-            + "".join(bilder)
-            + markdown(seitentext(f"staedte/{e['kennung']}.md", e["text"]))
+            + mit_platzhaltern(
+                seitentext(f"staedte/{e['kennung']}.md", e["text"]),
+                {"stadtplan": "".join(bilder)},
+                "bilder/towns", tiefe=1, vorspann=False)
             + leute)
 
     # Unter der Navigation die Umgebung, wie auf der alten Seite.
@@ -939,11 +965,19 @@ def personenseite(ziel, e, staedte_nach_slug):
     k = e["kopf"]
     teile = []
 
-    # Der Ausschnitt der Stadtkarte, auf dem sie steht.
+    # Der Ausschnitt der Stadtkarte, auf dem sie steht. Wo er auf der
+    # Seite erscheint, bestimmt `{{umgebung}}` in der Textdatei.
+    umgebung = ""
     if bild_da("persons", k.get("surrounding")):
-        teile.append(f'<figure><img src="../bilder/persons/'
-                     f'{k["surrounding"]}" alt="">'
-                     f'<figcaption>Wo sie zu finden ist</figcaption></figure>')
+        umgebung = (f'<figure><img src="../bilder/persons/'
+                    f'{k["surrounding"]}" alt="">'
+                    f'<figcaption>Wo sie zu finden ist</figcaption></figure>')
+
+    # Der Text der Seite steht vorn, denn er trägt `{{umgebung}}` —
+    # und der Kartenausschnitt gehört über die Angaben, wie bisher.
+    teile.append(mit_platzhaltern(
+        seitentext(f"personen/{e['kennung']}.md", e["text"]),
+        {"umgebung": umgebung}, "bilder/persons", tiefe=1, vorspann=False))
 
     # Woher sie kommt und was sie treibt.
     angaben = []
@@ -1021,8 +1055,6 @@ def personenseite(ziel, e, staedte_nach_slug):
             f'<a href="../raetsel/{ziel_r}.html">Zur Lösung</a>'
             if ziel_r else "Die Lösung steht bei den Rätseln.") + "</p>")
 
-    teile.append(markdown(seitentext(f"personen/{e['kennung']}.md",
-                                     e["text"])))
     teile.append('<p><a href="../personen.html">Zurück zu den Personen</a></p>')
 
     kopfbild = (f'<img class="sprite gross" src="../bilder/townsprites/'
@@ -1052,6 +1084,7 @@ def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
         if bild_da(bildordner, k.get(feld)):
             bilder.append(f'<figure><img src="../bilder/{bildordner}/'
                           f'{k[feld]}" alt=""></figure>')
+    # Wo sie stehen, bestimmt `{{bilder}}` in der Textdatei.
     angaben = []
     for feld, beschriftung in (("town", "Stadt"), ("region", "Region"),
                                ("name", "Name"), ("answertype", "Tonfall"),
@@ -1062,9 +1095,14 @@ def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
     tabelle = (f'<table class="angaben">{"".join(angaben)}</table>'
                if angaben else "")
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
-            f'{"".join(bilder)}{tabelle}'
-            f'{markdown(seitentext(f"{ordner}/{e["kennung"]}.md", e["text"]))}'
-            f'<p><a href="../{ordner}.html">Zurück zu {sammlungstitel}</a></p>')
+            + mit_platzhaltern(
+                seitentext(f'{ordner}/{e["kennung"]}.md', e["text"]),
+                {"bilder": "".join(bilder)},
+                f"bilder/{bildordner}" if bildordner else "",
+                tiefe=1, vorspann=False)
+            + tabelle
+            + f'<p><a href="../{ordner}.html">Zurück zu '
+              f'{sammlungstitel}</a></p>')
     schreiben(ziel, f"{ordner}/{e['kennung']}.html",
               seite(e["titel"], text, f"{ordner}.html", tiefe=1))
 
@@ -1111,9 +1149,10 @@ def galerieseite(ziel, inhalt):
                     f'</a><figcaption>{html.escape(datei)}</figcaption>'
                     f'</figure>')
     text = (f'<h1>Galerie</h1>'
-            + markdown(seitentext("galerie.md", (s or {}).get("text", "")),
-                       "bilder/galerie")
-            + "".join(bilder))
+            + mit_platzhaltern(
+                seitentext("galerie.md", (s or {}).get("text", "")),
+                {"bilder": "".join(bilder)}, "bilder/galerie",
+                vorspann=False))
     schreiben(ziel, "galerie.html", seite("Galerie", text, "galerie.html"))
 
 

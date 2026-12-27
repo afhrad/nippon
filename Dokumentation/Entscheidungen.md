@@ -1059,3 +1059,18 @@ die Daten der alten Grav-Seite; so geht nichts verloren, wenn eine
 Seite hinzukommt. Eine **leere** Datei ist dagegen eine Entscheidung
 und läßt die Seite ohne Text. `werkzeuge/texte.py` legt an, was
 fehlt, und rührt Vorhandenes nicht an.
+
+**Auch die Bilder stehen, wo ihr Platzhalter steht.** Was der Bau
+erzeugt — Stadtpläne, Kartenausschnitte, die Weltkarte, das
+Spielfenster, die Bilder aus den Spieldaten — wird über
+`{{stadtplan}}`, `{{umgebung}}`, `{{bilder}}`, `{{kacheln}}`,
+`{{karte}}` und `{{spiel}}` eingesetzt. Fehlt der Platzhalter,
+erscheint das Stück nicht: Wer den Plan einer Stadt nicht zeigen
+will, streicht eine Zeile.
+
+Eigene Bilder bindet gewöhnliches Markdown ein,
+`![Unterschrift](datei.png)`; die Datei gehört nach
+`quelle/bilder/eigene/`. Gesucht wird erst im Bildordner der Seite,
+dann dort, so daß der bloße Dateiname genügt. Dieser Ordner ist der
+einzige unter `bilder/`, der nicht aus den Originaldaten oder aus
+Grav stammt — er ist für das, was später von Hand dazukommt.

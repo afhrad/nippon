@@ -40,19 +40,43 @@ Eine `# Überschrift` der ersten Stufe braucht es nicht: Der Titel
 kommt aus den Spieldaten, damit er auch in der Navigation und in
 Verweisen stimmt.
 
-## Drei Seiten mit Platzhaltern
+## Platzhalter: wo die Bilder stehen
 
-Auf drei Seiten steht etwas, das nicht aus Text besteht. Wo es steht,
-bestimmt ein Platzhalter — und damit die Textdatei:
+Was der Bau selbst erzeugt — Stadtpläne, Kartenausschnitte, die
+Weltkarte, das Spielfenster — steht da, wo sein Platzhalter steht.
+Damit bestimmt die Textdatei nicht nur den Wortlaut, sondern auch die
+Reihenfolge auf der Seite:
 
 | Platzhalter | in | wird zu |
 |---|---|---|
+| `{{stadtplan}}` | `staedte/*.md` | dem Stadtplan mit den Bewohnern darauf |
+| `{{umgebung}}` | `personen/*.md` | dem Ausschnitt der Stadtkarte |
+| `{{bilder}}` | `haendler/*.md`, `sprueche/*.md`, `raetsel/*.md`, `teleporter/*.md` | den Bildern aus den Spieldaten |
+| `{{bilder}}` | `galerie.md` | allen Bildern aus `bilder/galerie/` |
 | `{{kacheln}}` | `start.md` | den Kacheln mit den Bereichen |
 | `{{karte}}` | `karte.md` | der großen, zoombaren Weltkarte |
 | `{{spiel}}` | `spielen.md` | dem Spielfenster |
 
-Läßt man einen Platzhalter weg, erscheint das Stück nicht. Der erste
-Absatz dieser drei Seiten wird größer gesetzt.
+**Läßt man einen Platzhalter weg, erscheint das Stück nicht.** Wer
+den Stadtplan einer Stadt nicht zeigen will, streicht `{{stadtplan}}`
+aus ihrer Datei.
+
+Auf Start-, Karten- und Spielseite wird der erste Absatz größer
+gesetzt.
+
+## Eigene Bilder
+
+Ein Bild bindet gewöhnliches Markdown ein:
+
+    ![Was darauf zu sehen ist](mein-bild.png)
+
+Die Datei gehört nach `Homepage/quelle/bilder/eigene/`. Gesucht wird
+erst im Bildordner der Seite, dann dort — der bloße Dateiname genügt
+also.
+
+Was in der Unterschrift steht, steht später unter dem Bild. Ein Bild
+aus einem anderen Ordner nimmt man mit vollem Pfad, etwa
+`![](../bilder/towns/town-akuji.png)`.
 
 ## Eine fehlende Datei
 

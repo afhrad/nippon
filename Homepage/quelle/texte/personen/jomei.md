@@ -7,4 +7,14 @@ Dieser Text steht auf der Seite »Jo Mei«, gleich unter der
 Alles Weitere auf der Seite — Karten, Tabellen, Listen — wird aus den
 Spieldaten erzeugt und steht nicht hier. Die Datei darf leer sein;
 dann hat die Seite keinen einleitenden Text.
+
+Platzhalter, die der Bau ersetzt — sie dürfen an jeder Stelle und
+auch gar nicht stehen:
+
+  {{umgebung}}   der Ausschnitt der Stadtkarte
+
+Ein eigenes Bild bindet ![Unterschrift](datei.png) ein; die Datei
+gehört nach Homepage/quelle/bilder/eigene/.
 -->
+
+{{umgebung}}

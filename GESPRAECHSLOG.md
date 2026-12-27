@@ -7326,3 +7326,43 @@ und jeden Verweis auf die Seite trägt. Stünde sie zweimal, liefen
 beide auseinander.
 
 Festgehalten als E-028.
+
+### Teil 81 — Auch die Bilder stehen, wo man sie hinschreibt
+
+Nach den Texten die Bilder. Was der Bau selbst erzeugt — Stadtpläne,
+Kartenausschnitte, die Weltkarte, das Spielfenster, die Bilder aus
+den Spieldaten — steht jetzt dort, wo sein Platzhalter in der
+Textdatei steht: `{{stadtplan}}`, `{{umgebung}}`, `{{bilder}}`,
+`{{kacheln}}`, `{{karte}}`, `{{spiel}}`. Läßt man ihn weg, erscheint
+das Stück nicht.
+
+Dazu kommen eigene Bilder: `![Unterschrift](datei.png)` im Text, die
+Datei nach `quelle/bilder/eigene/`. Gesucht wird erst im Bildordner
+der Seite, dann dort — der bloße Dateiname genügt also.
+
+#### Die Probe, die den Umbau trägt
+
+Ein solcher Umbau rührt an 659 Seiten, und Bilder verschwinden
+lautlos. Darum habe ich die Seiten vorher und nachher gebaut und
+gezählt: **2362 Bilder auf 659 Seiten, vorher wie nachher, und keine
+einzige Seite mit anderer Zahl.**
+
+Danach noch einmal Zeichen für Zeichen verglichen. Fünf Seiten wichen
+ab, alle erklärt:
+
+* Drei nur um einen Zeilenumbruch im Quelltext, weil der Platzhalter
+  als eigene Zeile eingesetzt wird — am Ergebnis ändert das nichts.
+* Auf der Personenübersicht stehen jetzt drei Absätze statt eines
+  Blocks: Die Markdown-Datei trennt sie sauberer, als es der Text aus
+  dem Grav-Export tat.
+* Auf der einen Spruchseite, die überhaupt Text hat, steht dieser nun
+  vor der Angabentabelle statt dahinter.
+
+Zwei Stellen mußte ich dabei zurückrichten, weil der erste Wurf die
+Reihenfolge verschoben hatte: Der Kartenausschnitt einer Person
+gehört über ihre Angaben, und die Bilder einer Händlerseite vor die
+Tabelle. Beides fiel nur durch den Vergleich auf — zu sehen war es
+nicht, denn von 544 Personenseiten hat keine einzige Text, und von
+54 Händler-, Spruch-, Rätsel- und Teleporterseiten genau eine.
+
+Festgehalten bei E-028.

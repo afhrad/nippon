@@ -23,6 +23,7 @@ cd Homepage/dist && python3 -m http.server 8000
 | Was | Woher |
 |---|---|
 | Der Text jeder Seite | `Homepage/quelle/texte/` — eine Datei je Seite |
+| Eigene Bilder | `Homepage/quelle/bilder/eigene/` |
 | Bilder, Klänge, Schriften | `Homepage/quelle/` |
 | Städte, Tore, Fundorte auf der Karte | `Spiel/public/daten/` |
 | Die Kartenkacheln | aus `Referenzen/C64/` erzeugt |
@@ -40,8 +41,11 @@ Stadt Akuji, `start.md` der der Startseite. Was dort steht, erscheint
 unter der Überschrift; Karten, Tabellen und Listen werden aus den
 Spieldaten erzeugt und stehen nicht in der Datei.
 
-Auf drei Seiten bestimmt ein Platzhalter, wo das Erzeugte steht:
-`{{kacheln}}`, `{{karte}}` und `{{spiel}}`.
+Wo die erzeugten Bilder stehen, bestimmt ebenfalls die Textdatei —
+über Platzhalter wie `{{stadtplan}}`, `{{umgebung}}` oder
+`{{bilder}}`. Läßt man einen weg, erscheint das Bild nicht. Eigene
+Bilder bindet `![Unterschrift](datei.png)` ein; sie gehören nach
+`quelle/bilder/eigene/`.
 
 Einzelheiten und die vollständige Übersicht:
 [quelle/texte/LIESMICH.md](quelle/texte/LIESMICH.md).

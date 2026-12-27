@@ -28,12 +28,37 @@ KOPF = """<!--
 Dieser Text steht auf der Seite »{titel}«, gleich unter der
 Überschrift. Es ist gewöhnliches Markdown: Absätze, # Überschriften,
 *kursiv*, **fett**, [Verweise](ziel.html), ![Bilder](bild.png),
-- Listen.
+- Listen, | Tabellen |.
 
 Alles Weitere auf der Seite — Karten, Tabellen, Listen — wird aus den
 Spieldaten erzeugt und steht nicht hier. Die Datei darf leer sein;
 dann hat die Seite keinen einleitenden Text.
--->
+{platzhalter}-->
+"""
+
+#: Was auf welcher Art von Seite erzeugt wird und per Platzhalter an
+#: eine beliebige Stelle gesetzt werden kann.
+PLATZHALTER = {
+    "staedte": ("stadtplan", "der Stadtplan mit den Bewohnern darauf"),
+    "personen": ("umgebung", "der Ausschnitt der Stadtkarte"),
+    "haendler": ("bilder", "die Bilder aus den Spieldaten"),
+    "sprueche": ("bilder", "die Bilder aus den Spieldaten"),
+    "raetsel": ("bilder", "die Bilder aus den Spieldaten"),
+    "teleporter": ("bilder", "die Bilder aus den Spieldaten"),
+    "galerie": ("bilder", "alle Bilder aus bilder/galerie/"),
+    "start": ("kacheln", "die Kacheln mit den Bereichen der Seite"),
+    "karte": ("karte", "die große, zoombare Weltkarte"),
+    "spielen": ("spiel", "das Spielfenster"),
+}
+
+HINWEIS = """
+Platzhalter, die der Bau ersetzt — sie dürfen an jeder Stelle und
+auch gar nicht stehen:
+
+  {{{{{name}}}}}   {was}
+
+Ein eigenes Bild bindet ![Unterschrift](datei.png) ein; die Datei
+gehört nach Homepage/quelle/bilder/eigene/.
 """
 
 
@@ -42,9 +67,17 @@ def schreibe(pfad, titel, text, alle):
     ganz = os.path.join(TEXTE, pfad)
     if os.path.exists(ganz) and not alle:
         return False
-    os.makedirs(os.path.dirname(ganz), exist_ok=True)
+    # Welcher Platzhalter auf diese Seite gehört, sagt ihr Ordner —
+    # oder, bei den Hauptseiten, ihr Name.
+    teil = pfad.split("/")[0].removesuffix(".md")
+    name_was = PLATZHALTER.get(teil)
+    hinweis = (HINWEIS.format(name=name_was[0], was=name_was[1])
+               if name_was else "")
+    os.makedirs(os.path.dirname(ganz) or ".", exist_ok=True)
     with open(ganz, "w", encoding="utf-8") as f:
-        f.write(KOPF.format(titel=titel))
+        f.write(KOPF.format(titel=titel, platzhalter=hinweis))
+        if name_was:
+            f.write("\n{{" + name_was[0] + "}}\n")
         if text.strip():
             f.write("\n" + text.strip() + "\n")
     return True

@@ -7,6 +7,10 @@ Dieser Text steht auf der Seite »Galerie«, gleich unter der
 Alles Weitere auf der Seite — Karten, Tabellen, Listen — wird aus den
 Spieldaten erzeugt und steht nicht hier. Die Datei darf leer sein;
 dann hat die Seite keinen einleitenden Text.
+
+Platzhalter, den der Bau ersetzt:
+
+  {{bilder}}   alle Bilder aus bilder/galerie/
 -->
 
 ## Die englischen Bildschirmfotos
@@ -55,3 +59,5 @@ Ich weiss nur noch, dass es ein Druckprogramm gab, mit dem man Leerblätter mit 
 Das Foto kommentiere ich lieber nicht, wir waren damals halt richtig jung (23 und 21 Jahre). Aufgenommen wurden sie als Werbebilder von Jan.
 
 ![Damals war's](DamalsWars.png) {.center}
+
+{{bilder}}
