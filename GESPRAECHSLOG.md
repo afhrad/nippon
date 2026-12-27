@@ -7847,3 +7847,13 @@ Manifest.
 
 Die Dateien sind eingecheckt. Das Werkzeug braucht ImageMagick, der
 Bau selbst nicht.
+
+#### Auch das Spiel trägt es jetzt
+
+`Spiel/index.html` ist die Vorlage für Vite und hatte gar kein
+Zeichen — wer das Spiel unmittelbar öffnet oder als Lesezeichen
+ablegt, sah eine leere Lasche. Die Zeilen stehen trotzdem nicht in
+der Vorlage: das Spiel läuft auch allein auf dem
+Entwicklungsserver, und dort gibt es kein `../symbole/`. Der Bau
+setzt sie darum erst ein, nachdem das Gebaute im Unterordner
+`spiel/` liegt.

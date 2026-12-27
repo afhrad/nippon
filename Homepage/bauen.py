@@ -2225,8 +2225,32 @@ def spiel_bauen(ziel):
         print(lauf.stdout[-1500:], lauf.stderr[-1500:])
         return False
     n = kopieren(os.path.join(SPIEL, "dist"), os.path.join(ziel, "spiel"))
+    symbole_ins_spiel(os.path.join(ziel, "spiel", "index.html"))
     print(f"  Spiel: {n} Dateien")
     return True
+
+
+def symbole_ins_spiel(pfad):
+    """Dem Spiel dasselbe Zeichen geben wie der übrigen Seite.
+
+    `Spiel/index.html` ist die Vorlage für Vite und soll von der
+    Homepage nichts wissen — das Spiel läuft auch allein auf dem
+    Entwicklungsserver, wo es `../symbole/` nicht gibt. Darum werden
+    die Zeilen erst hier eingesetzt, nachdem das Gebaute im
+    Unterordner `spiel/` liegt.
+    """
+    if not os.path.exists(pfad):
+        return
+    with open(pfad, encoding="utf-8") as f:
+        s = f.read()
+    if "apple-touch-icon" in s:
+        return
+    marke = "</title>"
+    if marke not in s:
+        return
+    s = s.replace(marke, marke + "\n" + symbolzeilen("../"), 1)
+    with open(pfad, "w", encoding="utf-8") as f:
+        f.write(s)
 
 
 def main():
