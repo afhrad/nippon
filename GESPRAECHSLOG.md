@@ -7739,3 +7739,38 @@ Nebenbei bestätigt: `MOMMART` trägt die Bindung in Bit 6 (Fahne) und
 Bits 0–5 (Kachel) — genau so liest `export.py` sie auch.
 
 Auf den beiden Gegnerseiten steht der Befund jetzt im Klartext.
+
+### Teil 95 — Waffen und Rüstungen
+
+Die Händlerseiten nannten bisher nur Preise. Was man dafür bekommt,
+stand nirgends. Jetzt gibt es eine Seite „Ausrüstung" mit drei
+Tafeln: die sechzehn käuflichen Waffen, die vier, mit denen Gegner
+kämpfen, und die acht Rüstungen.
+
+Die Spalte **je Schaden** rechnet Preis und Leistung gegeneinander —
+und zeigt, daß die teuerste Waffe nicht die vernünftigste ist: Die
+Tanto kostet 100 Gold je Schadenspunkt, das Jin-Shuriken 667. Bei
+den Rüstungen dasselbe: die Bauernkluft 3 Gold je Punkt Abwehr, die
+Meister-Samurai ein Vielfaches davon.
+
+#### Die Waffenbilder aus dem Streifen
+
+`waffen.png` hält neunzehn Sprites zu 24 × 21 Punkten. Die ersten
+sechzehn sind die Waffen, die drei letzten **zweite Hälften** langer
+Waffen — ein Bo-Stab paßt nicht in ein Sprite. Welches Stück wohin
+gehört, sagt `waffenlage` aus `welt.json`: Der Unterschied der
+Bildpunkte, mit denen das Spiel beide Sprites an die Figur setzt,
+ist genau ihr Versatz zueinander. Sieben Waffen sind so
+zusammengesetzt, der Bo-Stab wird dabei zu einem durchgehenden Stab
+über 24 × 42 Punkte.
+
+#### Zwei Fehler, die der Bau zeigte
+
+**Waffen 16 bis 19 bekamen Rüstungspreise.** Ihre Nummern sind keine
+Warennummern — dort fangen schon die Rüstungen an. Der Feuerball war
+damit für 100 Gold zu haben, zum Preis einer Bauernkluft. Jetzt
+tragen nur die ersten sechzehn einen Preis.
+
+**Shuriken und Nunchaku blieben unsichtbar.** Beide sind ganz in
+Weiß gezeichnet und verschwanden auf dem hellen Grund der Seite. Sie
+stehen jetzt, wie im Spiel, auf einem dunklen Feld.

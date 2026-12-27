@@ -63,6 +63,7 @@ LEISTE = [
     ("sprueche.html", "Zauber"),
     ("raetsel.html", "Rätsel"),
     ("gegner.html", "Gegner"),
+    ("ausruestung.html", "Ausrüstung"),
     ("karte.html", "Karten"),
     ("teleporter.html", "Teleporter"),
     ("klaenge.html", "Sounds"),
@@ -608,6 +609,9 @@ def sammlungsseiten(ziel, inhalt, spielorte):
     # ---- das Bestiarium, aus den Kampftabellen
     gegnerseiten(ziel)
 
+    # ---- Waffen und Rüstungen, mit Preis und Leistung
+    ausruestungsseite(ziel)
+
     # ---- die Teleporter, mit beiden Enden
     tele = nach_kennung.get("teleporter")
     if tele and tele["eintraege"]:
@@ -710,6 +714,9 @@ def sammlungsseiten(ziel, inhalt, spielorte):
 
     # ---- das Bestiarium, aus den Kampftabellen
     gegnerseiten(ziel)
+
+    # ---- Waffen und Rüstungen, mit Preis und Leistung
+    ausruestungsseite(ziel)
 
     # ---- die Teleporter, mit beiden Enden
     tele = nach_kennung.get("teleporter")
@@ -1371,6 +1378,118 @@ def gegnerwerte(w, hoechst):
     return ('<table class="angaben">'
             + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in zeilen)
             + "</table>")
+
+
+def ausruestungsdaten():
+    """Waffen und Rüstungen, wie `werkzeuge/ausruestung.py` sie ablegt."""
+    pfad = os.path.join(QUELLE, "seiten", "ausruestung.json")
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def gold(wert):
+    """Eine Goldsumme mit Punkten: 8000 wird zu 8.000."""
+    return f"{wert:,}".replace(",", ".") if wert is not None else "—"
+
+
+def ausruestungsseite(ziel):
+    """Waffen und Rüstungen mit ihren Werten und Preisen."""
+    daten = ausruestungsdaten()
+    waffen = daten.get("waffen") or []
+    ruestungen = daten.get("ruestungen") or []
+    if not waffen and not ruestungen:
+        return
+
+    kaeuflich = [w for w in waffen if w["kaeuflich"]]
+    natur = [w for w in waffen if not w["kaeuflich"]]
+    hoechst = {
+        "schaden": max((w["schaden"] for w in waffen), default=1),
+        "treffer": max((w["treffer"] for w in waffen), default=1),
+        "abwehr": max((r["abwehr"] for r in ruestungen), default=1),
+    }
+
+    # ---- die Waffen, die ein Händler führt
+    zeilen = []
+    for w in kaeuflich:
+        bild = (f'<span class="rahmen"><img src="bilder/waffen/'
+                f'{w["bild"]}" alt="" loading="lazy"></span>'
+                if w.get("bild") else '')
+        art = []
+        if w["fernwaffe"]:
+            art.append("Fernwaffe")
+        if not w["nutztAb"]:
+            art.append("nutzt nicht ab")
+        # Was ein Schadenspunkt kostet — daran sieht man, welche
+        # Waffe ihr Gold wert ist.
+        je = (round(w["preis"] / w["schaden"])
+              if w["preis"] and w["schaden"] else None)
+        zeilen.append(
+            f'<tr><td class="bildzelle">{bild}</td>'
+            f'<th>{html.escape(schoen(w["name"]))}</th>'
+            f'<td>{balken(w["schaden"], hoechst["schaden"])}</td>'
+            f'<td>{balken(w["treffer"], hoechst["treffer"])}</td>'
+            f'<td class="zahl">{gold(w["preis"])}</td>'
+            f'<td class="zahl">{gold(je)}</td>'
+            f'<td>{", ".join(art)}</td></tr>')
+
+    waffentafel = (
+        '<table class="tafel waffentafel">'
+        '<thead><tr><th></th><th>Waffe</th><th>Schaden</th>'
+        '<th>Trefferchance</th><th>Gold</th><th>je Schaden</th>'
+        '<th></th></tr></thead>'
+        f'<tbody>{"".join(zeilen)}</tbody></table>')
+
+    # ---- was Gegner führen und was bleibt, wenn man nichts hat
+    # Ohne Bildspalte: `waffenlage` führt nur die sechzehn Waffen,
+    # die man tragen kann — ein Biß hat kein Sprite an der Figur.
+    zeilen = []
+    for w in natur:
+        zeilen.append(
+            f'<tr><th>{html.escape(schoen(w["name"]))}</th>'
+            f'<td>{balken(w["schaden"], hoechst["schaden"])}</td>'
+            f'<td>{balken(w["treffer"], hoechst["treffer"])}</td>'
+            f'<td>{"Fernwaffe" if w["fernwaffe"] else ""}</td></tr>')
+    naturtafel = (
+        '<table class="tafel"><thead><tr><th>Waffe</th>'
+        '<th>Schaden</th><th>Trefferchance</th><th></th></tr></thead>'
+        f'<tbody>{"".join(zeilen)}</tbody></table>')
+
+    # ---- die Rüstungen
+    zeilen = []
+    for r in ruestungen:
+        je = (round(r["preis"] / r["abwehr"])
+              if r.get("preis") and r["abwehr"] else None)
+        zeilen.append(
+            f'<tr><th>{html.escape(schoen(r["name"]))}</th>'
+            f'<td>{balken(r["abwehr"], hoechst["abwehr"])}</td>'
+            f'<td class="zahl">{gold(r.get("preis"))}</td>'
+            f'<td class="zahl">{gold(je)}</td></tr>')
+    ruestungstafel = (
+        '<table class="tafel"><thead><tr><th>Rüstung</th><th>Abwehr</th>'
+        '<th>Gold</th><th>je Abwehr</th></tr></thead>'
+        f'<tbody>{"".join(zeilen)}</tbody></table>')
+
+    teile = {
+        "waffen": f'<h2>Was ein Waffenhändler führt</h2>{waffentafel}',
+        "natur": (f'<h2>Womit Gegner kämpfen</h2>'
+                  f'<p>Diese vier stehen in derselben Tabelle, sind '
+                  f'aber nicht zu kaufen: Feuerball und Kanone führen '
+                  f'Gegner, Biß und Hände hat, wer nichts in der Hand '
+                  f'hält. Sie nutzen sich auch nicht ab.</p>'
+                  f'{naturtafel}'),
+        "ruestungen": f'<h2>Die Rüstungen</h2>{ruestungstafel}',
+    }
+    text = (f'<h1>Waffen und Rüstungen</h1>'
+            f'<p class="vorspann">Sechzehn Waffen und acht Rüstungen '
+            f'sind zu kaufen — von der Tanto für zweihundert Gold bis '
+            f'zum Jin-Shuriken für achttausend.</p>'
+            + mit_platzhaltern(seitentext("ausruestung.md"), teile,
+                               "bilder/waffen", vorspann=False))
+    schreiben(ziel, "ausruestung.html",
+              seite("Waffen und Rüstungen", text, "ausruestung.html"))
 
 
 #: Warum ein an die Leere gebundenes Wesen nie auftaucht.

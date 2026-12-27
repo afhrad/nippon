@@ -1,0 +1,333 @@
+{
+ "waffen": [
+  {
+   "nr": 0,
+   "name": "Tanto",
+   "schaden": 2,
+   "treffer": 12,
+   "fernwaffe": false,
+   "klang": 1,
+   "nutztAb": true,
+   "preis": 200,
+   "kaeuflich": true,
+   "bild": "0.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 1,
+   "name": "Kama",
+   "schaden": 3,
+   "treffer": 14,
+   "fernwaffe": false,
+   "klang": 1,
+   "nutztAb": true,
+   "preis": 350,
+   "kaeuflich": true,
+   "bild": "1.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 2,
+   "name": "Shuriken",
+   "schaden": 3,
+   "treffer": 16,
+   "fernwaffe": true,
+   "klang": 2,
+   "nutztAb": true,
+   "preis": 400,
+   "kaeuflich": true,
+   "bild": "2.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 3,
+   "name": "Bo-Stab",
+   "schaden": 4,
+   "treffer": 16,
+   "fernwaffe": false,
+   "klang": 0,
+   "nutztAb": true,
+   "preis": 650,
+   "kaeuflich": true,
+   "bild": "3.png",
+   "zweiteilig": true
+  },
+  {
+   "nr": 4,
+   "name": "Nunchaku",
+   "schaden": 5,
+   "treffer": 20,
+   "fernwaffe": false,
+   "klang": 0,
+   "nutztAb": true,
+   "preis": 700,
+   "kaeuflich": true,
+   "bild": "4.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 5,
+   "name": "Katana",
+   "schaden": 6,
+   "treffer": 25,
+   "fernwaffe": false,
+   "klang": 1,
+   "nutztAb": true,
+   "preis": 2000,
+   "kaeuflich": true,
+   "bild": "5.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 6,
+   "name": "Han-Kyu",
+   "schaden": 6,
+   "treffer": 25,
+   "fernwaffe": true,
+   "klang": 3,
+   "nutztAb": true,
+   "preis": 3200,
+   "kaeuflich": true,
+   "bild": "6.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 7,
+   "name": "Sasumata",
+   "schaden": 7,
+   "treffer": 30,
+   "fernwaffe": false,
+   "klang": 0,
+   "nutztAb": true,
+   "preis": 3400,
+   "kaeuflich": true,
+   "bild": "7.png",
+   "zweiteilig": true
+  },
+  {
+   "nr": 8,
+   "name": "Yari",
+   "schaden": 7,
+   "treffer": 30,
+   "fernwaffe": true,
+   "klang": 3,
+   "nutztAb": true,
+   "preis": 3450,
+   "kaeuflich": true,
+   "bild": "8.png",
+   "zweiteilig": true
+  },
+  {
+   "nr": 9,
+   "name": "Dai-Kyu",
+   "schaden": 8,
+   "treffer": 34,
+   "fernwaffe": true,
+   "klang": 3,
+   "nutztAb": true,
+   "preis": 4000,
+   "kaeuflich": true,
+   "bild": "9.png",
+   "zweiteilig": true
+  },
+  {
+   "nr": 10,
+   "name": "Ono",
+   "schaden": 8,
+   "treffer": 34,
+   "fernwaffe": false,
+   "klang": 1,
+   "nutztAb": true,
+   "preis": 4500,
+   "kaeuflich": true,
+   "bild": "10.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 11,
+   "name": "Nagamaki",
+   "schaden": 9,
+   "treffer": 38,
+   "fernwaffe": false,
+   "klang": 1,
+   "nutztAb": true,
+   "preis": 5000,
+   "kaeuflich": true,
+   "bild": "11.png",
+   "zweiteilig": true
+  },
+  {
+   "nr": 12,
+   "name": "No-Dachi",
+   "schaden": 10,
+   "treffer": 42,
+   "fernwaffe": false,
+   "klang": 1,
+   "nutztAb": true,
+   "preis": 5500,
+   "kaeuflich": true,
+   "bild": "12.png",
+   "zweiteilig": true
+  },
+  {
+   "nr": 13,
+   "name": "Jin-Katana",
+   "schaden": 11,
+   "treffer": 47,
+   "fernwaffe": false,
+   "klang": 1,
+   "nutztAb": true,
+   "preis": 6000,
+   "kaeuflich": true,
+   "bild": "13.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 14,
+   "name": "Jin-No-Dachi",
+   "schaden": 12,
+   "treffer": 51,
+   "fernwaffe": false,
+   "klang": 1,
+   "nutztAb": true,
+   "preis": 7000,
+   "kaeuflich": true,
+   "bild": "14.png",
+   "zweiteilig": true
+  },
+  {
+   "nr": 15,
+   "name": "Jin-Shuriken",
+   "schaden": 12,
+   "treffer": 51,
+   "fernwaffe": true,
+   "klang": 2,
+   "nutztAb": true,
+   "preis": 8000,
+   "kaeuflich": true,
+   "bild": "15.png",
+   "zweiteilig": false
+  },
+  {
+   "nr": 16,
+   "name": "Feuerball",
+   "schaden": 9,
+   "treffer": 35,
+   "fernwaffe": true,
+   "klang": 3,
+   "nutztAb": false,
+   "preis": null,
+   "kaeuflich": false,
+   "bild": null,
+   "zweiteilig": false
+  },
+  {
+   "nr": 17,
+   "name": "Kanone",
+   "schaden": 8,
+   "treffer": 30,
+   "fernwaffe": true,
+   "klang": 11,
+   "nutztAb": false,
+   "preis": null,
+   "kaeuflich": false,
+   "bild": null,
+   "zweiteilig": false
+  },
+  {
+   "nr": 18,
+   "name": "Biß",
+   "schaden": 6,
+   "treffer": 15,
+   "fernwaffe": false,
+   "klang": 0,
+   "nutztAb": false,
+   "preis": null,
+   "kaeuflich": false,
+   "bild": null,
+   "zweiteilig": false
+  },
+  {
+   "nr": 19,
+   "name": "Hände",
+   "schaden": 1,
+   "treffer": 0,
+   "fernwaffe": false,
+   "klang": 0,
+   "nutztAb": false,
+   "preis": null,
+   "kaeuflich": false,
+   "bild": null,
+   "zweiteilig": false
+  }
+ ],
+ "ruestungen": [
+  {
+   "nr": 0,
+   "name": "Bauernkluft",
+   "abwehr": 30,
+   "preis": 100,
+   "kaeuflich": true
+  },
+  {
+   "nr": 1,
+   "name": "Mönchsrobe",
+   "abwehr": 50,
+   "preis": 550,
+   "kaeuflich": true
+  },
+  {
+   "nr": 2,
+   "name": "Ashigaru",
+   "abwehr": 70,
+   "preis": 1000,
+   "kaeuflich": true
+  },
+  {
+   "nr": 3,
+   "name": "Samurai",
+   "abwehr": 95,
+   "preis": 2000,
+   "kaeuflich": true
+  },
+  {
+   "nr": 4,
+   "name": "Stahl-Rüstung",
+   "abwehr": 120,
+   "preis": 3700,
+   "kaeuflich": true
+  },
+  {
+   "nr": 5,
+   "name": "Robe Buddhas",
+   "abwehr": 145,
+   "preis": 4500,
+   "kaeuflich": true
+  },
+  {
+   "nr": 6,
+   "name": "Ashigaru-Maho",
+   "abwehr": 170,
+   "preis": 6000,
+   "kaeuflich": true
+  },
+  {
+   "nr": 7,
+   "name": "Meister-Samurai",
+   "abwehr": 207,
+   "preis": 8000,
+   "kaeuflich": true
+  },
+  {
+   "nr": 8,
+   "name": "keine",
+   "abwehr": 0,
+   "preis": null,
+   "kaeuflich": false
+  }
+ ],
+ "handWaffe": 19,
+ "ohneRuestung": 8,
+ "abnutzungAb": 255,
+ "sofortTodAb": 245
+}

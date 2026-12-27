@@ -788,3 +788,63 @@ blockquote.ruf {
 }
 figure.ohnebild { margin: 0; aspect-ratio: 1; flex-direction: column; }
 figure.ohnebild figcaption { padding: 6px; text-align: center; }
+
+/* Die Tafeln für Waffen und Rüstungen. */
+.tafel {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 28px;
+}
+.tafel thead th {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 2px solid var(--linie);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--grau);
+  font-weight: normal;
+}
+.tafel tbody th {
+  text-align: left;
+  font-weight: normal;
+  font-family: Torii, Georgia, serif;
+  font-size: 17px;
+  color: var(--rot);
+}
+.tafel td,
+.tafel tbody th { padding: 7px 10px; border-bottom: 1px solid var(--linie); }
+.tafel tbody tr:hover { background: var(--kasten); }
+.tafel .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.tafel .bildzelle {
+  width: 62px;
+  text-align: center;
+  padding: 6px 4px;
+}
+/* Der dunkle Grund ist kein Schmuck: Shuriken und Nunchaku sind
+ * ganz in Weiß gezeichnet und wären sonst unsichtbar. Im Spiel
+ * stehen sie ebenfalls auf Schwarz. */
+.tafel .bildzelle .rahmen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 58px;
+  background: #0d0b0a;
+  border: 1px solid var(--linie);
+  border-radius: 2px;
+}
+.tafel .bildzelle img {
+  /* Einheitliche Höhe statt Originalgröße: die Tanto mißt 24 × 21
+   * Punkte und wäre sonst kaum zu erkennen, der Bo-Stab doppelt so
+   * hoch. Die Längen stehen ohnehin nicht im Bild, sondern in den
+   * Zahlen daneben. */
+  height: 52px;
+  width: auto;
+  image-rendering: pixelated;
+}
+.tafel .messwert .streifen { max-width: 110px; }
+@media (max-width: 720px) {
+  .tafel { font-size: 14px; }
+  .tafel .messwert .streifen { display: none; }
+}

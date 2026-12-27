@@ -60,6 +60,7 @@ Einzelheiten und die vollständige Übersicht:
 | `werkzeuge/karte.py` | erzeugt die Kachelpyramide für Leaflet |
 | `werkzeuge/marker.py` | sammelt die Punkte für die Karte |
 | `werkzeuge/gegner.py` | sammelt die 32 Gegner samt Bildern |
+| `werkzeuge/ausruestung.py` | Waffen und Rüstungen, schneidet die Waffenbilder aus |
 | `werkzeuge/png.py` | liest und schreibt PNG (ohne PIL) |
 | `werkzeuge/pruefen.py` | sucht tote Verweise in der gebauten Seite |
 
