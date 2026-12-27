@@ -51,7 +51,10 @@ Reihenfolge auf der Seite:
 |---|---|---|
 | `{{stadtplan}}` | `staedte/*.md` | dem Stadtplan mit den Bewohnern darauf |
 | `{{umgebung}}` | `personen/*.md` | dem Ausschnitt der Stadtkarte |
-| `{{bilder}}` | `haendler/*.md`, `sprueche/*.md`, `raetsel/*.md`, `teleporter/*.md` | den Bildern aus den Spieldaten |
+| `{{bilder}}` | `sprueche/*.md`, `raetsel/*.md`, `teleporter/*.md` | den Bildern aus den Spieldaten |
+| `{{bilder}}` | `haendler/*.md` | dem Bild des Ladens |
+| `{{angaben}}` | `haendler/*.md` | seinen Sätzen, der Preisliste und den Orten |
+| `{{liste}}` | `haendler.md` | dem Gitter mit allen Händlern |
 | `{{bilder}}` | `galerie.md` | allen Bildern aus `bilder/galerie/` |
 | `{{kacheln}}` | `start.md` | den Kacheln mit den Bereichen |
 | `{{karte}}` | `karte.md` | der großen, zoombaren Weltkarte |

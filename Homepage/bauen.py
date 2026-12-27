@@ -80,6 +80,21 @@ def leiste_bauen(aktiv, tiefe=0):
 
 # ---------------------------------------------------------------- Markdown
 
+def fassung():
+    """Eine Kennzahl, die sich mit dem Stil ändert.
+
+    Ohne sie hielte der Browser sein altes `seite.css` fest, und wer
+    die Seite schon einmal besucht hat, sähe eine neue Fassung im
+    alten Gewand — mit allem, was dann verrutscht. Die Zahl ist der
+    Zeitpunkt der letzten Änderung an der Stildatei.
+    """
+    pfad = os.path.join(QUELLE, "stil", "seite.css")
+    try:
+        return int(os.path.getmtime(pfad))
+    except OSError:
+        return 0
+
+
 #: Hier liegen die Seitentexte, einer je Datei, von Hand zu pflegen.
 #: `Homepage/werkzeuge/texte.py` legt sie an.
 TEXTORDNER = os.path.join(QUELLE, "texte")
@@ -318,7 +333,7 @@ def seite(titel, inhalt, aktiv="", leiste=None, kopfzusatz="", tiefe=0):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titel)} | Nippon Museum</title>
-<link rel="stylesheet" href="{hoch}stil/seite.css">
+<link rel="stylesheet" href="{hoch}stil/seite.css?v={fassung()}">
 {kopfzusatz}</head>
 <body>
 <header class="kopf">
@@ -560,9 +575,13 @@ def sammlungsseiten(ziel, inhalt, spielorte):
         for e in leute["eintraege"]:
             personenseite(ziel, e, staedte_slugs)
 
+    # ---- die Händler, mit Preisliste und Vorkommen
+    haendler = nach_kennung.get("haendler")
+    if haendler and haendler["eintraege"]:
+        haendlerseiten(ziel, haendler, staedte_slugs)
+
     # ---- die übrigen Sammlungen als schlichte Listen
     for kenn, titel, bildordner, bildfeld in (
-        ("haendler", "Händler", "merchants", "image"),
         ("sprueche", "Zaubersprüche", "spells", "image"),
         ("raetsel", "Rätsel", "", ""),
         ("teleporter", "Teleporter", "", ""),
@@ -1105,6 +1124,129 @@ def einzelseite(ziel, ordner, sammlungstitel, e, bildordner=""):
               f'{sammlungstitel}</a></p>')
     schreiben(ziel, f"{ordner}/{e['kennung']}.html",
               seite(e["titel"], text, f"{ordner}.html", tiefe=1))
+
+
+def haendlerseiten(ziel, sammlung, staedte_slugs):
+    """Die Händler, gebaut wie auf der Seite des Museums.
+
+    Die Übersicht ist ein Gitter aus Bild, Name und einem Satz dazu;
+    die Reihenfolge steht im Kopf der Seite (`merchants`) und ist die
+    des Spiels, nicht das Alphabet.
+
+    Auf der Einzelseite stehen das Bild, die drei Sätze, die der
+    Händler sagt, seine Preisliste und — das Nützlichste — wo er in
+    Nippon überhaupt zu finden ist.
+    """
+    nach_kennung = {e["kennung"]: e for e in sammlung["eintraege"]}
+    reihe = [m for m in sammlung.get("kopf", {}).get("merchants", [])
+             if isinstance(m, dict) and m.get("slug")]
+
+    # Die Übersicht: erst was im Kopf steht, dann etwaiger Rest.
+    genannt = {m["slug"] for m in reihe}
+    folge = ([nach_kennung[m["slug"]] for m in reihe
+              if m["slug"] in nach_kennung]
+             + [e for k, e in sorted(nach_kennung.items())
+                if k not in genannt])
+
+    beschreibung = {m["slug"]: m.get("description", "") for m in reihe}
+    kacheln = []
+    for e in folge:
+        bild = e["kopf"].get("image", "")
+        quelle = (f'<img src="bilder/merchants/{bild}" alt="" loading="lazy">'
+                  if bild_da("merchants", bild) else "")
+        satz = beschreibung.get(e["kennung"], "")
+        kacheln.append(
+            f'<a class="haendlerkachel" href="haendler/{e["kennung"]}.html">'
+            f'{quelle}<strong>{html.escape(e["titel"])}</strong>'
+            + (f'<span>{html.escape(satz)}</span>' if satz else "")
+            + '</a>')
+
+    text = (f'<h1>Händler</h1>'
+            f'<p class="vorspann">{len(folge)} Händler und Dienste — '
+            f'vom Waffenschmied bis zum Badehaus.</p>'
+            + mit_platzhaltern(
+                seitentext("haendler.md", sammlung["text"]),
+                {"liste": f'<div class="haendlergitter">'
+                          f'{chr(10).join(kacheln)}</div>'},
+                "bilder/merchants", vorspann=False))
+    schreiben(ziel, "haendler.html",
+              seite("Händler", text, "haendler.html"))
+
+    for e in folge:
+        einzelner_haendler(ziel, e, staedte_slugs)
+
+
+def warenplatz(satz):
+    """`<WARE>` im Satz eines Händlers kenntlich machen.
+
+    Das Spiel setzt dort den gekauften Gegenstand ein; ohne
+    Hervorhebung liest sich die Stelle wie ein Schreibfehler.
+    """
+    return re.sub(r"&lt;\s*WARE\s*&gt;", '<em class="platzhalter">die Ware</em>',
+                  html.escape(satz), flags=re.I)
+
+
+#: Was ein Händler sagt: das Feld im Grav-Kopf und wozu es gehört.
+HAENDLERSAETZE = [
+    ("successtext", "Beim Kauf"),
+    ("nomoneytext", "Wenn das Gold nicht reicht"),
+    ("aborttext", "Zum Abschied"),
+]
+
+
+def einzelner_haendler(ziel, e, staedte_slugs):
+    k = e["kopf"]
+    bild = k.get("image", "")
+    bilder = (f'<figure><img src="../bilder/merchants/{bild}" alt="">'
+              f'</figure>' if bild_da("merchants", bild) else "")
+
+    teile = []
+
+    # Was er sagt. `<WARE>` steht im Original für den Gegenstand.
+    saetze = [(was, k[feld]) for feld, was in HAENDLERSAETZE
+              if isinstance(k.get(feld), str) and k[feld].strip()]
+    if saetze:
+        teile.append('<h2>Was er sagt</h2><table class="angaben">'
+                     + "".join(
+                         f'<tr><th>{was}</th><td>{warenplatz(satz)}</td></tr>'
+                         for was, satz in saetze)
+                     + '</table>')
+
+    # Die Preisliste.
+    waren = [w for w in (k.get("items") or []) if isinstance(w, dict)]
+    if waren:
+        teile.append('<h2>Preisliste</h2><table><tr><th>Ware</th>'
+                     '<th>Preis</th></tr>' + "".join(
+                         f'<tr><td>{html.escape(str(w.get("name","")))}</td>'
+                         f'<td>{html.escape(str(w.get("value","")))}</td></tr>'
+                         for w in waren) + '</table>')
+
+    # Wo er zu finden ist — Person und Stadt, beide verlinkt.
+    orte = [r for r in (k.get("refs") or []) if isinstance(r, dict)]
+    if orte:
+        zeilen = []
+        for r in orte:
+            wer = html.escape(str(r.get("name", "")))
+            if r.get("slug"):
+                wer = f'<a href="../personen/{r["slug"]}.html">{wer}</a>'
+            wo = html.escape(str(r.get("town", "")))
+            if r.get("townref") in staedte_slugs:
+                wo = f'<a href="../staedte/{r["townref"]}.html">{wo}</a>'
+            zeilen.append(f"<tr><td>{wer}</td><td>{wo}</td></tr>")
+        teile.append(f'<h2>Wo er zu finden ist</h2>'
+                     f'<p class="vorspann">In {len(orte)} '
+                     + ("Städten" if len(orte) != 1 else "Stadt")
+                     + '.</p><table><tr><th>Name</th><th>Stadt</th></tr>'
+                     + "".join(zeilen) + '</table>')
+
+    text = (f'<h1>{html.escape(e["titel"])}</h1>'
+            + mit_platzhaltern(
+                seitentext(f"haendler/{e['kennung']}.md", e["text"]),
+                {"bilder": bilder, "angaben": "".join(teile)},
+                "bilder/merchants", tiefe=1, vorspann=False)
+            + '<p><a href="../haendler.html">Zurück zu den Händlern</a></p>')
+    schreiben(ziel, f"haendler/{e['kennung']}.html",
+              seite(e["titel"], text, "haendler.html", tiefe=1))
 
 
 def klangseite(ziel, inhalt):

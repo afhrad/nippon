@@ -7366,3 +7366,41 @@ nicht, denn von 544 Personenseiten hat keine einzige Text, und von
 54 Händler-, Spruch-, Rätsel- und Teleporterseiten genau eine.
 
 Festgehalten bei E-028.
+
+### Teil 82 — Die Händler, wie das Museum sie zeigt
+
+Die Händlerseiten waren bei uns das, was der Sammler aus Grav
+mitgenommen hatte: Bild und eine magere Angabentabelle. Das Museum
+zeigt sehr viel mehr, und die Daten dafür lagen längst da — nur
+rührte sie niemand an.
+
+Nachgesehen in `merchant.html.twig` und `merchants.html.twig`. Dort
+steht, was eine Händlerseite ausmacht:
+
+* das Bild des Ladens,
+* die drei Sätze, die er sagt — beim Kauf, wenn das Gold nicht
+  reicht, und zum Abschied,
+* seine **Preisliste**,
+* und die Liste, **wo in Nippon er zu finden ist**: jede Person, die
+  dieses Gewerbe betreibt, mit ihrer Stadt.
+
+Das Letzte ist das Nützlichste und fehlte ganz. Das Badehaus etwa
+gibt es in neunzehn Städten, jede Zeile führt auf die Person und auf
+die Stadt.
+
+Die Übersicht steht jetzt zu zweit in der Reihe wie im Museum — so
+kommen die Ladenbilder im C64-Format zur Geltung — und in der
+Reihenfolge des Spiels, nicht im Alphabet: Waffen, Rüstungen,
+Nahrung, Waffenschule. Die steht im Kopf der Grav-Seite.
+
+#### Zwei Kleinigkeiten am Rande
+
+Im Satz beim Kauf steht `<WARE>`; dort setzt das Spiel den gekauften
+Gegenstand ein. Ohne Hervorhebung liest sich das wie ein
+Schreibfehler, jetzt steht dort hervorgehoben »die Ware«.
+
+Und beim Prüfen im Browser sah ich das neue Gitter zunächst zerfallen
+— der Browser hielt sein altes `seite.css` fest. Das wäre nicht nur
+mein Problem gewesen, sondern das jedes Besuchers, der die Seite
+schon einmal gesehen hat. Die Stildatei trägt jetzt eine Kennzahl im
+Namen, die sich mit ihr ändert.

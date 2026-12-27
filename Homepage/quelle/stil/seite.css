@@ -451,3 +451,54 @@ td.zahl { text-align: right; font-variant-numeric: tabular-nums; }
   font-size: 11px;
   padding: 1px 5px;
 }
+
+/* Die Händler stehen zu zweit in der Reihe, wie auf der Seite des
+ * Museums — so kommen die Ladenbilder im C64-Format zur Geltung. */
+.haendlergitter {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 26px;
+}
+.haendlerkachel {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 16px;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  background: var(--kasten);
+  transition: border-color .15s;
+}
+.haendlerkachel:hover { border-color: var(--rot); }
+.haendlerkachel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  margin-bottom: 12px;
+}
+.haendlerkachel strong {
+  display: block;
+  font-family: Torii, Georgia, serif;
+  font-size: 23px;
+  font-weight: normal;
+  color: var(--rot);
+  letter-spacing: .5px;
+}
+.haendlerkachel span {
+  display: block;
+  margin-top: 4px;
+  color: var(--grau);
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .haendlergitter { grid-template-columns: 1fr; }
+}
+
+/* Wo das Spiel den gekauften Gegenstand in den Satz des Händlers
+ * einsetzt. */
+.platzhalter {
+  font-style: normal;
+  color: var(--rot);
+  border-bottom: 1px dotted var(--rot);
+}

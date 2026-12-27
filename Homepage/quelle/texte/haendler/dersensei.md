@@ -11,10 +11,13 @@ dann hat die Seite keinen einleitenden Text.
 Platzhalter, die der Bau ersetzt — sie dürfen an jeder Stelle und
 auch gar nicht stehen:
 
-  {{bilder}}   die Bilder aus den Spieldaten
+  {{bilder}}    das Bild des Haendlers
+  {{angaben}}   seine Saetze, die Preisliste und wo er zu finden ist
 
 Ein eigenes Bild bindet ![Unterschrift](datei.png) ein; die Datei
 gehört nach Homepage/quelle/bilder/eigene/.
 -->
 
 {{bilder}}
+
+{{angaben}}
