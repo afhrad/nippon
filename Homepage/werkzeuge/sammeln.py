@@ -57,10 +57,10 @@ KLANGARTEN = (".mp3", ".ogg", ".wav")
 def kopf_und_rumpf(pfad):
     """Den YAML-Kopf vom Markdown trennen.
 
-    Ein eigener kleiner Leser, weil PyYAML nicht überall installiert ist
-    und die Köpfe hier einfach gebaut sind: Schlüssel, Listen, und
-    Einrückung. Verschachteltes wird als Rohtext behalten — gebraucht
-    wird davon ohnehin nur, was in den Vorlagen steht.
+    Ein eigener kleiner Leser, weil PyYAML nicht überall installiert
+    ist und die Köpfe hier einfach gebaut sind: Schlüssel, Listen von
+    Abbildungen, und Einrückung. Mehr steht in keinem der Köpfe —
+    nachgesehen, nicht vermutet.
     """
     text = open(pfad, encoding="utf-8").read()
     if not text.startswith("---"):
@@ -68,31 +68,77 @@ def kopf_und_rumpf(pfad):
     ende = text.find("\n---", 3)
     if ende < 0:
         return {}, text
-    roh = text[3:ende]
-    rumpf = text[ende + 4:].lstrip("\n")
+    return lies_yaml(text[3:ende]), text[ende + 4:].lstrip("\n")
 
-    kopf = {}
-    stapel = [(0, kopf)]
+
+def entkleiden(wert):
+    """Anführungszeichen weg, wenn welche da sind."""
+    wert = wert.strip()
+    if len(wert) > 1 and wert[0] in "'\"" and wert[-1] == wert[0]:
+        return wert[1:-1]
+    return wert
+
+
+#: Eine Kopfzeile: Einrücktiefe, ob sie ein Listeneintrag beginnt,
+#: Schlüssel und Wert. Schlüssel und Wert dürfen leer sein.
+_ZEILE = re.compile(r"^(\s*)(-\s*)?(?:([A-Za-z0-9_-]+):\s*(.*))?$")
+
+
+def lies_yaml(roh):
+    """Ein Kopf als Abbildung; was Striche hat, wird eine Liste.
+
+    Die Köpfe hier sind einfach gebaut: Schlüssel mit Wert, Schlüssel
+    mit eingerücktem Block darunter, und Listen von Abbildungen. Mehr
+    kommt in keinem von ihnen vor — nachgesehen, nicht vermutet.
+    """
+    zeilen = []
     for zeile in roh.split("\n"):
         if not zeile.strip() or zeile.lstrip().startswith("#"):
             continue
-        tiefe = len(zeile) - len(zeile.lstrip())
-        m = re.match(r"^\s*([A-Za-z0-9_-]+):\s*(.*)$", zeile)
+        m = _ZEILE.match(zeile.rstrip())
         if not m:
             continue
-        name, wert = m.group(1), m.group(2).strip()
-        while len(stapel) > 1 and stapel[-1][0] >= tiefe:
-            stapel.pop()
-        ziel = stapel[-1][1]
-        if wert == "":
-            neu = {}
-            ziel[name] = neu
-            stapel.append((tiefe, neu))
+        einzug, strich, name, wert = m.groups()
+        tiefe = len(einzug)
+        if strich:
+            # Der Strich selbst rückt den Eintrag ein; ein Schlüssel
+            # dahinter gehört schon zu ihm.
+            zeilen.append((tiefe, True, None, None))
+            if name:
+                zeilen.append((tiefe + 2, False, name, wert or ""))
+        elif name:
+            zeilen.append((tiefe, False, name, wert or ""))
+    wert, _ = _block(zeilen, 0, -1)
+    return wert if isinstance(wert, dict) else {}
+
+
+def _block(zeilen, i, aussen):
+    """Alles, was tiefer als `aussen` eingerückt ist, ab Zeile `i`.
+
+    Gibt den gelesenen Wert und die erste Zeile zurück, die nicht mehr
+    dazugehört.
+    """
+    if i >= len(zeilen):
+        return {}, i
+    tiefe = zeilen[i][0]
+    if zeilen[i][1]:                      # eine Liste
+        aus = []
+        while i < len(zeilen) and zeilen[i][0] == tiefe and zeilen[i][1]:
+            eintrag, i = _block(zeilen, i + 1, tiefe)
+            aus.append(eintrag)
+        return aus, i
+
+    aus = {}
+    while i < len(zeilen) and zeilen[i][0] > aussen:
+        t, strich, name, wert = zeilen[i]
+        if t < tiefe or strich:
+            break
+        if wert:
+            aus[name] = entkleiden(wert)
+            i += 1
         else:
-            if wert and wert[0] in "'\"" and wert[-1] == wert[0]:
-                wert = wert[1:-1]
-            ziel[name] = wert
-    return kopf, rumpf
+            aus[name], i = _block(zeilen, i + 1, t)
+    return aus, i
 
 
 def bilder_kopieren(von, nach):

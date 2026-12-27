@@ -7044,3 +7044,53 @@ Koordinate der Weltkarte steht klein darunter, das ist der eine
 Zusatz, den wir haben und die alte Seite nicht hatte.
 
 Karte und Spiel bekommen die ganze Breite und keine Leiste.
+
+### Teil 75 — Die Regionen auf Deutsch, und ein Fehler bei der Zuordnung
+
+Zwei kleine Aufträge mit einer lehrreichen Falle darin: Die Regionen
+sollen aus unseren Daten kommen statt aus den englischen Grav-Köpfen,
+und die Städteübersicht soll die Bilder zeigen, die auch das Museum
+zeigt.
+
+Das zweite war schnell beantwortet — `towns.html.twig` nimmt
+`town.surrounding`, also die Umgebung, nicht den Stadtplan. Die Liste
+dafür steht aber nicht in den Unterseiten, sondern im **Kopf der
+Sammelseite**, als YAML-Liste von Abbildungen. Mein selbstgebauter
+Leser konnte das nicht und machte stille Leere daraus.
+
+#### Der Leser, zweimal geschrieben
+
+Mein erster Versuch arbeitete mit einem Stapel aus (Tiefe, Behälter,
+offener Name) und scheiterte daran, daß ein Strich seinen eigenen
+Schlüssel nicht mehr fand. Statt daran herumzubessern habe ich ihn
+rekursiv neu geschrieben: erst die Zeilen zu (Tiefe, Strich, Name,
+Wert) zerlegen, dann `_block` sich selbst rufen lassen, solange tiefer
+eingerückt wird. Dreißig Zeilen, und er liest jetzt auch die
+Personenlisten der Stadtseiten — mit Namen, Sprite, Tonfall und
+Händler.
+
+#### Der Fehler, den der Browser zeigte
+
+Für die Regionen wollte ich über die Reihenfolge zuordnen. Ich hatte
+sie geprüft: die Liste im Grav-Kopf steht in derselben Folge wie
+`staedte.json`, 39 von 40 Namen stimmen wörtlich. Was ich übersehen
+hatte: Ich greife gar nicht auf diese Liste zu, sondern auf
+`eintraege` — und die kommen aus `os.listdir()`, also **alphabetisch**
+von der Platte.
+
+Also stand im Browser hinter ARFNI-DO „Bentens Insel", und das ist
+Takedos Gegend. Der erste Eintrag stimmte zufällig, weil Akuji in
+beiden Ordnungen vorne steht.
+
+Die Lehre ist nicht neu, aber sie wiederholt sich gern: Ich hatte die
+richtige Prüfung an der falschen Stelle gemacht. Daß zwei Listen in
+derselben Folge stehen, nützt nichts, wenn man eine dritte benutzt.
+Jetzt wird über den entkleideten Namen zugeordnet — „TOKORO CHIAN",
+„Tokoro-chian" und „tokorochian" fallen dabei zusammen —, und alle
+vierzig treffen eindeutig. Die Reihenfolge der Übersicht kommt
+getrennt davon aus dem Grav-Kopf, damit sie wie bisher der Folge des
+Spiels entspricht.
+
+Die Versalien der Spieldaten werden dabei zu lesbarer Schrift:
+„OASE DER RUHE" wird „Oase der Ruhe", mit kleinen Artikeln und
+großen Buchstaben hinter dem Bindestrich.

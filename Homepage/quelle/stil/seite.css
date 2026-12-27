@@ -296,3 +296,18 @@ audio { width: 100%; max-width: 420px; }
 /* Im Gitter steht die Koordinate klein unter dem Bild. */
 .gitter .koordinate { display: block; margin-top: 8px; font-size: 11px;
                       color: var(--grau-hell); }
+
+/* Die Städteübersicht zeigt zum Bild noch Gegend und Feld. */
+.gitter-weit { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.gitter .region { display: block; margin-top: 10px; font-size: 13px;
+                  color: var(--grau); font-family: Roboto, sans-serif; }
+.gitter .region + .koordinate { margin-top: 2px; }
+
+/* Die Bewohner einer Stadt stehen enger beieinander. */
+.gitter-eng { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+              gap: 14px; }
+.gitter-eng a { padding: 12px; font-size: 15px; }
+.gitter-eng img { max-width: 80px; }
+
+/* Die Sprites sind winzig; vergrößert bleiben sie scharf. */
+.gitter .sprite { max-width: 48px; image-rendering: pixelated; }

@@ -370,26 +370,37 @@ def sammlungsseiten(ziel, inhalt, spielorte):
     """Je Sammlung eine Übersicht und je Eintrag eine Unterseite."""
     nach_kennung = {s["kennung"]: s for s in inhalt["sammlungen"]}
 
-    # ---- Städte, mit den Koordinaten aus den Spieldaten
+    # ---- Städte, mit Region und Koordinaten aus den Spieldaten
     staedte = nach_kennung.get("staedte")
     if staedte:
-        orte = {kennung(o["name"]): o for o in spielorte if o["art"] == "stadt"}
+        orte = stadtorte(staedte, spielorte)
+        # Gezeigt werden sie in der Folge des Spiels, wie bisher auch:
+        # Akuji zuerst, dann Takedo. Die Seiten selbst liegen
+        # alphabetisch auf der Platte, darum die eigene Ordnung.
         kaestchen = []
-        for e in sorted(staedte["eintraege"], key=lambda x: x["titel"]):
-            ort = orte.get(e["kennung"]) or orte.get(kennung(e["titel"]))
-            bild = e["kopf"].get("map", "")
+        for e in in_spielfolge(staedte):
+            ort = orte.get(e["kennung"])
+            # Die Übersicht zeigt die Umgebung, nicht den Stadtplan —
+            # so hielt es die alte Seite auch.
+            bild = e["kopf"].get("surrounding", "")
             vorschau = (f'<img src="bilder/towns/{bild}" alt="" loading="lazy">'
                         if bild else "")
-            wo = (f'<span class="koordinate">{ort["spalte"]}/{ort["zeile"]}'
-                  f'</span>' if ort else "")
+            unten = []
+            if ort and ort.get("region"):
+                unten.append(f'<span class="region">{html.escape(ort["region"])}'
+                             f'</span>')
+            if ort:
+                unten.append(f'<span class="koordinate">'
+                             f'{ort["spalte"]}/{ort["zeile"]}</span>')
             kaestchen.append(
                 f'<a href="staedte/{e["kennung"]}.html">'
-                f'{html.escape(e["titel"])}{vorschau}{wo}</a>')
+                f'{html.escape(e["titel"])}{vorschau}{"".join(unten)}</a>')
         text = (f'<h1>Städte</h1><p class="vorspann">'
                 f'Städte waren eigenständige Karten in Nippon. '
-                f'{len(staedte["eintraege"])} gibt es, und unter jedem Namen '
-                f'steht das Feld der Weltkarte, auf dem sie liegt.</p>'
-                f'<div class="gitter">{chr(10).join(kaestchen)}</div>')
+                f'{len(staedte["eintraege"])} gibt es; unter jedem Namen steht '
+                f'die Gegend und das Feld der Weltkarte, auf dem sie liegt.</p>'
+                f'<div class="gitter gitter-weit">'
+                f'{chr(10).join(kaestchen)}</div>')
         schreiben(ziel, "staedte.html",
                   seite("Städte", text, "staedte.html"))
         for e in staedte["eintraege"]:
@@ -422,6 +433,82 @@ def sammlungsseiten(ziel, inhalt, spielorte):
             einzelseite(ziel, kenn, titel, e)
 
 
+def nackt(text):
+    """Nur Buchstaben und Ziffern, klein — zum Vergleichen von Namen.
+
+    „TOKORO CHIAN", „Tokoro-chian" und „tokorochian" meinen dieselbe
+    Stadt; die drei Schreibweisen stehen in den Spieldaten, im
+    Seitentitel und im Dateinamen.
+    """
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def stadtorte(staedte, spielorte):
+    """Je Stadt ihre Angaben aus den Spieldaten, nach Kennung.
+
+    Zugeordnet wird über den Namen, nicht über die Reihenfolge: die
+    Seiten liegen alphabetisch auf der Platte, die Spieldaten stehen
+    in der Folge des Spiels. An allen vierzig Städten nachgeprüft,
+    daß der entkleidete Name eindeutig trifft.
+    """
+    aus_spiel = {nackt(o["name"]): o for o in spielorte
+                 if o["art"] == "stadt"}
+    aus = {}
+    for e in staedte["eintraege"]:
+        o = (aus_spiel.get(nackt(e["kennung"]))
+             or aus_spiel.get(nackt(e["titel"])))
+        if not o:
+            continue
+        aus[e["kennung"]] = {
+            "spalte": o["spalte"], "zeile": o["zeile"],
+            "region": schoen(o.get("region", "")),
+            "name": o["name"],
+        }
+    return aus
+
+
+def in_spielfolge(sammlung):
+    """Die Einträge in der Reihenfolge, die der Grav-Kopf führt.
+
+    Dessen Liste steht in der Folge des Spiels. Was dort fehlt, hängt
+    hinten an, damit nichts verlorengeht.
+    """
+    ordnung = {nackt(t.get("slug") or t.get("name", "")): nr
+               for nr, t in enumerate(sammlung["kopf"].get("towns", []))
+               if isinstance(t, dict)}
+    return sorted(sammlung["eintraege"],
+                  key=lambda e: ordnung.get(nackt(e["kennung"]), 999))
+
+
+#: Wörter, die mitten im Namen klein bleiben.
+KLEINSCHREIBUNG = {
+    "der", "die", "das", "des", "dem", "den", "ein", "eine", "eines",
+    "und", "oder", "von", "vom", "zu", "zum", "zur", "im", "in", "am",
+    "an", "auf", "bei", "aus", "mit", "nach", "vor", "ohne",
+}
+
+
+def schoen(text):
+    """Aus GROSSBUCHSTABEN wird Anfangsgroßschreibung.
+
+    Die Spieldaten führen alles in Versalien, weil der C64 nur die
+    kannte. Auf einer Webseite liest sich „Oase der Ruhe" besser als
+    „OASE DER RUHE". Das erste Wort wird immer groß, Artikel und
+    Vorwörter dahinter bleiben klein, und Bindestrichnamen bekommen
+    hinter dem Strich wieder einen großen Buchstaben.
+    """
+    def ein_wort(wort, erstes):
+        if len(wort) < 2:
+            return wort
+        klein = wort.lower()
+        if not erstes and klein in KLEINSCHREIBUNG:
+            return klein
+        return "-".join(t[:1].upper() + t[1:].lower()
+                        for t in klein.split("-"))
+
+    return " ".join(ein_wort(w, i == 0) for i, w in enumerate(text.split()))
+
+
 def einzelne_stadt(ziel, e, orte):
     k = e["kopf"]
     ort = orte.get(e["kennung"])
@@ -432,18 +519,36 @@ def einzelne_stadt(ziel, e, orte):
             bilder.append(
                 f'<figure><img src="../bilder/towns/{k[feld]}" alt="">'
                 f'<figcaption>{beschriftung}</figcaption></figure>')
-    personen = k.get("persons", {})
-    leute = ""
-    if isinstance(personen, dict) and personen:
-        namen = [p.get("name") for p in personen.values()
-                 if isinstance(p, dict) and p.get("name")]
-        if namen:
-            leute = ("<h2>Wer hier lebt</h2><ul>" + "".join(
-                f"<li>{html.escape(n)}</li>" for n in namen) + "</ul>")
+    personen = k.get("persons") or []
+    if isinstance(personen, dict):          # ältere Köpfe
+        personen = list(personen.values())
+    stuecke = []
+    for person in personen:
+        if not isinstance(person, dict) or not person.get("name"):
+            continue
+        name = html.escape(person["name"])
+        # `image` ist das Sprite der Figur aus dem Stadtzeichensatz;
+        # `personsurround` wäre der Ausschnitt der Karte, auf dem sie
+        # steht. Hier zeigt die Figur sich selbst.
+        bild = person.get("image", "")
+        vorschau = (f'<img class="sprite" src="../bilder/townsprites/{bild}"'
+                    f' alt="" loading="lazy">' if bild else "")
+        beruf = person.get("merchant", "")
+        was = (f'<span class="region">{html.escape(beruf)}</span>'
+               if beruf else "")
+        if person.get("slug"):
+            stuecke.append(f'<a href="../personen/{person["slug"]}.html">'
+                           f'{name}{vorschau}{was}</a>')
+        else:
+            stuecke.append(f'<a>{name}{vorschau}{was}</a>')
+    leute = (f'<h2>Wer hier lebt</h2>'
+             f'<div class="gitter gitter-eng">{"".join(stuecke)}</div>'
+             if stuecke else "")
+    gegend = (ort or {}).get("region") or k.get("region", "")
     wo = (f'<p class="koordinate">Feld {ort["spalte"]}/{ort["zeile"]} '
           f'auf der <a href="../karte.html">Weltkarte</a></p>' if ort else "")
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
-            f'<p class="vorspann">{html.escape(k.get("region", ""))}</p>'
+            f'<p class="vorspann">{html.escape(gegend)}</p>'
             f'{wo}{"".join(bilder)}{markdown(e["text"])}{leute}')
     schreiben(ziel, f"staedte/{e['kennung']}.html",
               seite(e["titel"], text, "staedte.html", tiefe=1))
