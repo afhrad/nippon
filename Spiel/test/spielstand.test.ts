@@ -10,12 +10,14 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 
 import {
-  FASSUNG, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue, ausText, dateiname,
+  FASSUNG, HAUPTMENUE, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue,
+  WILLKOMMEN, ausText, dateiname,
   lesen, loeschen,
   schau, schreiben, speichersperre,
   uebertragen, zeitkurz,
 } from "../src/spielstand";
 import { TEXTSPALTEN, fensterzeilen, umbrechen } from "../src/fenster";
+import { WIRKLICH } from "../src/ausruestung";
 import { ROLLE_SPALTEN } from "../src/rolle";
 import type { Charakter } from "../src/typen";
 import { held } from "./helfer";
@@ -415,4 +417,19 @@ test("Jede Stadt kennt ihre Weltposition", () => {
     assert.equal(typeof s.weltSpalte, "number", `${s.name} ohne Weltspalte`);
     assert.equal(typeof s.weltZeile, "number", `${s.name} ohne Weltzeile`);
   }
+});
+
+test("Das Hauptmenue hat zwei Punkte, in dieser Reihenfolge", () => {
+  // `MAINMTXT DAT 'WILLKOMMEN IN NIPPON' / 'ALTES SPIEL' / 'NEUES SPIEL'`
+  assert.equal(WILLKOMMEN, "WILLKOMMEN IN NIPPON");
+  assert.deepEqual([...HAUPTMENUE], ["ALTES SPIEL", "NEUES SPIEL"]);
+  // Die Reihenfolge entscheidet: `LDA PLANICTR / CMP #1 / BNE OLDGAME`
+  // laesst Wahl 0 zum alten Spiel durch, Wahl 1 zum neuen.
+  assert.equal(HAUPTMENUE[0], "ALTES SPIEL");
+  assert.equal(HAUPTMENUE[1], "NEUES SPIEL");
+});
+
+test("Vor dem neuen Spiel wird zurueckgefragt", () => {
+  // `LDA #20 / JSR NORMTEXT` - Text 20 der Liste NTEXTTXT.
+  assert.equal(WIRKLICH, "WOLLT IHR WIRKLICH ?");
 });

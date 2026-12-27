@@ -524,6 +524,7 @@ async function start(): Promise<void> {
       if (wahl.art !== "gewaehlt") continue;
       if (wahl.nr === 0) {
         gestorben = false;
+        karteGeladen = true;        // `OLDGAMEB JSR MAPLOAD`
         ladenAusHauptmenue = true;
         standmenue.oeffnen("laden");
         return;
@@ -532,16 +533,33 @@ async function start(): Promise<void> {
         kopf: WIRKLICH, eintraege: ["JA"], schluss: "    NEIN",
       });
       if (sicher.art !== "gewaehlt") continue;
-      neuAnfangen();
+      await neuAnfangen();
       return;
     }
     // Kommt man hier an, ist etwas grundlegend schief: lieber neu
     // anfangen als mit leerem Bildschirm stehenbleiben.
-    neuAnfangen();
+    await neuAnfangen();
   }
 
-  /** `NEWGAME`: `STA CHDT,X` über den ganzen Charakterblock. */
-  function neuAnfangen(): void {
+  /**
+   * `NEWGAME`: `STA CHDT,X` über den ganzen Charakterblock - und danach
+   * `LDA #50 / JSR EINLEIT`.
+   *
+   * Die Einleitung gehört zum **neuen** Spiel, nicht zum Programmstart.
+   * Wer ein altes Spiel lädt, steht sofort dort, wo er aufgehört hat;
+   * das Original ruft `EINLEIT` nur in diesem einen Zweig:
+   *
+   * ```asm
+   * NEWGAME    LDA #0
+   *            TAX
+   * NEWGAMEA   STA CHDT,X
+   *            INX
+   *            BNE NEWGAMEA
+   *            LDA #50
+   *            JSR EINLEIT
+   * ```
+   */
+  async function neuAnfangen(): Promise<void> {
     uebertragen(held, neuerHeld(weltdaten.start));
     held.spalte = weltdaten.start.spalte;
     held.zeile = weltdaten.start.zeile;
@@ -556,7 +574,13 @@ async function start(): Promise<void> {
     klang.setzeGestalt(held.gestalt);
     gestorben = false;
     ladenAusHauptmenue = false;
-    rolle.melde("NIPPON");
+    // `LDA #50 / JSR EINLEIT`: der Weg zum Tor zwischen den Statuen.
+    await einleitungSpielen();
+    karteGeladen = true;
+    // Angekommen. Der Satz steht in TEXTE.asm, aus zwei Stücken
+    // zusammengesetzt: `NTEXTTXT` hat „IHR BETRETET", `MAINMTXT` die
+    // Fortsetzung „DIE WELT VON NIPPON".
+    rolle.melde(ANKUNFT);
   }
 
   function personen(): Person[] {
@@ -2802,7 +2826,9 @@ async function start(): Promise<void> {
     }
     // Waehrend der Heimfahrt zeichnet die Einleitung selbst - die
     // Hauptschleife wuerde ihr sonst ins Bild malen.
-    if (!einleitungLaeuft) anzeige.zeichne(szene);
+    if (!einleitungLaeuft) {
+      anzeige.zeichne(karteGeladen ? szene : { ...szene, ohneKarte: true });
+    }
     requestAnimationFrame(bild);
   }
 
@@ -2822,6 +2848,21 @@ async function start(): Promise<void> {
    */
   /** Haelt die Hauptschleife an, solange eine Szene laeuft. */
   let einleitungLaeuft = false;
+
+  /**
+   * Vor der ersten Wahl ist die Karte noch gar nicht da.
+   *
+   * `MAINMENU` steht im Original gleich hinter dem Kaltstart; geladen
+   * wird die Karte erst danach, in `OLDGAMEB`:
+   *
+   * ```asm
+   * OLDGAMEB   JSR MAPLOAD
+   *            BCS OLDGAMEB
+   * ```
+   *
+   * Hinter dem Hauptmenue liegt darum kein Gelaende, sondern nichts.
+   */
+  let karteGeladen = false;
 
   async function einleitungSpielen(rueckkehr = false): Promise<void> {
     const ctx = leinwand?.getContext("2d");
@@ -2868,12 +2909,15 @@ async function start(): Promise<void> {
     }
   }
 
-  await einleitungSpielen();
-  // Angekommen. Der Satz steht in TEXTE.asm, aus zwei Stücken
-  // zusammengesetzt: `NTEXTTXT` hat „IHR BETRETET", `MAINMTXT` die
-  // Fortsetzung „DIE WELT VON NIPPON".
-  rolle.melde(ANKUNFT);
+  // **Das Hauptmenü ist das erste, was man sieht.** Im Original steht
+  // `MAINMENU` gleich hinter dem Kaltstart, lange vor der Einleitung:
+  // die kommt erst, wenn „NEUES SPIEL" gewählt ist (`NEWGAME`), und bei
+  // „ALTES SPIEL" gar nicht (`OLDGAME / JSR CHARLOAD`).
+  //
+  // Die Bildschleife muß dafür schon laufen, sonst wäre die Schriftrolle,
+  // in der das Menü steht, gar nicht zu sehen.
   requestAnimationFrame(bild);
+  await hauptmenue();
 }
 
 /**

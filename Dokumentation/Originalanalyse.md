@@ -950,6 +950,84 @@ Im Browser bestätigt (Sitzung 22): brauner Grund, grüner Wald, graue
 Berge, blaue Flüsse, die Stadt als roter Punkt, das Kreuz an der
 richtigen Stelle. Der nächste Knopfdruck holt das Spiel zurück.
 
+## Das Hauptmenü — was vor dem Spiel steht ✅
+
+`MAINMENU` ist das allererste, was nach dem Kaltstart kommt — lange vor der
+Einleitung und vor dem Laden der Karte:
+
+```asm
+MAINMENU   LDA MANMENTXT
+           LDY MANMENTXT+1
+           STA NMENUHPTR        ; Kopf: Text 0
+           STY NMENUHPTR+1
+           LDA #1
+           JSR MAINMENPR        ; die Punkte ab Text 1
+           LDA #%10000001
+           STA NMENUFLG
+           LDA #2
+           JSR NMENU            ; zwei Punkte
+           CMP #2
+           BCC MAINMENUA
+           ...                  ; alles andere: zurueck ins Menue
+MAINMENUA  STA PLANICTR
+           CMP #1
+           BNE MAINMENUB        ; Wahl 0: altes Spiel, ohne Rueckfrage
+           LDA #20
+           JSR NORMTEXT         ; "WOLLT IHR WIRKLICH ?"
+           LDA #1
+           JSR NORMTEXT         ; "KNOPF DRUECKEN"
+           JSR WAITSTICK
+           BNE MAINMENU         ; abgebrochen: zurueck
+MAINMENUB  ...
+           LDA PLANICTR
+           CMP #1
+           BNE OLDGAME
+```
+
+Die Texte stehen in `MAINMTXT`:
+
+| Index | Text | Wofür |
+|---|---|---|
+| 0 | WILLKOMMEN IN NIPPON | der Kopf des Menüs |
+| 1 | ALTES SPIEL | Punkt 1 |
+| 2 | NEUES SPIEL | Punkt 2 |
+| 3 | DIE WELT VON NIPPON | die Fortsetzung von „IHR BETRETET" |
+| 4 | DEN ORT | dieselbe Fortsetzung, für Städte |
+
+Die Rückfrage ist Text 20 aus `NTEXTTXT`: **„WOLLT IHR WIRKLICH ?"**. Sie gilt
+nur dem neuen Spiel, denn das löscht den Charakter.
+
+### Zwei Wege, und nur einer führt durch die Einleitung
+
+```asm
+NEWGAME    LDA #0
+           TAX
+NEWGAMEA   STA CHDT,X           ; der ganze Charakterblock auf null
+           INX
+           BNE NEWGAMEA
+           LDA #50
+           JSR EINLEIT          ; und erst jetzt die Einleitung
+           ...
+OLDGAME    JSR CHARLOAD         ; kein EINLEIT
+           ...
+OLDGAMEB   JSR MAPLOAD          ; die Karte kommt erst hier
+           BCS OLDGAMEB
+           LDA #7
+           JSR NORMTEXT         ; "IHR BETRETET"
+           LDA #3
+           JSR MAINMENPR        ; "DIE WELT VON NIPPON"
+```
+
+Daraus folgen drei Dinge, die wir vorher falsch hatten:
+
+1. **Die Einleitung gehört zum neuen Spiel**, nicht zum Programmstart. Wer ein
+   altes Spiel lädt, steht sofort dort, wo er aufgehört hat.
+2. **`LDA #50`** ist dieselbe Startspalte wie in `beginn()` — die Einleitung
+   läuft von Spalte 50 zum Tor zwischen den Statuen.
+3. **Hinter dem Hauptmenü liegt keine Karte.** `MAPLOAD` steht erst in
+   `OLDGAMEB`, also hinter der Wahl; beim Menü ist der Kartenbereich leer.
+
+
 ## Das Spielende — der Weg nach Mokuteki ✅
 
 Nippon lässt sich gewinnen, und der Weg dahin steht vollständig im Quelltext.

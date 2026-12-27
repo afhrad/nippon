@@ -146,6 +146,12 @@ export interface Szene {
   spiegelbild?: { spalte: number; zeile: number } | null;
   /** Schatten abgeschaltet, etwa zu Pferd oder zu Schiff (SHADEFL). */
   ohneSchatten?: boolean;
+  /**
+   * Die Karte ist noch nicht geladen - beim Hauptmenue gleich nach dem
+   * Start. Im Original kommt `JSR MAPLOAD` erst in `OLDGAMEB`, also
+   * hinter der Wahl; davor liegt hinter der Schriftrolle nichts.
+   */
+  ohneKarte?: boolean;
   /** Magiebalken erst nach dem Sensei-Kauf (MSENSEI). */
   magieGelernt?: boolean;
   /** Die Figur steht im Wasser und schwimmt. */
@@ -255,6 +261,10 @@ export class Anzeige {
     c.fillRect(0, 0, BILD_BREITE, BILD_HOEHE);
 
     if (s.uebersicht) { this.zeichneUebersicht(s.uebersicht); return; }
+
+    // Vor der ersten Wahl gibt es noch kein Gelaende; nur Rolle und
+    // Statusfeld stehen schon da.
+    if (s.ohneKarte) { this.zeichneStatus(s); return; }
 
     if (s.ladenbild === undefined) {
       // Im Kampf steht die Figur nicht in der Mitte; der Schatten geht

@@ -6857,3 +6857,35 @@ Browser über Pixel nachzuweisen, und beide Male das Falsche gemessen — erst
 scrollte die Karte mit, dann flackerten die Zeichensatzanimationen, die selbst
 schwarze Punkte haben. Der Beweis liegt in den Tests, die alle 2392 Felder
 durchgehen; der Browser kann hier nur bestätigen, was ohnehin schon feststeht.
+
+## Teil 71 — Das Hauptmenü, und was dahinter nicht liegt
+
+Thorsten: das Hauptmenü umsetzen.
+
+Die zwei Punkte gab es schon — aber nur nach dem Tod. Im Original steht
+`MAINMENU` gleich hinter dem Kaltstart, als allererstes, lange vor der
+Einleitung. Das hatten wir genau verkehrt herum.
+
+Der Quelltext ist in dem Punkt unmißverständlich. `NEWGAME` löscht den ganzen
+Charakterblock und ruft dann `LDA #50 / JSR EINLEIT`; `OLDGAME` dagegen ruft
+`CHARLOAD` und sonst nichts. **Die Einleitung gehört zum neuen Spiel**, nicht
+zum Programmstart. Wer ein altes Spiel lädt, steht sofort dort, wo er
+aufgehört hat — was auch viel vernünftiger ist, als jedesmal durch die Hafen‑
+szene laufen zu müssen.
+
+Das `LDA #50` ist dabei ein hübscher Beleg nebenbei: dieselbe Startspalte, die
+wir in `beginn()` schon stehen hatten.
+
+Ein dritter Punkt fiel erst beim Hinsehen auf. `MAPLOAD` steht in `OLDGAMEB`,
+also hinter der Wahl — beim Hauptmenü ist die Karte noch gar nicht geladen.
+Bei uns lag sie fertig dahinter, weil wir ohnehin alles beim Start laden. Jetzt
+bleibt der Kartenbereich schwarz, bis gewählt ist; nur Schriftrolle und
+Statusfeld stehen schon da.
+
+Die Rückfrage vor dem neuen Spiel ist Text 20 aus `NTEXTTXT`: „WOLLT IHR
+WIRKLICH ?". Die stand schon richtig im Code, nur an der falschen Stelle im
+Ablauf.
+
+Beide Wege durchgespielt: Menü auf schwarzem Grund, „NEUES SPIEL" fragt zurück
+und führt in die Einleitung, „ALTES SPIEL" öffnet die Standliste und setzt
+einen mitten in Akuji ab — ohne Einleitung.
