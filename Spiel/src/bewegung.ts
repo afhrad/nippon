@@ -1,5 +1,7 @@
 import type { Charakter, Richtung } from "./typen";
 import { staerketrankAblaufen } from "./dienste";
+import { SACK, WACHHUND } from "./held";
+import { RATIONEN_VON } from "./laden";
 import type { Karte } from "./karte";
 import { AUF_PFERD, AUF_SCHIFF, befahrbar, schiffsstoss, stossFreigeben }
   from "./schiff";
@@ -160,10 +162,78 @@ export function zeitSchritt(held: Charakter): void {
     return;
   }
   held.stunde = 0;
-  if (++held.tag <= 31) return;
+  if (++held.tag <= 31) { sackPruefen(held); return; }
   held.tag = 1;
-  if (++held.monat <= 12) return;
+  sackPruefen(held);
+  if (++held.monat <= 12) { hundPruefen(held); return; }
   held.monat = 1;
+  hundPruefen(held);
   held.jahr++;
   held.alter++;                     // Alterung einmal je Spieljahr
+}
+
+/**
+ * Die Schwelle, ab der Sack und Hund dahin sind — `CMP #240`.
+ *
+ * Beide prüfen dasselbe Zufallsbyte gegen 240, es trifft also in einem
+ * von sechzehn Fällen.
+ */
+export const VERSCHLEISS_AB = 240;
+
+/**
+ * `SACKCHK`, jeden Tag — `CLOCKE1 JSR SACKCHK ;TAG`.
+ *
+ * ```asm
+ * SACKCHK    LDA RANDOM
+ *            CMP #240
+ *            BCC SACKCHKX
+ *            LDA SACK
+ *            BEQ SACKCHKX
+ *            DEC SACK
+ *            BNE SACKCHKB
+ *            LDX #5
+ *            LDA #0
+ * SACKCHKA   STA FOOD,X       ; und alles Essen ist hin
+ *            DEX
+ *            BPL SACKCHKA
+ * ```
+ *
+ * Der Sack reißt also nicht einfach: **mit ihm verdirbt die ganze
+ * Nahrung**, alle sechs Plätze von `FOOD` an. Wer ohne Sack reist, kann
+ * nichts verlieren — `LDA SACK / BEQ` springt dann gleich hinaus.
+ */
+export function sackPruefen(
+  held: Charakter, zufall: () => number = () => Math.floor(Math.random() * 256),
+): boolean {
+  if (zufall() < VERSCHLEISS_AB) return false;
+  if ((held.waren[SACK] ?? 0) === 0) return false;
+  held.waren[SACK] = (held.waren[SACK] ?? 0) - 1;
+  if ((held.waren[SACK] ?? 0) > 0) return false;
+  // `LDX #5 ... STA FOOD,X`: sechs Plätze, und alle werden geleert.
+  for (let i = RATIONEN_VON; i < RATIONEN_VON + 6; i++) held.waren[i] = 0;
+  return true;
+}
+
+/**
+ * `DOGCHK`, jeden Monat — `CLOCKE2 JSR DOGCHK ;MONAT`.
+ *
+ * ```asm
+ * DOGCHK     LDA RANDOM
+ *            CMP #240
+ *            BCC DOGCHKX
+ *            LDA WATCHDOG
+ *            BEQ DOGCHKX
+ *            DEC WATCHDOG
+ * ```
+ *
+ * Der Wachhund bleibt nicht ewig. Er hält im Schnitt sechzehn Monate,
+ * dann ist er fort — und mit ihm der ruhige Schlaf (`ASLEEP`).
+ */
+export function hundPruefen(
+  held: Charakter, zufall: () => number = () => Math.floor(Math.random() * 256),
+): boolean {
+  if (zufall() < VERSCHLEISS_AB) return false;
+  if ((held.waren[WACHHUND] ?? 0) === 0) return false;
+  held.waren[WACHHUND] = (held.waren[WACHHUND] ?? 0) - 1;
+  return true;
 }

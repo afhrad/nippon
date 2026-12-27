@@ -6889,3 +6889,41 @@ Ablauf.
 Beide Wege durchgespielt: Menü auf schwarzem Grund, „NEUES SPIEL" fragt zurück
 und führt in die Einleitung, „ALTES SPIEL" öffnet die Standliste und setzt
 einen mitten in Akuji ab — ohne Einleitung.
+
+## Teil 72 — Alle Quelltexte durchgesehen
+
+Thorsten: beim Tod sollte man auch ins Hauptmenü kommen. Und: alle Original-
+Quelltexte durchgehen, was fehlt noch?
+
+Das Hauptmenü kam beim Tod schon — aber mit der Karte dahinter. `GAMEEND` ruft
+`JSR CLRDISPL`, bevor es nach `WARMSTART` springt: der Bildschirm ist leer,
+wenn das Menü erscheint. Das ist jetzt auch bei uns so.
+
+Für die Durchsicht habe ich alle Sprungmarken aus `SourceA/` und `SourceB/`
+gezogen und gegen unseren Code und die Dokumentation gehalten. 1832 Marken,
+davon sind die meisten Fortsetzungen (`SETENEMYA`, `SETENEMYB`); bleiben 688
+echte Einsprungpunkte, von denen 332 bei uns benannt waren. Die `-QUE.asm`
+sind Werkzeuge der Autoren, kein Spielcode.
+
+Der weitaus größte Teil der restlichen Marken ist hardwarenah — Floppy, VIC,
+SID, Interrupts — oder Hilfsroutinen für Text und Zahlen. Vier waren echte
+Spielmechanik, und eine davon ist ein richtig schöner Fund:
+
+**`STONESET`.** Für jeden gefundenen Zeitberg wächst am Ort der Meditation ein
+Baum. Die sechs Stellen stehen in einer kleinen Tabelle, und ausgerechnet
+ergeben sie ein Sechseck um die Schule bei 292/507 — genau um den Punkt, an
+dem später meditiert wird. Der Spieler bekommt keine Liste und keinen Zähler:
+er kommt an den Ort und **sieht** an den Bäumen, wie weit er ist. Steht der
+Kreis, öffnet das Meditieren den Weg. Technisch ist es derselbe Kunstgriff wie
+bei `EBLCKCHK`: die Kachel wird beim Laden in den Block geschrieben.
+
+**`SACKCHK` und `DOGCHK`.** Sack und Wachhund halten nicht ewig, beide mit
+derselben Wahrscheinlichkeit von eins zu sechzehn — der Sack täglich, der Hund
+monatlich. Beim Sack ist die Strafe hart: mit dem letzten reißt nicht nur er,
+sondern die **ganze Nahrung** verdirbt, alle sechs Plätze. Wer zwei dabei hat,
+kommt mit einem davon.
+
+Was ich gesehen, aber nicht umgesetzt habe, steht in den Offenen Fragen: das
+Original hatte sechs eingebaute **Cheats** (`CHEATDAT DAT CHEAT0..CHEAT5`),
+und `GAMEENDIN` lädt bei einem bestimmten Fluch am Spielende noch etwas nach.
+Beides ist notiert, keines eilt.

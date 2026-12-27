@@ -307,3 +307,36 @@ beiden Statuen — dort geht es in die Welt. Erst am Ende des Spiels
 tritt man aus dem Schädel, besteigt das Schiff und fährt zurück in den
 Hafen. Von TS bestätigt.
 
+
+## Durchsicht aller Quelltexte, Sitzung 22
+
+Alle Sprungmarken aus `SourceA/` und `SourceB/` gegen unseren Stand geprüft.
+Die Dateien mit Endung `-QUE.asm` sind Werkzeuge und Testprogramme der
+Autoren, nicht das Spiel, und bleiben außer Betracht.
+
+Von 688 echten Einsprungpunkten waren 332 bei uns benannt. Die übrigen sind
+überwiegend hardwarenah (Floppy, VIC, SID, Interrupts) oder Hilfsroutinen für
+Textausgabe und Zahlendarstellung, die in der Neufassung keine Entsprechung
+brauchen. Vier Lücken waren echte Spielmechanik und sind geschlossen:
+
+| Marke | Was fehlte |
+|---|---|
+| `STONESET` | der Hain um die Schule — ein Baum je gefundenem Zeitberg |
+| `SACKCHK` | der Sack reißt, und alle Nahrung verdirbt |
+| `DOGCHK` | der Wachhund läuft irgendwann weg |
+| `CLRDISPL` in `GAMEEND` | beim Tod wird der Bildschirm geleert, bevor das Hauptmenü kommt |
+
+### Was dabei auffiel, aber (noch) nicht umgesetzt ist
+
+- **`CHEATS` in ICONS.asm** — das Original hat sechs eingebaute Cheats
+  (`CHEATDAT DAT CHEAT0..CHEAT5`); `CHEAT0` schaltet `SHADEFL` um, also die
+  Schattierung. Wie sie aufgerufen wurden, ist noch nicht verfolgt. Unser
+  Testmenü leistet dasselbe und mehr, darum eilt es nicht — interessant wäre
+  es trotzdem zu wissen, ob die Autoren einen Tastencode dafür hatten.
+- **`GAMEENDIN` prüft `CURSES AND #4`** und lädt dann Spur 34, Sektor 8 nach.
+  Bei einem bestimmten Fluch gibt es am Spielende also noch etwas zu sehen.
+  Was dort liegt, ist noch nicht nachgesehen.
+- **`TURNENEMY`** dreht Gegner in Richtung eines Schusses (`SHOTJOB`). Ob das
+  bei uns sichtbar fehlt, ist offen — wir haben Wurfwaffen bisher nur grob.
+- **`MYSHPCHK`, `SETCSHIP`** — eigenes Schiff in der Stadt. Teilweise da,
+  nicht systematisch geprüft.

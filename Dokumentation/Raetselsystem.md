@@ -306,3 +306,55 @@ Im Browser bestätigt (Sitzung 22, von Thorsten Sommermann selbst
 durchgespielt): AKUJI, Suchen auf 15/1, die Statue verlangt eine KAMA.
 Logik und Daten sind zusätzlich durch dreizehn Tests gegen die
 Diskettenwerte abgesichert.
+
+## Der Hain um die Schule — man sieht, wie weit man ist ✅
+
+Für jeden gefundenen Zeitberg wächst am Ort der Meditation ein Baum. Das
+Original schreibt die Kachel in den Kartenblock, sobald der geladen wird — der
+gleiche Kunstgriff wie bei `EBLCKCHK` und den Endblöcken:
+
+```asm
+STONESET   LDA NTRACK
+           AND #127
+           CMP #33
+           BNE STONESETX
+           LDA NSECTOR
+           AND #127
+           CMP #6
+           BNE STONESETX
+           LDA MOUNTAINS
+           BEQ STONESETX
+           LDY #5
+STONESETA  LSR                 ; Bit fuer Bit durch MOUNTAINS
+           BCC STONESETB
+           PHA
+           STY YREG
+           LDX STNSETDTA,Y
+           LDA STNSETDTB,Y
+           LDY #1              ; SHIPCHKDT+1 = Kachel 7, ein Baum
+           JSR SHIPCHKB
+           PLA
+           LDY YREG
+STONESETB  DEY
+           BPL STONESETA
+
+STNSETDTA  DAT 4,2,2,4,6,6
+STNSETDTB  DAT 9,10,12,13,12,10
+```
+
+Spur 33, Sektor 6 ist Block 638 — Spalten 288–303, Zeilen 496–511. Die sechs
+Stellen liegen darin als Sechseck **um die Schule bei 292/507**, also genau um
+den Ort, an dem meditiert wird:
+
+```
+        292/505
+   290/506    294/506
+        292/507   <- die Schule
+   290/508    294/508
+        292/509
+```
+
+Das ist eine stille, schöne Lösung: Der Spieler bekommt keine Liste und keinen
+Zähler, sondern **sieht** an den Bäumen, wie weit er ist. Steht der Kreis
+vollständig, öffnet das Meditieren den Weg nach Mokuteki.
+

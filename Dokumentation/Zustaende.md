@@ -807,3 +807,50 @@ SETMENEMY LDA EXPCTR+1
 Wer über die 9216 Punkte des Shogun hinauskommt, bleibt Shogun, trifft
 aber weiter zunehmend auf stärkere Gegner. Der Titel steht still, die
 Welt nicht.
+
+## Verschleiß: Sack und Wachhund ✅
+
+Zwei gekaufte Dinge halten nicht ewig. Beide prüfen dasselbe Zufallsbyte gegen
+240, treffen also in einem von sechzehn Fällen — der Sack täglich, der Hund
+monatlich:
+
+```asm
+CLOCKE1    JSR SACKCHK ;TAG
+CLOCKE2    JSR DOGCHK  ;MONAT
+```
+
+### Der Sack reißt — und alles Essen ist hin
+
+```asm
+SACKCHK    LDA RANDOM
+           CMP #240
+           BCC SACKCHKX
+           LDA SACK
+           BEQ SACKCHKX
+           DEC SACK
+           BNE SACKCHKB
+           LDX #5
+           LDA #0
+SACKCHKA   STA FOOD,X       ; alle sechs Nahrungsplaetze
+           DEX
+           BPL SACKCHKA
+```
+
+Das ist die härtere der beiden Strafen: Mit dem letzten Sack verdirbt die
+**ganze Nahrung**, alle sechs Plätze ab `FOOD`. Wer zwei Säcke hat, verliert
+nur einen und behält sein Essen; wer gar keinen hat, kann nichts verlieren.
+
+### Der Hund läuft weg
+
+```asm
+DOGCHK     LDA RANDOM
+           CMP #240
+           BCC DOGCHKX
+           LDA WATCHDOG
+           BEQ DOGCHKX
+           DEC WATCHDOG
+```
+
+Im Schnitt sechzehn Monate, dann ist er fort — und mit ihm der ruhige Schlaf,
+den `ASLEEP` an ihm festmacht.
+

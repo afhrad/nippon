@@ -139,6 +139,88 @@ export function wegFreimachen(
   }
 }
 
+/**
+ * Der Hain um die Schule — `STONESET`.
+ *
+ * Für jeden gefundenen Zeitberg wächst neben dem Ort der Meditation ein
+ * Baum. Das Original schreibt die Kachel in den Block, sobald er geladen
+ * wird, genau wie `EBLCKCHK` es mit den Endblöcken tut:
+ *
+ * ```asm
+ * STONESET   LDA NTRACK
+ *            AND #127
+ *            CMP #33
+ *            BNE STONESETX
+ *            LDA NSECTOR
+ *            AND #127
+ *            CMP #6
+ *            BNE STONESETX
+ *            LDA MOUNTAINS
+ *            BEQ STONESETX
+ *            LDY #5
+ * STONESETA  LSR                 ; Bit fuer Bit durch MOUNTAINS
+ *            BCC STONESETB
+ *            PHA
+ *            STY YREG
+ *            LDX STNSETDTA,Y
+ *            LDA STNSETDTB,Y
+ *            LDY #1              ; SHIPCHKDT+1 ist Kachel 7: ein Baum
+ *            JSR SHIPCHKB
+ *            PLA
+ *            LDY YREG
+ * STONESETB  DEY
+ *            BPL STONESETA
+ *
+ * STNSETDTA  DAT 4,2,2,4,6,6
+ * STNSETDTB  DAT 9,10,12,13,12,10
+ * ```
+ *
+ * Spur 33, Sektor 6 ist Block 638, also Spalten 288–303 und Zeilen
+ * 496–511. Die sechs Stellen liegen darin als Sechseck um die Schule:
+ *
+ * ```
+ *         292/505
+ *    290/506   294/506
+ *         292/507   <- die Schule, wo meditiert wird
+ *    290/508   294/508
+ *         292/509
+ * ```
+ *
+ * Wer dorthin kommt, sieht also an den Bäumen, wie weit er ist. Steht
+ * der Kreis vollständig, öffnet das Meditieren den Weg.
+ */
+export const HAIN: readonly { spalte: number; zeile: number }[] = [
+  { spalte: 292, zeile: 505 },
+  { spalte: 290, zeile: 506 },
+  { spalte: 290, zeile: 508 },
+  { spalte: 292, zeile: 509 },
+  { spalte: 294, zeile: 508 },
+  { spalte: 294, zeile: 506 },
+];
+
+/** `SHIPCHKDT DAT MSHIPCHR,7,...` mit `LDY #1`: ein Baum. */
+export const BAUM = 7;
+
+/**
+ * Die Bäume setzen, einen je gefundenem Zeitberg.
+ *
+ * `LDY #5 / LSR / BCC` geht die Bits von `MOUNTAINS` von unten nach
+ * oben durch, und `STNSETDTA,Y` zählt dabei rückwärts — Bit 0 gehört
+ * also dem letzten Eintrag der Tabelle.
+ */
+export function hainSetzen(
+  karte: Uint8Array, breite: number, berge: number,
+): number {
+  let gesetzt = 0;
+  for (let i = 0; i < HAIN.length; i++) {
+    if ((berge & (1 << i)) === 0) continue;
+    const ort = HAIN[HAIN.length - 1 - i]!;
+    karte[ort.zeile * breite + ort.spalte] = BAUM;
+    gesetzt++;
+  }
+  return gesetzt;
+}
+
 /** Wo Mokuteki liegt, wenn der Weg offen ist. */
 export const MOKUTEKI = { spalte: 314, zeile: 502 };
 

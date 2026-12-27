@@ -66,7 +66,7 @@ import {
 import {
   ALLE_BERGE, ALLE_RAETSEL, AM_ANDEREN_UFER, ausgang, BRUECKE, ENDTEXTE,
   INSCHRIFT, KREIS, meditationOeffnet, NUR_BEI_NACHT,
-  ORT_DER_MEDITATION, UFER, wegFreimachen, ZU_FRUEH,
+  hainSetzen, ORT_DER_MEDITATION, UFER, wegFreimachen, ZU_FRUEH,
   type Endbloecke,
 } from "./ende";
 import { Einleitungsbild } from "./einleitungsbild";
@@ -248,6 +248,20 @@ async function start(): Promise<void> {
   // Die Kacheln der Welt liegen hier offen, damit das Meditieren drei
   // ihrer Bloecke austauschen kann - `EBLCKCHK` tut im Original dasselbe.
   const weltbytesRoh = new Uint8Array(weltbytes);
+  // Wie die Welt aussieht, bevor das Meditieren drei ihrer Bloecke
+  // auswechselt. `EINLEIT` setzt `ENDFLG` zurueck, also braucht ein
+  // neues Spiel auch die alten Bloecke wieder.
+  const weltbytesUrzustand = new Uint8Array(weltbytesRoh);
+
+  /**
+   * Der Stand des Hains, zuletzt in die Karte geschrieben.
+   *
+   * Das Original setzt die Bäume jedesmal neu, wenn der Block geladen
+   * wird (`STONESET` hängt im Kartenlader). Bei uns liegt die Karte
+   * immer im Speicher, darum wird nachgesehen, ob sich `MOUNTAINS`
+   * geändert hat.
+   */
+  let hainStand = -1;
   const weltkarte = new Bytekarte(
     weltbytesRoh, weltdaten.breite, weltdaten.hoehe,
     weltdaten.kacheln.map((k) => k.name),
@@ -498,6 +512,9 @@ async function start(): Promise<void> {
     klang.melde(GONG);
     // `WAITSTICK`: Der Abschied steht, bis jemand drückt.
     await rolle.text(todeszeilen(art));
+    // `JSR CLRDISPL` in `GAMEEND`, bevor es nach `WARMSTART` geht: der
+    // Bildschirm ist leer, wenn das Hauptmenü erscheint.
+    karteGeladen = false;
     await hauptmenue();
   }
 
@@ -574,6 +591,12 @@ async function start(): Promise<void> {
     klang.setzeGestalt(held.gestalt);
     gestorben = false;
     ladenAusHauptmenue = false;
+    // `EINLEIT` loescht das Endflag: `LDA #0 / STA V1 / STA ENDFLG`.
+    // Ein neues Spiel macht den Weg nach Mokuteki wieder zu, und die
+    // drei Kartenbloecke muessen zurueck in ihren alten Stand.
+    held.wegOffen = false;
+    weltbytesRoh.set(weltbytesUrzustand);
+    hainStand = -1;
     // `LDA #50 / JSR EINLEIT`: der Weg zum Tor zwischen den Statuen.
     await einleitungSpielen();
     karteGeladen = true;
@@ -2823,6 +2846,12 @@ async function start(): Promise<void> {
       if (--gelaendezaehler > 0) continue;
       gelaendezaehler = GELAENDE_MINUTEN;
       gelaendeTakt();
+    }
+    // `STONESET`: für jeden gefundenen Zeitberg steht ein Baum im Kreis
+    // um die Schule. Das Original schreibt sie beim Laden des Blocks.
+    if (held.berge !== hainStand) {
+      hainStand = held.berge;
+      hainSetzen(weltbytesRoh, weltdaten.breite, held.berge);
     }
     // Waehrend der Heimfahrt zeichnet die Einleitung selbst - die
     // Hauptschleife wuerde ihr sonst ins Bild malen.
