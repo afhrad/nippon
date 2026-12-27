@@ -390,6 +390,57 @@ Entwurf, sondern folgt daraus, daß beide Tabellen dasselbe Feld
 führen.
 
 Bemerkenswert ist die **62**: „Etwas" und Buddha sind an die Leere
-gebunden, die in einer Stadt nur außerhalb des sichtbaren Bereichs
-liegt. Ob die beiden damit überhaupt erscheinen können, ist offen —
-siehe [Offene-Fragen.md](Offene-Fragen.md).
+gebunden — und können damit **nie erscheinen**. Der Beleg steht im
+nächsten Abschnitt.
+
+### Auf der Leere darf nie ein Wesen stehen ✅
+
+`SECHRCHK` in `NIPPON.asm` prüft, ob ein Wesen auf eine Kachel darf.
+Noch vor jeder anderen Prüfung steht:
+
+```asm
+SECHRCHK        STA IC
+                AND #63
+                CMP #62
+                BCC SECHRCHKA     ; Kachel < 62: weiterprüfen
+SECHRCHKE       LDA #1            ; sonst: 1
+                RTS
+```
+
+Beide Aufrufer deuten das Ergebnis gleich: **null heißt erlaubt.**
+
+```asm
+                JSR SECHRCHK      ; beim Absetzen, Zeile 673
+                BNE SETEPOSX      ; ungleich null -> Platz verwerfen
+
+                JSR SECHRCHK      ; beim Weitergehen, Zeile 1159
+                BEQ MESETJOBG     ; null -> Schritt geht
+```
+
+`LDA #1` läßt das Z-Flag gelöscht. **Jede Kachel ab 62 ist damit für
+jedes Wesen gesperrt**, gleich ob draußen oder in der Stadt.
+
+Die Bindung an ein Zeichen wird erst danach geprüft:
+
+```asm
+SECHRCHKB       LDA IC
+                BIT MOMMART
+                BVS SECHRCHKC     ; Bit 6 gesetzt: an ein Zeichen gebunden
+...
+SECHRCHKC       AND #63   ;AUF ZEICHEN
+                STA IC
+                LDA MOMMART
+                AND #63           ; die Kachel, an die es gebunden ist
+                CMP IC            ; gleich? -> erlaubt
+                RTS
+```
+
+`MOMMART` trägt die Bindung: **Bit 6** ist die Fahne, **Bits 0–5**
+die Kachel — so liest `Werkzeuge/export.py` sie auch
+(`wesen[i] & 63 if wesen[i] & 64`).
+
+**Daraus folgt für die Plätze 8 und 24 der Stadttabelle:** Sie sind
+an 62 gebunden, dürfen also nur auf 62 stehen — und 62 ist gesperrt.
+`SECHRCHKC` wird für sie nie erreicht. **„Etwas" und Buddha
+erscheinen nie als Gegner.** Der Buddha, der in fünfzehn Städten
+steht, ist eine feste Person aus den Stadtdaten.

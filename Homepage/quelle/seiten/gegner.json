@@ -20,6 +20,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 0
@@ -37,6 +38,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 0
@@ -64,6 +66,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 1
@@ -81,6 +84,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 1
@@ -108,6 +112,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 200,
    "gestalt": 2
@@ -125,6 +130,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 200,
    "gestalt": 2
@@ -152,6 +158,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 160,
    "gestalt": 3
@@ -169,6 +176,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 160,
    "gestalt": 3
@@ -196,6 +204,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 4
@@ -213,6 +222,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 4
@@ -240,6 +250,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 4,
    "gelaende": "auf Schnee",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 5
@@ -257,6 +268,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 4,
    "gelaende": "auf einem Teppich",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 5
@@ -284,6 +296,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 220,
    "gestalt": 6
@@ -301,6 +314,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 220,
    "gestalt": 6
@@ -328,6 +342,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": 18,
    "gelaende": "auf Feuer",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 230,
    "gestalt": 7
@@ -345,6 +360,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": 18,
    "gelaende": "auf einem Teppich",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 230,
    "gestalt": 7
@@ -372,6 +388,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 240,
    "gestalt": 8
@@ -389,6 +406,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 62,
    "gelaende": "in der Leere",
+   "erscheintNie": true,
    "kaempft": false,
    "schwelle": 240,
    "gestalt": 8
@@ -416,6 +434,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": 0,
    "gelaende": "auf Wasser",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 245,
    "gestalt": 9
@@ -433,6 +452,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": false,
    "schwelle": 245,
    "gestalt": 9
@@ -460,6 +480,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 245,
    "gestalt": 10
@@ -477,6 +498,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": false,
    "schwelle": 245,
    "gestalt": 10
@@ -504,6 +526,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 250,
    "gestalt": 11
@@ -521,6 +544,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": false,
    "schwelle": 250,
    "gestalt": 11
@@ -548,6 +572,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 128,
    "gestalt": 12
@@ -565,6 +590,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 128,
    "gestalt": 12
@@ -592,6 +618,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 13
@@ -609,6 +636,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 13
@@ -636,6 +664,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 14
@@ -653,6 +682,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 14
@@ -680,6 +710,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 15
@@ -697,6 +728,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 15
@@ -724,6 +756,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 0
@@ -741,6 +774,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 0
@@ -768,6 +802,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 0,
    "gelaende": "auf Wasser",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 1
@@ -785,6 +820,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 0,
    "gelaende": "auf Wasser",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 1
@@ -812,6 +848,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 200,
    "gestalt": 2
@@ -829,6 +866,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 200,
    "gestalt": 2
@@ -856,6 +894,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 160,
    "gestalt": 3
@@ -873,6 +912,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 160,
    "gestalt": 3
@@ -900,6 +940,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 4
@@ -917,6 +958,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 4
@@ -944,6 +986,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 35,
    "gelaende": "im Wald",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 5
@@ -961,6 +1004,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 35,
    "gelaende": "auf einem freien Platz",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 5
@@ -988,6 +1032,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 220,
    "gestalt": 6
@@ -1005,6 +1050,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 220,
    "gestalt": 6
@@ -1032,6 +1078,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 230,
    "gestalt": 7
@@ -1049,6 +1096,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 230,
    "gestalt": 7
@@ -1076,6 +1124,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 240,
    "gestalt": 8
@@ -1093,6 +1142,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 62,
    "gelaende": "in der Leere",
+   "erscheintNie": true,
    "kaempft": false,
    "schwelle": 240,
    "gestalt": 8
@@ -1120,6 +1170,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": 0,
    "gelaende": "auf Wasser",
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 245,
    "gestalt": 9
@@ -1137,6 +1188,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": false,
    "schwelle": 245,
    "gestalt": 9
@@ -1164,6 +1216,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 245,
    "gestalt": 10
@@ -1181,6 +1234,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": false,
    "schwelle": 245,
    "gestalt": 10
@@ -1208,6 +1262,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 250,
    "gestalt": 11
@@ -1225,6 +1280,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": false,
    "schwelle": 250,
    "gestalt": 11
@@ -1252,6 +1308,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 128,
    "gestalt": 12
@@ -1269,6 +1326,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 128,
    "gestalt": 12
@@ -1296,6 +1354,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 13
@@ -1313,6 +1372,7 @@
    "immerFeindlich": true,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 100,
    "gestalt": 13
@@ -1340,6 +1400,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 14
@@ -1357,6 +1418,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 14
@@ -1384,6 +1446,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 15
@@ -1401,6 +1464,7 @@
    "immerFeindlich": false,
    "gelaendeKachel": null,
    "gelaende": null,
+   "erscheintNie": false,
    "kaempft": true,
    "schwelle": 0,
    "gestalt": 15

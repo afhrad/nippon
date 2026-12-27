@@ -374,15 +374,14 @@ brauchen. Vier Lücken waren echte Spielmechanik und sind geschlossen:
   nicht systematisch geprüft.
 
 
-## A41 — Erscheinen „Etwas" und Buddha überhaupt? 🟡
+## A41 — Erscheinen „Etwas" und Buddha überhaupt? ✅ Nein
 
-Beide Stadtgegner (Plätze 8 und 24) sind an Geländekachel **62**
-gebunden, und 62 ist im Stadtzeichensatz `62Void.png` — die Leere,
-die in einer Stadt nur außerhalb des sichtbaren Bereichs liegt.
+**Beantwortet.** Beide Stadtgegner (Plätze 8 und 24) sind an
+Geländekachel **62** gebunden — und auf 62 darf nie ein Wesen
+stehen. Der Beleg steht in
+[Gegnerverhalten.md](Gegnerverhalten.md), Abschnitt 2.
 
-Wenn `MONSTERSET` eine Art nur auf ihrer Kachel absetzt, könnten
-diese beiden nie auftauchen. Dagegen spricht, daß `monster.xml` für
-beide ein Bild führt (`08tengufront1.gif`, `24buddhafront1.gif`) und
-Buddha in zwei Städten als Person vorkommt.
-
-Zu klären am Quelltext von `MONSTERSET`.
+Daß `monster.xml` für beide ein Bild führt, widerspricht dem nicht:
+Es ist eine spätere Aufbereitung, die die Tabelle abbildet, nicht
+das Spielverhalten. Und der Buddha, der in fünfzehn Städten steht,
+ist eine **feste Person** aus den Stadtdaten, kein Gegner.

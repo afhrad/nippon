@@ -1360,7 +1360,9 @@ def gegnerwerte(w, hoechst):
         besonders.append("greift immer an")
     if not w["kaempft"]:
         besonders.append("kämpft nicht")
-    if w.get("gelaende"):
+    if w.get("erscheintNie"):
+        besonders.append("erscheint nie — siehe unten")
+    elif w.get("gelaende"):
         besonders.append(f'nur {html.escape(w["gelaende"])}')
     elif w["gelaendeKachel"] is not None:
         besonders.append(f'nur auf Kachel {w["gelaendeKachel"]}')
@@ -1369,6 +1371,17 @@ def gegnerwerte(w, hoechst):
     return ('<table class="angaben">'
             + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in zeilen)
             + "</table>")
+
+
+#: Warum ein an die Leere gebundenes Wesen nie auftaucht.
+NIE_ERKLAERT = (
+    '<p class="hinweis"><strong>Dieses Wesen kann nie erscheinen.</strong> '
+    'Es ist an die Kachel 62 gebunden, die Leere. '
+    '<code>SECHRCHK</code> im Quelltext sperrt aber jede Kachel '
+    'ab 62 für jedes Wesen — die '
+    'Prüfung „steht es auf seinem Zeichen?" wird dafür nie erreicht. '
+    'Wo in den Städten dennoch ein Buddha steht, ist er eine feste '
+    'Person aus den Stadtdaten, kein Gegner.</p>')
 
 
 def gegnerseiten(ziel):
@@ -1453,6 +1466,7 @@ def einzelner_gegner(ziel, e, hoechst):
                    '<figcaption>Von diesem Wesen ist keine Zeichnung '
                    'überliefert</figcaption></figure>')
                 + f'<div>{gegnerwerte(e[marke], hoechst)}</div></div>'
+                + (NIE_ERKLAERT if e[marke].get("erscheintNie") else '')
                 + dazu)
 
     titel = name if not stadtname else f"{name} und {stadtname}"

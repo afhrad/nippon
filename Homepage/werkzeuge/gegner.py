@@ -38,6 +38,12 @@ GELAENDE_LAND = {
     0: "auf Wasser", 4: "auf Schnee", 18: "auf Feuer",
     35: "im Wald", 62: "in der Leere",
 }
+#: Kachel 62 und 63 sind für jedes Wesen gesperrt: `SECHRCHK`
+#: bricht bei `(Kachel AND 63) >= 62` mit 1 ab, und 1 heißt dort
+#: „nicht erlaubt". Wer **an** 62 gebunden ist, darf also nirgends
+#: stehen — siehe Gegnerverhalten.md.
+GESPERRT_AB = 62
+
 GELAENDE_STADT = {
     0: "auf Wasser", 4: "auf einem Teppich",
     18: "auf einem Teppich", 35: "auf einem freien Platz",
@@ -153,6 +159,7 @@ def werte(g, waffen, drinnen=False):
         "immerFeindlich": g["immerFeindlich"],
         "gelaendeKachel": kachel,
         "gelaende": tabelle.get(kachel) if kachel is not None else None,
+        "erscheintNie": kachel is not None and kachel >= GESPERRT_AB,
         "kaempft": g["kaempft"],
         "schwelle": g.get("schwelle", 0),
         "gestalt": g["gestalt"],

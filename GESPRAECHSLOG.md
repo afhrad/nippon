@@ -7714,3 +7714,28 @@ Dabei eine neue offene Frage (**A41**): „Etwas" und Buddha sind an
 Kachel 62 gebunden, die Leere. In einer Stadt liegt die nur
 außerhalb des sichtbaren Bereichs — ob die beiden überhaupt
 erscheinen können, ist am Quelltext von `MONSTERSET` zu klären.
+
+### Teil 94 — A41 beantwortet: die beiden erscheinen nie
+
+Die Frage aus Teil 93 ließ sich am Quelltext klären. `SECHRCHK` in
+`NIPPON.asm` prüft, ob ein Wesen auf eine Kachel darf — und bricht
+noch vor jeder anderen Prüfung ab, wenn die Kachelnummer 62 oder
+höher ist. Beide Aufrufer (beim Absetzen und beim Weitergehen)
+deuten das Ergebnis gleich: null heißt erlaubt, und der Abbruch
+liefert 1.
+
+**Jede Kachel ab 62 ist damit für jedes Wesen gesperrt.** Die
+Bindung an ein Zeichen wird erst danach geprüft. Ein Wesen, das an
+62 gebunden ist, darf also nur dort stehen, wo nie jemand stehen
+darf — es erscheint nie.
+
+Das betrifft die Stadtplätze 8 („Etwas") und 24 (Buddha). Der
+scheinbare Widerspruch, daß in fünfzehn Städten ein Buddha steht,
+löst sich auf: Der ist eine **feste Person** aus den Stadtdaten, kein
+Gegner aus der Tabelle. Und das Bild in `monster.xml` bildet nur die
+Tabelle ab, nicht das Verhalten.
+
+Nebenbei bestätigt: `MOMMART` trägt die Bindung in Bit 6 (Fahne) und
+Bits 0–5 (Kachel) — genau so liest `export.py` sie auch.
+
+Auf den beiden Gegnerseiten steht der Befund jetzt im Klartext.
