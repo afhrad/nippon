@@ -67,6 +67,7 @@ LEISTE = [
     ("karte.html", "Karten"),
     ("teleporter.html", "Teleporter"),
     ("klaenge.html", "Sounds"),
+    ("analyse.html", "Analyse"),
 ]
 
 
@@ -164,11 +165,77 @@ def mit_platzhaltern(text, teile, bilder="", tiefe=0, vorspann=True):
     return ergebnis
 
 
+#: Die Befehle des 6502 — alles, was in unserem Assembler vorkommt.
+BEFEHLE_6502 = {
+    "ADC", "AND", "ASL", "BCC", "BCS", "BEQ", "BIT", "BMI", "BNE", "BPL",
+    "BRK", "BVC", "BVS", "CLC", "CLD", "CLI", "CLV", "CMP", "CPX", "CPY",
+    "DEC", "DEX", "DEY", "EOR", "INC", "INX", "INY", "JMP", "JSR", "LDA",
+    "LDX", "LDY", "LSR", "NOP", "ORA", "PHA", "PHP", "PLA", "PLP", "ROL",
+    "ROR", "RTI", "RTS", "SBC", "SEC", "SED", "SEI", "STA", "STX", "STY",
+    "TAX", "TAY", "TSX", "TXA", "TXS", "TYA",
+}
+
+#: Was der Assembler von 1986 sonst noch kennt.
+LENKWORTE = {"DAT", "EQU", "ORG", "BYT", "WOR", "TEX", "DEF", "END"}
+
+
+def assembler_faerben(zeile):
+    """Eine Zeile 6502-Assembler einfärben, ohne Fremdbibliothek.
+
+    Drei Dinge sind zu unterscheiden und reichen zum Lesen: das Label
+    am Zeilenanfang, der Befehl, und der Kommentar hinter dem
+    Semikolon. Alles andere — Adressen, Werte, Register — bleibt, wie
+    es ist; mehr Farbe macht den Quelltext nicht klarer.
+    """
+    kommentar = ""
+    stelle = zeile.find(";")
+    if stelle >= 0:
+        zeile, kommentar = zeile[:stelle], zeile[stelle:]
+    stuecke = []
+    for i, wort in enumerate(re.split(r"(\s+)", zeile)):
+        if not wort.strip():
+            stuecke.append(wort)
+            continue
+        gross = wort.upper()
+        if gross in BEFEHLE_6502:
+            stuecke.append(f'<b class="befehl">{html.escape(wort)}</b>')
+        elif gross in LENKWORTE:
+            stuecke.append(f'<b class="lenkwort">{html.escape(wort)}</b>')
+        elif i == 0 and re.match(r"^[A-Za-z_][\w]*$", wort):
+            stuecke.append(f'<b class="marke">{html.escape(wort)}</b>')
+        else:
+            stuecke.append(html.escape(wort))
+    aus = "".join(stuecke)
+    if kommentar:
+        aus += f'<i class="bemerkung">{html.escape(kommentar)}</i>'
+    return aus
+
+
+def codeblock(zeilen, art):
+    """Ein Block in ``` Zäunen. Assembler wird eingefärbt."""
+    # Gemeinsame Einrückung weg: In der Doku stehen Blöcke oft
+    # eingerückt unter einem Listenpunkt.
+    echte = [z for z in zeilen if z.strip()]
+    tief = min((len(z) - len(z.lstrip()) for z in echte), default=0)
+    zeilen = [z[tief:] if len(z) >= tief else z for z in zeilen]
+    while zeilen and not zeilen[0].strip():
+        zeilen.pop(0)
+    while zeilen and not zeilen[-1].strip():
+        zeilen.pop()
+    if art == "asm":
+        rumpf = "\n".join(assembler_faerben(z) for z in zeilen)
+    else:
+        rumpf = html.escape("\n".join(zeilen))
+    kennung = f' class="sprache-{art}"' if art else ""
+    return f'<pre{kennung}><code>{rumpf}</code></pre>'
+
+
 def markdown(text, bilder="", tiefe=0, vorspann=False):
     """So viel Markdown, wie in den Texten vorkommt.
 
-    Überschriften, Absätze, Listen, Links, Bilder, fett, kursiv und
-    Tabellen mit | Strichen |.
+    Überschriften, Absätze, Listen (mit Strich und mit Zahl), Links,
+    Bilder, fett, kursiv, Tabellen mit | Strichen |, Blockquotes,
+    Trennlinien und Codeblöcke in ``` Zäunen.
 
     `bilder` ist der Ordner, in dem die Bilder dieser Seite liegen:
     Grav schrieb sie als bloßen Dateinamen neben die Seite, bei uns
@@ -178,7 +245,17 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
     wird größer gesetzt — so läßt sich auch der Anriß einer Seite in
     der Textdatei schreiben.
     """
-    aus, liste, absatz, tabelle = [], False, [], []
+    aus, liste, absatz, tabelle = [], None, [], []
+    zitat, code, codeart = [], None, ""
+
+    def zitat_schliessen():
+        """Ein Blockquote — in der Analyse der Ort für Einschränkungen."""
+        nonlocal zitat
+        if zitat:
+            aus.append("<blockquote>"
+                       + markdown("\n".join(zitat), bilder, tiefe)
+                       + "</blockquote>")
+            zitat = []
 
     def absatz_schliessen():
         nonlocal absatz
@@ -187,10 +264,17 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
             absatz = []
 
     def liste_schliessen():
+        """`liste` hält die Art der offenen Liste: `ul` oder `ol`."""
         nonlocal liste
         if liste:
-            aus.append("</ul>")
-            liste = False
+            aus.append(f"</{liste}>")
+            liste = None
+
+    def alles_schliessen():
+        absatz_schliessen()
+        liste_schliessen()
+        tabelle_schliessen()
+        zitat_schliessen()
 
     def tabelle_schliessen():
         """Eine Tabelle aus Zeilen der Form | a | b |.
@@ -218,37 +302,71 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
 
     for zeile in text.split("\n"):
         roh = zeile.rstrip()
+        # Im Codeblock gilt nichts von alledem — die Zeile steht, wie
+        # sie dasteht, Leerzeichen und Doppelkreuze eingeschlossen.
+        if code is not None:
+            if roh.strip().startswith("```"):
+                aus.append(codeblock(code, codeart))
+                code, codeart = None, ""
+            else:
+                code.append(zeile)
+            continue
+        z = re.match(r"^\s*```\s*([\w+-]*)\s*$", roh)
+        if z:
+            alles_schliessen()
+            code, codeart = [], z.group(1)
+            continue
         if not roh.strip():
+            alles_schliessen()
+            continue
+        # Blockquote: sammeln und am Stück wandeln, damit darin
+        # Absätze, Listen und Tabellen weiter gelten.
+        q = re.match(r"^>\s?(.*)$", roh)
+        if q:
             absatz_schliessen()
             liste_schliessen()
             tabelle_schliessen()
+            zitat.append(q.group(1))
             continue
+        zitat_schliessen()
         if roh.strip().startswith("|") and roh.strip().endswith("|"):
             absatz_schliessen()
             liste_schliessen()
             tabelle.append(roh.strip().strip("|").split("|"))
             continue
         tabelle_schliessen()
-        k = re.match(r"^(#{1,4})\s+(.*)$", roh)
+        if re.match(r"^\s*(-{3,}|\*{3,}|_{3,})\s*$", roh):
+            absatz_schliessen()
+            liste_schliessen()
+            aus.append("<hr>")
+            continue
+        k = re.match(r"^(#{1,6})\s+(.*)$", roh)
         if k:
             absatz_schliessen()
             liste_schliessen()
-            stufe = len(k.group(1)) + 1          # h1 bleibt dem Titel
+            stufe = min(len(k.group(1)) + 1, 6)  # h1 bleibt dem Titel
             aus.append(f"<h{stufe}>{inline(k.group(2))}</h{stufe}>")
             continue
         p = re.match(r"^\s*[*-]\s+(.*)$", roh)
-        if p:
+        n = re.match(r"^\s*\d+[.)]\s+(.*)$", roh)
+        if p or n:
+            art = "ul" if p else "ol"
             absatz_schliessen()
-            if not liste:
-                aus.append("<ul>")
-                liste = True
-            aus.append(f"<li>{inline(p.group(1))}</li>")
+            if liste != art:
+                liste_schliessen()
+                aus.append(f"<{art}>")
+                liste = art
+            aus.append(f"<li>{inline((p or n).group(1))}</li>")
+            continue
+        # Eine eingerückte Folgezeile gehört zum letzten Listenpunkt.
+        if liste and re.match(r"^\s{2,}\S", zeile) and aus[-1].endswith("</li>"):
+            aus[-1] = aus[-1][:-5] + " " + inline(roh.strip()) + "</li>"
             continue
         liste_schliessen()
         absatz.append(roh.strip())
-    absatz_schliessen()
-    liste_schliessen()
-    tabelle_schliessen()
+    if code is not None:
+        aus.append(codeblock(code, codeart))
+    alles_schliessen()
     # Der erste Absatz wird zum Anriß der Seite.
     if vorspann:
         for i, stueck in enumerate(aus):
@@ -272,9 +390,21 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
 
 
 def inline(t):
-    """Bilder, Links, fett, kursiv, Code — alles andere wird entschärft."""
+    """Bilder, Links, fett, kursiv, Code — alles andere wird entschärft.
+
+    **Was in Backticks steht, bleibt stehen.** Sonst würde ein
+    Beispiel über Markdown — `[…](Kampfsystem.md)` etwa — selbst
+    zum Verweis und zeigte damit etwas anderes, als es erklärt.
+    Darum wird Code erst beiseitegelegt und zuletzt eingesetzt.
+    """
     t = html.escape(t, quote=False)
-    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    beiseite = []
+
+    def merken(treffer):
+        beiseite.append(treffer.group(1))
+        return f"\x00{len(beiseite) - 1}\x00"
+
+    t = re.sub(r"`([^`]+)`", merken, t)
     # Bilder vor Links, sonst frißt der Linkausdruck das Ausrufezeichen
     # nicht mit. Grav hängte Anweisungen wie `?resize=,210` an den
     # Dateinamen; die fallen hier weg.
@@ -286,7 +416,8 @@ def inline(t):
                          f'{m.group(1)}</a>', t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<![*\w])\*([^*]+)\*(?!\w)", r"<em>\1</em>", t)
-    return t
+    return re.sub(r"\x00(\d+)\x00",
+                  lambda m: f"<code>{beiseite[int(m.group(1))]}</code>", t)
 
 
 #: Das Handbuch verweist auf die Symbole unter einer Adresse, die es
@@ -514,6 +645,8 @@ ZUSATZKACHELN = [
      "Was ein Händler führt, und was es taugt"),
     ("loesung.html", "solution", "Der Lösungsweg",
      "Sechsundsechzig Schritte, von den Autoren nachgespielt"),
+    ("analyse.html", "analysis", "Die Analyse",
+     "Was im Quelltext von 1986 wirklich steht"),
 ]
 
 
@@ -545,13 +678,274 @@ def spielseite(ziel, mit_spiel):
         "<p><strong>Das Spiel ist in dieser Fassung nicht mitgebaut.</strong> "
         "Mit <code>python3 Homepage/bauen.py</code> ohne "
         "<code>--ohne-spiel</code> kommt es dazu.</p>")
+    # Der Weg ins Spiel ohne alles. Dort skaliert das Bild auf die
+    # volle Fensterhöhe statt auf die achthundert Punkte des Rahmens,
+    # und die Tasten gehen unmittelbar an das Spiel.
+    allein = ('<p class="alleinspielen">'
+              '<a href="spiel/index.html">Ohne Drumherum spielen</a>'
+              '<span>— volles Fenster, nichts als Nippon</span></p>'
+              if mit_spiel else "")
     rahmen = ('<div class="spielrahmen">'
               '<iframe src="spiel/index.html" title="Nippon"'
-              ' allow="autoplay"></iframe></div>' if mit_spiel else "")
+              ' allow="autoplay"></iframe></div>' + allein
+              if mit_spiel else "")
     text = '<h1>Nippon spielen</h1>' + mit_platzhaltern(
         seitentext("spielen.md"), {"spiel": rahmen + hinweis})
     schreiben(ziel, "spielen.html",
               seite("Spielen", text, "spielen.html", leiste=""))
+
+
+#: Die Analysedokumente, in der Reihenfolge, in der sie auf der
+#: Übersicht stehen — nach Gruppen, nicht alphabetisch (E-030).
+ANALYSE = [
+    ("Wie das Spiel funktioniert", [
+        ("Bedienung", "Bedienung.md",
+         "Die Steuerung des Originals, die zwanzig Befehlssymbole und "
+         "die Werte, die einen Charakter ausmachen"),
+        ("Kampfsystem", "Kampfsystem.md",
+         "Trefferformeln, Waffen- und Gegnertabellen — wer wen wie oft "
+         "trifft, und was das kostet"),
+        ("Magiesystem", "Magiesystem.md",
+         "Die zehn Sprüche, die Artefakte, die Zeit und das Altern"),
+        ("Zustände", "Zustaende.md",
+         "Hunger, Müdigkeit, Krankheit und Flüche — und womit der Held "
+         "anfängt"),
+        ("Handel", "Handel.md",
+         "Die vierzehn Händler, ihre Preise und Dienste, und die "
+         "Lebenszeit als zweite Währung"),
+        ("Gegnerverhalten", "Gegnerverhalten.md",
+         "Wer wo erscheint, wie oft, und wie er sich dann verhält"),
+        ("Gespräche", "Gespraeche.md",
+         "Die sieben Tonfälle und was in den Personendaten einer Stadt "
+         "steht"),
+        ("Rätselsystem", "Raetselsystem.md",
+         "Die Rätsel als das, was den Fortschritt wirklich bestimmt"),
+        ("Klänge", "Klaenge.md",
+         "Die vierzehn Klänge, der SID und das Meeresrauschen"),
+    ]),
+    ("Was in den Dateien steht", [
+        ("Originalanalyse", "Originalanalyse.md",
+         "Befunde aus den Disketten, dem Quelltext und dem "
+         "Begleitmaterial — das Hauptbuch des Projekts"),
+        ("Datenformate", "Datenformate.md",
+         "Entschlüsselte Dateiformate und Kacheltabellen, Byte für Byte"),
+    ]),
+    ("Wie wir dabei vorgehen", [
+        ("Projektziele", "Projektziele.md",
+         "Was vom Original erhalten bleibt und was modernisiert werden "
+         "darf"),
+        ("Entscheidungen", "Entscheidungen.md",
+         "Jede Festlegung mit ihrer Begründung, von E-001 an "
+         "durchnumeriert"),
+        ("Offene Fragen", "Offene-Fragen.md",
+         "Was wir über das Spiel noch nicht wissen"),
+        ("Werkzeuge", "Werkzeuge.md",
+         "Die Python-Werkzeuge, mit denen die Originaldaten gelesen "
+         "werden"),
+    ]),
+]
+
+
+#: Die Marken, mit denen die Analyse ihren eigenen Stand verzeichnet.
+#:
+#: Sie sind kein Schmuck, sondern das Wichtigste an diesen Texten:
+#: Sie sagen, worauf man sich verlassen kann. Darum werden sie
+#: beschriftet — und kleiner gesetzt, damit sie die Zeile nicht
+#: sprengen.
+MARKEN = [
+    ("\u2705", "belegt", "am Quelltext belegt"),
+    ("\U0001F7E1", "offen", "noch nicht am Quelltext geprüft"),
+    ("\u26A0\uFE0F", "achtung", "Einschränkung oder Fallstrick"),
+    ("\u26A0", "achtung", "Einschränkung oder Fallstrick"),
+    ("\u2753", "unbekannt", "unbekannt"),
+    ("\u274C", "nein", "nicht vorhanden"),
+]
+
+
+def marken_setzen(roh):
+    """Die Standmarken beschriften. Läuft nach dem Wandeln.
+
+    In den Tabellen sind `?` und `✗` Werte einer Spalte, nicht
+    Marken am Satz — beschriftet werden sie trotzdem, denn auch dort
+    sagen sie dasselbe.
+    """
+    for zeichen, art, was in MARKEN:
+        roh = roh.replace(zeichen, f'<span class="stand s-{art}" '
+                                   f'title="{was}">{zeichen}</span>')
+    return roh
+
+
+def anker(titel):
+    """Eine Sprungmarke im Stil von GitHub.
+
+    Die Dokumente verweisen untereinander auf Anker, die GitHub aus
+    den Überschriften bildet — `#e-021--speichern-und-laden`. Damit
+    diese Verweise auch hier treffen, wird genauso gerechnet:
+    kleingeschrieben, Satzzeichen weg, Leerzeichen zu Strichen.
+    """
+    t = re.sub(r"<[^>]+>", "", titel).lower()
+    t = t.replace("ä", "ä").replace(" ", "-")
+    t = re.sub(r"[^\w\-]", "", t, flags=re.UNICODE)
+    return t
+
+
+def analyse_verweise(text, bekannt):
+    """Verweise zwischen den Dokumenten auf die Seiten umbiegen.
+
+    Was es auf der Seite gibt, wird verlinkt. Was es nicht gibt —
+    Quelltext, Referenzen, das Gesprächslog —, verliert den Link und
+    bleibt als Text stehen: ein toter Verweis ist schlimmer als
+    keiner.
+
+    **Code bleibt unangetastet.** In den Dokumenten stehen auch
+    Beispiele *über* Markdown — `![Unterschrift](datei.png)` etwa
+    erklärt, wie man ein Bild einbindet. Würde das hier umgebogen,
+    erklärte das Beispiel etwas anderes als das, was es zeigt. Also
+    werden Codeblöcke und Code in Backticks erst beiseitegelegt.
+    """
+    beiseite = []
+
+    def merken(treffer):
+        beiseite.append(treffer.group(0))
+        return f"\x00{len(beiseite) - 1}\x00"
+
+    text = re.sub(r"```.*?```|`[^`\n]*`", merken, text, flags=re.DOTALL)
+
+    def biegen(treffer):
+        bild = treffer.group(1)          # das `!` eines Bildverweises
+        beschriftung, adresse = treffer.group(2), treffer.group(3)
+        if adresse.startswith(("http://", "https://", "#", "mailto:")):
+            return treffer.group(0)
+        if bild:
+            # Die Abbildungen liegen in `Dokumentation/Bilder/` und
+            # kommen beim Bauen nach `bilder/analyse/`.
+            return f"![{beschriftung}](../bilder/analyse/" \
+                   f"{os.path.basename(adresse)})"
+        pfad, _, marke = adresse.partition("#")
+        datei = os.path.basename(pfad)
+        if datei in bekannt:
+            neu = bekannt[datei] + (f"#{marke}" if marke else "")
+            return f"[{beschriftung}]({neu})"
+        if not pfad and marke:
+            return treffer.group(0)
+        return beschriftung
+    text = re.sub(r"(!?)\[([^\]\[]*)\]\(([^)\s]+)\)", biegen, text)
+    return re.sub(r"\x00(\d+)\x00", lambda t: beiseite[int(t.group(1))], text)
+
+
+def inhaltsverzeichnis(rumpf):
+    """Die Zwischenüberschriften einer Seite als Sprungliste.
+
+    In die Liste kommt nur die oberste Zwischenebene — `##` in der
+    Quelle, was hier `h3` wird, weil `h1` dem Seitentitel gehört. Die
+    Dokumente sind bis zu anderthalbtausend Zeilen lang; eine Liste
+    aller Überschriften wäre selbst eine Seite. Nebenbei bekommt jede
+    Überschrift ihre Sprungmarke.
+    """
+    punkte = []
+
+    def marke_setzen(treffer):
+        stufe, titel = treffer.group(1), treffer.group(2)
+        kennung = anker(titel)
+        if stufe == "3":
+            punkte.append((kennung, re.sub(r"<[^>]+>", "", titel)))
+        return f'<h{stufe} id="{kennung}">{titel}</h{stufe}>'
+
+    rumpf = re.sub(r"<h([2-6])>(.*?)</h\1>", marke_setzen, rumpf,
+                   flags=re.DOTALL)
+    if len(punkte) < 3:
+        return rumpf, ""
+    eintraege = "".join(f'<li><a href="#{k}">{t}</a></li>' for k, t in punkte)
+    return rumpf, (f'<nav class="aufbau" aria-label="Inhalt">'
+                   f'<h2>Auf dieser Seite</h2><ul>{eintraege}</ul></nav>')
+
+
+def analysebilder(ziel):
+    """Die Abbildungen der Dokumentation.
+
+    Eigener Schritt, und zwar **nach** dem Kopieren von `bilder/`:
+    Das räumt sein Ziel vorher leer, und ein Unterordner, der schon
+    dort läge, ginge dabei verloren.
+    """
+    von = os.path.join(WURZEL, "Dokumentation", "Bilder")
+    if not os.path.isdir(von):
+        return
+    n = kopieren(von, os.path.join(ziel, "bilder", "analyse"))
+    print(f"  Analysebilder: {n} Dateien")
+
+
+def analyseseiten(ziel):
+    """Die Dokumente aus `Dokumentation/` als eigener Bereich.
+
+    Gelesen wird unmittelbar aus dem Projekt — es gibt keine zweite
+    Fassung, die veralten könnte (E-030).
+    """
+    quelle = os.path.join(WURZEL, "Dokumentation")
+    if not os.path.isdir(quelle):
+        print("  Analyse: Dokumentation/ fehlt")
+        return
+    ordner = os.path.join(ziel, "analyse")
+    os.makedirs(ordner, exist_ok=True)
+
+    bekannt = {}
+    for _gruppe, stuecke in ANALYSE:
+        for titel, datei, _satz in stuecke:
+            bekannt[datei] = os.path.splitext(datei)[0].lower() + ".html"
+
+    gebaut = 0
+    for _gruppe, stuecke in ANALYSE:
+        for titel, datei, _satz in stuecke:
+            pfad = os.path.join(quelle, datei)
+            if not os.path.exists(pfad):
+                continue
+            with open(pfad, encoding="utf-8") as f:
+                roh = f.read()
+            # Die erste Überschrift wird zum Seitentitel und fällt
+            # aus dem Rumpf heraus.
+            kopf = re.match(r"^#\s+(.*?)\n", roh)
+            ueberschrift = kopf.group(1) if kopf else titel
+            if kopf:
+                roh = roh[kopf.end():]
+            roh = analyse_verweise(roh, bekannt)
+            rumpf = markdown(roh, "bilder/analyse", tiefe=1, vorspann=True)
+            rumpf, aufbau = inhaltsverzeichnis(rumpf)
+            rumpf, aufbau = marken_setzen(rumpf), marken_setzen(aufbau)
+            adresse = bekannt[datei]
+            text = (f'<p class="zurueckzur">'
+                    f'<a href="../analyse.html">&#8592; Die Analyse</a></p>'
+                    f'<h1>{html.escape(ueberschrift)}</h1>'
+                    f'{aufbau}<div class="analysetext">{rumpf}</div>')
+            schreiben(ziel, os.path.join("analyse", adresse),
+                      seite(f"{titel} | Analyse", text, "analyse.html",
+                            tiefe=1))
+            gebaut += 1
+
+    # Die Übersicht.
+    gruppen = []
+    for gruppe, stuecke in ANALYSE:
+        karten = []
+        for titel, datei, satz in stuecke:
+            if datei not in bekannt:
+                continue
+            pfad = os.path.join(quelle, datei)
+            if not os.path.exists(pfad):
+                continue
+            with open(pfad, encoding="utf-8") as f:
+                zeilen = sum(1 for _ in f)
+            karten.append(
+                f'<a class="analysekarte" href="analyse/{bekannt[datei]}">'
+                f'<h3>{html.escape(titel)}</h3>'
+                f'<p>{html.escape(satz)}</p>'
+                f'<span class="umfang">{zeilen} Zeilen</span></a>')
+        if karten:
+            gruppen.append(f'<h2>{html.escape(gruppe)}</h2>'
+                           f'<div class="analysegitter">{"".join(karten)}</div>')
+    text = ('<h1>Die Analyse</h1>'
+            + mit_platzhaltern(seitentext("analyse.md"),
+                               {"dokumente": "".join(gruppen)}))
+    schreiben(ziel, "analyse.html",
+              seite("Analyse", text, "analyse.html"))
+    print(f"  Analyse: {gebaut} Dokumente")
 
 
 def liste_mit_bildern(eintraege, ordner, bildschluessel, ziel_kennung):
@@ -2361,30 +2755,46 @@ def spiel_bauen(ziel):
         print(lauf.stdout[-1500:], lauf.stderr[-1500:])
         return False
     n = kopieren(os.path.join(SPIEL, "dist"), os.path.join(ziel, "spiel"))
-    symbole_ins_spiel(os.path.join(ziel, "spiel", "index.html"))
+    spielseite_anpassen(os.path.join(ziel, "spiel", "index.html"))
     print(f"  Spiel: {n} Dateien")
     return True
 
 
-def symbole_ins_spiel(pfad):
-    """Dem Spiel dasselbe Zeichen geben wie der übrigen Seite.
+#: Der Rückweg aus dem Spiel, für die Fassung ohne Drumherum.
+#:
+#: Dezent, aber auffindbar: Wer das Spiel allein aufruft, will es
+#: allein sehen — aber nicht in einer Sackgasse landen.
+RUECKWEG = """<style>
+#zurueck {
+  position: fixed; top: .5rem; left: .7rem; z-index: 9;
+  color: #556; text-decoration: none; font-size: .8rem;
+  font-family: system-ui, sans-serif;
+  padding: .2rem .5rem; border-radius: 3px;
+  transition: color .15s, background .15s;
+}
+#zurueck:hover, #zurueck:focus-visible { color: #ccd; background: #22222e; }
+@media (prefers-reduced-motion: reduce) { #zurueck { transition: none; } }
+</style>
+<a id="zurueck" href="../index.html">&#8592; Nippon Museum</a>"""
 
-    `Spiel/index.html` ist die Vorlage für Vite und soll von der
-    Homepage nichts wissen — das Spiel läuft auch allein auf dem
-    Entwicklungsserver, wo es `../symbole/` nicht gibt. Darum werden
-    die Zeilen erst hier eingesetzt, nachdem das Gebaute im
-    Unterordner `spiel/` liegt.
+
+def spielseite_anpassen(pfad):
+    """Was das gebaute Spiel von der Homepage wissen soll.
+
+    `Spiel/index.html` ist die Vorlage für Vite und bleibt
+    unberührt: Das Spiel läuft auch allein auf dem
+    Entwicklungsserver, und dort gibt es weder `../symbole/` noch
+    eine Homepage, auf die ein Rückweg zeigen könnte. Beides kommt
+    erst hier dazu, wenn das Gebaute im Unterordner `spiel/` liegt.
     """
     if not os.path.exists(pfad):
         return
     with open(pfad, encoding="utf-8") as f:
         s = f.read()
-    if "apple-touch-icon" in s:
-        return
-    marke = "</title>"
-    if marke not in s:
-        return
-    s = s.replace(marke, marke + "\n" + symbolzeilen("../"), 1)
+    if "apple-touch-icon" not in s and "</title>" in s:
+        s = s.replace("</title>", "</title>\n" + symbolzeilen("../"), 1)
+    if 'id="zurueck"' not in s and "<body>" in s:
+        s = s.replace("<body>", "<body>\n" + RUECKWEG, 1)
     with open(pfad, "w", encoding="utf-8") as f:
         f.write(s)
 
@@ -2417,6 +2827,7 @@ def main():
     print(f"Bauen nach {ziel}")
     startseite(ziel, inhalt)
     kartenseite(ziel)
+    analyseseiten(ziel)
     spielseite(ziel, "--ohne-spiel" not in schalter)
     sammlungsseiten(ziel, inhalt, spielorte)
     klangseite(ziel, inhalt)
@@ -2433,6 +2844,7 @@ def main():
         print("  Bilder: übersprungen (--ohne-karte)")
     else:
         print(f"  Bilder: {kopieren(os.path.join(QUELLE, 'bilder'), os.path.join(ziel, 'bilder'))} Dateien")
+        analysebilder(ziel)
 
     wurzelsymbol = os.path.join(QUELLE, "symbole", "favicon.ico")
     if os.path.exists(wurzelsymbol):

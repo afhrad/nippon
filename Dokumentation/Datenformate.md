@@ -1541,7 +1541,7 @@ Beim Einbau der Opferstatuen in die Stadtpläne der Webseite geprüft:
 Von den **24 Städten mit `CBUDDAT`** steht die Marke in **allen 24**
 auf Kachel **20** (`20Buddha.png`, `KLBUDDHA` im Quelltext) —
 gerechnet in halben Kacheln, wie
-[oben](#die-vier-besonderen-stellen-einer-stadt-zählen-verschieden)
+[oben](#die-vier-besonderen-stellen-einer-stadt-zählen-verschieden-)
 festgehalten. Das bestätigt Einheit und Position unabhängig.
 
 `STATUEEXE` schreibt `anzahl` mal dieselbe Kachel, waagerecht oder

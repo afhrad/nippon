@@ -932,3 +932,210 @@ figure.ohnebild figcaption { padding: 6px; text-align: center; }
 @media (prefers-reduced-motion: reduce) {
   .spoiler { transition: none; }
 }
+
+/* ------------------------------ Das Spiel ohne Drumherum */
+
+.alleinspielen {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: -14px 0 28px;
+}
+.alleinspielen a {
+  font-family: var(--schrift-titel, inherit);
+  font-size: 1.05rem;
+  color: var(--rot);
+  text-decoration: none;
+  border: 1px solid var(--rot);
+  border-radius: 3px;
+  padding: 0.35rem 0.9rem;
+}
+.alleinspielen a:hover, .alleinspielen a:focus-visible {
+  background: var(--rot);
+  color: #fff;
+}
+.alleinspielen span {
+  color: #777;
+  font-size: 0.88rem;
+}
+
+/* ============================================================ Analyse
+ *
+ * Die Arbeitsunterlagen des Projekts als eigener Bereich (E-030).
+ * Lange, dichte Texte mit viel Assembler — das verlangt eine
+ * schmalere Spalte als die Bildseiten und einen Codeblock, der auch
+ * über zwanzig Zeilen hin ruhig bleibt.
+ */
+
+/* --- Die Übersicht */
+
+.analysegitter {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+  margin: 18px 0 38px;
+}
+.analysekarte {
+  display: block;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+  text-decoration: none;
+  color: inherit;
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+.analysekarte:hover, .analysekarte:focus-visible {
+  border-color: var(--rot);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+}
+.analysekarte h3 {
+  margin: 0 0 7px;
+  font-family: var(--schrift-titel, inherit);
+  color: var(--rot);
+  font-size: 1.12rem;
+}
+.analysekarte p {
+  margin: 0;
+  color: var(--text);
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.analysekarte .umfang {
+  display: block;
+  margin-top: 10px;
+  color: var(--grau-hell);
+  font-size: .78rem;
+}
+
+/* --- Eine Dokumentseite */
+
+.zurueckzur {
+  margin: 0 0 6px;
+  font-size: .86rem;
+}
+.zurueckzur a {
+  color: var(--grau);
+  text-decoration: none;
+}
+.zurueckzur a:hover, .zurueckzur a:focus-visible { color: var(--rot); }
+
+/* Lesbarkeit geht hier vor Breite: eine Textspalte, keine Galerie. */
+.analysetext { max-width: 46rem; }
+.analysetext h2 {
+  margin-top: 2.2em;
+  padding-top: .5em;
+  border-top: 1px solid var(--linie);
+}
+.analysetext h3 { margin-top: 1.8em; }
+.analysetext h4, .analysetext h5, .analysetext h6 {
+  margin-top: 1.5em;
+  font-size: 1rem;
+  color: var(--dunkel);
+}
+.analysetext li { margin-bottom: .35em; }
+.analysetext hr {
+  border: 0;
+  border-top: 1px solid var(--linie);
+  margin: 2.4em 0;
+}
+/* Die Tabellen der Analyse sind oft breiter als die Textspalte — sie
+ * dürfen ausbrechen und notfalls seitlich rollen. */
+.analysetext table {
+  display: block;
+  overflow-x: auto;
+  max-width: min(100%, 60rem);
+  font-size: .9rem;
+}
+
+.analysetext blockquote {
+  margin: 1.4em 0;
+  padding: .2em 0 .2em 1.1em;
+  border-left: 3px solid var(--rot);
+  color: #4a4a4a;
+}
+.analysetext blockquote > :first-child { margin-top: 0; }
+.analysetext blockquote > :last-child { margin-bottom: 0; }
+
+/* --- Der Quelltext von 1986 */
+
+.analysetext pre {
+  max-width: min(100%, 60rem);
+  overflow-x: auto;
+  background: #1c1a19;
+  color: #ddd6cc;
+  padding: 15px 18px;
+  line-height: 1.45;
+  font-size: .845rem;
+  border-radius: 3px;
+}
+.analysetext pre code { color: inherit; }
+/* Label, Befehl, Kommentar — mehr Farbe macht Assembler nicht klarer. */
+.analysetext .marke     { color: #e8b84b; font-weight: 600; }
+.analysetext .befehl    { color: #7fb5e8; font-weight: 600; }
+.analysetext .lenkwort  { color: #c08ad8; font-weight: 600; }
+.analysetext .bemerkung { color: #7f8a7a; font-style: normal; }
+
+/* --- Die Sprungliste */
+
+.aufbau {
+  background: var(--kasten);
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+  padding: 16px 20px 18px;
+  margin: 0 0 32px;
+  max-width: 46rem;
+}
+.aufbau h2 {
+  margin: 0 0 10px;
+  font-size: .78rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--grau);
+  font-family: inherit;
+  border: 0;
+  padding: 0;
+}
+.aufbau ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 28px;
+}
+.aufbau li { margin: 0 0 5px; break-inside: avoid; }
+.aufbau a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: .9rem;
+}
+.aufbau a:hover, .aufbau a:focus-visible {
+  color: var(--rot);
+  text-decoration: underline;
+}
+@media (max-width: 640px) { .aufbau ul { columns: 1; } }
+
+/* Ein Sprung soll die Überschrift nicht unter den Seitenkopf schieben. */
+.analysetext :is(h2, h3, h4, h5, h6)[id] { scroll-margin-top: 1.5rem; }
+
+/* Die Standmarken der Analyse: wichtig, aber nicht laut. */
+.stand {
+  font-size: .72em;
+  vertical-align: .14em;
+  cursor: help;
+  opacity: .85;
+}
+.aufbau .stand { opacity: .6; }
+.analysetext :is(h2, h3, h4, h5, h6) .stand { vertical-align: .2em; }
+
+/* Die Abbildungen der Analyse sind Bildschirmfotos vom C64: scharfe
+ * Kanten, keine Glättung — wie im Spiel selbst (E-008). */
+.analysetext img {
+  image-rendering: pixelated;
+  display: block;
+  margin: 1.4em 0;
+  max-width: 100%;
+  border: 1px solid var(--linie);
+  border-radius: 2px;
+}

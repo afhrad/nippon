@@ -27,7 +27,15 @@ cd Homepage/dist && python3 -m http.server 8000
 | Bilder, Klänge, Schriften | `Homepage/quelle/` |
 | Städte, Tore, Fundorte auf der Karte | `Spiel/public/daten/` |
 | Die Kartenkacheln | aus `Referenzen/C64/` erzeugt |
+| Der Bereich **Analyse** | `Dokumentation/*.md`, unverändert gelesen (E-030) |
 | Das Spiel | `npm run bauen` in `Spiel/` |
+
+Die Analysedokumente werden **nicht kopiert**, sondern beim Bauen
+unmittelbar aus `Dokumentation/` gelesen: Es gibt keine zweite
+Fassung, die veralten könnte. Welche Dokumente mitkommen, in welcher
+Reihenfolge und mit welchem Anrißtext, steht in `ANALYSE` in
+`bauen.py`. Ein neues Dokument wird dort eingetragen, sonst erscheint
+es nicht.
 
 `Homepage/quelle/` liegt mit im Repository und ist die eigentliche
 Quelle. `Homepage/dist/` und die Kartenkacheln entstehen beim Bau und

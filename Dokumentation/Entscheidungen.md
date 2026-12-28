@@ -357,7 +357,7 @@ Schriftrolle als Menü und Eingabefeld", und
 **Sitzung 20, 2026-12-24**
 
 Die Händlerdaten in `haendler.json` kommen aus **zwei** Quellen, und das
-widerspricht nur scheinbar [E-002](#e-002) („das Original ist die Wahrheit"):
+widerspricht nur scheinbar [E-002](#e-002--der-original-quelltext-ist-die-maßgebliche-quelle) („das Original ist die Wahrheit"):
 
 - **Preise, Überschriften und die drei Händlertexte** stammen aus dem
   ausgelieferten Spiel — den Diskettenblöcken ab 600 auf `NIPPON2A.D64`, die
@@ -457,7 +457,7 @@ bis zwei Leerzeichen davor:
 ```
 
 **Entschieden:** Es gelten die Namen aus `ICN15BTXT`, mitsamt ihrer
-Einrückung. Nach [E-002](#) entscheidet der Quelltext; die Autorentabelle
+Einrückung. Nach [E-002](#e-002--der-original-quelltext-ist-die-maßgebliche-quelle) entscheidet der Quelltext; die Autorentabelle
 ist eine spätere Aufbereitung. Die Einrückung ist nicht Beiwerk, sondern
 die von Hand gesetzte Zentrierung der Zeile: `ICON15` schreibt fünf
 Leerzeichen und setzt den Eintrag unmittelbar dahinter. Nähme man sie
@@ -969,7 +969,7 @@ Bildpunkten). Das war eine Abschrift von 2016, und Abschriften
 veralten. Die Karte nimmt ihre Punkte darum aus
 `Spiel/public/daten/`, also aus denselben Dateien, aus denen auch das
 Spiel liest und die unmittelbar aus den Disketten entstehen
-([E-002](#e-002)). Geprüft an Mokuteki: Grav sagt `lat: -8042,
+([E-002](#e-002--der-original-quelltext-ist-die-maßgebliche-quelle)). Geprüft an Mokuteki: Grav sagt `lat: -8042,
 long: 5033`, geteilt durch 16 ergibt das 314/502 — genau unser Wert.
 
 **Das Aussehen bleibt das des Museums.** Hellerer Grund, die
@@ -1135,3 +1135,52 @@ Der Eintrag heißt wie im Original und tut, was `QGAMEEXE` im Rahmen des
 Browsers tun kann: Er läßt den Faden fallen und kehrt ins Hauptmenü
 zurück. Gefragt wird vorher — das Original fragt bei „NEUES SPIEL"
 ebenso (`LDA #20 / JSR NORMTEXT`, „WOLLT IHR WIRKLICH ?").
+
+---
+
+## E-030 — Die Analyse kommt mit auf die Seite
+
+**Sitzung 23.** Die fünfzehn Dokumente unter `Dokumentation/` werden als
+eigener Bereich der Homepage veröffentlicht.
+
+### Warum
+
+In CLAUDE.md steht seit dem ersten Tag:
+
+> Erkenntnisse über das Original sofort in `Originalanalyse.md` festhalten
+> — die Analyse ist der eigentliche Projektwert, der Code folgt daraus.
+
+Wenn das stimmt, gehört sie nicht in einen Ordner, den nur sieht, wer das
+Projekt auscheckt. Sie ist elftausend Zeilen über ein Spiel, das es seit
+1988 gibt und über das sonst fast nichts geschrieben steht: wie die
+Trefferformel rechnet, warum ein Spruch mißlingt, wie die Stadtdaten auf
+der Diskette liegen, welche Kachel krank macht. Jede Behauptung mit der
+Stelle im Assembler, an der sie steht.
+
+Das ist für den, der das Spiel damals gespielt hat, interessanter als
+alles, was wir sonst auf die Seite stellen könnten — und für den, der
+heute an seinem eigenen C64-Fund sitzt, möglicherweise nützlich.
+
+### Wie
+
+Die Dokumente werden **nicht kopiert**, sondern beim Bauen aus
+`Dokumentation/` gelesen. Es gibt keine zweite Fassung, die veralten
+könnte: Was im Projekt steht, steht auf der Seite.
+
+Verweise zwischen den Dokumenten (`[…](Kampfsystem.md)`) werden auf die
+gebauten Seiten umgebogen. Verweise auf Dateien, die es auf der Seite
+nicht gibt — Quelltext, Referenzen, Werkzeuge —, verlieren ihren Link und
+bleiben als Text stehen.
+
+### Was der Markdown-Wandler dazulernen mußte
+
+Die Texte der Homepage brauchten bisher Überschriften, Absätze, Listen
+und Tabellen. Die Analyse braucht mehr, vor allem **Codeblöcke**: 201
+Stück, überwiegend Assembler. Dazu Blockquotes, nummerierte Listen und
+Trennlinien. Der Assembler bekommt eine schlichte Einfärbung — Label,
+Befehl, Kommentar —, die ohne Fremdbibliothek auskommt.
+
+### Was nicht mitkommt
+
+`GESPRAECHSLOG.md` ist das Protokoll der Arbeitssitzungen, kein Befund
+über das Spiel. Es bleibt im Projekt.

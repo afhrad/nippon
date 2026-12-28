@@ -8003,3 +8003,73 @@ Fast eines je Sekunde gegen eines alle fünfzehn Sekunden.
 Beides steht jetzt in
 [Gegnerverhalten.md](Dokumentation/Gegnerverhalten.md), mit den
 Belegstellen. Drei neue Tests sichern die Wartezeit ab.
+
+### Teil 101 — Das Spiel ohne Drumherum, und die Analyse wird öffentlich
+
+#### Nippon allein auf der Seite
+
+Das Spiel lag bisher nur im Rahmen der Museumsseite, achthundert
+Punkte hoch, mit Kopfbild und Navigation ringsum. Für ein Spiel ist
+das viel Umgebung.
+
+Es braucht aber keine zweite Seite: Das gebaute Spiel liegt ohnehin
+unter `spiel/index.html` und ist dort schon rahmenlos — schwarzer
+Grund, Bild in der Mitte, Tastenhilfe darunter. Es fehlte nur der Weg
+hin und zurück.
+
+Hin führt jetzt ein Knopf unter dem Rahmen auf der Spielseite, zurück
+ein dezenter Verweis oben links im Spiel. Der Gewinn ist nicht nur
+die Ruhe: Das Bild richtet sich nach `innerHeight`, und das ist ohne
+Rahmen das ganze Fenster statt achthundert Punkte.
+
+Beides kommt erst beim Bauen in die Datei. `Spiel/index.html` ist
+Vites Vorlage und bleibt unberührt — auf dem Entwicklungsserver gäbe
+es keine Homepage, auf die ein Rückweg zeigen könnte.
+
+#### Die Analyse als Teil der Seite
+
+In CLAUDE.md steht seit dem ersten Tag, die Analyse sei der
+eigentliche Projektwert. Dann gehört sie nicht in einen Ordner, den
+nur sieht, wer das Projekt auscheckt. Also: eigener Bereich,
+fünfzehn Dokumente, elftausend Zeilen. Festgehalten als **E-030**.
+
+Gelesen wird unmittelbar aus `Dokumentation/` — keine zweite Fassung,
+die veralten könnte.
+
+Der Markdown-Wandler mußte dafür einiges dazulernen. Er konnte
+Überschriften, Absätze, Listen und Tabellen; die Analyse braucht
+**Codeblöcke** (201 Stück, überwiegend Assembler), Blockquotes,
+nummerierte Listen und Trennlinien. Der Assembler bekommt eine
+schlichte Einfärbung in drei Farben — Label, Befehl, Kommentar —,
+die ohne Fremdbibliothek auskommt.
+
+Die Sprungmarken rechnen wie GitHub, damit die Verweise treffen, die
+die Dokumente schon untereinander haben: 219 Stück, und alle 219
+kommen an. Vier taten es anfangs nicht — drei Verweise auf E-002, die
+nur `#e-002` sagten, und einer, dem der Strich fehlte, den ein ✅ am
+Ende einer Überschrift hinterläßt. Das waren Fehler in den Dokumenten
+selbst, auch auf GitHub; sie sind jetzt behoben.
+
+#### Zwei Fehler, die beim Bauen auffielen
+
+**Codebeispiele wurden zu dem, was sie erklären.** In E-030 steht
+`[…](Kampfsystem.md)` als Beispiel dafür, wie ein Verweis aussieht —
+und wurde prompt zu einem Verweis. Dasselbe traf
+`![Unterschrift](datei.png)`. Der Grund lag tiefer als im neuen Code:
+`inline()` setzte Backticks zuerst in `<code>` und ließ die
+Bild- und Linkregeln danach **in das Code-Element hinein** laufen.
+Jetzt wird Code beiseitegelegt und zuletzt eingesetzt. Das hat die
+ganze Seite betroffen, nicht nur die Analyse.
+
+**Die Abbildungen verschwanden wieder.** Sie landeten in
+`dist/bilder/analyse/`, und der Schritt, der kurz darauf `bilder/`
+kopiert, räumt sein Ziel vorher leer. Jetzt werden sie danach
+kopiert.
+
+#### Die Marken
+
+In den Texten stehen fünf Zeichen, 436 Mal: ✅ belegt, 🟡 noch nicht
+geprüft, ⚠️ Einschränkung, ❓ unbekannt, ❌ nicht vorhanden. Sie sind
+das Wichtigste an diesen Seiten, weil sie sagen, worauf man sich
+verlassen kann. Darum tragen sie jetzt eine Beschriftung, werden
+kleiner gesetzt — und auf der Übersicht steht, was sie bedeuten.
