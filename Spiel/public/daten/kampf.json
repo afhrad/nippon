@@ -7,7 +7,14 @@
    "treffer": 12,
    "fernwaffe": false,
    "klang": 1,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 216,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 1,
@@ -16,7 +23,14 @@
    "treffer": 14,
    "fernwaffe": false,
    "klang": 1,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 216,
+   "farbe": [
+    191,
+    206,
+    114
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 2,
@@ -25,7 +39,14 @@
    "treffer": 16,
    "fernwaffe": true,
    "klang": 2,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 240,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "richtungsart": "keine"
   },
   {
    "nr": 3,
@@ -34,7 +55,14 @@
    "treffer": 16,
    "fernwaffe": false,
    "klang": 0,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 246,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 4,
@@ -43,7 +71,14 @@
    "treffer": 20,
    "fernwaffe": false,
    "klang": 0,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 224,
+   "farbe": [
+    159,
+    159,
+    159
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 5,
@@ -52,7 +87,14 @@
    "treffer": 25,
    "fernwaffe": false,
    "klang": 1,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 216,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 6,
@@ -61,7 +103,14 @@
    "treffer": 25,
    "fernwaffe": true,
    "klang": 3,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 232,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "richtungsart": "doppelt"
   },
   {
    "nr": 7,
@@ -70,7 +119,14 @@
    "treffer": 30,
    "fernwaffe": false,
    "klang": 0,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 246,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 8,
@@ -79,7 +135,14 @@
    "treffer": 30,
    "fernwaffe": true,
    "klang": 3,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 246,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "richtungsart": "halb"
   },
   {
    "nr": 9,
@@ -88,7 +151,14 @@
    "treffer": 34,
    "fernwaffe": true,
    "klang": 3,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 232,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "richtungsart": "doppelt"
   },
   {
    "nr": 10,
@@ -97,7 +167,14 @@
    "treffer": 34,
    "fernwaffe": false,
    "klang": 1,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 228,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 11,
@@ -106,7 +183,14 @@
    "treffer": 38,
    "fernwaffe": false,
    "klang": 1,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 246,
+   "farbe": [
+    87,
+    66,
+    0
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 12,
@@ -115,7 +199,14 @@
    "treffer": 42,
    "fernwaffe": false,
    "klang": 1,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 220,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 13,
@@ -124,7 +215,14 @@
    "treffer": 47,
    "fernwaffe": false,
    "klang": 1,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 216,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 14,
@@ -133,7 +231,14 @@
    "treffer": 51,
    "fernwaffe": false,
    "klang": 1,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 220,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "richtungsart": "einfach"
   },
   {
    "nr": 15,
@@ -142,7 +247,14 @@
    "treffer": 51,
    "fernwaffe": true,
    "klang": 2,
-   "nutztAb": true
+   "nutztAb": true,
+   "form": 240,
+   "farbe": [
+    255,
+    255,
+    255
+   ],
+   "richtungsart": "keine"
   },
   {
    "nr": 16,
@@ -151,7 +263,14 @@
    "treffer": 35,
    "fernwaffe": true,
    "klang": 3,
-   "nutztAb": false
+   "nutztAb": false,
+   "form": 242,
+   "farbe": [
+    139,
+    84,
+    41
+   ],
+   "richtungsart": "keine"
   },
   {
    "nr": 17,
@@ -160,7 +279,14 @@
    "treffer": 30,
    "fernwaffe": true,
    "klang": 11,
-   "nutztAb": false
+   "nutztAb": false,
+   "form": 244,
+   "farbe": [
+    0,
+    0,
+    0
+   ],
+   "richtungsart": "keine"
   },
   {
    "nr": 18,
@@ -169,7 +295,14 @@
    "treffer": 15,
    "fernwaffe": false,
    "klang": 0,
-   "nutztAb": false
+   "nutztAb": false,
+   "form": 250,
+   "farbe": [
+    0,
+    0,
+    0
+   ],
+   "richtungsart": "keine"
   },
   {
    "nr": 19,
@@ -178,7 +311,14 @@
    "treffer": 0,
    "fernwaffe": false,
    "klang": 0,
-   "nutztAb": false
+   "nutztAb": false,
+   "form": 250,
+   "farbe": [
+    0,
+    0,
+    0
+   ],
+   "richtungsart": "keine"
   }
  ],
  "ruestungen": [

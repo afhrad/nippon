@@ -1380,3 +1380,78 @@ ist ein Byte über 0x7F und zählt für PHP zum Namen. Die Meldung
 erschien ohne Namen. `{$wer}` beendet ihn eindeutig. Solche
 Anführungszeichen stehen in diesem Projekt überall; der Fehler kann
 wiederkommen.
+
+---
+
+## E-035 — Der Kampf bekommt fliegende Waffen und seinen eigenen Knopf
+
+**Entschieden am 28.12.2026.** Die Prüfung des Kampfes gegen
+`NIPPON.asm` (siehe [Kampfsystem.md](Kampfsystem.md), Abschnitt 2a)
+hat vier Abweichungen gezeigt, die zusammengehören. Alle vier werden
+behoben.
+
+### Was nicht stimmte
+
+**Es gab keine Geschosse.** Unser `angreifen()` prüfte das Feld vor
+der Nase und rechnete sofort ab. Das Original legt ein Waffen-Sprite
+auf Platz 4, das 25 Durchläufe lebt und dabei trifft, wen es berührt.
+
+**Fernwaffen hatten keine Reichweite.** `fernwaffe` stand im ganzen
+Spiel an einer einzigen Stelle: `waffe.fernwaffe ? held.bew :
+held.str`. Mit dem Shuriken schlug man aufs Nachbarfeld wie mit dem
+Tanto.
+
+**Gegner griffen diagonal an.** `Math.abs(dx) <= 1 && Math.abs(dy)
+<= 1` ist ein 3×3-Feld; `ATTACKCHK` prüft ein Kreuz. Im Browser
+nachgemessen: alle acht Nachbarfelder griffen an, im Original nur
+vier.
+
+**Der Hieb ging nur übers Menü.** Jeder einzelne Schlag verlangte
+Leertaste, Symbol wählen, Enter.
+
+### Was an die Stelle tritt
+
+**Geschosse als eigene Wesen.** Ein neues Modul führt sie: Form,
+Farbe, Richtung, Geschwindigkeit, Lebensdauer. Sie fliegen je
+Durchlauf ein Feld weiter, prüfen Berührung und vergehen nach 25
+Durchläufen oder beim Treffer — wie `MEJOB0` bis `MEJOB3` und
+`PLRHITCHK`.
+
+Nahkampfwaffen bekommen **dasselbe** Geschoss, nur mit Job 6: Es
+bleibt vor der Figur stehen. Damit ist der Nahkampf kein Sonderfall
+mehr, sondern derselbe Vorgang mit stehendem Sprite — genau wie im
+Original.
+
+**Die Sprites kommen aus `Referenzen/C64/Editor1b/shots` und
+`shots 2`** (32 + 3 Stück, Nummern 216 bis 250). Welche Form eine
+Waffe nimmt, sagt `SHOTSHAPE`, und wie sie sich auf die vier
+Richtungen verteilt, entscheiden zwei Bits in `SHOTCOL`:
+
+| Bit 6 | Bit 7 | Versatz zur Grundform | Beispiel |
+|---|---|---|---|
+| 0 | — | immer 0, ein Bild für alle Richtungen | Shuriken, Feuerball, Kanone |
+| 1 | 0 | Richtung 0–3 | Katana, Nunchaku, Ono |
+| 1 | 1 | Richtung × 2 | Han-Kyu, Dai-Kyu |
+| 1 | 1 | Richtung UND 2 — nur zwei Bilder | Yari (der Speer, Sonderfall) |
+
+Die unteren vier Bits von `SHOTCOL` sind die Farbe.
+
+**Die Angriffsprüfung wird zum Kreuz**, und wer weiter weg in
+derselben Zeile oder Spalte steht, wird beschossen — sofern die
+Waffe das kann und der Münzwurf aus `SETSHOT` es zuläßt. Die
+diagonale Lücke des Originals entsteht damit von selbst, weil sie
+dort auch nur aus der Prüfung fällt.
+
+**Enter schlägt zu, solange der Kampf läuft.** Das Original
+unterscheidet über die Haltedauer: antippen heißt zuschlagen, halten
+öffnet das Menü. Wir übernehmen das sinngemäß mit der Zeit, die eine
+Taste gedrückt bleibt.
+
+### Warum nicht einfach die Reichweite erhöhen
+
+Das wäre weniger Arbeit gewesen: „Fernwaffe trifft bis vier Felder
+weit". Aber dann fehlt, was den Kampf des Originals ausmacht — daß
+ein Geschoß unterwegs ist, daß man es sieht, daß es den Falschen
+treffen kann und daß man ihm ausweichen kann. Der Kampf ist in
+Nippon nicht rundenbasiert, sondern eine Sache von Sprites, die
+einander berühren. Ohne fliegende Waffen bleibt davon nichts übrig.

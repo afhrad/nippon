@@ -8972,3 +8972,83 @@ die auf Entfernung angreifen können.
 
 Alles aus `NIPPON.asm` belegt; die Waffen- und Gegnerwerte stammen
 aus `kampf.json`, das aus `SHOTDAT` ($7580) erzeugt wird.
+
+### Teil 123 — Der Kampf bekommt fliegende Waffen
+
+Nach den Befunden aus Teil 122 sollten alle vier Abweichungen weg:
+keine Geschosse, keine Reichweite, diagonale Angriffe, Hieb nur übers
+Menü. Festgehalten als [E-035](Dokumentation/Entscheidungen.md).
+
+#### Die Sprites lagen schon da
+
+In `Referenzen/C64/Editor1b/` stehen `shots` (32 Sprites) und
+`shots 2` (3 Sprites) — zusammen die Nummern 216 bis 250, genau die
+Spanne, die `SHOTSHAPE` nennt. Der Feuerball ist im ASCII-Abzug
+sofort zu erkennen. Dazu `shotdat bas`, das wir nicht brauchten,
+weil `SHOTDAT` ohnehin im Spielbinary steht.
+
+Neu ausgelesen: `SHOTSHAPE` und die vollen `SHOTCOL`-Bits. Bit 6 und
+Bit 7 zusammen sagen, wie die Richtung den Versatz bestimmt — vier
+Fälle, vom runden Shuriken ohne Lagen bis zum Speer mit zweien. Die
+Reihenfolge in `WEAPONON` ist dabei entscheidend: Die Form wird noch
+mit der **Richtung** gerechnet, erst danach setzt die Routine den Job
+auf 6.
+
+#### Ein Befund, den ich in Teil 122 übersehen hatte
+
+```asm
+                DEC PLRHITCTR
+                BNE PLRHITCHX
+                LDA SMCOL+4
+                BMI PLRHITCHX     ; Fernwaffe: bleibt, fliegt weiter
+PLRHITCHE       LDX #4
+                JSR SPRITEOFF     ; Nahkampfwaffe: weg
+```
+
+Die 25 Durchläufe gelten **nur für den stehenden Hieb**. Ein
+fliegendes Geschoß läuft weiter, bis es trifft oder aus dem Bild
+fliegt. Ich hatte die Zahl vorher für beide gelesen.
+
+#### Was im Browser nachgemessen ist
+
+Vor dem Umbau griffen alle acht Nachbarfelder an. Danach:
+
+```
+  Lage            Bushi      Drache
+  oben           SCHLAEGT   SCHLAEGT
+  links oben     —          —
+  vier hoch      —          SCHIESST
+  schraeg weit   —          —
+```
+
+Der Hieb im laufenden Spiel, über einen Prüfzugang gemessen, der nur
+mit `cheat=1` entsteht:
+
+```
+    80 ms  [{"waffe":"Hände","feld":[115,136],"job":6,"lebt":42}]
+   480 ms  [{"waffe":"Hände","feld":[115,136],"job":6,"lebt":2}]
+   560 ms  []
+```
+
+Das Sprite steht ein Feld in Blickrichtung, rührt sich nicht und
+vergeht nach einer halben Sekunde — die 25 Durchläufe des Originals.
+Antippen schlägt zu und läßt den Symbolmodus zu; Halten über 300 ms
+öffnet ihn und legt kein Geschoß an. Beides gemessen.
+
+**Noch nicht im Bild gesehen habe ich das Fliegen.** Dafür braucht es
+eine Fernwaffe, und der Weg dorthin (Schiff holen, einsteigen) war
+gerade im Gange, als TS das Testen übernommen hat. Die Flugbahn ist
+durch die Tests belegt, nicht durch den Augenschein.
+
+#### Ein Umweg beim Messen
+
+Mein erster Versuch verglich Bildpunkte vor und nach dem Hieb — 7446
+Punkte Unterschied, konstant über eine Sekunde. Das war kein
+Waffensprite, sondern der Tod: Drei Gegner hatten einen Anfänger
+erschlagen, und ich maß das Hauptmenü. Der zweite Versuch mit
+abgeschalteten Angriffen zeigte 1256 Punkte, aber auch die kamen vom
+Gegner nebenan, nicht von der Waffe. Pixel zählen taugt nicht, wenn
+sich im Bild noch anderes bewegt; der Prüfzugang hat die Frage in
+einem Zug beantwortet.
+
+22 neue Tests, alle beim ersten Lauf grün. Insgesamt 635.

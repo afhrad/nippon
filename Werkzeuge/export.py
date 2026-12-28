@@ -422,6 +422,41 @@ def gestaltbild():
     return fest, eigen, breite, hoehe, anzahl
 
 
+# Die Geschosse: `shots` hält die Sprites 216 bis 247, `shots 2` die drei
+# letzten, 248 bis 250. Welche Nummer eine Waffe nimmt, sagt `SHOTSHAPE`;
+# Biß und Hände greifen mit 250 auf das letzte Sprite aus `shots 2` zu.
+GESCHOSS_DATEIEN = ["shots", "shots 2"]
+GESCHOSS_ERSTES = 216
+
+
+def geschossbild():
+    """Die 35 Waffensprites, in zwei Ebenen wie die Gestalten.
+
+    Die eigene Ebene trägt später die Farbe aus `SHOTCOL`, die festen
+    Anteile sind schon eingefärbt.
+    """
+    roh = b"".join(lies(os.path.join(REF, "Editor1b", f))
+                   for f in GESCHOSS_DATEIEN)
+    anzahl = len(roh) // 64
+    breite, hoehe = anzahl * 24, 21
+    fest = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    eigen = [[(0, 0, 0, 0)] * breite for _ in range(hoehe)]
+    mca, mcb = BGI_ZU_RGB(SPRITE_MCA), BGI_ZU_RGB(SPRITE_MCB)
+    for n in range(anzahl):
+        for y in range(21):
+            wort = (roh[n * 64 + y * 3] << 16 | roh[n * 64 + y * 3 + 1] << 8
+                    | roh[n * 64 + y * 3 + 2])
+            for paar in range(12):
+                wert = wort >> (22 - paar * 2) & 3
+                if wert == 0:
+                    continue
+                ziel, f = (eigen, (255, 255, 255, 255)) if wert == 2 else (
+                    fest, mca if wert == 1 else mcb)
+                for h in range(2):
+                    ziel[y][n * 24 + paar * 2 + h] = f
+    return fest, eigen, breite, hoehe, anzahl
+
+
 WAFFEN = ["Tanto", "Kama", "Shuriken", "Bo-Stab", "Nunchaku", "Katana", "Han-Kyu",
           "Sasumata", "Yari", "Dai-Kyu", "Ono", "Nagamaki", "No-Dachi",
           "Jin-Katana", "Jin-No-Dachi", "Jin-Shuriken",
@@ -492,6 +527,10 @@ def kampfdaten():
     schaden = hole(0x7580 + 40, 20)       # SHOTDAM
     treffer = hole(0x7580 + 60, 20)       # SHOTHIT
     art = hole(0x7580 + 20, 20)           # SHOTCOL, Bit 7 = Fernwaffe
+    # SHOTSHAPE EQU SHOTDAT: die Sprite-Nummer des Geschosses. Wie sie
+    # sich auf die vier Richtungen verteilt, entscheiden Bit 6 und Bit 7
+    # von SHOTCOL -- siehe `WEAPONON` und E-035.
+    form = hole(0x7580 + 0, 20)
     # SHOTSND EQU SHOTDAT+80: je Waffe ein Klang. Der Kampf des Originals
     # schreibt keine Meldungen -- man hoert ihn und sieht den Balken sinken.
     klang = hole(0x7580 + 80, 20)
@@ -525,6 +564,15 @@ def kampfdaten():
             "fernwaffe": bool(art[i] & 128),
             "klang": klang[i],
             "nutztAb": i < 16,
+            # Das fliegende (oder stehende) Waffensprite: Grundform,
+            # Farbe und wie die Richtung den Versatz bestimmt.
+            "form": form[i],
+            "farbe": list(C64[art[i] & 15]),
+            "richtungsart": (
+                "keine" if not art[i] & 64 else
+                "halb" if i == 8 else            # der Speer: nur zwei Bilder
+                "doppelt" if art[i] & 128 else   # die Bogen: Versatz mal zwei
+                "einfach"),
         } for i in range(20)],
         "ruestungen": [{"nr": i, "name": RUESTUNGEN[i], "abwehr": PARMOR[i]}
                        for i in range(9)],
@@ -1531,6 +1579,12 @@ if __name__ == "__main__":
     png(os.path.join(ZIEL, "gestalten-eigen.png"), b, h, eigen)
     print(f"gestalten.png   {b} × {h}  ({anzahl} Lagen, multicolor; "
           f"{anzahl - STADTGESTALT_AB * LAGEN_JE_GESTALT} davon Stadtfassung)")
+
+    fest, eigen, b, h, anzahl = geschossbild()
+    png(os.path.join(ZIEL, "geschosse.png"), b, h, fest)
+    png(os.path.join(ZIEL, "geschosse-eigen.png"), b, h, eigen)
+    print(f"geschosse.png   {b} × {h}  ({anzahl} Waffensprites, "
+          f"Nummern {GESCHOSS_ERSTES} bis {GESCHOSS_ERSTES + anzahl - 1})")
 
     zeilen, b, h, stadtfarben = kachelbild_echt("NIPPON2A.D64")
     stadtTag, stadtNacht = stadtfarben

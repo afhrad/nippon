@@ -409,10 +409,10 @@ test("Kyofu dreht ihn um - EOR FEARFLG auf MOMJOB", () => {
 test("Ein veraengstigter Gegner schlaegt nicht zu", () => {
   const h = held({ spalte: 10, zeile: 10 });
   const w = welt([[11, 10]]);                 // direkt daneben
-  assert.equal(w.ziehen(FREI as never, h, false).length, 1, "sonst schon");
+  assert.equal(w.ziehen(FREI as never, h, false).nah.length, 1, "sonst schon");
 
   const w2 = welt([[11, 10]]);
-  assert.equal(w2.ziehen(FREI as never, h, false, { furcht: true }).length, 0);
+  assert.equal(w2.ziehen(FREI as never, h, false, { furcht: true }).nah.length, 0);
 });
 
 test("Mosha zieht sie zum Trugbild - MIRRORFLG ist der Sprite-Index", () => {
@@ -425,9 +425,9 @@ test("Mosha zieht sie zum Trugbild - MIRRORFLG ist der Sprite-Index", () => {
 test("Wer am Trugbild steht, trifft den Spieler nicht", () => {
   const h = held({ spalte: 10, zeile: 10 });
   const w = welt([[11, 10]]);
-  const angreifer = w.ziehen(FREI as never, h, false,
+  const zug = w.ziehen(FREI as never, h, false,
     { spiegel: { spalte: 11, zeile: 11 } });
-  assert.equal(angreifer.length, 0, "der Hieb geht ins Trugbild");
+  assert.equal(zug.nah.length, 0, "der Hieb geht ins Trugbild");
 });
 
 test("Mukeru kippt die Gesinnung - SMTYP EOR 64", () => {

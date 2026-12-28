@@ -1,4 +1,20 @@
 import { erfahrungsrang, erscheint, GEGNER_PLAETZE, type Gegner, type Kampfdaten, type Zufall } from "./kampf";
+import { SPEER } from "./geschoss";
+
+/** Ein Gegner, der schießt, und wohin — `SETSHOT` samt `TURNENEMY`. */
+export interface Schuss {
+  gegner: Gegner;
+  /** 0 oben, 1 unten, 2 links, 3 rechts. */
+  richtung: number;
+}
+
+/** Was ein Zug der Gegner hervorbringt. */
+export interface Zugfolge {
+  /** Wer in Reichweite steht und zuschlägt — `SETHIT`. */
+  nah: Gegner[];
+  /** Wer aus der Ferne schießt — `SETSHOT`. */
+  fern: Schuss[];
+}
 
 /** Was die Zauber am Gegnerzug ändern. */
 export interface Kampflage {
@@ -295,8 +311,9 @@ export class Gegnerwelt {
    * schlägt nicht zu, er läuft fort.
    */
   ziehen(karte: Karte, held: Charakter, versteckt: boolean,
-         lage: Kampflage = {}): Gegner[] {
-    const angreifer: Gegner[] = [];
+         lage: Kampflage = {}): Zugfolge {
+    const nah: Gegner[] = [];
+    const fern: Schuss[] = [];
     // `MIRRORFLG`: worauf die Gegner zulaufen.
     const ziel_ = lage.spiegel ?? held;
     for (const g of this.gegner) {
@@ -305,11 +322,17 @@ export class Gegnerwelt {
 
       const jagt = g.feindlich && !versteckt && !lage.furcht;
       if (jagt) {
-        if (Math.abs(g.spalte - ziel_.spalte) <= 1
-            && Math.abs(g.zeile - ziel_.zeile) <= 1) {
+        const art = this.angriffsart(g, ziel_);
+        if (art === "nah") {
           // Ein Spiegelbild fängt den Hieb ab: Der Gegner schlägt zu,
           // aber nicht nach dem Spieler.
-          if (!lage.spiegel) angreifer.push(g);
+          if (!lage.spiegel) nah.push(g);
+          continue;
+        }
+        if (art === "fern") {
+          const richtung = dreheZu(g, ziel_);
+          g.richtung = richtung;
+          if (!lage.spiegel) fern.push({ gegner: g, richtung });
           continue;
         }
       }
@@ -330,7 +353,69 @@ export class Gegnerwelt {
       g.zeile = y;
       schrittAnimieren(g);
     }
-    return angreifer;
+    return { nah, fern };
+  }
+
+  /**
+   * Was ein Gegner tut, wenn er den Spieler sieht — `ATTACKCHK`.
+   *
+   * ```asm
+   * ATTACKCHK       LDA #1
+   *                 STA SHOTJOB
+   *                 LDA ISATTPOSY
+   *                 BNE ATTCKCHKA
+   *                 LDA ISATTPOSX
+   *                 CMP #255          ; eine Kachel links
+   *                 BEQ SETHIT
+   *                 CMP #1            ; eine Kachel rechts
+   *                 BEQ SETHIT
+   *                 JMP SETSHOT       ; weiter weg: schießen
+   * ;
+   * ATTCKCHKA       DEC SHOTJOB
+   *                 LDA ISATTPOSX
+   *                 BNE ATTCKCHKX     ; schräg: gar nichts
+   * ```
+   *
+   * **Diagonal greift niemand an.** Das ist nicht eigens programmiert,
+   * sondern fällt aus der Prüfung: Steht der Spieler weder in derselben
+   * Zeile noch in derselben Spalte, laufen beide Zweige ins Leere. Wer
+   * sich schräg hält, ist sicher.
+   */
+  private angriffsart(g: Gegner, ziel: { spalte: number; zeile: number }):
+      "nah" | "fern" | null {
+    const dx = ziel.spalte - g.spalte;
+    const dy = ziel.zeile - g.zeile;
+    if (dy !== 0 && dx !== 0) return null;
+    if (dx === 0 && dy === 0) return null;
+    if (Math.abs(dx) === 1 || Math.abs(dy) === 1) return "nah";
+    return this.darfSchiessen(g) ? "fern" : null;
+  }
+
+  /**
+   * Ob ein Schuß zustande kommt — `SETSHOT`.
+   *
+   * ```asm
+   * SETSHOT         LDA RANDOM
+   *                 BMI ATTCKCHKX     ; in der Hälfte der Fälle: nichts
+   *                 LDA SMWEAPON,X
+   *                 AND #31
+   *                 CMP #8
+   *                 BEQ SETSHOTB      ; der Speer darf
+   *                 TAY
+   *                 LDA SHOTCOL,Y
+   *                 BPL ATTCKCHKX     ; keine Fernwaffe: nichts
+   * ```
+   *
+   * Ein Gegner mit Nahkampfwaffe kann also **überhaupt nicht** auf
+   * Entfernung angreifen, und wer eine Fernwaffe führt, entscheidet je
+   * Zug mit eins zu zwei.
+   */
+  private darfSchiessen(g: Gegner): boolean {
+    if (this.zufall() & 128) return false;
+    const art = this.daten.gegner[g.art];
+    if (!art) return false;
+    const waffe = this.daten.waffen[art.waffe];
+    return !!waffe && (waffe.fernwaffe || waffe.nr === SPEER);
   }
 
   /** `EOR FEARFLG` auf `MOMJOB`: dieselbe Rechnung, andere Richtung. */
@@ -354,6 +439,26 @@ export function richtungAus(versatz: readonly [number, number]): number {
   if (versatz[1] < 0) return 0;
   if (versatz[1] > 0) return 1;
   return versatz[0] < 0 ? 2 : 3;
+}
+
+/**
+ * Wohin ein Gegner sich zum Schuß dreht — `TURNENEMY`.
+ *
+ * ```asm
+ * TURNENEMY       LDY SHOTJOB        ; 0 senkrecht, 1 waagerecht
+ *                 ASL SHOTJOB        ; also 0 oder 2
+ *                 LDA ISATTPOSY,Y
+ *                 BMI TURNENA
+ *                 INC SHOTJOB        ; nach unten oder nach rechts
+ * ```
+ *
+ * Aus zwei Bits wird die Richtung: senkrecht gibt 0 oder 1, waagerecht
+ * 2 oder 3 — genau die Zählung, die auch `richtungAus` benutzt.
+ */
+export function dreheZu(g: { spalte: number; zeile: number },
+                        ziel: { spalte: number; zeile: number }): number {
+  if (ziel.zeile !== g.zeile) return ziel.zeile < g.zeile ? 0 : 1;
+  return ziel.spalte < g.spalte ? 2 : 3;
 }
 
 /** Das Feld, auf das die Figur in ihrer Blickrichtung schlägt. */

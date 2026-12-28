@@ -15,7 +15,11 @@ import {
 import { aufsteigen, landen, PFERDEKACHEL, PFERD_ZUSTAND } from "./pferd";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
-import { Gegnerwelt, richtungAus, zielfeld } from "./gegnerwelt";
+import { Gegnerwelt, richtungAus } from "./gegnerwelt";
+import {
+  abfeuern, geschossfeld, geschosseTakten, JOB_STEHT, KANONE,
+  RICHTUNGSNR, type Geschoss,
+} from "./geschoss";
 import { knopfdruck } from "./knopf";
 import {
   BUDDHA, GOLDSWZ, goldHeben, HIER_IST_NICHTS, IHR_BETET, INFRA_AN, INFRA_AUS,
@@ -103,7 +107,9 @@ import {
   IHR_KAEMPFT_MIT, kampfBeenden, maxTrefferpunkte, NIEMANDEM,
   spielerSchlaegt, stand as standAus, type Kampfdaten,
 } from "./kampf";
-import { FIGUR_SPALTE, FIGUR_ZEILE } from "./typen";
+import {
+  FIGUR_SPALTE, FIGUR_ZEILE, FENSTER_SPALTEN, FENSTER_ZEILEN,
+} from "./typen";
 import type { Charakter, Richtung, Weltdaten } from "./typen";
 
 /**
@@ -145,6 +151,31 @@ const DEKREMENTE_JE_ZUG = (ZUG_MS / 1000) * 50 / 3;
  * Plaetze dauert damit rund 160 ms.
  */
 const TAKT_MS = 10;
+/**
+ * Ab wann ein Knopfdruck im Kampf als „gehalten" gilt.
+ *
+ * Das Original zählt eine Warteschleife ab, solange der Kampf läuft:
+ *
+ * ```asm
+ *                 LDA #2
+ *                 STA PLRX128
+ *                 LDA #0
+ *                 STA PLRY128
+ * PLAYERWT        DEC PLRY128
+ *                 BNE PLAYERWTA
+ *                 DEC PLRX128
+ *                 BEQ PLAYERC       ; durchgehalten: doch das Menü
+ * PLAYERWTA       JSR JOYSTICK
+ *                 BEQ PLAYERWT
+ *                 JMP PLRHIT        ; losgelassen: Hieb
+ * ```
+ *
+ * Antippen schlägt zu, Halten öffnet die Symbole. Die 512 Durchläufe
+ * sind auf dem C64 gut dreißig Millisekunden — zu kurz für eine
+ * Tastatur, auf der schon ein flüchtiger Anschlag länger dauert. Wir
+ * nehmen darum ein Maß, das sich von Hand treffen läßt.
+ */
+const KNOPF_GEHALTEN_MS = 300;
 
 /**
  * Wie lange eine **Spielminute** dauert.
@@ -223,7 +254,7 @@ async function start(): Promise<void> {
   const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
     kacheln, stadtkacheln, animationsbilderWelt, animationsbilderStadt,
     figur, figurEigen, symbole, gestalten, gestaltenEigen, fahrzeuge,
-    ausruestung, waffenbild,
+    ausruestung, waffenbild, geschossbild, geschossbildEigen,
     statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten,
      ladeninneres, einleitungsdaten, endbloecke] =
     await Promise.all([
@@ -244,6 +275,8 @@ async function start(): Promise<void> {
       bildLaden("daten/fahrzeuge.png"),
       bildLaden("daten/ausruestung.png"),
       bildLaden("daten/waffen.png"),
+      bildLaden("daten/geschosse.png"),
+      bildLaden("daten/geschosse-eigen.png"),
       fetch("daten/statusfeld.json").then((a) => a.json() as Promise<Statusfelddaten>),
       bildLaden("daten/statuszeichen.png"),
       bildLaden("daten/schriftrolle.png"),
@@ -313,6 +346,7 @@ async function start(): Promise<void> {
 
   const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
     gestalten, gestaltenEigen, fahrzeuge, ausruestung, waffenbild,
+    geschossbild, geschossbildEigen,
     weltdaten.waffenlage,
     ladeninneres, ladenbilder,
     ladenkoepfe, status, staedte, kampfdaten);
@@ -387,6 +421,13 @@ async function start(): Promise<void> {
   let pause = false;
   /** Im Kampf? Entspricht ATTACKFLG im Original. */
   let imKampf = false;
+  /**
+   * Seit wann der Knopf gedrückt ist, solange der Kampf läuft.
+   *
+   * `null` heißt: nicht gedrückt, oder außerhalb des Kampfes — dann
+   * öffnet der Knopf wie gewohnt sofort die Symbole.
+   */
+  let knopfSeit: number | null = null;
   let seitLetztemZug = 0;
   // Beide Zähler werden beim ersten Bild auf die Uhr gesetzt. Stünden sie
   // auf null, holte die Schleife die ganze Zeit seit dem Laden der Seite in
@@ -425,6 +466,13 @@ async function start(): Promise<void> {
   let kampfplatz = ruhelage();
   /** `HITIRQFLG` — wer gerade einen Treffer aufblitzen läßt. */
   const blitze = new Trefferblitze();
+  /**
+   * Die Waffen, die gerade unterwegs sind — das Sprite auf Platz 4.
+   *
+   * Ein stehender Hieb liegt hier genauso wie ein fliegender Shuriken;
+   * der Unterschied ist allein der Job. Siehe `geschoss.ts` und E-035.
+   */
+  let geschosse: Geschoss[] = [];
   /** `CNTRLFLG` — der Rechner führt die Figur zurück, der Spieler wartet. */
   let kehrtZurueck = false;
 
@@ -1335,9 +1383,23 @@ async function start(): Promise<void> {
     }
     const r = TASTEN[e.key];
     if (r) { gedrueckt.add(r); e.preventDefault(); return; }
-    if (e.key === "Enter" || e.key === " ") { knopf(); e.preventDefault(); }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (e.repeat) return;
+      // Im Kampf entscheidet erst das Loslassen, siehe `knopfGehalten`.
+      if (imKampf && ort.art === "welt") { knopfSeit = performance.now(); return; }
+      knopf();
+    }
   });
   addEventListener("keyup", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && knopfSeit !== null) {
+      const gehalten = performance.now() - knopfSeit;
+      knopfSeit = null;
+      e.preventDefault();
+      if (gehalten < KNOPF_GEHALTEN_MS) schlagen();
+      else knopf();
+      return;
+    }
     const r = TASTEN[e.key];
     if (r) gedrueckt.delete(r);
     // `ICONMAINE`: Loslassen setzt den Zeitgeber auf 35 zurück. Wer neu
@@ -2545,19 +2607,105 @@ async function start(): Promise<void> {
       rolle.melde([IHR_KAEMPFT_MIT, ...namen]);
       return;
     }
-    const [zs, zz] = zielfeld(imKampfStehend());
-    const ziel = gegnerwelt.an(zs, zz);
-    if (!ziel) return;             // ins Leere zu schlagen sagt das Spiel nicht
+    schlagen();
+  }
+
+  /**
+   * Der Hieb selbst — `PLRHIT`.
+   *
+   * Er trifft nicht sofort, sondern legt ein Waffen-Sprite an. Ob das
+   * stehenbleibt oder fliegt, entscheidet die Waffe; getroffen wird
+   * erst, wenn das Sprite einen Gegner berührt (`PLRHITCHK`).
+   *
+   * ```asm
+   *                 LDA SHAPE
+   *                 BNE PLRHITB
+   *                 LDX MOMWEAPON     ; zu Fuß: die getragene Waffe
+   *                 DAT $2C
+   * PLRHITB         LDX #17           ; zu Schiff oder zu Pferd: die Kanone
+   * ```
+   */
+  function schlagen(): void {
+    const figur = imKampfStehend();
     // `PLRHIT STX MIRRORFLG` mit X=0: der eigene Hieb löst das Trugbild auf.
     spiegelbild = null;
-    const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall);
-    if (hieb.klang !== null) klang.melde(hieb.klang);
-    // `GETHITYES`: Der Getroffene blitzt. Y ist `OPFER` — null der
-    // Spieler, sonst der Gegner.
-    if (hieb.getroffen) {
-      blitze.meldeGegner(gegnerwelt.gegner.indexOf(ziel), performance.now());
+    const nr = held.gestalt === ZU_FUSS ? held.waffe : KANONE;
+    const waffe = kampfdaten.waffen[nr];
+    if (!waffe) return;
+    const richtung = RICHTUNGSNR[figur.blick];
+    geschosse.push(abfeuern(waffe, figur.spalte, figur.zeile, richtung));
+    klang.melde(waffe.klang);
+  }
+
+  /**
+   * Ein Takt der fliegenden Waffen — `PLRHITCHK` und `MOVENEMY`.
+   *
+   * Erst wird geprüft, wen ein Geschoß berührt, dann fliegt es weiter.
+   * Diese Reihenfolge hat auch das Original: `PLAYER` ruft `PLRHITCHK`,
+   * ehe `MOVENEMY` die Sprites bewegt.
+   *
+   * ```asm
+   * PLRHITCHA       LDX AKTSPRITE
+   *                 LDA SMTYP,X
+   *                 BMI PLRHITCHB
+   *                 LDA #4            ; Sprite 4: die Waffe
+   *                 JSR SPRBITPOS
+   *                 TXA
+   *                 BNE PLRHITCHB     ; nicht dasselbe Feld
+   *                 TYA
+   *                 BEQ PLRHITCHC     ; Treffer
+   * ```
+   */
+  function geschosstakt(): void {
+    if (!KAMPF_AKTIV || geschosse.length === 0) return;
+    const figur = imKampfStehend();
+    for (const g of geschosse) {
+      const [s, z] = geschossfeld(g);
+      if (g.schuetze === null) {
+        // Eine Waffe des Spielers sucht einen Gegner.
+        const ziel = gegnerwelt.an(s, z);
+        if (!ziel) continue;
+        const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall, g.waffe);
+        if (hieb.getroffen) {
+          blitze.meldeGegner(gegnerwelt.gegner.indexOf(ziel), performance.now());
+        }
+        if (hieb.getoetet) gegnerwelt.entfernen(ziel);
+        // `LDA SMCOL+4 / BMI PLRHITCHE`: Ein fliegendes Geschoß vergeht
+        // beim Treffer, ein stehender Hieb bleibt liegen und kann noch
+        // einmal treffen.
+        if (g.job !== JOB_STEHT) g.lebt = 0;
+        continue;
+      }
+      // Eine Waffe eines Gegners sucht den Spieler. Wer fliegt, ist
+      // außer Reichweite — dieselbe Abweichung wie im Nahkampf (E-025).
+      if (held.gestalt === AUF_PFERD) continue;
+      if (s !== figur.spalte || z !== figur.zeile) continue;
+      const schuetze = gegnerwelt.gegner[g.schuetze];
+      if (!schuetze) { g.lebt = 0; continue; }
+      const hieb = gegnerSchlaegt(schuetze, held, kampfdaten, zufall,
+        (held.spruchWirkt[KAMBAN] ?? 0) > 0);
+      if (hieb.getroffen) blitze.meldeSpieler(performance.now());
+      g.lebt = 0;
+      if (hieb.getoetet) { void sterben("kampf"); return; }
     }
-    if (hieb.getoetet) gegnerwelt.entfernen(ziel);
+    // Ein Geschoß, das getroffen hat, ist hiermit verbraucht; die
+    // übrigen fliegen weiter, bis sie aus dem Fenster sind.
+    geschosse = geschosse.filter((g) => g.lebt > 0 || g.job !== JOB_STEHT);
+    geschosse = geschosseTakten(geschosse, imFenster);
+  }
+
+  /**
+   * Ob ein Feld noch im Kartenfenster liegt.
+   *
+   * `MEJOB3` nimmt ein Sprite mit `SPRITEOFF` vom Platz, sobald
+   * `SPRMOVE` am Rand das Übertragsbit setzt. Weiter als bis zum Rand
+   * fliegt also nichts.
+   */
+  function imFenster(spalte: number, zeile: number): boolean {
+    const figur = imKampfStehend();
+    const x = spalte - (figur.spalte - FIGUR_SPALTE);
+    const y = zeile - (figur.zeile - FIGUR_ZEILE);
+    return x >= 0 && y >= 0 && x < FENSTER_SPALTEN && y < FENSTER_ZEILEN;
   }
 
   /**
@@ -2677,7 +2825,7 @@ async function start(): Promise<void> {
   /** Ein Zug der Gegner, samt ihrer Angriffe. */
   function gegnerzug(): void {
     if (!KAMPF_AKTIV || ort.art !== "welt") return;
-    const angreifer = gegnerwelt.ziehen(weltkarte, imKampfStehend(),
+    const zug = gegnerwelt.ziehen(weltkarte, imKampfStehend(),
       held.versteckt, {
       furcht: (held.spruchWirkt[KYOFU] ?? 0) > 0,
       spiegel: spiegelbild,
@@ -2689,9 +2837,21 @@ async function start(): Promise<void> {
     // Gegner gar nicht erst überfliegen konnte — wer über ihnen steht,
     // sollte von ihnen auch nicht getroffen werden.
     const fliegt = held.gestalt === AUF_PFERD;
+    // Wer aus der Ferne schießt, legt ein Geschoß an — `SETSHOT` ruft
+    // `TURNENEMY` und dann `WEAPONON`, genau wie der Spieler es tut.
+    if (!fliegt && admin.angriffe) {
+      for (const { gegner, richtung } of zug.fern) {
+        const art = kampfdaten.gegner[gegner.art];
+        const waffe = art && kampfdaten.waffen[art.waffe];
+        if (!waffe) continue;
+        geschosse.push(abfeuern(waffe, gegner.spalte, gegner.zeile, richtung,
+                                gegnerwelt.gegner.indexOf(gegner)));
+        klang.melde(waffe.klang, true);
+      }
+    }
     // Der Schalter im Testmenue: die Gegner ziehen und leben weiter,
     // nur schlagen sie nicht zu.
-    for (const g of fliegt || !admin.angriffe ? [] : angreifer) {
+    for (const g of fliegt || !admin.angriffe ? [] : zug.nah) {
       const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall,
         (held.spruchWirkt[KAMBAN] ?? 0) > 0);
       if (hieb.klang !== null) klang.melde(hieb.klang, true);
@@ -2885,6 +3045,7 @@ async function start(): Promise<void> {
       karte: karte(),
       kacheln: (ort.art === "welt" ? belebt.welt : belebt.stadt).flaeche(nacht),
       held, personen: personen(), gegner: gegnerwelt.gegner, gewaehlt,
+      geschosse,
       spiegelbild,
       figurfarbe: farbeAus(weltdaten.figurfarben[held.ruestung]),
       // `ENTERSTED` setzt `SHADEFL = 255`: Von oben sieht man alles.
@@ -2937,6 +3098,28 @@ async function start(): Promise<void> {
       if (pause) continue;
       belebt.welt.takt();
       belebt.stadt.takt();
+      geschosstakt();
+    }
+    // Ein Fenster nach innen, nur mit `cheat=1`: Damit laesst sich im
+    // Browser nachmessen, was der Kampf gerade tut. Ohne den Schalter
+    // gibt es die Eigenschaft nicht.
+    if (admin.erlaubt) {
+      (globalThis as Record<string, unknown>)["nippon"] = {
+        geschosse: () => geschosse.map((g) => ({
+          waffe: kampfdaten.waffen[g.waffe]?.name ?? g.waffe,
+          feld: geschossfeld(g), job: g.job, lebt: g.lebt,
+          vomGegner: g.schuetze !== null,
+        })),
+        imKampf: () => imKampf,
+        symbol: () => ({ nr: gewaehlt, modus: iconmodus }),
+        gegner: () => gegnerwelt.gegner.map((g) => ({
+          name: kampfdaten.gegner[g.art]?.name, spalte: g.spalte,
+          zeile: g.zeile, feindlich: g.feindlich,
+        })),
+        held: () => ({ spalte: held.spalte, zeile: held.zeile,
+          blick: held.blick,
+          waffe: kampfdaten.waffen[held.waffe]?.name }),
+      };
     }
     // `NMIROUT` zählt `MINUTE` hoch und `POSCMPCTR` herunter — beides steht
     // still, solange `ICONFLG` gesetzt ist, also im Symbolmodus.

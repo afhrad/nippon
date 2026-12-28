@@ -76,8 +76,8 @@ test("Ein feindseliger Gegner greift an, wenn er daneben steht", () => {
     art: 2, spalte: h.spalte + 1, zeile: h.zeile,
     trefferpunkte: 18, feindlich: true, richtung: 1, bild: 0, wartet: 1,
   });
-  const angreifer = w.ziehen(wiese(), h, false);
-  assert.equal(angreifer.length, 1);
+  const zug = w.ziehen(wiese(), h, false);
+  assert.equal(zug.nah.length, 1);
 });
 
 test("Verstecken verhindert jeden Angriff", () => {
@@ -87,7 +87,8 @@ test("Verstecken verhindert jeden Angriff", () => {
     art: 27, spalte: h.spalte + 1, zeile: h.zeile,
     trefferpunkte: 60, feindlich: true, richtung: 1, bild: 0, wartet: 1,
   });
-  assert.equal(w.ziehen(wiese(), h, true).length, 0, "versteckt darf niemand angreifen");
+  assert.equal(w.ziehen(wiese(), h, true).nah.length, 0,
+    "versteckt darf niemand angreifen");
 });
 
 test("Friedliche Gegner greifen nicht an", () => {
@@ -97,7 +98,7 @@ test("Friedliche Gegner greifen nicht an", () => {
     art: 15, spalte: h.spalte + 1, zeile: h.zeile,
     trefferpunkte: 5, feindlich: false, richtung: 1, bild: 0, wartet: 1,
   });
-  assert.equal(w.ziehen(wiese(), h, false).length, 0);
+  assert.equal(w.ziehen(wiese(), h, false).nah.length, 0);
 });
 
 test("Gegner laufen nicht ineinander oder in die Figur", () => {

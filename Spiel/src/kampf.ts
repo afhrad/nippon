@@ -15,6 +15,25 @@ export interface Waffe {
    * was stumpf ist, schlägt (0).
    */
   klang: number;
+  /**
+   * `SHOTSHAPE EQU SHOTDAT` — die Grundform des Waffensprites.
+   *
+   * Die Nummern laufen von 216 bis 250; die Sprites stehen in
+   * `geschosse.png`. Welche der vier Lagen eine Richtung nimmt, sagt
+   * `richtungsart`.
+   */
+  form: number;
+  /** Die unteren vier Bits von `SHOTCOL`, als RGB. */
+  farbe: readonly [number, number, number] | number[];
+  /**
+   * Wie die Richtung den Versatz zur Grundform bestimmt — aus Bit 6 und
+   * Bit 7 von `SHOTCOL`, siehe `geschossForm`.
+   *
+   * `keine` ist rund und sieht aus jeder Richtung gleich aus (Shuriken,
+   * Feuerball, Kanone), `einfach` hat vier Lagen, `doppelt` vier mit
+   * Abstand zwei (die Bogen), `halb` nur zwei (der Speer).
+   */
+  richtungsart: "keine" | "einfach" | "doppelt" | "halb";
 }
 export interface Ruestung { nr: number; name: string; abwehr: number }
 export interface Gegnerart {
@@ -87,8 +106,9 @@ export function ghZufall(hoechst: number, mindest: number, zufall: Zufall): numb
  * einmal addiert, bei Kenntnis 3 viermal. Wer übt, trifft also bis zu
  * viermal so oft — darum lohnt der Sensei.
  */
-export function angriffswert(held: Charakter, daten: Kampfdaten): number {
-  const waffe = daten.waffen[held.waffe];
+export function angriffswert(held: Charakter, daten: Kampfdaten,
+                             waffennr = held.waffe): number {
+  const waffe = daten.waffen[waffennr];
   if (!waffe) return 0;
   const basis = waffe.fernwaffe ? held.bew : held.str;
   return (basis + waffe.treffer * (waffenkenntnis(held) + 1)) & 255;
@@ -123,11 +143,15 @@ export interface Hieb {
 /** Der Spieler schlägt zu. */
 export function spielerSchlaegt(
   held: Charakter, gegner: Gegner, daten: Kampfdaten, zufall: Zufall,
+  // Zu Schiff und zu Pferd schlägt nicht die getragene Waffe zu,
+  // sondern die Kanone — `PLRHITB LDX #17`.
+  waffennr = held.waffe,
 ): Hieb {
   const art = daten.gegner[gegner.art]!;
-  const waffe = daten.waffen[held.waffe]!;
+  const waffe = daten.waffen[waffennr]!;
 
-  const angriff = ghZufall(angriffswert(held, daten), angriffswert(held, daten) >> 1, zufall);
+  const wert = angriffswert(held, daten, waffennr);
+  const angriff = ghZufall(wert, wert >> 1, zufall);
   const abwehr = ghZufall(art.abwehr, 0, zufall);
 
   if (abwehr >= angriff) {

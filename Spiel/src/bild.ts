@@ -19,6 +19,7 @@ import { RUHE_SPALTE, RUHE_ZEILE, type Kampfplatz } from "./kampfplatz";
 import type { Trefferblitze } from "./trefferblitz";
 import type { Karte } from "./karte";
 import type { Person, Staedte } from "./stadt";
+import { geschossForm, geschosspunkt, GESCHOSS_ERSTES, type Geschoss } from "./geschoss";
 import type { Gegner, Kampfdaten } from "./kampf";
 
 const SPRITE_BREITE = 24;
@@ -140,6 +141,8 @@ export interface Szene {
   held: Charakter;
   personen: readonly Person[];
   gegner: readonly Gegner[];
+  /** Die Waffen, die gerade in der Luft stehen oder fliegen. */
+  geschosse?: readonly Geschoss[];
   /** Farbe der Spielfigur, abhängig von der Rüstung (ARMCOLDTB). */
   figurfarbe: string;
   /** `MIRRORFLG` — wo das Trugbild aus *Mosha* steht, wenn eines steht. */
@@ -226,6 +229,9 @@ export class Anzeige {
     private readonly fahrzeuge: HTMLImageElement,
     private readonly ausruestung: HTMLImageElement,
     private readonly waffenbild: HTMLImageElement,
+    /** Die 35 Waffensprites aus `shots` und `shots 2`, Nummer 216 bis 250. */
+    private readonly geschossbild: HTMLImageElement,
+    private readonly geschossbildEigen: HTMLImageElement,
     private readonly waffenlage: readonly Waffenlage[],
     private readonly ladeninneres: HTMLImageElement,
     private readonly ladenbilder: readonly HTMLImageElement[],
@@ -285,6 +291,8 @@ export class Anzeige {
       if (s.toranimation) this.zeichneTor(s, s.toranimation);
       this.zeichnePersonen(s, verdeckt);
       this.zeichneGegner(s, verdeckt);
+      // Die Waffe liegt auf Sprite 4 und damit über den Wesen.
+      this.zeichneGeschosse(s);
       if (s.spiegelbild) {
         this.zeichneFigur(s.held, s.figurfarbe, false, s.spiegelbild);
       }
@@ -465,6 +473,37 @@ export class Anzeige {
         this.ctx.fillStyle = "#e05050";
         this.ctx.fillRect(x * KACHEL + 6, y * KACHEL - 6, 4, 3);
       }
+    }
+  }
+
+  /**
+   * Die fliegenden Waffen — das Sprite auf Platz 4.
+   *
+   * Sie liegen über den Gegnern und unter der Schriftrolle, und sie
+   * stehen nicht im Kachelraster: Ein Geschoß wandert zwei Bildpunkte
+   * je Durchlauf, also acht Schritte je Feld. Darum wird hier mit
+   * Bildpunkten gerechnet, nicht mit Feldern.
+   */
+  private zeichneGeschosse(s: Szene): void {
+    if (!s.geschosse?.length) return;
+    const links = (s.held.spalte - FIGUR_SPALTE) * KACHEL;
+    const oben = (s.held.zeile - FIGUR_ZEILE) * KACHEL;
+    for (const g of s.geschosse) {
+      const waffe = this.kampf.waffen[g.waffe];
+      if (!waffe) continue;
+      const [px, py] = geschosspunkt(g);
+      const x = px - links;
+      const y = py - oben;
+      if (x < -KACHEL || y < -KACHEL
+          || x >= FENSTER_SPALTEN * KACHEL || y >= FENSTER_ZEILEN * KACHEL) {
+        continue;
+      }
+      const f = waffe.farbe;
+      const bild = this.spriteMitFarbe(
+        this.geschossbild, this.geschossbildEigen,
+        geschossForm(waffe, g.richtung) - GESCHOSS_ERSTES,
+        `rgb(${f[0]},${f[1]},${f[2]})`);
+      this.ctx.drawImage(bild, x - 4, y - 3);
     }
   }
 
