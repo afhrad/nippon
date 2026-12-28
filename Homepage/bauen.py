@@ -1049,60 +1049,105 @@ def analysebilder(ziel):
     print(f"  Analysebilder: {n} Dateien")
 
 
-#: Ab welcher Überschrift in `Namen.md` Personennamen stehen. Davor
-#: stehen Städte, Sprüche und Tore — und drei davon heißen wie eine
-#: Person: die Stadt *Hido*, der Spruch *Kyofu*, das Tor *Kodoku*.
-#: Ohne diese Grenze zeigte der Städtename auf eine Person.
-PERSONENTEIL = "## Die Personen"
+#: Welcher Abschnitt von `Namen.md` auf welche Seiten zeigt:
+#: Überschrift → (Sammlung, Ordner, Spalte, Stadt dahinter?).
+#:
+#: Abschnittsweise, weil die Namensräume sich überschneiden: Die
+#: Stadt *Hido* heißt wie eine Person, der Spruch *Kyofu* auch, das
+#: Tor *Kodoku* ebenso. Eine Ersetzung über das ganze Dokument legte
+#: in der Städtetabelle einen Link auf eine Person.
+#:
+#: Die Städtetabelle führt die Nummer in der ersten Spalte, darum
+#: dort die zweite. »Waffen und Rüstungen« fehlt mit Absicht: dazu
+#: gibt es nur eine Sammelseite, und zwanzig gleiche Links darauf
+#: helfen niemandem.
+NAMENSTEILE = {
+    "## Die vierzig Städte": ("staedte", "staedte", 2, False),
+    "## Die zehn Zaubersprüche": ("sprueche", "sprueche", 1, False),
+    "## Die dreizehn Tore": ("teleporter", "teleporter", 1, False),
+    "## Die Gegner": ("gegner", "gegner", 1, False),
+    "## Die Personen": ("personen", "personen", 1, True),
+}
 
 
-def namen_verlinken(roh, personen):
-    """In `Namen.md` jeden Personennamen auf seine Seite zeigen lassen.
+def namensverzeichnisse(inhalt):
+    """Je Sammlung: welcher Name welche Seite hat, und sein Zusatz."""
+    verzeichnis = {}
+    for sammlung in (inhalt or {}).get("sammlungen", []):
+        verzeichnis[sammlung.get("kennung")] = {
+            nackt(e.get("kopf", {}).get("name", "") or e.get("titel", "")):
+                (e["kennung"], e.get("kopf", {}).get("town", ""))
+            for e in sammlung.get("eintraege", [])}
+    # Die Gegner stehen nicht in `inhalt.json`, sondern kommen aus
+    # den Spieldaten. Jedes Wesen hat dort zwei Namen — draußen heißt
+    # es *Drachen*, in der Stadt *Geisha* —, und beide führen auf
+    # dieselbe Seite.
+    try:
+        gegner = {}
+        for e in gegnerdaten():
+            for wie in (e.get("name"), e.get("stadtname")):
+                if wie:
+                    gegner[nackt(wie)] = (e["kennung"], "")
+        verzeichnis["gegner"] = gegner
+    except Exception:
+        verzeichnis.setdefault("gegner", {})
+    return verzeichnis
 
-    Greift nur in der ersten Spalte einer Tabellenzeile und nur
-    unterhalb von `PERSONENTEIL`. Hinter den Namen kommt die Stadt,
-    in der die Person steht.
+
+def namen_verlinken(roh, verzeichnisse):
+    """In `Namen.md` jeden Namen auf seine Seite zeigen lassen.
 
     Die Links entstehen erst hier und nicht in der Markdown-Datei:
     Dort wären es Verweise auf Seiten, die es nur im gebauten
     Verzeichnis gibt — wer das Dokument im Projekt liest, klickte
     ins Leere.
     """
-    schnitt = roh.find(PERSONENTEIL)
-    if schnitt < 0:
-        return roh
-    kopf, rumpf = roh[:schnitt], roh[schnitt:]
 
-    def verweis(name):
-        """Aus einem Namen den Markdown-Link machen, wenn es ihn gibt."""
-        eintrag = personen.get(nackt(name))
-        if not eintrag:
+    def verweis(name, eintraege, ordner):
+        gefunden = eintraege.get(nackt(name))
+        if not gefunden:
             return None
-        return f"[{name}](../personen/{eintrag[0]}.html)", eintrag[1]
+        return f"[{name}](../{ordner}/{gefunden[0]}.html)", gefunden[1]
 
-    def zelle(treffer):
-        roh_zelle = treffer.group(1).strip()
+    def zelle_setzen(roh_zelle, eintraege, ordner, zusatz):
+        inhalt = roh_zelle.strip()
+        if not inhalt:
+            return None
         # Die Fettschrift kann um die ganze Zelle stehen oder um
-        # jeden Namen einzeln: „**A**, **B**". Beides wird abgezogen
-        # und am Ende wieder angelegt.
-        fett = "**" in roh_zelle
+        # jeden Namen einzeln: „**A**, **B**".
+        fett = "**" in inhalt
         namen = [t.strip().strip("*").strip()
-                 for t in roh_zelle.replace("**", "").split(",")]
-        gebaut = [verweis(n) for n in namen if n]
+                 for t in inhalt.replace("**", "").split(",")]
+        gebaut = [verweis(n, eintraege, ordner) for n in namen if n]
         if not gebaut or not all(gebaut):
-            return treffer.group(0)
+            return None
         if len(gebaut) > 1:
             # Stünde hinter jedem von elf Namen noch seine Stadt,
             # bliebe von der Zeile nichts übrig.
-            inhalt = ", ".join(f"**{g[0]}**" if fett else g[0]
-                               for g in gebaut)
-            return f"| {inhalt} |"
-        link, stadt = gebaut[0]
+            return ", ".join(f"**{g[0]}**" if fett else g[0]
+                             for g in gebaut)
+        link, ort = gebaut[0]
         if fett:
             link = f"**{link}**"
-        return f"| {link}{f' *({stadt})*' if stadt else ''} |"
+        return link + (f" *({ort})*" if zusatz and ort else "")
 
-    return kopf + re.sub(r"^\| *([^|]+?) *\|", zelle, rumpf, flags=re.M)
+    aus, jetzt = [], None
+    for zeile in roh.split("\n"):
+        if zeile.startswith("## "):
+            jetzt = NAMENSTEILE.get(zeile.strip())
+        if jetzt and zeile.startswith("|"):
+            sammlung, ordner, spalte, zusatz = jetzt
+            zellen = zeile.split("|")
+            if (len(zellen) > spalte
+                    and not re.fullmatch(r"[\s:-]*", zellen[spalte])):
+                gesetzt = zelle_setzen(zellen[spalte],
+                                       verzeichnisse.get(sammlung, {}),
+                                       ordner, zusatz)
+                if gesetzt:
+                    zellen[spalte] = f" {gesetzt} "
+                    zeile = "|".join(zellen)
+        aus.append(zeile)
+    return "\n".join(aus)
 
 
 def analyseseiten(ziel, inhalt=None):
@@ -1118,15 +1163,7 @@ def analyseseiten(ziel, inhalt=None):
     ordner = os.path.join(ziel, "analyse")
     os.makedirs(ordner, exist_ok=True)
 
-    # Welcher Name welche Seite hat, und in welcher Stadt er steht.
-    personen = {}
-    for sammlung in (inhalt or {}).get("sammlungen", []):
-        if sammlung.get("kennung") != "personen":
-            continue
-        for e in sammlung.get("eintraege", []):
-            kp = e.get("kopf", {})
-            personen[nackt(kp.get("name", e.get("titel", "")))] = (
-                e["kennung"], kp.get("town", ""))
+    verzeichnisse = namensverzeichnisse(inhalt)
 
     bekannt = {}
     for _gruppe, stuecke in ANALYSE:
@@ -1148,8 +1185,8 @@ def analyseseiten(ziel, inhalt=None):
             if kopf:
                 roh = roh[kopf.end():]
             roh = analyse_verweise(roh, bekannt)
-            if datei == "Namen.md" and personen:
-                roh = namen_verlinken(roh, personen)
+            if datei == "Namen.md":
+                roh = namen_verlinken(roh, verzeichnisse)
             rumpf = markdown(roh, "bilder/analyse", tiefe=1, vorspann=True)
             rumpf, aufbau = inhaltsverzeichnis(rumpf)
             rumpf, aufbau = marken_setzen(rumpf), marken_setzen(aufbau)

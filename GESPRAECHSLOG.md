@@ -8747,3 +8747,49 @@ das sind Endungen, keine Personen.
 
 Geprüft: 535 Links, davon drei Stichproben einzeln abgerufen (alle
 200), und `pruefen.py` geht ohnehin jedem der 26 944 Verweise nach.
+
+### Teil 118 — Auch Städte, Sprüche, Tore und Gegner werden anklickbar
+
+Die Verlinkung in `Namen.md` gilt jetzt für alle Namensgruppen, die
+eine eigene Seite haben. **606 Links** sind es insgesamt:
+
+| Gruppe | Links |
+|---|---|
+| Städte | 40 von 40 |
+| Zaubersprüche | 10 von 10 |
+| Tore | 13 von 13 |
+| Gegner | 8 von 8 |
+| Personen | 535 |
+
+#### Abschnittsweise, nicht über das ganze Dokument
+
+Die Lösung von Teil 117 — alles unterhalb von »## Die Personen« —
+trug nicht mehr. Jetzt ordnet `NAMENSTEILE` jeder Überschrift ihre
+Sammlung zu, und der Text wird Abschnitt für Abschnitt bearbeitet.
+
+Das löst die Kollisionen von selbst: *Hido* in der Städtetabelle
+führt zur Stadt, *Hido* im Personenteil zur Person. Dasselbe gilt
+für *Kyofu* (Spruch) und *Kodoku* (Tor).
+
+#### Zwei Dinge, die ich erst beim Nachzählen fand
+
+**Die Städtetabelle führt die Nummer in der ersten Spalte.** Dort
+zu ersetzen hätte aus der »1« einen Link gemacht. Für Städte gilt
+darum Spalte 2, für alle anderen Spalte 1.
+
+**Gegner haben zwei Namen.** Erst kamen nur 6 von 8 Links zustande.
+Der Grund: Die Seiten heißen nach dem Namen draußen auf der Karte,
+und der ist oft deutsch — `drachen.html`. In der Stadt heißt
+dasselbe Wesen aber *Geisha*, und so steht es im Dokument. Jetzt
+führt jeder der beiden Namen auf dieselbe Seite, und es sind 8 von 8.
+
+#### Was absichtlich ohne Link bleibt
+
+Die vierzehn Waffen und Rüstungen. Zu ihnen gibt es keine
+Einzelseiten, nur `ausruestung.html` — vierzehn gleiche Links
+dorthin helfen niemandem. Das steht jetzt auch im Dokument. Dazu die
+drei Anreden *-san*, *-chan*, *-sama*: Endungen, keine Dinge.
+
+Geprüft: von jeder Gruppe der erste und letzte Link einzeln abgerufen
+(zehn Stichproben, alle 200), dazu `pruefen.py` über alle 27 015
+Verweise.

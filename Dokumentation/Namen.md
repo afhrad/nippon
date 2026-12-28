@@ -5,10 +5,13 @@ fünfhundert Personen — fast alle tragen japanisch klingende Namen.
 Dieses Dokument geht ihnen nach: Was heißt das Wort wirklich, und
 wie nah liegt es an dem, was es im Spiel bezeichnet?
 
-> Auf der Webseite führt jeder Personenname zu seiner Seite, und
-> dahinter steht die Stadt, in der die Person wohnt. Die Links setzt
-> der Seitenbau; wer dieses Dokument im Projekt liest, sieht nur die
-> Namen — die Personenseiten gibt es nur im gebauten Verzeichnis.
+> Auf der Webseite führt jeder Name zu seiner Seite — Städte,
+> Sprüche, Tore, Gegner und Personen; bei den Personen steht
+> dahinter die Stadt, in der sie wohnen. Die Links setzt der
+> Seitenbau; wer dieses Dokument im Projekt liest, sieht nur die
+> Namen, denn die Seiten gibt es nur im gebauten Verzeichnis. Die
+> Waffen und Rüstungen bleiben ohne Link: zu ihnen gibt es nur eine
+> gemeinsame Seite.
 
 ## Wie sicher das ist
 
