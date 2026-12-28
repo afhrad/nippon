@@ -8793,3 +8793,41 @@ drei Anreden *-san*, *-chan*, *-sama*: Endungen, keine Dinge.
 Geprüft: von jeder Gruppe der erste und letzte Link einzeln abgerufen
 (zehn Stichproben, alle 200), dazu `pruefen.py` über alle 27 015
 Verweise.
+
+### Teil 119 — Der Begrüßungstext steht ganz mittig
+
+Bisher stand auf der Startseite nur der **erste** Absatz mittig, die
+beiden anderen linksbündig darunter — das sah aus wie ein Versehen.
+Jetzt steht der ganze Text aus `start.md` mittig.
+
+Die Ursache lag im CSS: `.inhalt:has(.kacheln) .vorspann` traf nur
+den ersten Absatz, denn nur der bekommt diese Klasse. Die Regel
+gilt jetzt für alle Blöcke im Inhalt, ausgenommen die Überschrift
+(die kommt nicht aus `start.md`) und die Kacheln (die haben ihre
+eigene Ausrichtung).
+
+#### Fast hätte ich den Text umgebaut
+
+Beim Nachsehen zeigte `cat -n` die Datei mit drei Textzeilen
+unmittelbar untereinander, ohne Leerzeilen — **das stimmte nicht.**
+Das Werkzeug `rtk`, das hier die Shell-Ausgaben kürzt, läßt leere
+Zeilen weg. In Wahrheit sind es drei durch Leerzeilen getrennte
+Absätze.
+
+Schlimmer: Nach meiner Änderung am Kommentarkopf fehlten die
+Leerzeilen auch in der Datei, und aus drei Absätzen war einer
+geworden. Aufgefallen ist es nur, weil das HTML plötzlich ein `<p>`
+statt drei hatte — eine Zahl, die vorher und nachher verglichen
+werden konnte. `git diff` bestätigte es dann: drei gelöschte
+Leerzeilen, die ich nie anfassen wollte.
+
+Also die Datei aus `HEAD` zurückgeholt, die Kommentaränderung neu
+gemacht und sofort nachgemessen: Leerzeilen da, vier Absätze, und
+der Diff zeigt nur noch die beabsichtigte Zeile.
+
+**Merken:** Ausgaben von `cat`, die über `rtk` laufen, taugen nicht
+zur Prüfung von Leerzeilen. Dafür den Text in Python zerlegen und
+die Zeilen einzeln einrahmen.
+
+Geprüft: drei Absätze im HTML, alle drei `text-align: center`, die
+Überschrift und die Kacheln unverändert linksbündig.

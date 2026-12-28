@@ -3,7 +3,8 @@ Dieser Text steht auf der Startseite, gleich unter der Überschrift.
 Es ist gewöhnliches Markdown: Absätze, ## Überschriften, *kursiv*,
 **fett**, [Verweise](ziel.html), ![Bilder](bild.png), - Listen.
 
-Der erste Absatz wird größer und mittig gesetzt.
+Alles hier steht mittig; der erste Absatz wird zusätzlich
+etwas größer gesetzt.
 
 Platzhalter, die der Bau ersetzt — sie dürfen an jeder Stelle und
 auch gar nicht stehen:
