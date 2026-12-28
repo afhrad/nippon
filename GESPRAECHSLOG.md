@@ -8628,3 +8628,46 @@ Die Darstellung im Browser. Die Erweiterung war nach dem
 Sitzungswechsel nicht mehr verbunden. Die Tabellen sind baugleich mit
 den sechzehn bestehenden, die ich gesehen habe, und im HTML steht
 kein rohes Markdown mehr — aber angesehen habe ich die Seite nicht.
+
+### Teil 115 — Die Namen bekommen eine eigene Kachel
+
+Auf der Startseite steht jetzt **Die Namen** als eigene Rubrik,
+zwischen der Analyse und dem Gästebuch, und führt direkt auf
+`analyse/namen.html`.
+
+#### Das Zeichen
+
+Für das Symbol habe ich **名** genommen — *na*, »Name«. Das ist das
+einzige Kachelzeichen, das kein SVG ist: Ein Kanji in einen
+Vektorpfad zu wandeln bräuchte `potrace` oder `fontTools`, und
+beides gibt es hier nicht. Also gesetzt aus *Hiragino Sans GB* und
+als 512er PNG abgelegt; bei 42 Punkten Anzeige sieht man keinen
+Unterschied.
+
+Zwei Dinge habe ich vorher nachgemessen statt geraten. **Die
+Strichstärke:** die Grundform franst bei 42 Punkten aus, bei 12
+Punkten Verdickung laufen die Innenräume zu — 6 ist richtig. **Die
+Größe:** die vorhandenen Symbole füllen sehr unterschiedlich viel
+vom 512er Feld (*analysis* nur 194 Punkte, *persons* 379). Mit
+316 × 359 liegt das Kanji im Mittelfeld, also blieb es wie es war.
+
+`kachel()` nimmt jetzt SVG **oder** PNG, je nachdem was in der
+Quelle liegt, statt die Endung fest einzusetzen.
+
+#### Nachgeholt: die Seite angesehen
+
+Im vorigen Teil stand die Darstellung als ungeprüft — die
+Browser-Erweiterung war nicht verbunden. Jetzt nachgeholt: 27
+Tabellen, 637 Zeilen, **keine davon überbreit**, kein Querscrollen,
+alle elf Gruppenüberschriften da, Kanji sauber gesetzt.
+
+#### Und ein Fund nebenbei
+
+Beim Auflisten der Kacheln fiel auf: **»Source-Code« und »Die
+Analyse« zeigen beide auf `analyse.html`.** Das ist ein Überbleibsel
+aus Teil 110 — die Quelltextseite entfiel, die Umleitung blieb. Die
+alte Kachel verspricht außerdem »Beispiele und Einblicke in den
+Quelltext« und hält das nicht mehr.
+
+Nicht angefaßt: Das ist eine Gestaltungsentscheidung über die
+Startseite, keine Folge des Auftrags. Beim Nutzer nachgefragt.

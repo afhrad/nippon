@@ -676,15 +676,31 @@ ZUSATZKACHELN = [
      "Sechsundsechzig Schritte, von den Autoren nachgespielt"),
     ("analyse.html", "analysis", "Die Analyse",
      "Was im Quelltext von 1986 wirklich steht"),
+    ("analyse/namen.html", "names", "Die Namen",
+     "Was Städte, Sprüche und Personen auf japanisch heißen"),
     ("gaestebuch.html", "guestbook", "Gästebuch",
      "Erinnerungen, Fragen und Grüße"),
 ]
 
 
+def symbolpfad(name):
+    """Der Dateiname des Symbols — meist SVG, bei `names` ein PNG.
+
+    Ein Kanji in einen Vektorpfad zu wandeln bräuchte `potrace` oder
+    `fontTools`; beides fehlt hier. Bei 42 Punkten Anzeige und 512
+    Punkten Vorlage fällt das nicht auf.
+    """
+    for endung in (".svg", ".png"):
+        if os.path.exists(os.path.join(QUELLE, "bilder", "symbole",
+                                       name + endung)):
+            return name + endung
+    return name + ".svg"
+
+
 def kachel(adresse, zeichen, titel, beschreibung):
     name = SYMBOLE.get(zeichen, zeichen)
     bild = (f'<span class="zeichen">'
-            f'<img src="bilder/symbole/{name}.svg" alt=""></span>'
+            f'<img src="bilder/symbole/{symbolpfad(name)}" alt=""></span>'
             if name else '<span class="zeichen"></span>')
     return (f'<a class="kachel" href="{adresse}">{bild}<span>'
             f'<strong>{html.escape(titel)}</strong>'
