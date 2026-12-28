@@ -11,18 +11,12 @@ dann hat die Seite keinen einleitenden Text.
 
 ### Angaben gemäß § 5 TMG
 
-Thorsten Sommermann
-Wirbenz 65
-95469 Speichersdorf
+Thorsten Sommermann, Wirbenz 65, 95469 Speichersdorf, Kontakt: thorsten@sommermann.com
 
-Kontakt:
-E-Mail: [safe-email autolink="true" icon="envelope-o"]info@sommermann.com[/safe-email]
 
 ### Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV
 
-Thorsten Sommermann
-Wirbenz 65
-95469 Speichersdorf
+Thorsten Sommermann, Wirbenz 65, 95469 Speichersdorf, Kontakt: thorsten@sommermann.com
 
 ### Haftung für Inhalte
 

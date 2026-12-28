@@ -1,6 +1,5 @@
 Seit 1986 hat niemand mehr in den Quelltext von Nippon gesehen. Für die
-Neufassung im Browser mußte das geschehen — Zeile für Zeile, denn geraten
-wird in diesem Projekt nichts.
+Neufassung im Browser mußte das geschehen — Zeile für Zeile
 
 Was dabei herauskam, steht hier: wie die Trefferformel rechnet, warum ein
 Spruch mißlingt, wie die Stadtdaten auf der Diskette liegen, welche Kachel
@@ -11,7 +10,7 @@ In den Texten stehen fünf Marken, und sie sind das Wichtigste daran —
 sie sagen, worauf man sich verlassen kann:
 
 | Marke | Bedeutung |
-|---|---|
+| --- | --- |
 | ✅ | am Quelltext von 1986 belegt |
 | 🟡 | noch nicht am Quelltext geprüft |
 | ⚠️ | eine Einschränkung oder ein Fallstrick |
