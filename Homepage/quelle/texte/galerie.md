@@ -38,7 +38,9 @@ Desweiteren ist das Titelbild abgebildet (und leicht verfremdet), sowie die "ent
 
 Ein Willkommensscreen einer Demoversion habe ich auch noch gefunden. Inwiefern diese Version Relevanz bei anderen Interessenten hatte, weiss ich nicht mehr. Ich würde sie mal als Technikdemo einstufen.
 
-![Demoscreen](willkommen.gif) ![Ladebildschirm](startscreen.gif) ![Startbildschirm](initial.gif)
+![Demoscreen](willkommen.gif) 
+![Ladebildschirm](startscreen.gif) 
+![Startbildschirm](initial.gif)
 ![Entrollte Startsequenz](StartSequenz.gif)
 
 ## Anzeige M&T, Packung

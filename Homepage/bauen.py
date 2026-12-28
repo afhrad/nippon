@@ -782,6 +782,9 @@ ANALYSE = [
          "Begleitmaterial — das Hauptbuch des Projekts"),
         ("Datenformate", "Datenformate.md",
          "Entschlüsselte Dateiformate und Kacheltabellen, Byte für Byte"),
+        ("Die Namen", "Namen.md",
+         "Städte, Sprüche, Tore und Personen gegen das Japanische "
+         "geprüft — was die Wörter wirklich heißen"),
     ]),
     ("Wie wir dabei vorgehen", [
         ("Projektziele", "Projektziele.md",

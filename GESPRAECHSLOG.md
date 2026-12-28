@@ -8477,3 +8477,54 @@ Nachgemessen: **3 von 710 Seiten** ändern sich, keine davon
 unbeabsichtigt. Bei der einen — dem Vorher/Nachher der Schlußkarte
 in der Originalanalyse — gehörten die Bilder ohnehin nebeneinander;
 dort stehen sie jetzt in einer Zeile.
+
+### Teil 112 — Was die Namen heißen
+
+698 Namen aus den Originaldaten gesammelt und gegen das Japanische
+gehalten: 40 Städte, 10 Sprüche, 13 Tore, die Waffen, die Gegner und
+543 Personen. Daraus `Dokumentation/Namen.md`, als sechzehntes
+Dokument im Analysebereich.
+
+#### Was sich zeigte
+
+**Die Städte sind Beschriftung, keine Zierde.** *Samusa-toshi* ist
+die »Stadt der Kälte« und liegt im Eis, *Yogan-haikyo* die
+»Lavaruine«, *Watashibune* die »Fähre«. Wer Japanisch kann, liest
+die Karte wie eine Legende. Und Stadt 39 heißt *Mokuteki* — »das
+Ziel«.
+
+**Die Zaubersprüche kann man gegenprüfen**, denn jeder beschreibt im
+Spiel, was er tut. Sieben von zehn treffen genau: *Tsuranuku*
+(durchbohren) geht durch Wände, *Naosu* (heilen) heilt, *Yukuri*
+(langsam) beeinflußt die Zeit, *Deguchi* (Ausgang) teleportiert
+hinaus.
+
+**Die Tore stehen bei den passenden Städten.** *Yashi* (Palme) im
+Dschungel, *Kazan* (Vulkan) in der Eisstadt, und *Genkan* — der
+Vorraum eines japanischen Hauses, wo man die Schuhe auszieht — bei
+Stadt 1.
+
+#### Und dann die Scherze
+
+*Arfni-do* ist »infra« rückwärts. *Atsamui* schiebt 暑い (heiß) und
+寒い (kalt) ineinander. *Kamban* heißt 看板, das Ladenschild — der
+Spruch erhöht den Schutz und funktioniert nur, weil das **deutsche**
+»Schild« beides bedeutet; im Japanischen heißt der Schutzschild 盾
+*tate*. Zwischen Gelehrten und Gärtnern steht ein Herr **Kadaver**,
+und daneben *Besserisdas*, *Kann-se-in*, *Nu-is-shlus*.
+
+Das Hübscheste: *Kappu-keki*, *Masutado*, *Naifu* und *Shampoo*
+sehen aus wie Witze, sind aber regelrechtes Japanisch — カップケーキ,
+マスタード, ナイフ, シャンプー. Die Sprache hat so viele englische Wörter
+aufgenommen, daß die Grenze zwischen Scherz und Vokabel verschwimmt.
+
+Dazu eine Spur, die zu *Ultima* führt: YEW, MOON, DAWN, AMBROSIA,
+EXODUS, DOOM, BRITI-LO — und die Stadt *Ulti-tori*.
+
+#### Was ich nicht behaupte
+
+Jeder Eintrag trägt eine Marke: belegt, frei zusammengesetzt oder
+Vermutung. **Von den 543 Personennamen sind 130 einzeln
+zugeordnet**, die übrigen nicht geprüft — das steht auch so im
+Dokument. Und was die Wörter heißen, ist etwas anderes als das, was
+1986 gemeint war; das weiß nur, wer dabei war.
