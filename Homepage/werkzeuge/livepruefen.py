@@ -35,6 +35,23 @@ SEITEN = [
 TRAEGER = re.compile(
     r'(?:src|href)="([^"]+\.(?:js|css|json|webmanifest))(?:\?[^"]*)?"')
 
+#: Die Fassungsnummer, die das Spiel bei jedem Bau mitbekommt.
+FASSUNGSNUMMER = re.compile(r'"(\d{6}\.\d{4})"')
+
+
+def spielfassung(wurzel):
+    """Welcher Stand des Spiels liegt oben? Liefert `JJMMTT.HHMM`.
+
+    Die Nummer steht in `assets/index.js`, wohin Vite sie beim Bauen
+    schreibt. Sie zu sehen beantwortet die Frage, die man nach jedem
+    Hochladen hat: Ist das jetzt der neue Stand?
+    """
+    code, inhalt = holen(urllib.parse.urljoin(wurzel, "spiel/assets/index.js"))
+    if code != 200:
+        return None
+    treffer = FASSUNGSNUMMER.search(inhalt)
+    return treffer.group(1) if treffer else None
+
 
 def holen(adresse, nur_kopf=False):
     """Eine Adresse abrufen. Liefert (Code, Inhalt oder Fehlertext)."""
@@ -88,6 +105,12 @@ def main():
         zeichen = "✓" if not schlecht else "✗"
         print(f"  {zeichen} {was:24} {len(traeger)} Verweise"
               + (f", {schlecht} fehlen" if schlecht else ""))
+
+    stand = spielfassung(wurzel)
+    if stand:
+        print(f"  · Spielfassung oben: {stand}"
+              f"  ({stand[4:6]}.{stand[2:4]}.20{stand[:2]}"
+              f" um {stand[7:9]}:{stand[9:11]})")
 
     print()
     if fehler:

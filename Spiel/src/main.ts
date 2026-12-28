@@ -339,6 +339,19 @@ async function start(): Promise<void> {
   if (admin.erlaubt) {
     document.getElementById("cheathinweis")?.removeAttribute("hidden");
   }
+  // Wann diese Fassung gebaut wurde — `JJMMTT.HHMM`, oben rechts.
+  // Auf dem Entwicklungsserver sagt die Zahl nichts ueber den Stand
+  // des Quelltextes, sondern nur, wann der Server gestartet wurde;
+  // darum steht dort etwas anderes.
+  const fassungsfeld = document.getElementById("fassung");
+  if (fassungsfeld) {
+    fassungsfeld.textContent = __GEBAUT__ ? __FASSUNG__ : "Entwicklung";
+    fassungsfeld.title = __GEBAUT__
+      ? "Gebaut am " + __FASSUNG__.slice(4, 6) + "."
+        + __FASSUNG__.slice(2, 4) + ".20" + __FASSUNG__.slice(0, 2)
+        + " um " + __FASSUNG__.slice(7, 9) + ":" + __FASSUNG__.slice(9, 11)
+      : "Entwicklungsserver — keine gebaute Fassung";
+  }
   /** Speichern und Laden, Symbol 7 „Programm". Siehe spielstand.ts. */
   const standmenue = new Standmenue();
   const gemerkt = startplatzLesen();

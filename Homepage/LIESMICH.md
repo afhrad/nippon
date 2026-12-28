@@ -132,3 +132,13 @@ Fassungskennung an der Adresse und die `.htaccess`.
 
 Und falls doch einmal etwas fehlt, bleibt das Spiel nicht mehr stumm
 schwarz — es schreibt hin, was fehlt.
+
+**Welcher Stand liegt oben?** Das Spiel trägt seit Sitzung 23 oben
+rechts seine Fassungsnummer: `JJMMTT.HHMM`, also etwa `261228.1243`
+für den 28. Dezember 2026 um 12:43. Vite setzt sie bei jedem Bau neu
+ein, von Hand ist daran nichts zu pflegen. `livepruefen.py` liest sie
+vom Server und schreibt sie mit hin — ein Blick genügt also, um zu
+sehen, ob das Hochladen angekommen ist. Auf dem Entwicklungsserver
+steht statt einer Nummer „Entwicklung": Dort sagte sie nichts über
+den Stand des Quelltextes, sondern nur, wann der Server gestartet
+wurde.

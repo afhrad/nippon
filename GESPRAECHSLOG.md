@@ -8128,3 +8128,25 @@ was in `dist/` liegt; `livepruefen.py` holt sechs Seiten vom Server
 und jede Datei, an der sie hängen. Es hat den Fehler beim ersten
 Lauf gefunden — und nebenbei gezeigt, daß die Analyse oben noch
 fehlt.
+
+### Teil 103 — Eine Fassungsnummer, damit man den Stand sieht
+
+Nach dem Fund aus Teil 102 fehlte noch das Einfachste: zu sehen,
+**welcher** Stand eigentlich oben liegt. Das Spiel trägt jetzt oben
+rechts seine Bauzeit, im Format `JJMMTT.HHMM` — `261228.1243` für
+den 28. Dezember 2026 um 12:43.
+
+Eingesetzt wird sie von Vite selbst, über `define`. Damit stimmt sie
+bei jedem Bau von allein, auch wenn das Spiel ohne die Homepage
+gebaut wird; von Hand ist daran nichts zu pflegen und nichts zu
+vergessen.
+
+Auf dem Entwicklungsserver steht statt einer Nummer „Entwicklung".
+Dort wäre sie irreführend: Sie sagte nur, wann der Server gestartet
+wurde, nicht, welchen Stand der Quelltext hat. Wer genauer hinsieht,
+findet im `title` das ausgeschriebene Datum.
+
+`livepruefen.py` liest die Nummer nun auch vom Webserver und schreibt
+sie mit hin. Damit beantwortet ein einziger Lauf beide Fragen, die
+man nach dem Hochladen hat: Ist alles angekommen — und ist es das
+Neue?

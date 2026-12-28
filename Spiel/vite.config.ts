@@ -1,7 +1,30 @@
 import { defineConfig } from "vite";
 
+/**
+ * Die Fassungsnummer: wann dieses Spiel gebaut wurde.
+ *
+ * Format `JJMMTT.HHMM`, also `261228.1230` für den 28. Dezember
+ * 2026, halb eins mittags. Ortszeit, denn sie ist für Menschen da
+ * und nicht für Maschinen: Wer eine Seite im Netz sieht, soll ohne
+ * Nachrechnen erkennen, ob sie den letzten Stand zeigt.
+ */
+function bauzeit(): string {
+  const d = new Date();
+  const z = (n: number) => String(n).padStart(2, "0");
+  return `${z(d.getFullYear() % 100)}${z(d.getMonth() + 1)}${z(d.getDate())}`
+       + `.${z(d.getHours())}${z(d.getMinutes())}`;
+}
+
 export default defineConfig({
   base: "./",
+  // Zur Bauzeit eingesetzt. Auf dem Entwicklungsserver ist es die
+  // Zeit, zu der er gestartet wurde — dort sagt die Nummer darum
+  // nichts über den Stand des Quelltextes, und das Spiel schreibt
+  // statt dessen „Entwicklung".
+  define: {
+    __FASSUNG__: JSON.stringify(bauzeit()),
+    __GEBAUT__: JSON.stringify(process.env.NODE_ENV !== "development"),
+  },
   build: {
     target: "es2022",
     outDir: "dist",
