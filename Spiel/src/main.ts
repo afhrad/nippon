@@ -585,6 +585,7 @@ async function start(): Promise<void> {
     sog = null;
     imKampf = false;
     gegnerwelt.leeren();
+    geschosse = [];
     spiegelbild = null;
     // `LDX #7 / STA MOMABIL,X`: die Fertigkeiten sind fort.
     held.waren.fill(0, FERTIGKEIT_AB, FERTIGKEIT_AB + FERTIGKEITEN);
@@ -667,6 +668,7 @@ async function start(): Promise<void> {
     ort = { art: "welt" };
     weltplatz = { spalte: held.spalte, zeile: held.zeile };
     gegnerwelt.leeren();
+    geschosse = [];
     imKampf = false;
     spiegelbild = null;
     hellsicht = false;
@@ -700,6 +702,7 @@ async function start(): Promise<void> {
 
   function betreten(stadt: Stadtdaten): void {
     gegnerwelt.leeren();
+    geschosse = [];
     imKampf = false;
     weltplatz = { spalte: held.spalte, zeile: held.zeile };
     ort = {
@@ -1175,6 +1178,7 @@ async function start(): Promise<void> {
         held.spalte = w.spalte;
         held.zeile = w.zeile;
         gegnerwelt.leeren();
+        geschosse = [];
         imKampf = false;
         rolle.melde(`GESETZT AUF ${w.spalte}/${w.zeile}`);
         break;
@@ -1634,6 +1638,7 @@ async function start(): Promise<void> {
     held.zeile = was.zeile;
     weltplatz = { spalte: was.spalte, zeile: was.zeile };
     gegnerwelt.leeren();
+    geschosse = [];
     await alternLassen();
   }
 
@@ -1965,6 +1970,7 @@ async function start(): Promise<void> {
       case "feindeFort":
         klang.melde(EXPLOSION);
         gegnerwelt.leeren();
+        geschosse = [];
         rolle.melde(FEINDE_FORT);
         return;
       case "wegweiser": {
@@ -2169,6 +2175,7 @@ async function start(): Promise<void> {
     }
     weltplatz = { ...geladen.weltplatz };
     gegnerwelt.leeren();
+    geschosse = [];
     imKampf = false;
     rolle.abbrechen();
     iconmodus = false;
@@ -3011,8 +3018,13 @@ async function start(): Promise<void> {
     const gewollt = [...gedrueckt].at(-1);
     const richtung = gewollt
       ?? (held.gestalt === AUF_PFERD ? held.blick : undefined);
-    const ruht = rolle.offen || admin.offen || standmenue.offen || iconmodus
-      || gestorben;
+    // `amSpielen` ist der Riegel vor dem Hauptmenü und vor der
+    // Einleitung: Dort steht `ort` zwar schon auf „welt" und der Held
+    // auf seinem Startplatz, gespielt wird aber noch nicht. Ohne den
+    // Riegel zögen die Gegner, während man am Hafen entlangläuft — und
+    // wer dort angegriffen wird, sieht nicht einmal, von wem.
+    const ruht = !amSpielen || rolle.offen || admin.offen
+      || standmenue.offen || iconmodus || gestorben;
     // `COMPMOVE`: Solange eine Strömung zieht, bestimmt sie die Richtung.
     // Wer gegensteuert, kommt je Versuch mit halber Wahrscheinlichkeit frei
     // (`LDA RANDOM / BMI COMPMOVEZ`); wer nichts tut, treibt die vollen

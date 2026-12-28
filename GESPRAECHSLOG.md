@@ -9052,3 +9052,58 @@ sich im Bild noch anderes bewegt; der Prüfzugang hat die Frage in
 einem Zug beantwortet.
 
 22 neue Tests, alle beim ersten Lauf grün. Insgesamt 635.
+
+### Teil 124 — Am Hafen wurde schon gekämpft
+
+TS fiel auf, daß er im Startbildschirm angegriffen wird. Der Befund
+stand schnell fest, und er ist älter als der neue Kampf.
+
+`neuAnfangen()` setzt den Ort **vor** der Einleitung:
+
+```js
+ort = { art: "welt" };
+held.spalte = weltdaten.start.spalte;
+...
+await einleitungSpielen();    // dauert
+amSpielen = true;             // erst danach
+```
+
+Die Einleitung hat ihre eigene Schleife und ihre eigenen
+Tastenhandler, **aber die Hauptschleife läuft daneben weiter**. Sie
+ruft `gegnerzug()`, und der prüft nur `ort.art !== "welt"` — was zu
+diesem Zeitpunkt längst „welt" ist. Also erschienen Wesen auf dem
+Startplatz in Nippon und schlugen zu, während die Figur am Hafen
+entlanglief. Zu sehen war davon nichts: Die Einleitung malt ihr
+eigenes Bild darüber.
+
+Der Riegel heißt `amSpielen`, und es gab ihn schon — die Bedingung
+`ruht` kannte ihn nur nicht:
+
+```js
+const ruht = !amSpielen || rolle.offen || admin.offen
+  || standmenue.offen || iconmodus || gestorben;
+```
+
+`amSpielen` ist genau dafür gedacht („Im Hauptmenü, in der
+Einleitung und nach dem Tod"). Damit ruhen auch die Personen und die
+Schritte: Bisher lief die Weltfigur mit, wenn man am Hafen nach
+links ging, denn `gedrueckt` wird von den Haupthandlern gefüllt, die
+während der Einleitung mithören. Derselbe Fehler, dieselbe Zeile.
+
+Dazu werden die Geschosse jetzt überall dort mit abgeräumt, wo auch
+die Gegnerwelt geleert wird — sieben Stellen, von `neuAnfangen` über
+das Betreten einer Stadt bis zum Spruch *Feinde fort*.
+
+#### Die `.replace()`-Falle, schon wieder
+
+Mein Skript meldete neun Einfügungen bei sieben Vorkommen. Grund:
+`    gegnerwelt.leeren();` (vier Leerzeichen) ist ein Teilstring von
+`        gegnerwelt.leeren();` (acht), also traf die erste Ersetzung
+auch die eingerückten Fälle und die zweite setzte noch eine Zeile
+dazu. Zwei Stellen hatten die Zuweisung doppelt, eine davon falsch
+eingerückt. Der Diff zeigte es sofort — die Zahl neun war das
+Warnsignal.
+
+Die Korrektur ist nicht im Spiel nachgemessen, weil TS das Testen
+übernommen hat. Sie ist aus dem Quelltext zwingend: `amSpielen` wird
+erst hinter `await einleitungSpielen()` gesetzt.
