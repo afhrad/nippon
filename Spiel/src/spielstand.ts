@@ -34,12 +34,33 @@ export const PLAETZE = 5;
 /**
  * Die Einträge des Menüs hinter Symbol 7 — `ICON7TXT` in TEXTE.asm.
  *
- * Das Original hat an zweiter Stelle „SPIEL VERLASSEN"; dort steht bei uns
- * das Laden (E-021). Die sechs Cheat-Einträge, die `ICON7` nach dreimal
- * richtig geratener Symbolfolge zeigt, sind bei uns das Testmenü auf
- * Taste C.
+ * Das Original hat drei: speichern, verlassen, Pause. Bei uns kommt
+ * **SPIEL LADEN** hinzu, weil das Laden im Browser nichts kostet
+ * (E-021).
+ *
+ * **SPIEL VERLASSEN** stand zwischenzeitlich nicht hier: `QGAMEEXE`
+ * endet auf `JMP 64738`, einen Kaltstart, und ein Hauptmenü, in das
+ * man hätte zurückkehren können, gab es noch nicht. Seit es eines
+ * gibt und das Spiel ein Neuladen der Seite übersteht, ist der
+ * Eintrag der einzige Weg zu einem neuen Spiel (E-029).
+ *
+ * Die sechs Cheat-Einträge, die `ICON7` nach dreimal richtig
+ * geratener Symbolfolge zeigt, sind bei uns das Testmenü auf Taste C.
  */
-export const ICON7_MENUE = ["SPIEL SPEICHERN", "SPIEL LADEN", "PAUSE"] as const;
+export const ICON7_MENUE = [
+  "SPIEL SPEICHERN", "SPIEL LADEN", "PAUSE", "SPIEL VERLASSEN",
+] as const;
+
+/** Die Rückfrage vor dem Verlassen — wie `MAINMTXT` bei „NEUES SPIEL". */
+export const WIRKLICH_VERLASSEN = "WOLLT IHR WIRKLICH ?";
+
+/**
+ * Was auf der Rolle steht, wenn das Spiel von selbst weitermacht.
+ *
+ * Das Original kennt den Satz nicht — es gab dort nichts, was den
+ * laufenden Stand hätte unterbrechen können.
+ */
+export const WEITER = "WEITER WIE ZUVOR.";
 
 /** `MAINMTXT` — das Hauptmenü nach `WARMSTART`. */
 export const WILLKOMMEN = "WILLKOMMEN IN NIPPON";
@@ -457,5 +478,72 @@ export class Standmenue {
     }
     const tat = this.zweck === "speichern" ? "ENTER SPEICHERT" : "ENTER LÄDT";
     return `W/S WÄHLT  ${tat}  X LÖSCHT`;
+  }
+}
+
+/* ------------------------------------------------- Die Fortsetzung */
+
+/**
+ * Wo der laufende Augenblick liegt — ein eigener Eintrag, kein Platz.
+ *
+ * Das Spiel steckt auf der Museumsseite in einem `iframe`. Lädt der
+ * Besucher die Seite neu, lädt das Spiel mit, und alles Ungesicherte
+ * wäre fort: Das Original konnte das nicht passieren, weil eine
+ * Diskette nicht von selbst vergißt.
+ *
+ * Darum schreibt das Spiel laufend mit, wo es gerade steht, und
+ * nimmt den Faden beim nächsten Start von selbst wieder auf. Das ist
+ * **kein Spielstand**: Die fünf Plätze bleiben dem Spieler
+ * vorbehalten, dieser Eintrag gehört dem Programm.
+ */
+const LAUFEND = "nippon.laufend";
+
+/**
+ * Den Augenblick festhalten.
+ *
+ * Anders als `schreiben` fragt das hier nicht nach `speichersperre`.
+ * Die Sperre hält den Spieler davon ab, im Kampf oder in Mokuteki zu
+ * **sichern** — sie soll ihm nicht den Fortschritt nehmen, wenn der
+ * Browser neu lädt. Weil immer nur der neueste Augenblick dasteht
+ * und nie ein älterer, läßt sich damit auch nichts zurückspulen.
+ */
+export function laufendSchreiben(
+    stand: Omit<Spielstand, "fassung" | "zeit">): void {
+  const voll: Spielstand = {
+    fassung: FASSUNG,
+    zeit: new Date().toISOString(),
+    ...structuredClone(stand),
+  };
+  try {
+    localStorage.setItem(LAUFEND, JSON.stringify(voll));
+  } catch {
+    // Kein Platz, kein privater Modus, kein Drama: dann eben nicht.
+  }
+}
+
+/** Den festgehaltenen Augenblick lesen, oder `null`. */
+export function laufendLesen(): Spielstand | null {
+  try {
+    const roh = localStorage.getItem(LAUFEND);
+    if (!roh) return null;
+    const x: unknown = JSON.parse(roh);
+    return istStand(x) ? x : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Den Augenblick vergessen.
+ *
+ * Nötig beim Tod und beim neuen Spiel: Bliebe er stehen, käme der
+ * Gestorbene beim nächsten Laden der Seite wieder zum Leben, und das
+ * Hauptmenü hätte nichts mehr zu sagen.
+ */
+export function laufendLoeschen(): void {
+  try {
+    localStorage.removeItem(LAUFEND);
+  } catch {
+    // Dann war auch nichts zu löschen.
   }
 }

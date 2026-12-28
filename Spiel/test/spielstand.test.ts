@@ -260,11 +260,18 @@ test("Gespeichert wird nicht im Kampf und nicht in Mokuteki", () => {
 });
 
 test("Das Programm-Menue traegt die Eintraege des Originals", () => {
-  // `ICON7TXT`: SPIEL SPEICHERN, SPIEL VERLASSEN, PAUSE — das Verlassen ist
-  // durch das Laden ersetzt (E-021).
-  assert.deepEqual([...ICON7_MENUE], ["SPIEL SPEICHERN", "SPIEL LADEN", "PAUSE"]);
+  // `ICON7TXT`: SPIEL SPEICHERN, SPIEL VERLASSEN, PAUSE. Das Laden kommt
+  // hinzu (E-021); das Verlassen ist seit E-029 wieder dabei, weil es
+  // der einzige Weg ins Hauptmenue ist, seit ein Neuladen der Seite das
+  // Spiel nicht mehr beendet.
+  assert.deepEqual([...ICON7_MENUE],
+    ["SPIEL SPEICHERN", "SPIEL LADEN", "PAUSE", "SPIEL VERLASSEN"]);
   for (const e of ICON7_MENUE) {
     assert.ok(e.length <= ROLLE_SPALTEN, `"${e}" passt nicht in die Rolle`);
+  }
+  // Alle drei Eintraege des Originals stehen darin.
+  for (const e of ["SPIEL SPEICHERN", "SPIEL VERLASSEN", "PAUSE"]) {
+    assert.ok(ICON7_MENUE.includes(e as never), `"${e}" fehlt`);
   }
 });
 

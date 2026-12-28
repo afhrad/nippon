@@ -7903,3 +7903,49 @@ JavaScript hat, sieht die Antworten offen daliegen statt gar nicht.
 
 Die Seite ist die 694. und bekam eine eigene Kachel mit einem
 Schlüssel — das Rätselzeichen war schon vergeben.
+
+### Teil 99 — Das Spiel übersteht ein Neuladen
+
+Auf der Museumsseite steckt das Spiel in einem `iframe`. Lädt der
+Besucher die Seite neu, lädt das Spiel mit — und alles seit dem
+letzten Speichern war fort. Den Reload abzufangen geht nicht
+verläßlich; einen Spielstand, der ihn übersteht, gibt es dagegen
+sehr wohl.
+
+Das Spiel schreibt jetzt laufend mit, wo es steht, in einen eigenen
+Eintrag neben den fünf Plätzen. Beim Start nimmt es den Faden von
+selbst wieder auf und meldet „WEITER WIE ZUVOR.". Festgehalten wird
+bei `pagehide`, beim Verbergen der Lasche und alle vier Sekunden —
+der Takt ist der Rückhalt für den Fall, daß der Browser das `iframe`
+ohne Vorwarnung aufgibt.
+
+Einzelheiten und Begründung in
+[E-029](Dokumentation/Entscheidungen.md).
+
+#### Zwei Dinge, die dabei auffielen
+
+**Der Weg nach Mokuteki ging beim Laden verloren.** Das ist ein
+Fehler, der nichts mit dem Reload zu tun hat und schon vorher da
+war: `wegOffen` steht im Charakter und wird mitgespeichert, aber der
+Weg selbst steht in der **Weltkarte** — `dieBrueckeSehen` tauscht
+drei ihrer Blöcke aus. Beim Laden geschah das nicht. Wer nach dem
+Meditieren speicherte und lud, hatte also einen Helden, der den
+Schädel sehen konnte, aber vor derselben Leere stand wie zuvor; das
+Spiel wäre an dieser Stelle nicht zu Ende zu bringen gewesen.
+`standUebernehmen` macht den Weg jetzt frei oder setzt die Karte
+zurück, je nachdem, was im Stand steht.
+
+**Es gab keinen Weg mehr zum Hauptmenü.** Bisher war das Neuladen
+der Seite dieser Weg — unbeabsichtigt, aber faktisch. Nimmt man ihm
+die Wirkung, käme niemand mehr zu einem neuen Spiel, ohne zu
+sterben.
+
+Das Original hat dafür einen Eintrag: `SPIEL VERLASSEN`, der zweite
+unter dem Diskettensymbol. [E-021](Dokumentation/Entscheidungen.md)
+hatte ihn gestrichen, mit der Begründung „ein Hauptmenü, in das man
+zurückkehren könnte, haben wir noch nicht". Das stimmt seit Sitzung
+22 nicht mehr. Der Eintrag ist zurück, fragt wie das Original nach
+(„WOLLT IHR WIRKLICH ?") und führt ins Hauptmenü.
+
+Damit stehen unter Symbol 7 alle drei Einträge des Originals, und
+das Laden kommt hinzu — näher am Quelltext als vorher.

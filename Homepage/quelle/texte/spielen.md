@@ -29,3 +29,5 @@ dieselben Karten, dieselbe Musik.
 Ein Spielstand liegt im Browser und bleibt dort. Über das Symbol
 *Programm* läßt er sich auch als Datei sichern und wieder laden —
 oder einfach auf das Fenster ziehen.
+
+Der Spielstand übersteht ein Neuladen der Seite: Das Spiel schreibt laufend mit, wo es steht, und nimmt den Faden beim nächsten Aufruf von selbst wieder auf. Wer von vorn anfangen will, wählt unter dem Disketten­symbol **Spiel verlassen** und kommt damit ins Hauptmenü zurück.

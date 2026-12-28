@@ -660,6 +660,11 @@ einen Kaltstart des C64. Im Browser gibt es dazu keinen Gegenpart: Den Tab
 schließt der Spieler selbst, und ein Hauptmenü, in das man zurückkehren
 könnte, haben wir noch nicht.
 
+> **Überholt seit [E-029](#e-029--das-spiel-übersteht-ein-neuladen-der-seite).**
+> Das Hauptmenü gibt es seit Sitzung 22, und seit das Spiel ein Neuladen
+> der Seite übersteht, ist dieser Eintrag der einzige Weg dorthin. Er ist
+> wieder da und führt ins Hauptmenü statt in einen Kaltstart.
+
 **`SPIEL LADEN` kommt hinzu.** Das Original lud einen Stand ausschließlich
 im Hauptmenü beim Start (`MAINMENU` → `OLDGAME` → `CHARLOAD`), weil dabei
 die Diskette gewechselt werden mußte. Diese Einschränkung ist technisch,
@@ -1074,3 +1079,59 @@ Eigene Bilder bindet gewöhnliches Markdown ein,
 dann dort, so daß der bloße Dateiname genügt. Dieser Ordner ist der
 einzige unter `bilder/`, der nicht aus den Originaldaten oder aus
 Grav stammt — er ist für das, was später von Hand dazukommt.
+
+## E-029 — Das Spiel übersteht ein Neuladen der Seite
+
+**Sitzung 23.** Auf der Museumsseite steckt das Spiel in einem `iframe`.
+Lädt der Besucher die Seite neu — versehentlich, nach einem Wechsel des
+Netzes, oder weil er einen anderen Teil der Seite besucht hat und
+zurückkommt —, startet das Spiel mit. Alles, was seit dem letzten
+Speichern geschah, war fort.
+
+Das konnte dem Original nicht passieren: Eine Diskette vergißt nicht von
+selbst, und der C64 lud nur, wenn man es ihm sagte.
+
+### Was wir tun
+
+Das Spiel schreibt laufend mit, wo es steht — in einen eigenen Eintrag
+`nippon.laufend`, **neben** den fünf Plätzen, nicht in einen davon. Beim
+Start nimmt es den Faden von selbst wieder auf und meldet „WEITER WIE
+ZUVOR."; das Hauptmenü erscheint nur, wenn kein Faden daliegt.
+
+Geschrieben wird bei `pagehide`, beim Verbergen der Lasche und alle vier
+Sekunden. Der Takt ist der Rückhalt für den Fall, daß der Browser das
+`iframe` ohne Vorwarnung aufgibt.
+
+### Warum das kein Spielstand ist
+
+Die fünf Plätze gehören dem Spieler, dieser Eintrag dem Programm. Daraus
+folgt zweierlei:
+
+**Die Sperren von `SAVEGAME` gelten hier nicht.** Das Original verweigert
+das Speichern im Kampf und in Mokuteki, damit niemand eine verlorene
+Lage zurücknimmt. Diese Absicht bleibt gewahrt: Es steht immer nur der
+neueste Augenblick da und nie ein älterer, also läßt sich damit nichts
+zurückspulen. Den Fortschritt zu verlieren, weil der Browser neu lädt,
+wäre dagegen keine Strafe für schlechtes Spiel, sondern für den falschen
+Tastendruck.
+
+**Beim Tod verfällt der Faden.** Sonst stünde der Gestorbene beim
+nächsten Laden wieder auf den Beinen, kurz vor seinem Ende — und das
+Hauptmenü hätte nichts mehr zu sagen.
+
+### `SPIEL VERLASSEN` kommt zurück
+
+[E-021](#e-021--speichern-und-laden-liegen-auf-symbol-7-programm) hat den
+zweiten Eintrag des Menüs hinter Symbol 7 gestrichen, mit der Begründung:
+„ein Hauptmenü, in das man zurückkehren könnte, haben wir noch nicht."
+
+Das stimmt seit Sitzung 22 nicht mehr, und mit der Fortsetzung wird der
+Eintrag **notwendig**: Bisher war das Neuladen der Seite der einzige Weg
+vom laufenden Spiel zurück ins Hauptmenü. Nimmt man ihm diese Wirkung,
+ohne einen anderen Weg zu öffnen, käme niemand mehr zu einem neuen
+Spiel, ohne zu sterben.
+
+Der Eintrag heißt wie im Original und tut, was `QGAMEEXE` im Rahmen des
+Browsers tun kann: Er läßt den Faden fallen und kehrt ins Hauptmenü
+zurück. Gefragt wird vorher — das Original fragt bei „NEUES SPIEL"
+ebenso (`LDA #20 / JSR NORMTEXT`, „WOLLT IHR WIRKLICH ?").

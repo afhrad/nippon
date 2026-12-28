@@ -85,6 +85,8 @@ import {
   HAUPTMENUE, schreiben as standSchreiben, speichersperre, Standmenue,
   uebertragen, WILLKOMMEN, ausText, dateiname,
   FASSUNG as STANDFASSUNG, type Spielstand,
+  laufendSchreiben, laufendLesen, laufendLoeschen, WEITER,
+  WIRKLICH_VERLASSEN,
 } from "./spielstand";
 import {
   gesundheitszeilen, goldzeilen, ICON5_KOPF, ICON5_MENUE, KEIN_WERKZEUG,
@@ -499,6 +501,10 @@ async function start(): Promise<void> {
    */
   async function sterben(art: Todesart): Promise<void> {
     gestorben = true;
+    // Sonst stünde der Gestorbene beim nächsten Laden der Seite
+    // wieder auf den Beinen, kurz vor seinem Ende.
+    amSpielen = false;
+    laufendLoeschen();
     sog = null;
     imKampf = false;
     gegnerwelt.leeren();
@@ -531,6 +537,7 @@ async function start(): Promise<void> {
     // sonst den Bildschirm festhalten. Darum wird jeder Durchgang, der
     // nichts gewählt hat, erst einmal vertagt.
     standKam = false;
+    amSpielen = false;
     for (let runde = 0; runde < 100; runde++) {
       if (runde > 0) await new Promise((r) => setTimeout(r, 50));
       const wahl = await rolle.menue({
@@ -600,6 +607,10 @@ async function start(): Promise<void> {
     // `LDA #50 / JSR EINLEIT`: der Weg zum Tor zwischen den Statuen.
     await einleitungSpielen();
     karteGeladen = true;
+    amSpielen = true;
+    // Gleich festhalten: Wer nach der Einleitung neu lädt, soll in
+    // Nippon stehen und nicht wieder am Hafen anfangen.
+    laufendSichern();
     // Angekommen. Der Satz steht in TEXTE.asm, aus zwei Stücken
     // zusammengesetzt: `NTEXTTXT` hat „IHR BETRETET", `MAINMTXT` die
     // Fortsetzung „DIE WELT VON NIPPON".
@@ -1013,6 +1024,7 @@ async function start(): Promise<void> {
         const platz = ort.art === "stadt"
           ? weltplatz
           : { spalte: held.spalte, zeile: held.zeile };
+        letzterName = w.name;
         const geschrieben = standSchreiben(w.platz, {
           name: w.name,
           held, weltplatz: platz, stadt: stadtNr,
@@ -2054,6 +2066,16 @@ async function start(): Promise<void> {
    */
   function standUebernehmen(geladen: Spielstand): void {
     uebertragen(held, geladen.held);
+    // Der Weg nach Mokuteki steht nicht im Stand, sondern in der
+    // Weltkarte: `dieBrueckeSehen` tauscht drei ihrer Blöcke aus.
+    // Ohne das hier hätte ein geladener Held zwar `wegOffen`, liefe
+    // aber vor derselben Leere wie vorher — das Spiel wäre an dieser
+    // Stelle nicht zu Ende zu bringen.
+    if (held.wegOffen === true) {
+      wegFreimachen(weltbytesRoh, weltdaten.breite, endbloecke);
+    } else {
+      weltbytesRoh.set(weltbytesUrzustand);
+    }
     weltplatz = { ...geladen.weltplatz };
     gegnerwelt.leeren();
     imKampf = false;
@@ -2088,8 +2110,43 @@ async function start(): Promise<void> {
     ladenAusHauptmenue = false;
     gestorben = false;
     standKam = true;
+    amSpielen = true;
+    letzterName = geladen.name;
     rolle.melde(geladen.name === ""
       ? "GELADEN." : `${geladen.name.toUpperCase()} IST GELADEN.`);
+  }
+
+  /**
+   * Wird gerade gespielt? Nur dann lohnt das Mitschreiben.
+   *
+   * Im Hauptmenü, in der Einleitung und nach dem Tod gibt es keinen
+   * Augenblick, auf den man zurückkehren möchte.
+   */
+  let amSpielen = false;
+
+  /**
+   * Der Name, unter dem zuletzt gespeichert oder geladen wurde.
+   *
+   * Der Charakter selbst trägt keinen — im Original steht er auf dem
+   * Diskettenetikett, bei uns am Spielstand. Damit er ein Neuladen
+   * der Seite übersteht, wird er hier mitgeführt.
+   */
+  let letzterName = "";
+
+  /** Den laufenden Augenblick festhalten. */
+  function laufendSichern(): void {
+    if (!amSpielen || gestorben || einleitungLaeuft) return;
+    // Derselbe Griff wie beim Speichern von Hand: In der Stadt ist
+    // `weltplatz` der Weg zurück, draußen steht der Held selbst dort.
+    const platz = ort.art === "stadt"
+      ? weltplatz
+      : { spalte: held.spalte, zeile: held.zeile };
+    laufendSchreiben({
+      name: letzterName,
+      held,
+      weltplatz: { ...platz },
+      stadt: standort().stadt,
+    });
   }
 
   /**
@@ -2235,10 +2292,13 @@ async function start(): Promise<void> {
    *
    * Im Original stehen hier drei Einträge (`ICON7TXT`): Spiel speichern,
    * Spiel verlassen, Pause — und sechs weitere, sobald `CHEATCTR` auf 3
-   * steht. Bei uns tritt **Spiel laden** an die Stelle des Verlassens: Der
-   * Kaltstart des C64 (`JMP 64738`) hat im Browser keinen Gegenpart, und
-   * das Hauptmenü, in dem das Original allein lud, haben wir nicht. Siehe
-   * E-021.
+   * steht. Bei uns kommt **Spiel laden** hinzu, weil es im Browser
+   * nichts kostet (E-021).
+   *
+   * **Spiel verlassen** kann keinen Kaltstart auslösen wie `QGAMEEXE`
+   * (`JMP 64738`); es führt ins Hauptmenü zurück. Seit das Spiel ein
+   * Neuladen der Seite übersteht, ist das der einzige Weg dorthin
+   * (E-029).
    */
   async function programm(): Promise<void> {
     const wahl = await rolle.menue({ eintraege: [...ICON7_MENUE] });
@@ -2255,6 +2315,19 @@ async function start(): Promise<void> {
       case 1:
         standmenue.oeffnen("laden");
         return;
+      case 3: {
+        // Wie das Original vor „NEUES SPIEL" fragt, bevor ein
+        // Charakter verlorengeht.
+        const sicher = await rolle.menue({
+          kopf: WIRKLICH_VERLASSEN, eintraege: ["JA"], schluss: "    NEIN",
+        });
+        if (sicher.art !== "gewaehlt") return;
+        amSpielen = false;
+        laufendLoeschen();
+        karteGeladen = false;
+        await hauptmenue();
+        return;
+      }
       default:
         await pausieren();
         return;
@@ -2945,8 +3018,38 @@ async function start(): Promise<void> {
   //
   // Die Bildschleife muß dafür schon laufen, sonst wäre die Schriftrolle,
   // in der das Menü steht, gar nicht zu sehen.
+  // **Wann mitgeschrieben wird.**
+  //
+  // `pagehide` ist der verläßliche Griff: Er feuert beim Neuladen,
+  // beim Schließen und beim Weggehen, auch dort, wo `beforeunload`
+  // übergangen wird. `visibilitychange` fängt den Fall, daß der
+  // Besucher die Lasche wechselt und das Mobilgerät die Seite
+  // später verwirft, ohne noch einmal zu fragen.
+  //
+  // Der Takt dazwischen ist der Rückhalt für alles andere: einen
+  // Absturz, einen Stromausfall, einen Browser, der das `iframe`
+  // ohne Vorwarnung aufgibt. Vier Sekunden kosten nichts — der
+  // Stand ist wenige Kilobyte groß — und mehr als vier Sekunden
+  // Spiel verliert so niemand.
+  addEventListener("pagehide", laufendSichern);
+  addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") laufendSichern();
+  });
+  setInterval(laufendSichern, 4000);
+
   requestAnimationFrame(bild);
-  await hauptmenue();
+
+  // **Den Faden wieder aufnehmen.** Lädt der Besucher die Museumsseite
+  // neu, lädt das Spiel im `iframe` mit. Liegt ein Augenblick bereit,
+  // geht es dort weiter, statt im Hauptmenü zu landen.
+  const faden = laufendLesen();
+  if (faden) {
+    karteGeladen = true;          // wie `OLDGAMEB JSR MAPLOAD`
+    standUebernehmen(faden);
+    rolle.melde(WEITER);
+  } else {
+    await hauptmenue();
+  }
 }
 
 /**
