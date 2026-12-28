@@ -36,11 +36,19 @@ QUELLE = os.path.join(HIER, "quelle")
 SPIEL = os.path.join(WURZEL, "Spiel")
 DATEN = os.path.join(SPIEL, "public", "daten")
 
-#: Leaflet, von wo es geladen wird.
-LEAFLET = ('<link rel="stylesheet" '
-           'href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">\n'
-           '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">'
-           '</script>\n')
+def leaflet(tiefe=0):
+    """Leaflet einbinden — aus dem eigenen Haus.
+
+    Bis Sitzung 23 kam es von `unpkg.com`. Das hieß: Bei jedem Aufruf
+    einer der achtzig Kartenseiten ging die Adresse des Besuchers an
+    einen fremden Server, ohne daß es irgendwo stand und ohne daß es
+    nötig gewesen wäre. Jetzt liegt es unter `leaflet/` neben der
+    Seite; woher es stammt und wie es geprüft wurde, steht in
+    `quelle/leaflet/WOHER.md`.
+    """
+    hoch = "../" * tiefe
+    return (f'<link rel="stylesheet" href="{hoch}leaflet/leaflet.css">\n'
+            f'<script src="{hoch}leaflet/leaflet.js"></script>\n')
 
 #: Oben im Kopf stehen nur die Hauptbereiche — wie auf der alten
 #: Seite, wo das Verzeichnis der Sammlungen in der Leiste rechts
@@ -664,7 +672,7 @@ def kachel(adresse, zeichen, titel, beschreibung):
 
 
 def kartenseite(ziel):
-    kopf = LEAFLET
+    kopf = leaflet()
     karte = ('<div id="karte"></div>\n'
              '<script type="module">\n'
              f'  import {{ karteAufbauen }} 'f'from "./skript/karte.js?v={fassung()}";\n'
@@ -1653,7 +1661,7 @@ def einzelne_stadt(ziel, e, orte):
                    f'</div>'
                    f'<script src="../skript/umgebung.js?v={fassung()}">'
                    f'</script>')
-        kopfzusatz = LEAFLET
+        kopfzusatz = leaflet(1)
     schreiben(ziel, f"staedte/{e['kennung']}.html",
               seite(e["titel"], text, "staedte.html", leiste=leiste,
                     kopfzusatz=kopfzusatz, tiefe=1))
@@ -2414,7 +2422,7 @@ def einzelner_teleporter(ziel, e, tore, staedte_slugs):
                    f'auf der <a href="../karte.html">Weltkarte</a>.</p>'
                    f'<script src="../skript/umgebung.js?v={fassung()}">'
                    f'</script>')
-        kopfzusatz = LEAFLET
+        kopfzusatz = leaflet(1)
 
     titel = f'Teleporter {e["titel"]}'
     text = (f'<h1>{html.escape(titel)}</h1>{angaben}'
@@ -2524,7 +2532,7 @@ def einzelnes_raetsel(ziel, e, orte):
                    f'</div>'
                    f'<script src="../skript/umgebung.js?v={fassung()}">'
                    f'</script>')
-        kopfzusatz = LEAFLET
+        kopfzusatz = leaflet(1)
 
     titel = f'Rätsel von {e["titel"]}'
     text = (f'<h1>{html.escape(titel)}</h1>'
@@ -2635,7 +2643,7 @@ def einzelner_spruch(ziel, e, nr, orte):
                    f'auf der <a href="../karte.html">Weltkarte</a>.</p>'
                    f'<script src="../skript/umgebung.js?v={fassung()}">'
                    f'</script>')
-        kopfzusatz = LEAFLET
+        kopfzusatz = leaflet(1)
 
     text = (f'<h1>{html.escape(e["titel"])}</h1>'
             + mit_platzhaltern(
@@ -3007,7 +3015,7 @@ def main():
     einfache_seiten(ziel, inhalt)
 
     for name in ("stil", "skript", "schriften", "animation", "klaenge",
-                 "symbole"):
+                 "symbole", "leaflet"):
         n = kopieren(os.path.join(QUELLE, name), os.path.join(ziel, name))
         print(f"  {name}: {n} Dateien")
     if "--ohne-karte" in schalter:

@@ -20,9 +20,9 @@ Mail: info@sommermann.com
 
 ### Arten der verarbeiteten Daten
 
-- Inhaltsdaten (z.B., Texteingaben, Fotografien, Videos).
-- Nutzungsdaten (z.B., besuchte Webseiten, Interesse an Inhalten, Zugriffszeiten).
-- Meta-/Kommunikationsdaten (z.B., Geräte-Informationen, IP-Adressen).
+- Inhaltsdaten (die Texte, die Sie ins Gästebuch schreiben).
+- Kontaktdaten (eine E-Mail-Adresse, falls Sie uns freiwillig eine angeben).
+- Meta-/Kommunikationsdaten (IP-Adresse, Zeitpunkt, Browserkennung — in den Protokolldateien des Servers und, befristet, beim Gästebucheintrag).
 
 ### Kategorien betroffener Personen
 
@@ -32,8 +32,10 @@ Besucher und Nutzer des Onlineangebotes (Nachfolgend bezeichnen wir die betroffe
 
 - Zurverfügungstellung des Onlineangebotes, seiner Funktionen und Inhalte.
 - Beantwortung von Kontaktanfragen und Kommunikation mit Nutzern.
+- Veröffentlichung von Gästebucheinträgen, soweit Sie uns einen solchen senden.
 - Sicherheitsmaßnahmen.
-- Reichweitenmessung/Marketing
+
+Eine Reichweitenmessung findet nicht statt, ebensowenig Werbung oder eine Weitergabe von Daten zu Werbezwecken.
 
 ### Verwendete Begrifflichkeiten
 
@@ -67,8 +69,7 @@ Sofern wir Dritte mit der Verarbeitung von Daten auf Grundlage eines sog. „Auf
 
 ### Übermittlungen in Drittländer
 
-Sofern wir Daten in einem Drittland (d.h. außerhalb der Europäischen Union (EU) oder des Europäischen Wirtschaftsraums (EWR)) verarbeiten oder dies im Rahmen der Inanspruchnahme von Diensten Dritter oder Offenlegung, bzw. Übermittlung von Daten an Dritte geschieht, erfolgt dies nur, wenn es zur Erfüllung unserer (vor)vertraglichen Pflichten, auf Grundlage Ihrer Einwilligung, aufgrund einer rechtlichen Verpflichtung oder auf Grundlage unserer berechtigten Interessen geschieht. Vorbehaltlich gesetzlicher oder vertraglicher Erlaubnisse, verarbeiten oder lassen wir die Daten in einem Drittland nur beim Vorliegen der besonderen Voraussetzungen der Art. 44 ff. DSGVO verarbeiten. D.h. die Verarbeitung erfolgt z.B. auf Grundlage besonderer Garantien, wie der offiziell anerkannten Feststellung eines der EU entsprechenden Datenschutzniveaus (z.B. für die USA durch das „Privacy Shield“) oder Beachtung offiziell anerkannter spezieller vertraglicher Verpflichtungen (so genannte „Standardvertragsklauseln“).
-
+**Es findet keine Übermittlung in Drittländer statt.** Die Seite wird in Deutschland gehostet, lädt keine Inhalte von fremden Servern nach und setzt keine Dienste ein, die Daten außerhalb der Europäischen Union verarbeiten.
 ### Rechte der betroffenen Personen
 
 - Sie haben das Recht, eine Bestätigung darüber zu verlangen, ob betreffende Daten verarbeitet werden und auf Auskunft über diese Daten sowie auf weitere Informationen und Kopie der Daten entsprechend Art. 15 DSGVO.
@@ -85,24 +86,24 @@ Sie haben das Recht, erteilte Einwilligungen gem. Art. 7 Abs. 3 DSGVO mit Wirkun
 
 Sie können der künftigen Verarbeitung der Sie betreffenden Daten nach Maßgabe des Art. 21 DSGVO jederzeit widersprechen. Der Widerspruch kann insbesondere gegen die Verarbeitung für Zwecke der Direktwerbung erfolgen.
 
-### Cookies und Widerspruchsrecht bei Direktwerbung
+### Cookies
 
-Als „Cookies“ werden kleine Dateien bezeichnet, die auf Rechnern der Nutzer gespeichert werden. Innerhalb der Cookies können unterschiedliche Angaben gespeichert werden. Ein Cookie dient primär dazu, die Angaben zu einem Nutzer (bzw. dem Gerät auf dem das Cookie gespeichert ist) während oder auch nach seinem Besuch innerhalb eines Onlineangebotes zu speichern. Als temporäre Cookies, bzw. „Session-Cookies“ oder „transiente Cookies“, werden Cookies bezeichnet, die gelöscht werden, nachdem ein Nutzer ein Onlineangebot verlässt und seinen Browser schließt. In einem solchen Cookie kann z.B. der Inhalt eines Warenkorbs in einem Onlineshop oder ein Login-Status gespeichert werden. Als „permanent“ oder „persistent“ werden Cookies bezeichnet, die auch nach dem Schließen des Browsers gespeichert bleiben. So kann z.B. der Login-Status gespeichert werden, wenn die Nutzer diese nach mehreren Tagen aufsuchen. Ebenso können in einem solchen Cookie die Interessen der Nutzer gespeichert werden, die für Reichweitenmessung oder Marketingzwecke verwendet werden. Als „Third-Party-Cookie“ werden Cookies bezeichnet, die von anderen Anbietern als dem Verantwortlichen, der das Onlineangebot betreibt, angeboten werden (andernfalls, wenn es nur dessen Cookies sind spricht man von „First-Party Cookies“).
+**Diese Seite setzt keine Cookies.** Weder eigene noch solche von Dritten, weder zum Wiedererkennen noch zur Reichweitenmessung oder Werbung. Es gibt deshalb auch keinen Zustimmungsbanner — es gibt nichts zuzustimmen.
 
-Wir können temporäre und permanente Cookies einsetzen und klären hierüber im Rahmen unserer Datenschutzerklärung auf.
+### Das Spiel speichert im Browser
 
-Falls die Nutzer nicht möchten, dass Cookies auf ihrem Rechner gespeichert werden, werden sie gebeten die entsprechende Option in den Systemeinstellungen ihres Browsers zu deaktivieren. Gespeicherte Cookies können in den Systemeinstellungen des Browsers gelöscht werden. Der Ausschluss von Cookies kann zu Funktionseinschränkungen dieses Onlineangebotes führen.
+Wenn Sie [Nippon im Browser spielen](spielen.html), legt das Spiel Ihren Spielstand auf Ihrem eigenen Gerät ab. Technisch ist das kein Cookie, sondern der *lokale Speicher* des Browsers (`localStorage`). Der Unterschied ist wesentlich: **Diese Daten werden nie an uns oder an irgendjemanden übertragen.** Sie verlassen Ihren Rechner nicht.
 
-Ein genereller Widerspruch gegen den Einsatz der zu Zwecken des Onlinemarketing eingesetzten Cookies kann bei einer Vielzahl der Dienste, vor allem im Fall des Trackings, über die US-amerikanische Seite <a href="http://www.aboutads.info/choices/">http://www.aboutads.info/choices/</a> oder die EU-Seite <a href="http://www.youronlinechoices.com/">http://www.youronlinechoices.com/</a> erklärt werden. Des Weiteren kann die Speicherung von Cookies mittels deren Abschaltung in den Einstellungen des Browsers erreicht werden. Bitte beachten Sie, dass dann gegebenenfalls nicht alle Funktionen dieses Onlineangebotes genutzt werden können.
+Gespeichert werden der Zwischenstand des laufenden Spiels sowie bis zu fünf Spielstände, die Sie selbst sichern. Sie enthalten nur, was im Spiel geschieht — den Namen, den Sie der Figur geben, ihre Werte, ihren Ort auf der Karte.
 
-### Google Webfonts
+Sie können diese Daten jederzeit löschen, indem Sie in den Einstellungen Ihres Browsers die Websitedaten für diese Seite entfernen. Das Spiel beginnt dann beim nächsten Aufruf von vorn.
+### Schriften, Karten und sonstige Dateien
 
-Diese Seite verwendet zur Darstellung der Schrift sogenannte Webfonts. Diese werden von Google bereitgestellt (http://www.google.com/webfonts/). Dazu lädt beim aufrufen unserer Seite ihr Browser die benötigte Webfont in ihren Browsercache. Dies ist notwendig damit auch ihr Browser eine optisch verbesserte Darstellung unserer Texte anzeigen kann. Wenn ihr Browser diese Funktion nicht unterstützt, wird eine Standardschrift von ihrem Computer zur Anzeige genutzt.
+Alles, was diese Seite anzeigt, wird von unserem eigenen Server geliefert: die Schriften, die Bilder, die Klänge, das Spiel und die Kartenbibliothek, mit der die Weltkarte und die Stadtpläne dargestellt werden.
 
-Weitergehende Informationen zu Google Webfonts finden sie unter https://developers.google.com/fonts/faq?hl=de-DE&csw=1
+Es werden **keine Inhalte von fremden Servern nachgeladen** — keine Schriften von Google, keine Bibliotheken von einem Content Delivery Network, keine eingebetteten Videos, keine Schaltflächen sozialer Netzwerke, keine Werbung und keine Besucherzählung.
 
-Allgemeine Informationen zum Thema Datenschutz bei Google finden sie unter http://www.google.com/intl/de-DE/policies/privacy/
-
+Das heißt: Beim Besuch dieser Seite erfährt kein Dritter Ihre IP-Adresse. Die Kartenbibliothek *Leaflet* kam bis Dezember 2026 von einem fremden Server und liegt seither bei uns.
 ### Löschung von Daten
 
 Die von uns verarbeiteten Daten werden nach Maßgabe der Art. 17 und 18 DSGVO gelöscht oder in ihrer Verarbeitung eingeschränkt. Sofern nicht im Rahmen dieser Datenschutzerklärung ausdrücklich angegeben, werden die bei uns gespeicherten Daten gelöscht, sobald sie für ihre Zweckbestimmung nicht mehr erforderlich sind und der Löschung keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Sofern die Daten nicht gelöscht werden, weil sie für andere und gesetzlich zulässige Zwecke erforderlich sind, wird deren Verarbeitung eingeschränkt. D.h. die Daten werden gesperrt und nicht für andere Zwecke verarbeitet. Das gilt z.B. für Daten, die aus handels- oder steuerrechtlichen Gründen aufbewahrt werden müssen.
@@ -111,30 +112,24 @@ Nach gesetzlichen Vorgaben in Deutschland, erfolgt die Aufbewahrung insbesondere
 
 Nach gesetzlichen Vorgaben in Österreich erfolgt die Aufbewahrung insbesondere für 7 J gemäß § 132 Abs. 1 BAO (Buchhaltungsunterlagen, Belege/Rechnungen, Konten, Belege, Geschäftspapiere, Aufstellung der Einnahmen und Ausgaben, etc.), für 22 Jahre im Zusammenhang mit Grundstücken und für 10 Jahre bei Unterlagen im Zusammenhang mit elektronisch erbrachten Leistungen, Telekommunikations-, Rundfunk- und Fernsehleistungen, die an Nichtunternehmer in EU-Mitgliedstaaten erbracht werden und für die der Mini-One-Stop-Shop (MOSS) in Anspruch genommen wird.
 
-### DISQUS-Kommentarfunktion
 
-Wir setzen auf Grundlage unserer berechtigten Interessen an einer effizienten, sicheren und nutzerfreundlichen Kommentarverwaltung gem. Art. 6 Abs. 1 lit. f. DSGVO den Kommentardienst DISQUS, angeboten von der DISQUS, Inc., 301 Howard St, Floor 3 San Francisco, California- 94105, USA, ein. DISQUS ist unter dem Privacy-Shield-Abkommen zertifiziert und bietet hierdurch eine Garantie, das europäische Datenschutzrecht einzuhalten: <a target="_blank" href="https://www.privacyshield.gov/participant?id=a2zt0000000TRkEAAW&amp;status=Active">https://www.privacyshield.gov/participant?id=a2zt0000000TRkEAAW&amp;status=Active</a>.
+### Gästebuch
 
-Zur Nutzung der DISQUS Kommentarfunktion können Nutzer sich über ein eigenes DISQUS-Nutzer-Konto oder einen bestehende Social-Media-Konten (z.B. OpenID, Facebook, Twitter oder Google) anmelden. Hierbei werden die Anmeldedaten der Nutzer durch DISQS von den Plattformen bezogen. Es ist ebenfalls möglich, die DISQUS-Kommentarfunktion als Gast, ohne Erstellung oder Verwendung Nutzerkontos bei DISQUS oder einem der angegebenen Social-Media-Anbieter, zu nutzen.
+Auf der Seite [Gästebuch](gaestebuch.html) können Sie einen Eintrag hinterlassen. Welche Daten dabei verarbeitet werden, hängt davon ab, was Sie eintragen.
 
-Wir betten lediglich DISQUS mit seinen Funktionen in unsere Website ein, wobei wir auf die Kommentare der Nutzer Einfluss nehmen können. Die Nutzer treten jedoch in eine unmittelbare Vertragsbeziehung mit DISQUS, in deren Rahmen DISQS die Kommentare der Nutzer verarbeitet und ein Ansprechpartner für etwaige Löschung der Daten der Nutzer ist. Wir verweisen hierbei auf die Datenschutzerklärung von DISQUS: <a target="_blank" href="https://help.disqus.com/terms-and-policies/disqus-privacy-policy">https://help.disqus.com/terms-and-policies/disqus-privacy-policy</a> und weisen die Nutzer ebenfalls darauf hin, dass sie davon ausgehen können, dass DISQUS neben dem Kommentarinhalt auch deren IP-Adresse und den Zeitpunkt des Kommentars speichert sowie Cookies auf den Rechnern der Nutzer speichert und zur Darstellung von Werbung nutzen kann. Nutzer können jedoch der Verarbeitung ihrer Daten zwecks Darstellung von Anzeigen widersprechen: <a target="_blank" href="https://disqus.com/data-sharing-settings/">https://disqus.com/data-sharing-settings</a>.
+**Was Sie angeben müssen:** einen Namen und den Text Ihres Eintrags. Der Name darf ein Spitzname sein; wir prüfen ihn nicht.
 
-### Kommentare und Beiträge
+**Was freiwillig ist:** der Ort und eine E-Mail-Adresse. Die E-Mail-Adresse erscheint **nicht** auf der Seite. Sie ist nur dafür gedacht, daß wir Ihnen auf Ihren Eintrag antworten können, falls Sie das möchten.
 
-Wenn Nutzer Kommentare oder sonstige Beiträge hinterlassen, können ihre IP-Adressen auf Grundlage unserer berechtigten Interessen im Sinne des Art. 6 Abs. 1 lit. f. DSGVO für 7 Tage gespeichert werden. Das erfolgt zu unserer Sicherheit, falls jemand in Kommentaren und Beiträgen widerrechtliche Inhalte hinterlässt (Beleidigungen, verbotene politische Propaganda, etc.). In diesem Fall können wir selbst für den Kommentar oder Beitrag belangt werden und sind daher an der Identität des Verfassers interessiert.
+**Was zusätzlich gespeichert wird:** Ihre IP-Adresse und der Zeitpunkt. Das geschieht auf Grundlage unseres berechtigten Interesses nach Art. 6 Abs. 1 lit. f DSGVO, um Mißbrauch abzuwehren — ein Gästebuch ohne solchen Schutz ist binnen Tagen mit Werbung gefüllt.
 
-Des Weiteren behalten wir uns vor, auf Grundlage unserer berechtigten Interessen gem. Art. 6 Abs. 1 lit. f. DSGVO, die Angaben der Nutzer zwecks Spamerkennung zu verarbeiten.
+**Wie es weitergeht:** Jeder Eintrag wird zunächst nur auf unserem Server abgelegt und uns per E-Mail zur Freigabe vorgelegt. Er erscheint erst, wenn wir ihn freigegeben haben. Mit dieser Entscheidung werden **E-Mail-Adresse und IP-Adresse gelöscht**, und zwar in beiden Fällen: ob wir den Eintrag freigeben oder verwerfen.
 
-Auf derselben Rechtsgrundlage behalten wir uns vor, im Fall von Umfragen die IP-Adressen der Nutzer für deren Dauer zu speichern und Cookies zu verwenden, um Mehrfachabstimmungen zu vermeiden.
+**Was danach öffentlich steht:** Name, Ort, Text und Datum — mehr nicht. Diese Angaben bleiben sichtbar, bis Sie widersprechen.
 
-Die im Rahmen der Kommentare und Beiträge angegebenen Daten, werden von uns bis zum Widerspruch der Nutzer dauerhaft gespeichert.
+Rechtsgrundlage für die Veröffentlichung ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO, die Sie mit dem Absenden erteilen und jederzeit widerrufen können. Schreiben Sie uns dazu an die oben genannte Adresse; wir entfernen den Eintrag dann.
 
-### Kommentarabonnements
-
-Die Nachfolgekommentare können durch Nutzer mit deren Einwilligung gem. Art. 6 Abs. 1 lit. a DSGVO abonniert werden. Die Nutzer erhalten eine Bestätigungsemail, um zu überprüfen, ob sie der Inhaber der eingegebenen Emailadresse sind. Nutzer können laufende Kommentarabonnements jederzeit abbestellen. Die Bestätigungsemail wird Hinweise zu den Widerrufsmöglichkeiten enthalten. Für die Zwecke des Nachweises der Einwilligung der Nutzer, speichern wir den Anmeldezeitpunkt nebst der IP-Adresse der Nutzer und löschen diese Informationen, wenn Nutzer sich von dem Abonnement abmelden.
-
-Sie können den Empfang unseres Abonnemenets jederzeit kündigen, d.h. Ihre Einwilligungen widerrufen. Wir können die ausgetragenen E-Mailadressen bis zu drei Jahren auf Grundlage unserer berechtigten Interessen speichern bevor wir sie löschen, um eine ehemals gegebene Einwilligung nachweisen zu können. Die Verarbeitung dieser Daten wird auf den Zweck einer möglichen Abwehr von Ansprüchen beschränkt. Ein individueller Löschungsantrag ist jederzeit möglich, sofern zugleich das ehemalige Bestehen einer Einwilligung bestätigt wird.
-
+Die Angaben werden zur Spamerkennung ausgewertet, etwa daraufhin, ob der Eintrag Internetadressen enthält oder in unmöglich kurzer Zeit abgeschickt wurde. Dabei werden keine Cookies gesetzt und keine Daten an Dritte übermittelt.
 ### Hosting und E-Mail-Versand
 
 Die von uns in Anspruch genommenen Hosting-Leistungen dienen der Zurverfügungstellung der folgenden Leistungen: Infrastruktur- und Plattformdienstleistungen, Rechenkapazität, Speicherplatz und Datenbankdienste, E-Mail-Versand, Sicherheitsleistungen sowie technische Wartungsleistungen, die wir zum Zwecke des Betriebs dieses Onlineangebotes einsetzen.

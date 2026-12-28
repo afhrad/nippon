@@ -8214,3 +8214,50 @@ Entscheidung im Browserskript: `textContent`, niemals `innerHTML`.
 Auf dem Server einmal `einstellungen.php` anlegen — Geheimnis,
 Adressen, Pfad — und das Datenverzeichnis beschreibbar machen. Steht
 Schritt für Schritt in [GAESTEBUCH.md](Homepage/GAESTEBUCH.md).
+
+### Teil 105 — Eine Datenschutzerklärung, die stimmt
+
+Der Auftrag war, das Gästebuch zu ergänzen. Beim Lesen der Seite
+stellte sich heraus, daß dort noch die Grav-Zeit beschrieben war:
+**Disqus**-Kommentare, die es nicht mehr gibt, **Google Webfonts**,
+die nie geladen werden, **Kommentarabonnements**, die es nie gab —
+und zweimal eine Berufung auf das **Privacy-Shield-Abkommen**, das
+der EuGH 2020 gekippt hat.
+
+#### Der Fund, der Arbeit machte
+
+Die Frage „lädt die Seite etwas von fremden Servern?" war schnell
+gestellt und hatte eine unerwartete Antwort: **achtzig Kartenseiten
+holten Leaflet von `unpkg.com`.** Das steht in keiner Erklärung, und
+es ist auch nicht nötig.
+
+Hier hätte man zwei Wege gehen können. Der bequeme wäre gewesen, es
+in die Erklärung zu schreiben. Der richtige war, es abzustellen —
+zumal das Argument gegen fremde Dienste in diesem Projekt schon
+einmal gefallen war, als es um das Gästebuch ging. Leaflet liegt
+jetzt im Haus, gegen die veröffentlichten Prüfsummen abgeglichen.
+Festgehalten als **E-032**.
+
+Danach sagte die Karte im Browser, was sie sagen sollte:
+`fremdeServer: []`.
+
+#### Was die Erklärung jetzt sagt
+
+Nicht mehr, sondern anderes. Fünf Zeilen kürzer als vorher, weil drei
+Abschnitte über Dinge, die es nicht gibt, kürzer sind, wenn man sie
+wegläßt. Dafür steht jetzt da, was tatsächlich geschieht:
+
+- **Gästebuch** — was Pflicht ist, was freiwillig, daß die
+  Mailadresse nie erscheint, und daß sie mit der Freigabe gelöscht
+  wird, gleich wie die Entscheidung ausfällt
+- **Spielstände** — `localStorage`, kein Cookie, verläßt den Rechner
+  nie
+- **Keine Cookies, keine Fremdabrufe, keine Drittländer** — drei
+  Sätze statt zweier Seiten Belehrung
+
+#### Was ich nicht beurteilen kann
+
+Der juristische Rahmen stammt weiter aus dem Generator. Berichtigt
+habe ich die Beschreibung der Technik — da weiß ich, was der Code
+tut. Ob die Erklärung als Ganzes genügt, ist eine Frage für einen
+Anwalt, und das steht auch so in E-032.

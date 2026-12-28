@@ -1264,3 +1264,48 @@ In dieser Reihenfolge, vom Billigsten zum Teuersten:
 5. **Zeitsperre je Adresse** — ein Eintrag alle zehn Minuten.
 
 Kein CAPTCHA, keine Rechenaufgabe, kein Cookie.
+
+## E-032 — Leaflet liegt im Haus, und die Datenschutzerklärung sagt die Wahrheit
+
+**Stand:** entschieden, umgesetzt (Sitzung 23)
+
+Beim Ergänzen der Datenschutzerklärung um das Gästebuch ([E-031](#e-031--das-gästebuch-bekommt-ein-eigenes-kleines-php))
+fiel auf, daß die Seite etwas tat, was nirgends stand: **achtzig
+Kartenseiten luden Leaflet von `unpkg.com`.** Bei jedem Aufruf ging
+die Adresse des Besuchers an einen fremden Server in den USA.
+
+Zwei Wege standen offen: es in der Erklärung beschreiben, oder es
+abstellen. Abgestellt ist besser. Leaflet sind zwei Dateien und fünf
+kleine Bilder, zusammen 150 KB; sie liegen jetzt unter
+`quelle/leaflet/` und werden mit der Seite ausgeliefert. Beide
+Hauptdateien wurden gegen die Prüfsummen abgeglichen, die das
+Leaflet-Projekt für 1.9.4 veröffentlicht — sie stimmten.
+
+Damit lädt die Seite **nichts mehr von fremden Servern**. Das ist
+nicht nur datenschutzfreundlicher, sondern auch schneller und
+unabhängiger: Fällt unpkg aus, bleiben die Karten sichtbar.
+
+### Was an der Erklärung sonst nicht stimmte
+
+Der Text stammt aus einem Generator und beschrieb die Grav-Seite von
+damals. Mehreres traf nicht mehr zu:
+
+| Stand da | Tatsächlich |
+|---|---|
+| **Disqus**-Kommentare, »unter dem Privacy-Shield-Abkommen zertifiziert« | Gibt es nicht mehr — und das Privacy Shield hat der EuGH 2020 für ungültig erklärt |
+| **Kommentarabonnements** mit Bestätigungsmail | Gab es nie |
+| **Google Webfonts** | Die Seite nutzt ihre eigene Schrift *Torii* |
+| Zweck »Reichweitenmessung/Marketing« | Findet nicht statt |
+| Seitenlange Cookie-Belehrung | Die Seite setzt keine Cookies |
+| Drittländer »z.B. für die USA durch das Privacy Shield« | Es findet keine Übermittlung statt |
+
+Eine Datenschutzerklärung, die Dinge behauptet, die nicht geschehen,
+ist schlechter als eine kurze, die stimmt. Die genannten Abschnitte
+sind darum ersetzt oder gestrichen. Neu hinzugekommen sind das
+Gästebuch und ein Abschnitt über die Spielstände, die das Spiel im
+Browser ablegt — kein Cookie, und sie verlassen den Rechner nie.
+
+**Der juristische Teil ist damit nicht geprüft.** Die DSGVO-Artikel
+und die Rechtsgrundlagen stammen weiter aus der Vorlage; was hier
+berichtigt wurde, ist die Beschreibung der Technik. Ob die Erklärung
+in ihrer Form genügt, kann nur ein Anwalt sagen.
