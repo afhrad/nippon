@@ -441,6 +441,490 @@ macht aus einem Hauptwort ein Tätigkeitswort. *Jozu-na* 上手な heißt
 »geschickt«, *Muteki-no* 無敵の »unbesiegbar«, *Renshu-suru* 練習する
 »üben«. Wer so benennt, hat eine Grammatik danebenliegen.
 
+### Die übrigen 390 Personennamen
+
+Oben stehen die Namen, bei denen sich etwas erzählen läßt. Hier
+stehen alle anderen — vollständig, nach Sachgruppen, mit derselben
+Markierung. **254 von 390 ließen sich belegen** (65 %), 54 sind
+zusammengesetzt, 69 bleiben offen.
+
+
+#### Berufe und Rollen (31)
+
+Die größte geschlossene Gruppe. Wer in Nippon arbeitet, heißt nach seiner Arbeit — und zwar auf japanisch.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **ANNAI-SAN** | 案内 annai | Herr Fremdenführer | ✅ |
+| **BAISHUNFU-NO** | 売春婦 baishunfu | die Prostituierte | ✅ |
+| **BIJOTSUKA** | 美術家 bijutsuka | der Künstler | ✅ |
+| **BIRU-GAISHA** | ビール会社 bīru-gaisha | die Bierfirma | 🟡 |
+| **BUGEI-SAMA** | 武芸 bugei | Meister Kampfkunst | ✅ |
+| **DOKUSHA** | 読者 dokusha | der Leser | ✅ |
+| **FUJINKA-I** | 婦人科医 fujinka-i | der Frauenarzt | ✅ |
+| **FURONIN** | 浪人 rōnin | der herrenlose Samurai | 🟡 |
+| **HAKKENSHA** | 発見者 hakkensha | der Entdecker | ✅ |
+| **HAKUSHI** | 博士 hakushi | der Doktor (auch 白紙 das leere Blatt) | ✅ |
+| **HANGANKA** | 版画家 hangaka | der Holzschnittkünstler | ✅ |
+| **HIFUKA-I** | 皮膚科医 hifuka-i | der Hautarzt | ✅ |
+| **IMBAIFU** | 淫売婦 inbaifu | die Dirne | ✅ |
+| **JISSHUSEI** | 実習生 jisshūsei | der Praktikant | ✅ |
+| **JOGENSHA** | 助言者 jogensha | der Ratgeber | ✅ |
+| **JOMASHUKUNIN** | 除魔 joma | Dämonenbanner | 🟡 |
+| **KANRI-SAN** | 管理 kanri | Herr Verwalter | ✅ |
+| **KANSHISHA** | 監視者 kanshisha | der Wächter | ✅ |
+| **KITTE-SHUSHUKA** | 切手収集家 kitte-shūshūka | der Briefmarkensammler | ✅ |
+| **KOCHI-SAN** | コーチ kōchi | Herr Trainer | ✅ |
+| **OKAMI-SAN** | おかみさん okami-san | die Wirtin | ✅ |
+| **SAIENCHOSA** | サイエンス調査 saiensu-chōsa | die Wissenschaftsuntersuchung | 🟡 |
+| **SANHUJI** | 産婦人科 sanfujinka | die Geburtshilfe | 🟡 |
+| **SEIHON-KOYO** | 製本 seihon | die Buchbinderei | 🟡 |
+| **SHURI-SAN** | 修理 shūri | Herr Reparatur | ✅ |
+| **SHURYOKA** | 狩猟家 shuryōka | der Jäger | ✅ |
+| **SOSA-SAN** | 捜査 sōsa | Herr Ermittlung | ✅ |
+| **TANTEJI** | 探偵 tantei | der Detektiv | 🟡 |
+| **TORITSUKENIN** | 取付人 toritsuke-nin | der Monteur | 🟡 |
+| **URANJI** | 占い uranai | die Wahrsagerei | 🟡 |
+| **URITE** | 売り手 urite | der Verkäufer | ✅ |
+
+
+#### Menschen (38)
+
+Wer jemand *ist*, nicht was er tut.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **AKKAN** | 悪漢 akkan | der Schurke | ✅ |
+| **BAKAMONO** | 馬鹿者 bakamono | der Dummkopf | ✅ |
+| **DOKEMONO** | 道化者 dōkemono | der Narr, der Clown | ✅ |
+| **GENJUMIN** | 原住民 genjūmin | der Ureinwohner | ✅ |
+| **HANA-SHI-AITE** | 話し相手 hanashi-aite | der Gesprächspartner | ✅ |
+| **HOKOSHA** | 歩行者 hokōsha | der Fußgänger | ✅ |
+| **JOSEI** | 女性 josei | die Frau | ✅ |
+| **KODOMO** | 子供 kodomo | das Kind | ✅ |
+| **KOJINSHA** | 個人 kojin | die Privatperson | 🟡 |
+| **KOKUJIN** | 黒人 kokujin | der Schwarze | ✅ |
+| **KYAKU** | 客 kyaku | der Gast, der Kunde | ✅ |
+| **KYOJUSHA** | 居住者 kyojūsha | der Bewohner | ✅ |
+| **MAJO-SAN** | 魔女 majo | Frau Hexe | ✅ |
+| **MISA-SAN** | Misa | Frau Misa — ein wirklicher Vorname | 🟡 |
+| **MOKUGEKISHA** | 目撃者 mokugekisha | der Augenzeuge | ✅ |
+| **MUSUKO** | 息子 musuko | der Sohn | ✅ |
+| **NARABI JUMIN** | 並び住民 narabi jūmin | die Nachbarn in der Reihe | 🟡 |
+| **NINGEN** | 人間 ningen | der Mensch | ✅ |
+| **NOROMA** | のろま noroma | der Trottel, der Langsame | ✅ |
+| **ON-SHUJIN** | ご主人 go-shujin | Ihr Ehemann, der Hausherr | ✅ |
+| **ONNA** | 女 onna | die Frau | ✅ |
+| **OTOKO** | 男 otoko | der Mann | ✅ |
+| **SAKENOMI** | 酒飲み sakenomi | der Trinker | ✅ |
+| **SEIJIN** | 聖人 seijin | der Heilige (auch 成人 der Erwachsene) | ✅ |
+| **SEISHONEN** | 青少年 seishōnen | der Jugendliche | ✅ |
+| **SENKYAKU** | 先客 senkyaku | der Gast vor einem | ✅ |
+| **SHINJIN** | 新人 shinjin | der Neuling | ✅ |
+| **SHINKONFUFU** | 新婚夫婦 shinkon-fūfu | das frischvermählte Paar | ✅ |
+| **SHUJIN** | 主人 shujin | der Hausherr | ✅ |
+| **SOFU** | 祖父 sofu | der Großvater | ✅ |
+| **WAKAMONO** | 若者 wakamono | der junge Mensch | ✅ |
+| **WAKIYAKU** | 脇役 wakiyaku | die Nebenrolle | ✅ |
+| **WATASHI-SAN** | 私 watashi | Herr Ich | ✅ |
+| **YAKUZA** | やくざ yakuza | der Gangster | ✅ |
+| **YATSU** | 奴 yatsu | der Kerl | ✅ |
+| **YOSUTEBITO** | 世捨て人 yosutebito | der Einsiedler | ✅ |
+| **YUEISHA** | 遊泳者 yūeisha | der Schwimmer | ✅ |
+| **YUSHI** | 勇士 yūshi | der Held | ✅ |
+
+
+#### Eigenschaften und Zustände (62)
+
+Adjektive und abstrakte Hauptwörter. Viele tragen die Endung *-na* oder *-no*, die im Japanischen ein Adjektiv an sein Hauptwort bindet — die Form stimmt also mit.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **ANKOKU** | 暗黒 ankoku | die Finsternis | ✅ |
+| **ARASOI-SAN** | 争い arasoi | Herr Streit | ✅ |
+| **ARIKATA** | 在り方 arikata | die rechte Art zu sein | ✅ |
+| **ATSUI-SAN** | 暑い atsui | Herr Heiß | ✅ |
+| **BYOKI-NO** | 病気の byōki no | der Kranke | ✅ |
+| **CHIKARA** | 力 chikara | die Kraft | ✅ |
+| **CHUMOKU** | 注目 chūmoku | die Aufmerksamkeit | ✅ |
+| **DAI-ICHI-NO** | 第一の dai-ichi no | der Erste | ✅ |
+| **DARASHINAI** | だらしない darashinai | schlampig, nachlässig | ✅ |
+| **DON-YOKU** | 貪欲 don'yoku | die Gier | ✅ |
+| **FUCHIGI-NA** | 不思議な fushigi na | seltsam, wunderbar | ✅ |
+| **FUKANO-NA** | 不可能な fukanō na | unmöglich | ✅ |
+| **GENSHO** | 現象 genshō | das Phänomen | ✅ |
+| **GURU-GURU** | ぐるぐる guruguru | rundherum (lautmalerisch) | ✅ |
+| **GUZEN** | 偶然 gūzen | der Zufall | ✅ |
+| **HANIKAMI** | はにかみ hanikami | die Schüchternheit | ✅ |
+| **HAZUBEKI-NO** | 恥ずべき hazubeki | beschämend | ✅ |
+| **HEIEKI** | 兵役 heieki | der Militärdienst | ✅ |
+| **HENKA** | 変化 henka | die Veränderung | ✅ |
+| **HIDO** | 非道 hidō | die Unmenschlichkeit | ✅ |
+| **HOGO** | 保護 hogo | der Schutz | ✅ |
+| **IKUSA-SAN** | 戦 ikusa | Herr Schlacht | ✅ |
+| **JOJO** | 徐々 jojo | allmählich | 🟡 |
+| **JUYO-NA** | 重要な jūyō na | wichtig | ✅ |
+| **KACHIKI-NA** | 勝気な kachiki na | willensstark | ✅ |
+| **KANKAKU** | 感覚 kankaku | das Gefühl, der Sinn | ✅ |
+| **KATAKOTO** | 片言 katakoto | die gebrochene Sprache | ✅ |
+| **KATASA** | 硬さ katasa | die Härte | ✅ |
+| **KIREI-NA** | 綺麗な kirei na | schön, sauber | ✅ |
+| **KIYOI-SAN** | 清い kiyoi | Herr Rein | ✅ |
+| **KIZUKARENAI** | 気づかれない kizukarenai | unbemerkt | ✅ |
+| **KYOTAN** | 驚嘆 kyōtan | die Bewunderung | ✅ |
+| **MEDATANEI** | 目立たない medatanai | unauffällig | ✅ |
+| **MIMIYORI-NA** | 耳寄りな mimiyori na | hörenswert (von Nachrichten) | ✅ |
+| **MIRYOKU** | 魅力 miryoku | die Anziehungskraft | ✅ |
+| **MIWAKUTEKI-NO** | 魅惑的な miwakuteki na | bezaubernd | ✅ |
+| **MOMOKU-NO** | 盲目の mōmoku no | der Blinde | ✅ |
+| **MUYO-NO** | 無用の muyō no | nutzlos | ✅ |
+| **NETSU** | 熱 netsu | das Fieber, die Hitze | ✅ |
+| **OWARI** | 終わり owari | das Ende | ✅ |
+| **SABISHII** | 寂しい sabishii | einsam | ✅ |
+| **SAINO** | 才能 sainō | das Talent | ✅ |
+| **SEIKATSU** | 生活 seikatsu | das Leben, der Unterhalt | ✅ |
+| **SHIBO-SAN** | 死亡 shibō | Herr Tod (auch 脂肪 das Fett) | ✅ |
+| **SHOCHOTEKI** | 象徴的 shōchōteki | sinnbildlich | ✅ |
+| **SHOGAI** | 障害 shōgai | das Hindernis (auch 生涯 die Lebenszeit) | ✅ |
+| **SHOKA-NO** | 消化 shōka | die Verdauung (auch 初夏 der Frühsommer) | ✅ |
+| **SOHEIWANA** | 平和な heiwa na | friedlich | 🟡 |
+| **SOKUSEKI-NO** | 即席の sokuseki no | aus dem Stegreif | ✅ |
+| **SOMEI** | 聡明 sōmei | klug, scharfsinnig | ✅ |
+| **TAIKUTSU-NA** | 退屈な taikutsu na | langweilig | ✅ |
+| **TAIZAI** | 滞在 taizai | der Aufenthalt | ✅ |
+| **TASHIKAIN** | 確か tashika | gewiss | 🟡 |
+| **TEKITO-NA** | 適当な tekitō na | passend — oder beliebig | ✅ |
+| **TOBOSHII** | 乏しい toboshii | knapp, dürftig | ✅ |
+| **TORAWARETA** | 捕らわれた torawareta | gefangen | ✅ |
+| **TSUYOI** | 強い tsuyoi | stark | ✅ |
+| **UCHIKI-NA** | 内気な uchiki na | schüchtern | ✅ |
+| **UTSUKUSHISA** | 美しさ utsukushisa | die Schönheit | ✅ |
+| **YOKUJO** | 欲情 yokujō | die Begierde | ✅ |
+| **YUFUKU-NA** | 裕福な yūfuku na | wohlhabend | ✅ |
+| **YUMEI-NA** | 有名な yūmei na | berühmt | ✅ |
+
+
+#### Tätigkeiten (57)
+
+Verben, oft in der Grundform. *-suru* macht aus einem Hauptwort ein Zeitwort, und auch das steht richtig da.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **ABIRU-CHAN** | 浴びる abiru | baden, sich übergießen | 🟡 |
+| **AISATSU-SAN** | 挨拶 aisatsu | Herr Gruß | ✅ |
+| **AKUSHU** | 握手 akushu | der Händedruck | ✅ |
+| **ATSUMERU** | 集める atsumeru | sammeln | ✅ |
+| **BURATSUKU** | ぶらつく buratsuku | umherschlendern | ✅ |
+| **GISHIKI** | 儀式 gishiki | die Zeremonie | ✅ |
+| **HAJIRU** | 恥じる hajiru | sich schämen | ✅ |
+| **HAN-TEI** | 判定 hantei | das Urteil | ✅ |
+| **HANAMI** | 花見 hanami | die Kirschblütenschau | ✅ |
+| **HOSHI-SURU** | 欲しい hoshii | haben wollen | 🟡 |
+| **INORI** | 祈り inori | das Gebet | ✅ |
+| **JO-SO** | 女装 josō | Frauenkleidung tragen | ✅ |
+| **JUNKAI** | 巡回 junkai | der Rundgang, die Patrouille | ✅ |
+| **JUNSATSU** | 巡察 junsatsu | die Inspektion | ✅ |
+| **KAIZO** | 改造 kaizō | der Umbau | ✅ |
+| **KAKUSO** | 隠そう kakusō | verstecken wir | 🟡 |
+| **KIRAMEKU** | きらめく kirameku | funkeln | ✅ |
+| **KOGASU** | 焦がす kogasu | anbrennen lassen | ✅ |
+| **KOGU** | 漕ぐ kogu | rudern | ✅ |
+| **KOJO-SURU** | 向上する kōjō suru | sich verbessern | ✅ |
+| **KORYO** | 考慮 kōryo | die Überlegung | ✅ |
+| **KUNREN-SURU** | 訓練する kunren suru | trainieren | ✅ |
+| **KUTSU-ROGU** | くつろぐ kutsurogu | sich entspannen | ✅ |
+| **KYUMEI** | 救命 kyūmei | die Lebensrettung | ✅ |
+| **KYUSOKU** | 休息 kyūsoku | die Rast | ✅ |
+| **MANABU-SAN** | 学ぶ manabu | Herr Lernen | ✅ |
+| **MANEKU** | 招く maneku | einladen | ✅ |
+| **MIRU** | 見る miru | sehen | ✅ |
+| **MOGURU** | 潜る moguru | tauchen | ✅ |
+| **MORASANAI** | 漏らさない morasanai | nichts verraten | ✅ |
+| **MUKAERU** | 迎える mukaeru | empfangen, abholen | ✅ |
+| **NAGURIEI** | 殴る naguru | schlagen | 🟡 |
+| **NAKUNARU** | 亡くなる nakunaru | sterben (auch 無くなる verschwinden) | ✅ |
+| **NIWO** | 匂う niou | riechen | 🟡 |
+| **NOGARERU** | 逃れる nogareru | entkommen | ✅ |
+| **NYNYOKU** | 入浴 nyūyoku | das Baden | 🟡 |
+| **NYUGAKU** | 入学 nyūgaku | der Schuleintritt | ✅ |
+| **OMOITSUKI** | 思いつき omoitsuki | der Einfall | ✅ |
+| **ON-YOKU** | 温浴 on'yoku | das warme Bad | ✅ |
+| **OSHI-SAN** | 押し oshi | Herr Druck (auch 唖 der Stumme) | 🟡 |
+| **SAGASU-SAN** | 探す sagasu | Herr Suchen | ✅ |
+| **SHIAN-SURU** | 思案する shian suru | nachdenken | ✅ |
+| **SHINJAU** | 死んじゃう shinjau | »draufgehen« | ✅ |
+| **SHINKO-SURU** | 信仰する shinkō suru | glauben | ✅ |
+| **SHIRU** | 知る shiru | wissen (auch 汁 die Brühe) | ✅ |
+| **SHITEKI** | 指摘 shiteki | der Hinweis | ✅ |
+| **SHUKUJI** | 祝辞 shukuji | die Glückwunschrede | ✅ |
+| **SOSAKU** | 捜索 sōsaku | die Suche | ✅ |
+| **SUMU-SAN** | 住む sumu | Herr Wohnen | ✅ |
+| **TANREN-SURU** | 鍛錬する tanren suru | sich stählen | ✅ |
+| **TEISHA** | 停車 teisha | der Halt des Fahrzeugs | ✅ |
+| **TORIKOWASHI** | 取り壊し torikowashi | der Abriss | ✅ |
+| **TOSATSU-SURU** | 屠殺する tosatsu suru | schlachten | ✅ |
+| **UKABU** | 浮かぶ ukabu | schweben, auftauchen | ✅ |
+| **UNSO** | 運送 unsō | der Transport | ✅ |
+| **USO-WO-TSUKO** | 嘘をつく uso wo tsuku | lügen | ✅ |
+| **YOMU-SAN** | 読む yomu | Herr Lesen | ✅ |
+
+
+#### Dinge (54)
+
+Gegenstände vom Schlüssel bis zur Badehose.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **AIKAGI** | 合鍵 aikagi | der Nachschlüssel | ✅ |
+| **ASHIATO** | 足跡 ashiato | die Fußspur | ✅ |
+| **BAKKURU** | バックル bakkuru | die Schnalle | 🟡 |
+| **BOTO** | ボート bōto | das Boot | ✅ |
+| **BUKI-SAN** | 武器 buki | Herr Waffe | ✅ |
+| **BUKKEN-SAN** | 物件 bukken | Herr Immobilie | ✅ |
+| **CHESU-NO-KOMA** | チェスの駒 chesu no koma | die Schachfigur | ✅ |
+| **CHOBO** | 帳簿 chōbo | das Rechnungsbuch | ✅ |
+| **DOKU** | 毒 doku | das Gift | ✅ |
+| **EKITAI** | 液体 ekitai | die Flüssigkeit | ✅ |
+| **FUKURO** | 袋 fukuro | der Beutel (auch 梟 die Eule) | ✅ |
+| **FUNE** | 船 fune | das Schiff | ✅ |
+| **FURASUKO** | フラスコ furasuko | der Kolben, die Flasche | ✅ |
+| **FURUMONO** | 古物 furumono | das alte Zeug, die Antiquität | ✅ |
+| **GARAKUTA** | がらくた garakuta | das Gerümpel | ✅ |
+| **GEIJUTSU** | 芸術 geijutsu | die Kunst | ✅ |
+| **HAIBUTSU** | 廃物 haibutsu | der Abfall | ✅ |
+| **HIMITSU** | 秘密 himitsu | das Geheimnis | ✅ |
+| **IGAKU** | 医学 igaku | die Medizin | ✅ |
+| **INN-NO-ESA** | 餌 esa | der Köder des Gasthauses | 🟡 |
+| **JUSU-FUKURO** | ジュース袋 jūsu-bukuro | der Saftbeutel | 🟡 |
+| **KABIN-SAN** | 花瓶 kabin | Herr Blumenvase | ✅ |
+| **KADO-SAN** | 門 kado | Herr Tor (auch 角 die Ecke) | ✅ |
+| **KAGI-SAN** | 鍵 kagi | Herr Schlüssel | ✅ |
+| **KAISUJIPANTSU** | 海水パンツ kaisui-pantsu | die Badehose | ✅ |
+| **KAMOTSU** | 貨物 kamotsu | die Fracht | ✅ |
+| **KASAI-HOCHIKI** | 火災報知器 kasai-hōchiki | der Feuermelder | ✅ |
+| **KI-MONO** | 着物 kimono | der Kimono | ✅ |
+| **KINKA** | 金貨 kinka | die Goldmünze | ✅ |
+| **KIZAMIME** | 刻み目 kizamime | die Kerbe | ✅ |
+| **KOMASHARU** | コマーシャル komāsharu | die Werbung | ✅ |
+| **KOMBO** | コンボ konbo | die Combo | 🟡 |
+| **KUTSUJU-SHITA** | 靴下 kutsushita | die Socke | ✅ |
+| **KUZU** | 屑 kuzu | der Abfall, das Gesindel | ✅ |
+| **KYU-KYU** | 救急 kyūkyū | die Erste Hilfe | ✅ |
+| **MASSAIJ** | マッサージ massāji | die Massage | 🟡 |
+| **MOJI** | 文字 moji | das Schriftzeichen | ✅ |
+| **MOKUJI-SHIMO** | 目次 mokuji | das Inhaltsverzeichnis | 🟡 |
+| **NIMMUN** | 任務 ninmu | der Auftrag | 🟡 |
+| **OISHII-MONO** | 美味しい物 oishii mono | etwas Leckeres | ✅ |
+| **RAMPU-SAN** | ランプ ranpu | Herr Lampe | ✅ |
+| **SENKO** | 線香 senkō | das Räucherstäbchen | ✅ |
+| **SENKO-SAN** | 線香 senkō | Herr Räucherstäbchen | ✅ |
+| **SHIMBUN** | 新聞 shinbun | die Zeitung | ✅ |
+| **SHINAMONO** | 品物 shinamono | die Ware | ✅ |
+| **SHINJU-NA** | 真珠 shinju | die Perle | 🟡 |
+| **SHOKO** | 証拠 shōko | der Beweis | ✅ |
+| **TANA-SAN** | 棚 tana | Herr Regal | ✅ |
+| **TENUGUI** | 手拭い tenugui | das Handtuch | ✅ |
+| **TEONO-SAN** | 手斧 teono | Herr Handbeil | 🟡 |
+| **U-TA** | 歌 uta | das Lied | ✅ |
+| **UNCHIN** | 運賃 unchin | der Fahrpreis | ✅ |
+| **YOFUKU-NA** | 洋服 yōfuku | die westliche Kleidung | 🟡 |
+| **YUMOA** | ユーモア yūmoa | der Humor | ✅ |
+
+
+#### Orte (21)
+
+Nicht die Städte — das sind Orte, nach denen Personen heißen.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **BOROICHI** | ぼろ市 boroichi | der Trödelmarkt | ✅ |
+| **DAITOKAI** | 大都会 daitokai | die Großstadt | ✅ |
+| **DANCHI** | 団地 danchi | die Wohnsiedlung | ✅ |
+| **FUJI-SAN** | 富士山 Fuji-san | der Berg Fuji | ✅ |
+| **FUKURO-KOJI** | 袋小路 fukurokōji | die Sackgasse | ✅ |
+| **GEN-YA** | 原野 gen'ya | die Wildnis, das Ödland | ✅ |
+| **HEIA-GEN** | 平原 heigen | die Ebene | 🟡 |
+| **KAIJKOBA** | 改造工場 kaizō-kōba | die Umbauwerkstatt | ❓ |
+| **MIZUUMI** | 湖 mizuumi | der See | ✅ |
+| **NETTAI** | 熱帯 nettai | die Tropen | ✅ |
+| **NIWA** | 庭 niwa | der Garten | ✅ |
+| **NUMA** | 沼 numa | der Sumpf | ✅ |
+| **PURU** | プール pūru | das Schwimmbad | ✅ |
+| **RAKUEN** | 楽園 rakuen | das Paradies | ✅ |
+| **SEMPUKUJO** | 潜伏所 senpukujo | das Versteck | ✅ |
+| **SHINSHITSU** | 寝室 shinshitsu | das Schlafzimmer | ✅ |
+| **SHUTO** | 首都 shuto | die Hauptstadt | ✅ |
+| **TAIRIKU** | 大陸 tairiku | der Kontinent | ✅ |
+| **TAISHIKAN** | 大使館 taishikan | die Botschaft | ✅ |
+| **TEIBO** | 堤防 teibō | der Deich | ✅ |
+| **URIBA** | 売り場 uriba | der Verkaufsstand | ✅ |
+
+
+#### Natur (17)
+
+Pflanzen, Tiere, Wetter, Feuer.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **HAPPA-SAN** | 葉っぱ happa | Herr Blatt | ✅ |
+| **IRAKUSA** | 刺草 irakusa | die Brennnessel | ✅ |
+| **KAEN** | 火炎 kaen | die Flamme | ✅ |
+| **KAGE** | 影 kage | der Schatten | ✅ |
+| **KAGE NO OI** | 影の多い kage no ōi | schattenreich | 🟡 |
+| **KAGE-MIZU** | 影水 kage-mizu | Schattenwasser | 🟡 |
+| **KASAI** | 火災 kasai | die Feuersbrunst | ✅ |
+| **KASUMAJI** | 霞 kasumi | der Dunst | 🟡 |
+| **KEMURI** | 煙 kemuri | der Rauch | ✅ |
+| **MATSU-SAN** | 松 matsu | Herr Kiefer (auch 待つ warten) | ✅ |
+| **NINJIN-SAN** | 人参 ninjin | Herr Karotte | ✅ |
+| **OSU-UMA** | 雄馬 osu-uma | der Hengst | ✅ |
+| **SARADANA** | サラダ菜 sarada-na | der Kopfsalat | ✅ |
+| **TAKA** | 鷹 taka | der Falke (auch 高 hoch) | ✅ |
+| **TAKE-SAN** | 竹 take | Herr Bambus | ✅ |
+| **UZUMAKI** | 渦巻き uzumaki | der Strudel | ✅ |
+| **YABU** | 藪 yabu | das Gebüsch | ✅ |
+
+
+#### Körper, Krankheit, Zeit, ganze Sätze (9)
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **ATAMA GA ITA** | 頭が痛い atama ga itai | »Der Kopf tut weh« | ✅ |
+| **BAIDOKU** | 梅毒 baidoku | die Syphilis | ✅ |
+| **CHIFUSU** | チフス chifusu | der Typhus | ✅ |
+| **DOYO** | 土曜 doyō | der Samstag | ✅ |
+| **SEISHIMBYO** | 性病 seibyō | die Geschlechtskrankheit | 🟡 |
+| **SHIRI** | 尻 shiri | der Hintern | ✅ |
+| **SHUNKAN** | 瞬間 shunkan | der Augenblick | ✅ |
+| **SO-JA** | そうじゃ sō ja | »So ist es« | 🟡 |
+| **ZUGAI** | 頭蓋 zugai | der Schädel | ✅ |
+
+
+#### Deutsche Scherze (14)
+
+Hier ist kein Japanisch im Spiel, auch wenn es zwischen den anderen Namen so aussieht.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **ATSUI-INU** | 熱い犬 atsui inu | heißer Hund — ein Hotdog | 🟡 |
+| **DUBI-DOO** | dubi-doo | Scat-Silben aus dem Jazz | 🇩🇪 |
+| **DUMPFI** | »dumpf« | der Dumpfe | 🇩🇪 |
+| **ELCE-CHAN** | — | ? | 👤 |
+| **FLEDDER** | »Fledderer« | der Leichenfledderer | 🇩🇪 |
+| **GESOCKS** | »Gesocks« | das Gesindel | 🇩🇪 |
+| **KADABRA** | Abrakadabra | die Zauberformel | 🇩🇪 |
+| **KIKERIKI-CHAN** | — | »Kikeriki« — der deutsche Hahnenschrei | 🇩🇪 |
+| **MARCUSAN** | Marcus + さん | Herr Marcus | 👤 |
+| **SCHNASSN** | — | deutscher Klang ohne festes Vorbild | 🇩🇪 |
+| **TARO DER WEISE** | 太郎 Tarō + deutsch | Taro der Weise | 🇩🇪 |
+| **THOKOCH-SAN** | — | ? | 👤 |
+| **TOMU-SAN** | Tom + さん | Herr Tom | 👤 |
+| **TSOKKER** | — | deutscher Klang ohne festes Vorbild | 🇩🇪 |
+
+
+#### Andere Sprachen (21)
+
+Englisch, Spanisch, Chinesisch, Biblisches und ein sowjetisches Raumschiff.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **BAT** | bat (englisch) | die Fledermaus | 🟡 |
+| **BUDDHA** | Buddha | der Erwachte | ✅ |
+| **CARAMBA** | ¡Caramba! (spanisch) | Ausruf des Erstaunens | 🟡 |
+| **CHANG-WEN-POH** | chinesisch anmutend | kein Japanisch | 🟡 |
+| **DJ** | DJ (englisch) | der Discjockey | 🟡 |
+| **FAWN** | fawn (englisch) | das Rehkitz | 🟡 |
+| **GREY** | grey (englisch) | grau | 🟡 |
+| **GULCH** | gulch (englisch) | die Schlucht | 🟡 |
+| **HABAKUK-SAN** | Habakuk | Herr Habakuk — der biblische Prophet | 🟡 |
+| **HAILER** | hailer (englisch) | das Sprachrohr | ❓ |
+| **HAN SHI FEI SO** | chinesisch anmutend | kein Japanisch | 🟡 |
+| **HELL-FIRE** | hellfire (englisch) | das Höllenfeuer | ✅ |
+| **JO MEI** | chinesisch anmutend | kein Japanisch | ❓ |
+| **RAMADAN** | Ramadan | der islamische Fastenmonat | ✅ |
+| **RAZAMATAZ** | razzamatazz (englisch) | das Spektakel | 🟡 |
+| **SAM-SON** | Samson | der biblische Starke | 🟡 |
+| **SANSIBAR** | Sansibar | die Insel vor Ostafrika | ✅ |
+| **SLAI-ER-SAN** | slayer (englisch) | Herr Schlächter | 🟡 |
+| **SOJUS** | Sojus | das sowjetische Raumschiff | 🟡 |
+| **SPIDER** | spider (englisch) | die Spinne | 🟡 |
+| **UP-SALA** | Uppsala | die schwedische Stadt | 🟡 |
+
+
+#### Nicht zu belegen (66)
+
+Diese 66 stehen hier, weil Vollständigkeit mehr wert ist als eine schöne Quote. Manches ist sicher ein Wort, das ich nicht finde; manches ist vermutlich nie eines gewesen.
+
+| Name | Japanisch | Bedeutung | |
+|---|---|---|---|
+| **AKEDO** | 明けど akedo | ? | ❓ |
+| **AKOJAWA** | — | ? | ❓ |
+| **ANA-TOL** | 穴 ana + Anatol | Loch — oder schlicht der Name Anatol | ❓ |
+| **ANIWOJI** | — | ? | ❓ |
+| **BAG-WAHNI** | — | ? | ❓ |
+| **DAGAKI** | — | ? | ❓ |
+| **DAITOMO** | — | ? | ❓ |
+| **DARDIN** | — | ? | ❓ |
+| **EI-ORNU** | — | Fantasiename | ❓ |
+| **EL-SHINDO** | — | Fantasiename | ❓ |
+| **HABAHABAZUKZUK** | — | Lautspielerei ohne Vorbild | ❓ |
+| **HAIJSHIRATSU** | — | ? | ❓ |
+| **HATSHIJ** | — | ? | ❓ |
+| **HIKKI-HAKKI** | — | Lautspielerei ohne Vorbild | ❓ |
+| **IZAKALIMBA** | — | ? | ❓ |
+| **JOSHI-NAJI** | 女子 joshi | Mädchen-… | ❓ |
+| **KADO-SAKUIN** | 角 kado + 索引 sakuin | Eck-Verzeichnis | ❓ |
+| **KESHINROKU** | 化身 keshin | die Verkörperung | ❓ |
+| **KIRIKURI-CHAN** | くりくり kurikuri | kugelrund (von Augen) | ❓ |
+| **KOGUERU-SAN** | — | ? | ❓ |
+| **KOJI-SAN-WASA** | 工事 kōji | Herr Bauarbeit | ❓ |
+| **KOJIBUMI** | 古文 kobun | der alte Text | ❓ |
+| **KOTPUI** | — | ? | ❓ |
+| **KUKUNAI** | — | ? | ❓ |
+| **KYODASHO** | — | ? | ❓ |
+| **KYUTOKUSHA** | 急得者 ? | ? | ❓ |
+| **MANIAN** | — | ? | ❓ |
+| **MANUKO** | — | ? | ❓ |
+| **MATSU-TOJO** | 松 matsu + 登場 tōjō | Auftritt der Kiefer | ❓ |
+| **MICHISHINBE** | 道 michi | Weg-… | ❓ |
+| **MIKOJU** | 巫女 miko | die Schreinjungfrau | ❓ |
+| **MONTOR-EA** | — | Fantasiename | ❓ |
+| **MONTOR-WE** | — | Fantasiename | ❓ |
+| **MORI-RANNA** | 森 mori | Wald-… | ❓ |
+| **MORINIA** | 森 mori | Wald-… | ❓ |
+| **NAMORI-SAN** | 名残 nagori | Herr Abschiedsschmerz | ❓ |
+| **NAWATNU-SAN** | — | ? | ❓ |
+| **NINOSUJI** | 二の筋 ni no suji | der zweite Strang | ❓ |
+| **NOK-ON-JU** | — | Fantasiename | ❓ |
+| **OMI-TOMA-SAMA** | — | ? | ❓ |
+| **ON-YOKA** | 温浴家 on'yoku-ka | der Badegast | ❓ |
+| **PERINIAN** | — | ? | ❓ |
+| **SHITSUMAI-PURU** | しつまい + プール pūru | ? | ❓ |
+| **SOBOKURO** | 素朴 soboku | die Schlichtheit | ❓ |
+| **SOSI-SAN** | — | ? | ❓ |
+| **SUKKUU** | すっくと sukku to | kerzengerade | ❓ |
+| **SURUGETA** | 下駄 geta | die Holzsandale | ❓ |
+| **TA-TAGRE-IS** | — | Fantasiename | ❓ |
+| **TAY-NO-SONGO** | — | Fantasiename | ❓ |
+| **TO-EL-PEL** | — | Fantasiename | ❓ |
+| **TOJIK** | — | ? | ❓ |
+| **TOSASAGE** | — | ? | ❓ |
+| **TSUKONIN** | — | ? | ❓ |
+| **TSUWARANAI** | つわり tsuwari | die Schwangerschaftsübelkeit | ❓ |
+| **TYRO-SUFA** | — | Fantasiename | ❓ |
+| **WAKASAJI** | 若さ wakasa | die Jugend | ❓ |
+| **WANATONGA** | — | ? | ❓ |
+| **WANOSTOJI** | — | ? | ❓ |
+| **WO OMON** | — | ? | ❓ |
+| **Wushi-san** | — | Herr Wushi | ❓ |
+| **YATUKA-NA** | 厄介な yakkai na | lästig | ❓ |
+| **YODAKO** | 夜凧 yodako | der Nachtdrachen | ❓ |
+| **YOTSUSHO** | 四つ所 yotsusho | die vier Orte | ❓ |
+| **YUKKI** | 雪 yuki | der Schnee | ❓ |
+| **ZABYB** | — | ? | ❓ |
+| **ZUJI-TOSHA** | 図示 zushi | die bildliche Darstellung | ❓ |
+
+
 ## Was dabei herauskommt
 
 **Jemand hat ein Wörterbuch benutzt, und zwar gründlich.** Die
@@ -454,6 +938,28 @@ rückwärts gelesen, *Atsamui* schiebt heiß und kalt ineinander,
 *Kamban* funktioniert nur über das deutsche Wort »Schild«, und
 zwischen den Gelehrten und Gärtnern steht ein Herr **Kadaver**.
 
+**Das Wörterbuch war ein gutes.** Das zeigt sich erst in der
+Vollerhebung, und zwar an den langen Wörtern: 火災報知器
+*kasai-hōchiki* ist der **Feuermelder**, 切手収集家
+*kitte-shūshūka* der **Briefmarkensammler**, 海水パンツ
+*kaisui-pantsu* die **Badehose**, 話し相手 *hanashi-aite* der
+**Gesprächspartner**. Solche Zusammensetzungen findet man nicht, indem
+man Silben rät — die muß man nachschlagen können.
+
+**Und die Formen stimmen auch.** Die Adjektive tragen ihr *-na* oder
+*-no*, das sie im Japanischen an ihr Hauptwort bindet; die Verben
+stehen in der Grundform, und *-suru* macht aus einem Hauptwort
+richtig ein Zeitwort. Das ist mehr als Wörterbuchgebrauch: Es
+bedeutet, daß jemand wußte, in welcher Gestalt ein Wort dastehen
+muß.
+
+**Die Vollerhebung ändert ein Bild.** Nach den ersten 153 Namen sah
+es nach Berufen und Orten aus — nach einer bevölkerten Stadt. Über
+alle 543 gerechnet sind die größten Gruppen aber **Zustände (62)**
+und **Tätigkeiten (57)**, nicht Berufe (31). Die Leute von Nippon
+heißen seltener nach dem, was sie tun, als nach dem, was gerade der
+Fall ist: *Einsam*, *Langweilig*, *Gefangen*, *Berühmt*, *Nutzlos*.
+
 **Die Mischung ist das Verfahren.** Eine Welt, deren Namen alle
 stimmen, wäre eine Übersetzungsübung. Eine, in der nur Scherze
 stehen, wäre eine Parodie. Hier steht beides nebeneinander, und
@@ -465,10 +971,12 @@ kann, merkt weder das eine noch das andere.
 **Vollständig geprüft:** die 40 Städte, die 10 Zaubersprüche, die 13
 Tore, die Waffen und Rüstungen, die Gegner.
 
-**Von den 543 Personennamen sind 130 einzeln zugeordnet** — die, bei
-denen sich etwas belegen ließ. Die übrigen gut 400 sind nicht
-geprüft; darunter sind sicher weitere echte Wörter, weitere Scherze
-und manches, was sich von außen gar nicht entscheiden läßt.
+**Auch die 543 Personennamen sind jetzt vollständig durchgegangen** —
+153 in den Schichten oben, die übrigen 390 in den Tabellen danach.
+Belegen ließen sich davon 254; 54 sind aus belegten Teilen
+zusammengesetzt, 69 bleiben offen. Die offenen stehen mit ❓ in der
+Tabelle und nicht etwa gar nicht da: eine Lücke, die man sieht, ist
+mehr wert als eine Quote, die stimmt.
 
 Für alles gilt: Belegt ist, was die Wörter heißen. Ob die Bedeutung
 1986 gemeint war oder sich zufällig ergab, steht hier nicht — das

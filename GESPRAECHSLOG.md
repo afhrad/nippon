@@ -8573,3 +8573,58 @@ Alle 21 Verweise im Dokument gegen das Dateisystem gehalten: keiner
 tot. Die Links zeigen auf Dateien, die es wirklich gibt — bei einem
 README, das vor allem weiterverweist, ist das der einzige Fehler, der
 zählt.
+
+### Teil 114 — Die restlichen 390 Personennamen
+
+Die Namensprüfung war bei 153 von 543 Personennamen stehengeblieben.
+Jetzt sind alle durch. Dazu kamen elf neue Tabellen nach Sachgruppen
+ins Dokument, das damit auf 984 Zeilen wächst.
+
+**Belegen ließen sich 254 von 390** (65 %), 54 sind aus belegten
+Teilen zusammengesetzt, **69 bleiben offen**. Die offenen stehen mit
+❓ in der Tabelle, nicht etwa gar nicht da — eine Lücke, die man
+sieht, ist mehr wert als eine Quote, die stimmt.
+
+#### Drei Befunde, die erst die Vollerhebung zeigt
+
+**Das Wörterbuch war ein gutes.** Das sieht man an den langen
+Wörtern: 火災報知器 *kasai-hōchiki* ist der Feuermelder, 切手収集家
+*kitte-shūshūka* der Briefmarkensammler, 海水パンツ *kaisui-pantsu*
+die Badehose, 話し相手 *hanashi-aite* der Gesprächspartner. Solche
+Zusammensetzungen findet man nicht, indem man Silben rät.
+
+**Die Formen stimmen auch.** Die Adjektive tragen ihr *-na* oder
+*-no*, das sie im Japanischen an ihr Hauptwort bindet; *-suru* macht
+aus einem Hauptwort richtig ein Zeitwort. Das ist mehr als
+Nachschlagen — jemand wußte, in welcher Gestalt ein Wort dastehen
+muß.
+
+**Und ein Bild kippt.** Nach den ersten 153 Namen sah Nippon nach
+Berufen und Orten aus. Über alle 543 gerechnet sind die größten
+Gruppen aber Zustände (62) und Tätigkeiten (57), nicht Berufe (31).
+Die Leute heißen seltener nach dem, was sie tun, als nach dem, was
+gerade der Fall ist: *Einsam*, *Langweilig*, *Gefangen*, *Berühmt*,
+*Nutzlos*.
+
+Dazu neue Scherze: **ATSUI-INU** ist der »heiße Hund«, also ein
+Hotdog, und **KIKERIKI-CHAN** kräht auf deutsch.
+
+#### Zwei eigene Fehler
+
+Mein erster Parser fand **null** Namen: Ich hatte `<city>` gesucht,
+wo `<town>` steht, und ISO-8859-15 als UTF-8 gelesen. Daß das
+Ergebnis glatt null war statt irgendeiner halben Zahl, hat den
+Fehler sofort verraten — eine stille Teilmenge wäre gefährlicher
+gewesen.
+
+Beim Abgleich hatte ich 391 Zuordnungen für 390 Namen. Der
+Überzählige war **YUSU-FUKURO**, den ich mir selbst gebaut hatte;
+in den Daten steht *JUSU-FUKURO*. Der Abgleich gegen die Sollmenge
+hat ihn gefunden — deshalb mache ich ihn.
+
+#### Was ungeprüft blieb
+
+Die Darstellung im Browser. Die Erweiterung war nach dem
+Sitzungswechsel nicht mehr verbunden. Die Tabellen sind baugleich mit
+den sechzehn bestehenden, die ich gesehen habe, und im HTML steht
+kein rohes Markdown mehr — aber angesehen habe ich die Seite nicht.
