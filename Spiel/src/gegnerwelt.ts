@@ -59,8 +59,70 @@ export function gegnerfeld(karte: Karte, spalte: number, zeile: number): boolean
   return karte.begehbar(spalte, zeile);
 }
 
+/**
+ * `SETETIMER` auf der Weltkarte — wie lange ein frei gewordener Platz
+ * leer bleibt, gezählt in Interrupt-Durchläufen.
+ *
+ * ```asm
+ * SETETIMER  LDA MAPFLG
+ *            BEQ SETETIMA      ; Weltkarte?
+ *            LDA #1            ; in der Stadt: sofort wieder
+ *            STA SMBITCTR,X
+ *            LDA SETJOBSPD
+ *            STA SMSTPCTR,X
+ *            RTS
+ * SETETIMA   LDA RANDOM
+ *            AND #3
+ *            ADC #1            ; SMBITCTR: 1 bis 4
+ *            STA SMBITCTR,X
+ *            LDA RANDOM
+ *            STA SMSTPCTR,X    ; SMSTPCTR: 0 bis 255
+ *            RTS
+ * ```
+ *
+ * `SETENEMY` zählt beide verschachtelt herunter:
+ *
+ * ```asm
+ * SETENEMY  DEC SMSTPCTR,X
+ *           BNE SETENEMYX     ; noch nicht durch
+ *           DEC SMBITCTR,X
+ *           BNE SETENEMYX
+ * ```
+ *
+ * **Eine Null kostet am meisten.** `DEC` auf einem Zähler, der schon
+ * null ist, macht daraus 255 — der Durchlauf beginnt von vorn. Ein
+ * `SMSTPCTR` von 0 wartet also nicht gar nicht, sondern volle 256
+ * Schritte, und jede weitere Runde `SMBITCTR` kostet ebenso 256.
+ *
+ * Das ergibt 1 bis 1024 Schritte, im Mittel gut 500.
+ */
+export function wartezeit(zufall: Zufall): number {
+  const bit = (zufall() & 3) + 1;
+  const stp = zufall() & 255;
+  return (stp === 0 ? 256 : stp) + (bit - 1) * 256;
+}
+
 export class Gegnerwelt {
   readonly gegner: Gegner[] = [];
+
+  /**
+   * Die Zähler der Plätze, die gerade leer sind.
+   *
+   * Das Original hält drei Sprites für Wesen bereit (`SETSPRPTR` läuft
+   * 3 → 2 → 1 → 3), und **jeder trägt seinen eigenen Zähler**. Erst
+   * wenn der durch null geht, darf dort etwas Neues erscheinen. Gesetzt
+   * wird er, sobald der Platz frei wird — in `SPRITEOFF`, wenn ein
+   * Wesen aus dem Bild läuft, und in `ESTOP`, wenn alle abgeräumt
+   * werden.
+   *
+   * Ohne diese Wartezeit füllt sich der Bildschirm sofort wieder auf,
+   * und die harmlosen Arten — Fledermaus, Spinne, Mönch, Bauer — haben
+   * Schwelle 0 und erscheinen **immer**. Dann steht nach jedem zweiten
+   * Schritt ein neues Wesen da.
+   *
+   * Zahl der Zähler plus Zahl der Wesen ist stets `GEGNER_PLAETZE`.
+   */
+  private readonly wartet: number[] = [];
   /**
    * `null`: die Uhr des Helden entscheidet über Tag und Nacht. Sonst ist es
    * erzwungen — das Testmenü setzt es, damit man nicht bis 22 Uhr laufen
@@ -73,15 +135,46 @@ export class Gegnerwelt {
     return this.nachtErzwungen ?? istNacht(held.stunde);
   }
 
-  constructor(private readonly daten: Kampfdaten, private readonly zufall: Zufall) {}
+  constructor(private readonly daten: Kampfdaten,
+              private readonly zufall: Zufall) {
+    // Die Plätze stehen bereit, aber ohne Wartezeit: Die setzt
+    // `leeren`, und das ruft das Spiel an jedem Einstieg in die Welt —
+    // beim neuen Spiel, beim Laden und beim Verlassen einer Stadt,
+    // genau dort, wo das Original `ESTOP` ruft.
+    for (let i = 0; i < GEGNER_PLAETZE; i++) this.wartet.push(0);
+  }
 
+  /**
+   * `ESTOP`: alles abräumen, und jeder Platz bekommt seine Wartezeit.
+   */
   leeren(): void {
     this.gegner.length = 0;
+    this.wartet.length = 0;
+    for (let i = 0; i < GEGNER_PLAETZE; i++) {
+      this.wartet.push(wartezeit(this.zufall));
+    }
+  }
+
+  /**
+   * Die Zähler der leeren Plätze weiterlaufen lassen.
+   *
+   * `dekremente` sagt, wie viele Durchläufe des Originals auf einen
+   * unserer Züge gehen. Das Original zählt im Rasterinterrupt, fünfzig
+   * Mal je Sekunde, und reicht sie reihum an die drei Plätze weiter —
+   * jeder kommt also gut sechzehn Mal je Sekunde an die Reihe.
+   */
+  takt(dekremente: number): void {
+    for (let i = 0; i < this.wartet.length; i++) {
+      this.wartet[i] = (this.wartet[i] ?? 0) - dekremente;
+    }
   }
 
   /** Ein Versuch, einen Gegner erscheinen zu lassen. */
   erscheinenLassen(karte: Karte, held: Charakter): Gegner | undefined {
     if (this.gegner.length >= GEGNER_PLAETZE) return undefined;
+    // Ein Platz ist nur frei, wenn seine Wartezeit abgelaufen ist.
+    const bereit = this.wartet.findIndex((w) => w <= 0);
+    if (bereit < 0) return undefined;
 
     // ```asm
     // SETENEMY  LDA FIXENEMY
@@ -107,6 +200,11 @@ export class Gegnerwelt {
 
     const platz = this.freierPlatz(karte, held);
     if (!platz) return undefined;
+    // Erst jetzt ist der Platz wirklich verbraucht. Ein Wurf, der an
+    // der Schwelle scheitert, kostet ihn nicht — `SETENEMYC` setzt
+    // die Zähler dann auf eins, und beim nächsten Durchlauf wird
+    // wieder gewürfelt.
+    this.wartet.splice(bereit, 1);
 
     const gegner: Gegner = {
       art: art.nr,
@@ -157,6 +255,8 @@ export class Gegnerwelt {
       if (g.spalte < links - 2 || g.spalte > links + FENSTER_SPALTEN + 1
         || g.zeile < oben - 2 || g.zeile > oben + FENSTER_ZEILEN + 1) {
         this.gegner.splice(i, 1);
+        // `SPRITEOFF` ruft `SETETIMER`: der Platz ruht erst einmal.
+        this.wartet.push(wartezeit(this.zufall));
       }
     }
   }

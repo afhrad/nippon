@@ -7949,3 +7949,57 @@ zurückkehren könnte, haben wir noch nicht". Das stimmt seit Sitzung
 
 Damit stehen unter Symbol 7 alle drei Einträge des Originals, und
 das Laden kommt hinzu — näher am Quelltext als vorher.
+
+### Teil 100 — Zwei Beobachtungen am Spiel, beide zutreffend
+
+Zwei Dinge waren aufgefallen, und der Quelltext gibt beiden recht.
+
+#### Durch Leute und Wesen geht man hindurch
+
+`PLPOSCMP`, die Prüfung für jeden Schritt des Spielers, sieht die
+Sprite-Tabelle überhaupt nicht an. Sie fragt die Kachel, den Spruch
+*Tsuranuku* und im Kampf die Ränder des Kampfplatzes — mehr nicht.
+
+Eine Kollisionsprüfung zwischen Sprites gibt es zwar, `SEPOSCHK`,
+aber ihre Schleife läuft von 3 beziehungsweise 7 abwärts und endet
+bei **1**: Sprite 0, die Figur des Spielers, wird nie geprüft. Sie
+hält die Wesen voneinander frei, nicht vom Spieler.
+
+Zum Kampf kommt es andersherum: Das Wesen läuft auf die Figur zu und
+greift von sich aus an. Der Spieler rennt niemanden um.
+
+Unsere Umsetzung sperrte beides — Gegner draußen und Leute in der
+Stadt. Jetzt nicht mehr. Für das Gespräch ändert das nichts: Es
+beginnt über die Nähe, nicht über das Anrennen.
+
+#### Es waren wirklich zu viele Gegner
+
+Die Schwellentabelle, die wir schon hatten, sagt nur, **ob** eine
+ausgewürfelte Art erscheint. Wie oft überhaupt gewürfelt wird, steht
+woanders — in `SETETIMER`, und das hatten wir übersehen.
+
+Jeder der drei Gegnerplätze trägt im Original zwei verschachtelte
+Zähler: `SMSTPCTR` (0–255) und `SMBITCTR` (1–4). Gesetzt werden sie,
+sobald der Platz frei wird. Erst wenn beide durch null sind, darf
+dort etwas Neues erscheinen.
+
+Dabei ist eine Null der **längste** Wert, nicht der kürzeste: `DEC`
+auf einem Zähler, der schon null ist, macht daraus 255. Im Mittel
+sind es 512 Schritte, und bei gut sechzehn Schritten je Sekunde
+heißt das: **einunddreißig Sekunden**, die ein Platz leer bleibt.
+
+Unsere Umsetzung versuchte es bei jedem Zug, also alle 220
+Millisekunden. Da Fledermaus, Spinne, Mönch und Bauer die Schwelle 0
+tragen und immer erscheinen, war die Welt entsprechend voll. Gemessen
+an einer Minute Wanderschaft:
+
+| | Wesen je Minute |
+|---|---|
+| bisher | **56,9** |
+| mit `SETETIMER` | **4,0** |
+
+Fast eines je Sekunde gegen eines alle fünfzehn Sekunden.
+
+Beides steht jetzt in
+[Gegnerverhalten.md](Dokumentation/Gegnerverhalten.md), mit den
+Belegstellen. Drei neue Tests sichern die Wartezeit ab.

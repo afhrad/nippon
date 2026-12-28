@@ -5,7 +5,8 @@ import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { Gegnerwelt, istNacht, zielfeld } from "../src/gegnerwelt";
+import { Gegnerwelt, istNacht, wartezeit, zielfeld }
+  from "../src/gegnerwelt";
 import { GEGNER_PLAETZE, type Kampfdaten, type Zufall } from "../src/kampf";
 import { Bytekarte } from "../src/karte";
 import { neuerHeld } from "../src/held";
@@ -139,4 +140,49 @@ test("Nachts erscheinen andere Wesen als am Tag", () => {
     "Mörder", "Ninja", "Paar Augen", "Schatten", "Vampir",
   ], "genau diese fünf tragen ECOL Bit 6");
   assert.ok(!nachtarten.includes("Händler"));
+});
+
+test("Ein frei gewordener Platz bleibt erst einmal leer — SETETIMER", () => {
+  // Nach `leeren` traegt jeder der drei Plaetze eine Wartezeit aus
+  // `SETETIMER`: SMSTPCTR (0–255) und SMBITCTR (1–4) verschachtelt,
+  // also im Mittel rund 512 Durchlaeufe. Vorher erscheint nichts,
+  // auch wenn die Art immer erscheinen wuerde.
+  const w = new Gegnerwelt(daten, folge(0, 0, 5, 3, 1, 2));
+  w.leeren();
+  const k = wiese();
+  const h = held();
+  assert.equal(w.erscheinenLassen(k, h), undefined, "zu frueh erschienen");
+  // Ein einzelner Zug reicht nicht: Er zaehlt knapp vier Durchlaeufe.
+  w.takt(4);
+  assert.equal(w.erscheinenLassen(k, h), undefined, "nach einem Zug erschienen");
+  // Nach genug Zeit dagegen schon.
+  w.takt(2000);
+  assert.ok(w.erscheinenLassen(k, h), "nach der Wartezeit kam keiner");
+});
+
+test("Die Wartezeit liegt im Bereich, den SETETIMER aufspannt", () => {
+  // SMSTPCTR 0–255, SMBITCTR 1–4. Eine Null bei SMSTPCTR ist keine
+  // kurze, sondern die laengste Runde: DEC macht daraus 255.
+  for (const [bit, stp, erwartet] of
+      [[0, 1, 1], [0, 0, 256], [3, 255, 1023], [1, 128, 384],
+       [3, 0, 1024]] as const) {
+    assert.equal(wartezeit(folge(bit, stp)), erwartet,
+      `SMBITCTR ${bit}, SMSTPCTR ${stp}`);
+  }
+});
+
+test("Mehr Plaetze werden nicht nachgeschoben, als es gibt", () => {
+  // Zahl der Wesen plus Zahl der wartenden Plaetze bleibt drei: Ein
+  // Wesen, das aus dem Bild laeuft, gibt seinen Platz zurueck.
+  const w = new Gegnerwelt(daten, folge(0, 0, 5, 3, 1, 2));
+  const k = wiese();
+  const h = held();
+  for (let i = 0; i < 40; i++) { w.takt(5000); w.erscheinenLassen(k, h); }
+  assert.equal(w.gegner.length, GEGNER_PLAETZE);
+  // Der Held geht weit fort: alle drei fallen aus dem Fenster.
+  h.spalte = 180; h.zeile = 180;
+  w.aufraeumen(h);
+  assert.equal(w.gegner.length, 0);
+  // Und sofort danach erscheint keiner — die Plaetze ruhen wieder.
+  assert.equal(w.erscheinenLassen(k, h), undefined, "sofort nachgeschoben");
 });

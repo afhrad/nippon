@@ -444,3 +444,116 @@ an 62 gebunden, dürfen also nur auf 62 stehen — und 62 ist gesperrt.
 `SECHRCHKC` wird für sie nie erreicht. **„Etwas" und Buddha
 erscheinen nie als Gegner.** Der Buddha, der in fünfzehn Städten
 steht, ist eine feste Person aus den Stadtdaten.
+
+### Wie oft überhaupt gewürfelt wird — `SETETIMER` ✅
+
+Die Schwellentabelle oben sagt, **ob** eine ausgewürfelte Art erscheint. Sie
+sagt nicht, **wie oft** gewürfelt wird — und das ist der Hebel, der die
+Begegnungsdichte wirklich bestimmt.
+
+Auf der Weltkarte hält das Original **drei** Sprites für Wesen bereit.
+`ENEMY` hängt im Rasterinterrupt, läuft also fünfzigmal je Sekunde, und
+reicht die Arbeit reihum an die drei Plätze weiter:
+
+```asm
+ENEMY     JSR MOVENEMY
+          ...
+          DEC SETSPRPTR
+          BNE ENEMYB
+          LDA #3
+          STA SETSPRPTR
+ENEMYB    LDX SETSPRPTR
+          LDA SMTYP,X
+          BPL ENEMYX        ; Platz belegt: nichts zu tun
+          JSR SETENEMY
+```
+
+Jeder Platz kommt damit gut sechzehnmal je Sekunde an die Reihe. Dort
+wartet er aber erst einmal ab:
+
+```asm
+SETENEMY  DEC SMSTPCTR,X
+          BNE SETENEMYX
+          DEC SMBITCTR,X
+          BNE SETENEMYX
+          LDA SCROLLFL
+          BPL SETENEMYC     ; mitten im Scrollen: nicht jetzt
+```
+
+Die beiden Zähler setzt `SETETIMER`, und zwar **draußen anders als drinnen**:
+
+```asm
+SETETIMER  LDA MAPFLG
+           BEQ SETETIMA
+           LDA #1             ; in der Stadt: sofort wieder
+           STA SMBITCTR,X
+           LDA SETJOBSPD
+           STA SMSTPCTR,X
+           RTS
+SETETIMA   LDA RANDOM
+           AND #3
+           ADC #1             ; SMBITCTR: 1 bis 4
+           STA SMBITCTR,X
+           LDA RANDOM
+           STA SMSTPCTR,X     ; SMSTPCTR: 0 bis 255
+           RTS
+```
+
+**Eine Null kostet am meisten.** `DEC` auf einem Zähler, der schon null ist,
+macht daraus 255. Ein `SMSTPCTR` von 0 wartet also nicht gar nicht, sondern
+volle 256 Schritte — und jede weitere Runde `SMBITCTR` ebenso. Das ergibt
+1 bis 1024 Schritte, **im Mittel 512**.
+
+Bei gut sechzehn Schritten je Sekunde sind das **rund einunddreißig
+Sekunden**, die ein frei gewordener Platz leer bleibt. Mit drei Plätzen
+kommt im Mittel alle zehn Sekunden ein Wurf zustande — und der kann an der
+Schwelle noch scheitern.
+
+Gesetzt werden die Zähler an genau zwei Stellen: in `SPRITEOFF`, wenn ein
+Wesen aus dem Bild läuft, und in `ESTOP`, wenn alle abgeräumt werden
+(Kartenwechsel, Stadt betreten).
+
+> **Unsere Umsetzung hatte diese Wartezeit nicht.** Sie versuchte bei
+> **jedem** Zug — alle 220 Millisekunden — einen neuen Gegner, solange
+> weniger als drei dastanden. Da Fledermaus, Spinne, Mönch und Bauer die
+> Schwelle 0 tragen und **immer** erscheinen, stand nach jedem zweiten
+> Schritt ein neues Wesen da: rund **siebenundvierzigmal** so dicht wie im
+> Original. Seit Sitzung 23 tragen die drei Plätze ihre Zähler.
+
+### Durch Leute und Wesen geht man hindurch ✅
+
+`PLPOSCMP` prüft jeden Schritt des Spielers — und sieht die Sprite-Tabelle
+dabei **überhaupt nicht an**. Geprüft werden:
+
+- die Kachel unter dem Ziel (`PLRRAM1`/`PLRRAM2`, Sperrbit),
+- der Spruch *Tsuranuku* (`FREECHK`),
+- im Kampf die Ränder des Kampfplatzes (`ATTACKZEI`/`ATTACKSPA` gegen
+  `PLPOSCDAT DAT 0,11,0,36`),
+- und über `PLPOSC1` die Wirkung der Kachel auf den Helden (`ZSKOLDAT`,
+  `PLKOL0`–`PLKOL6`) — das ist Schaden und Krankheit, keine Sperre.
+
+Eine Kollisionsprüfung zwischen Sprites gibt es zwar, `SEPOSCHK`, aber sie
+ist nicht für den Spieler:
+
+```asm
+SEPOSCHKB  STX ID
+SEPOSCHKC  CPY ID
+           BEQ SEPOSCHKD
+           LDA SMTYP,Y
+           BMI SEPOSCHKD
+           ...
+SEPOSCHKD  DEY
+           BNE SEPOSCHKC    ; endet bei 1 — Sprite 0 nie
+```
+
+Die Schleife läuft von 3 (draußen) beziehungsweise 7 (in der Stadt) abwärts
+und endet bei **1**. Sprite 0 — die Figur des Spielers — wird nie geprüft.
+`SEPOSCHK` hält also die Wesen voneinander frei, nicht vom Spieler.
+
+**Zum Kampf kommt es trotzdem, aber andersherum:** Das Wesen läuft auf die
+Figur zu und greift von sich aus an (`SETATTACK` → `ATTACKCHK`). Der Spieler
+rennt niemanden um; er geht hindurch.
+
+> **Unsere Umsetzung sperrte beides** — Gegner auf der Weltkarte und Leute
+> in der Stadt. Seit Sitzung 23 nicht mehr. Für das Gespräch ändert das
+> nichts: Es beginnt über die Nähe (ein Feld), nicht über das Anrennen.

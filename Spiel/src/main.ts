@@ -121,6 +121,22 @@ const BALKEN_WEISHEIT = 48;
 const SCHRITT_MS = 140;
 /** Takt der Gegner, etwas langsamer als der Spieler. */
 const ZUG_MS = 220;
+
+/**
+ * Wie viele Zähldurchläufe des Originals auf einen unserer Züge gehen.
+ *
+ * `ENEMY` hängt im Rasterinterrupt und läuft darum fünfzig Mal je
+ * Sekunde. Es reicht die Arbeit reihum an die drei Gegnerplätze weiter
+ * (`SETSPRPTR` zählt 3 → 2 → 1 → 3), also kommt jeder Platz gut
+ * sechzehn Mal je Sekunde an die Reihe und wird dann einmal
+ * heruntergezählt.
+ *
+ * Bei 220 Millisekunden je Zug sind das rund 3,7 Durchläufe. Eine
+ * mittlere Wartezeit von etwa 512 Durchläufen entspricht damit gut
+ * einer halben Minute — so lange bleibt ein frei gewordener Platz im
+ * Original leer.
+ */
+const DEKREMENTE_JE_ZUG = (ZUG_MS / 1000) * 50 / 3;
 /**
  * Abstand zwischen zwei Zuegen der Zeichensatzanimation.
  *
@@ -2676,6 +2692,7 @@ async function start(): Promise<void> {
       }
     }
     gegnerwelt.aufraeumen(held);
+    gegnerwelt.takt(DEKREMENTE_JE_ZUG);
     if (!imKampf && gegnerwelt.gegner.length < 3) {
       gegnerwelt.erscheinenLassen(weltkarte, held);
     }
@@ -2725,8 +2742,24 @@ async function start(): Promise<void> {
         return;
       }
     }
+    // **Durch Leute und Wesen geht man hindurch.** `PLPOSCMP`, die
+    // Prüfung für jeden Schritt des Spielers, sieht die Sprite-Tabelle
+    // überhaupt nicht an: Sie fragt die Kachel (`PLRRAM1`/`PLRRAM2`,
+    // Sperrbit), den Spruch *Tsuranuku* (`FREECHK`) und im Kampf die
+    // Ränder des Kampfplatzes (`ATTACKZEI`/`PLPOSCDAT`) — mehr nicht.
+    //
+    // Die einzige Kollisionsprüfung zwischen Sprites, `SEPOSCHK`, ist
+    // nicht für den Spieler: Sie läuft `DEY / BNE` von 3 (draußen) oder
+    // 7 (in der Stadt) abwärts bis **1** und läßt Sprite 0 — die Figur
+    // — immer aus. Sie hält also die Wesen voneinander frei, nicht vom
+    // Spieler.
+    //
+    // Zum Kampf kommt es trotzdem, aber andersherum: Das Wesen läuft
+    // auf die Figur zu und greift von sich aus an (`SETATTACK` →
+    // `ATTACKCHK`). Der Spieler rennt niemanden um.
+    //
     // **Wer fliegt, stößt an nichts.** `PLPOSCMP` hat drei Zweige, und
-    // nur zwei davon sehen sich an, wer auf dem Zielfeld steht:
+    // nur zwei davon sehen sich die Kachel überhaupt an:
     //
     // ```asm
     // PLPOSCMPA LDA SHAPE
@@ -2754,22 +2787,6 @@ async function start(): Promise<void> {
     // Der Pferdezweig — im Quelltext mit „STUTE" bezeichnet — endet mit
     // `CLC / RTS` und erreicht `PLPCMPIN` nie. Im Flug hält einzig der
     // leere Rand auf; Gegner und Leute fliegt man einfach über.
-    const fliegt = held.gestalt === AUF_PFERD;
-    if (ort.art === "welt" && admin.kollisionen && !fliegt) {
-      const dx = richtung === "links" ? -1 : richtung === "rechts" ? 1 : 0;
-      const dy = richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0;
-      if (gegnerwelt.an(held.spalte + dx, held.zeile + dy)) {
-        held.blick = richtung;
-        return;
-      }
-    }
-    const belegt = admin.kollisionen && !fliegt && personen().some((p) =>
-      p.spalte === held.spalte + (richtung === "links" ? -1 : richtung === "rechts" ? 1 : 0)
-      && p.zeile === held.zeile + (richtung === "oben" ? -1 : richtung === "unten" ? 1 : 0));
-    if (belegt) {
-      held.blick = richtung;
-      return;
-    }
     const ergebnis = schritt(k, held, richtung, !admin.kollisionen,
                              ort.art === "stadt");
     // `PLAYER` ruft `SHIPCHK` bei jedem Durchlauf; der Zähler ändert sich
