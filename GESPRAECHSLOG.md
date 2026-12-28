@@ -8671,3 +8671,33 @@ Quelltext« und hält das nicht mehr.
 
 Nicht angefaßt: Das ist eine Gestaltungsentscheidung über die
 Startseite, keine Folge des Auftrags. Beim Nutzer nachgefragt.
+
+### Teil 116 — Source-Code fällt von der Startseite
+
+Die Kachel ist weg. Sie stand in `inhalt.json` unter `sections`,
+wo die aus Grav übernommenen Rubriken liegen; der Eintrag ist dort
+gelöscht. Die Startseite hat jetzt **17 Kacheln und kein doppeltes
+Ziel mehr**.
+
+#### Dabei einen eigenen Irrtum bemerkt
+
+Beim Ankündigen hatte ich geschrieben, die Umleitung
+`/source → analyse.html` bleibe bestehen, damit alte Links weiter
+funktionieren. **Das stimmt nicht.** `UMLEITUNG` in `bauen.py` ist
+keine HTTP-Umleitung, sondern eine Bauzeit-Funktion: Sie biegt alte
+Grav-Adressen, die noch in den Quelldaten stehen, auf die heutigen
+Dateinamen um. Für einen Besucher, der von außen
+`nippon-museum.de/source` aufruft, tut sie nichts.
+
+Daß mein Test `200` zeigte, hat mich fast getäuscht — das kam vom
+PHP-Entwicklungsserver, der bei unbekannten Pfaden die `index.html`
+ausliefert. Apache auf IONOS antwortet dort mit 404. Der Test hat
+also den Testserver geprüft, nicht die Seite.
+
+Die Sache gilt übrigens seit Teil 110, nicht erst seit heute: Mit
+der Quelltextseite fiel damals auch die Adresse weg. In der
+`.htaccess` ließe sich das mit zwei Zeilen beheben; beim Nutzer
+nachgefragt, weil eine Umleitung Serverkonfiguration ist.
+
+Das Symbol `source.svg` bleibt liegen. Es wird nicht mehr benutzt,
+schadet aber nichts.
