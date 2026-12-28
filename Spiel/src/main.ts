@@ -3059,7 +3059,15 @@ async function start(): Promise<void> {
   // **Den Faden wieder aufnehmen.** Lädt der Besucher die Museumsseite
   // neu, lädt das Spiel im `iframe` mit. Liegt ein Augenblick bereit,
   // geht es dort weiter, statt im Hauptmenü zu landen.
-  const faden = laufendLesen();
+  //
+  // **Es sei denn, jemand will das nicht.** Seit der Faden da ist, führt
+  // das Neuladen der Seite nicht mehr ins Hauptmenü — gut für den
+  // Spieler, hinderlich beim Prüfen. `?neu=1` läßt den Faden fallen
+  // und fängt von vorn an; der Spielstand auf seinem Platz bleibt
+  // davon unberührt, nur der laufende Augenblick geht verloren.
+  const vonVorn = new URLSearchParams(location.search).has("neu");
+  if (vonVorn) laufendLoeschen();
+  const faden = vonVorn ? null : laufendLesen();
   if (faden) {
     karteGeladen = true;          // wie `OLDGAMEB JSR MAPLOAD`
     standUebernehmen(faden);

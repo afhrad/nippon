@@ -65,6 +65,7 @@ Einzelheiten und die vollständige Übersicht:
 | `bauen.py` | baut die Seite |
 | `werkzeuge/sammeln.py` | holt die Inhalte aus dem alten Grav (einmalig) |
 | `werkzeuge/texte.py` | legt fehlende Textdateien unter `quelle/texte/` an |
+| `werkzeuge/livepruefen.py` | prüft die **hochgeladene** Seite auf fehlende Dateien |
 | `werkzeuge/karte.py` | erzeugt die Kachelpyramide für Leaflet |
 | `werkzeuge/marker.py` | sammelt die Punkte für die Karte |
 | `werkzeuge/gegner.py` | sammelt die 32 Gegner samt Bildern |
@@ -103,3 +104,31 @@ python3 -I Homepage/werkzeuge/marker.py
 `Homepage-Grav/` wird nicht mehr gebraucht. Alles, was von dort
 gebraucht wird, steht in `Homepage/quelle/`. Der Ordner wird nur
 gelesen, nie geschrieben.
+
+## Hochladen
+
+Das Ziel ist `dist/` — vollständig, einschließlich `.htaccess`. Viele
+FTP-Programme lassen Punkt-Dateien von sich aus weg; dann fehlen die
+Cache-Regeln, und der Browser behält alte Fassungen.
+
+Danach prüfen, ob auch wirklich alles angekommen ist:
+
+```bash
+python3 Homepage/werkzeuge/livepruefen.py https://nippon-museum.de
+```
+
+Das Werkzeug holt sechs Seiten und jede Datei, an der sie hängt. Es
+findet genau den Fall, der die Seite einen Tag lang halb lahmgelegt
+hat: `spiel/index.html` war oben, die Datei `assets/index.js`, auf
+die sie verwies, nicht.
+
+**Warum das passieren konnte:** Vite nannte seine Dateien nach einer
+Prüfsumme — bei jedem Bau anders. Blieb beim Hochladen eine Seite
+oder eine Datei zurück, zeigte die eine auf die andere ins Leere.
+Seit Sitzung 23 heißen sie fest `assets/index.js` und
+`assets/klangwerk-worklet.js`: Jeder Upload überschreibt sauber, was
+da war. Gegen den Browser-Cache hilft stattdessen die
+Fassungskennung an der Adresse und die `.htaccess`.
+
+Und falls doch einmal etwas fehlt, bleibt das Spiel nicht mehr stumm
+schwarz — es schreibt hin, was fehlt.

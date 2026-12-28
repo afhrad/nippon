@@ -673,6 +673,22 @@ def kartenseite(ziel):
               seite("Karten", text, "karte.html", leiste="", kopfzusatz=kopf))
 
 
+#: Der Knopf „Von vorn beginnen" lädt den Rahmen mit `?neu=1` neu.
+#:
+#: Im Rahmen hilft die Taste F5 nicht: Sie lädt die ganze Seite neu,
+#: und das Spiel nimmt seinen Faden wieder auf — genau wie gewollt.
+#: Wer wirklich von vorn will, braucht den Parameter, und den bekommt
+#: nur das `iframe`.
+NEUSTARTSKRIPT = """<script>
+document.getElementById('vonvorn')?.addEventListener('click', () => {
+  const rahmen = document.querySelector('.spielrahmen iframe');
+  if (!rahmen) return;
+  rahmen.src = 'spiel/index.html?neu=1&t=' + Date.now();
+  rahmen.focus();
+});
+</script>"""
+
+
 def spielseite(ziel, mit_spiel):
     hinweis = "" if mit_spiel else (
         "<p><strong>Das Spiel ist in dieser Fassung nicht mitgebaut.</strong> "
@@ -681,14 +697,20 @@ def spielseite(ziel, mit_spiel):
     # Der Weg ins Spiel ohne alles. Dort skaliert das Bild auf die
     # volle Fensterhöhe statt auf die achthundert Punkte des Rahmens,
     # und die Tasten gehen unmittelbar an das Spiel.
+    #
+    # Daneben der Weg zurück an den Anfang. Seit das Spiel ein
+    # Neuladen übersteht, führt die Taste F5 nicht mehr ins
+    # Hauptmenü — `?neu=1` tut es.
     allein = ('<p class="alleinspielen">'
               '<a href="spiel/index.html">Ohne Drumherum spielen</a>'
-              '<span>— volles Fenster, nichts als Nippon</span></p>'
+              '<span>— volles Fenster, nichts als Nippon</span>'
+              '<button type="button" id="vonvorn" class="nebenbei">'
+              'Von vorn beginnen</button></p>'
               if mit_spiel else "")
     rahmen = ('<div class="spielrahmen">'
               '<iframe src="spiel/index.html" title="Nippon"'
               ' allow="autoplay"></iframe></div>' + allein
-              if mit_spiel else "")
+              + NEUSTARTSKRIPT if mit_spiel else "")
     text = '<h1>Nippon spielen</h1>' + mit_platzhaltern(
         seitentext("spielen.md"), {"spiel": rahmen + hinweis})
     schreiben(ziel, "spielen.html",
@@ -2760,6 +2782,52 @@ def spiel_bauen(ziel):
     return True
 
 
+#: Was zu sehen ist, wenn das Spiel nicht lädt.
+#:
+#: Auf nippon-museum.de verwies `spiel/index.html` eine Zeit lang auf
+#: eine Datei, die dort nicht lag — und das Spiel scheiterte **still**:
+#: ein schwarzer Kasten, sonst nichts, keine Meldung, kein Hinweis.
+#: Das darf nicht wieder vorkommen. Zwei Netze fangen es ab: das
+#: `onerror` des Skripts für den Ladefehler, und eine Frist, falls es
+#: zwar lädt, aber nicht anläuft.
+LADEWACHE = """<style>
+#ladefehler {
+  display: none; position: fixed; inset: 0; z-index: 20;
+  place-content: center; text-align: center; padding: 2rem;
+  background: #101018; color: #c9c4bb;
+  font-family: system-ui, sans-serif; line-height: 1.6;
+}
+#ladefehler.zeigen { display: grid; }
+#ladefehler b { color: #e8766f; display: block; margin-bottom: .6rem;
+                font-size: 1.1rem; }
+#ladefehler code { color: #8fa9c4; }
+</style>
+<div id="ladefehler" role="alert">
+  <div>
+    <b>Nippon konnte nicht geladen werden.</b>
+    Die Datei <code>assets/index.js</code> fehlt oder ist nicht
+    vollständig auf dem Server.<br>
+    Neu laden hilft hier nicht — es muß neu hochgeladen werden.
+  </div>
+</div>
+<script>
+(function () {
+  var zeigen = function () {
+    document.getElementById('ladefehler').classList.add('zeigen');
+  };
+  window.addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'SCRIPT') zeigen();
+  }, true);
+  // Zweites Netz: geladen, aber nicht angelaufen. Das Spiel setzt
+  // die Größe seiner Leinwand; bleibt sie bei den 300 × 150 des
+  // Browsers, ist nichts geschehen.
+  setTimeout(function () {
+    var c = document.getElementById('bild');
+    if (!c || (c.width === 300 && c.height === 150)) zeigen();
+  }, 12000);
+})();
+</script>"""
+
 #: Der Rückweg aus dem Spiel, für die Fassung ohne Drumherum.
 #:
 #: Dezent, aber auffindbar: Wer das Spiel allein aufruft, will es
@@ -2795,6 +2863,13 @@ def spielseite_anpassen(pfad):
         s = s.replace("</title>", "</title>\n" + symbolzeilen("../"), 1)
     if 'id="zurueck"' not in s and "<body>" in s:
         s = s.replace("<body>", "<body>\n" + RUECKWEG, 1)
+    if 'id="ladefehler"' not in s and "</body>" in s:
+        s = s.replace("</body>", LADEWACHE + "\n</body>", 1)
+    # Die Fassungskennung gegen den Browser-Cache. Die Dateien heißen
+    # seit jeher gleich — `assets/index.js` —, damit ein Upload nie
+    # halb danebengeht; dann muß die Kennung dafür sorgen, daß
+    # niemand die alte Fassung behält.
+    s = re.sub(r'(src="\./assets/index\.js)"', rf'\1?v={fassung()}"', s)
     with open(pfad, "w", encoding="utf-8") as f:
         f.write(s)
 
@@ -2845,6 +2920,13 @@ def main():
     else:
         print(f"  Bilder: {kopieren(os.path.join(QUELLE, 'bilder'), os.path.join(ziel, 'bilder'))} Dateien")
         analysebilder(ziel)
+
+    # Die Apache-Regeln. Sie liegt in der Quelle unter einem Namen
+    # ohne Punkt, damit sie niemand übersieht.
+    regeln = os.path.join(QUELLE, "htaccess.txt")
+    if os.path.exists(regeln):
+        shutil.copy2(regeln, os.path.join(ziel, ".htaccess"))
+        print("  .htaccess: 1 Datei")
 
     wurzelsymbol = os.path.join(QUELLE, "symbole", "favicon.ico")
     if os.path.exists(wurzelsymbol):

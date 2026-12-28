@@ -8073,3 +8073,58 @@ geprüft, ⚠️ Einschränkung, ❓ unbekannt, ❌ nicht vorhanden. Sie sind
 das Wichtigste an diesen Seiten, weil sie sagen, worauf man sich
 verlassen kann. Darum tragen sie jetzt eine Beschriftung, werden
 kleiner gesetzt — und auf der Übersicht steht, was sie bedeuten.
+
+### Teil 102 — Warum auf nippon-museum.de nichts zu sehen war
+
+#### Erst ein Schalter
+
+Seit der Faden da ist, führt F5 nicht mehr ins Hauptmenü — das Spiel
+nimmt seinen Augenblick wieder auf. Gut für den Spieler, hinderlich
+beim Prüfen. `?neu=1` läßt den Faden fallen und fängt von vorn an;
+der Spielstand auf seinem Platz bleibt unberührt. Auf der Spielseite
+sitzt dafür ein Knopf neben „Ohne Drumherum spielen", der den Rahmen
+mit diesem Parameter neu lädt.
+
+#### Die Gegnerdichte, diesmal im Browser
+
+Über sechsundsechzig Sekunden Wanderschaft, mit Aufnahmen alle zehn
+bis zwölf Sekunden: **nie mehr als ein Wesen gleichzeitig im Bild**,
+bei dreißig Sekunden gar keines, und kein einziger erzwungener Kampf.
+Das deckt sich mit der Rechnung aus Teil 100 (4,0 statt 56,9 Wesen
+je Minute).
+
+#### Und dann der eigentliche Fund
+
+Das Spiel war auf nippon-museum.de nicht zu sehen — ein schwarzer
+Kasten, sonst nichts. Die Ursache stand in einer einzigen Zeile:
+
+```
+spiel/index.html  ->  assets/index-Cv3x04ch.js     HTTP 404
+lokal liegt dort  ->  assets/index-B_pI6Ulq.js
+```
+
+Kein Cache-Problem. Vite nannte seine Dateien nach einer Prüfsumme,
+und die ist bei jedem Bau eine andere. Beim Hochladen sind Seite und
+Datei auseinandergelaufen — die eine zeigte auf die andere ins Leere.
+
+Drei Dinge dagegen:
+
+**Feste Namen.** `assets/index.js` und
+`assets/klangwerk-worklet.js`, bei jedem Bau gleich. Ein Upload kann
+jetzt nicht mehr halb danebengehen, weil jede Datei die ihre
+überschreibt. Gegen den Browser-Cache tritt an die Stelle der
+Prüfsumme eine Fassungskennung an der Adresse und eine `.htaccess`,
+die für alles Wandelbare ein „vorher nachfragen" setzt und für
+Bilder und Klänge eine Woche.
+
+**Eine Ladewache.** Fehlt das Skript doch einmal, steht das jetzt da
+— statt eines schwarzen Kastens. Zwei Netze: das `onerror` des
+Skripts, und eine Frist von zwölf Sekunden für den Fall, daß es zwar
+lädt, aber nicht anläuft (die Leinwand hätte dann noch die 300 × 150
+des Browsers).
+
+**Ein Prüfwerkzeug für die Seite im Netz.** `pruefen.py` sieht nur,
+was in `dist/` liegt; `livepruefen.py` holt sechs Seiten vom Server
+und jede Datei, an der sie hängen. Es hat den Fehler beim ersten
+Lauf gefunden — und nebenbei gezeigt, daß die Analyse oben noch
+fehlt.

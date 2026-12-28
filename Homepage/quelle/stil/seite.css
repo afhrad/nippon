@@ -1139,3 +1139,21 @@ figure.ohnebild figcaption { padding: 6px; text-align: center; }
   border: 1px solid var(--linie);
   border-radius: 2px;
 }
+
+/* Der Knopf neben „Ohne Drumherum spielen": gleiche Zeile, weniger
+ * Gewicht — er ist der Notausgang, nicht das Angebot. */
+.alleinspielen .nebenbei {
+  font: inherit;
+  font-size: .88rem;
+  color: var(--grau);
+  background: none;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  margin-left: auto;
+}
+.alleinspielen .nebenbei:hover, .alleinspielen .nebenbei:focus-visible {
+  color: var(--rot);
+  border-color: var(--rot);
+}

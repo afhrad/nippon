@@ -1,0 +1,36 @@
+# Apache-Regeln für nippon-museum.de
+#
+# Diese Datei wird beim Bauen als `.htaccess` nach `dist/` gelegt.
+# Sie muß mit hochgeladen werden — Punkt-Dateien lassen viele
+# FTP-Programme von sich aus weg.
+#
+# Hintergrund: Die Dateien des Spiels heißen bei jedem Bau gleich
+# (`assets/index.js`), damit ein Upload nicht halb danebengehen
+# kann. Dann aber muß der Browser erfahren, wenn sie sich geändert
+# haben — sonst behält er die alte Fassung.
+
+# --- Was sich ändern kann: immer nachfragen
+#
+# `no-cache` heißt nicht „nicht speichern", sondern „vor dem
+# Benutzen nachfragen". Hat sich nichts geändert, antwortet der
+# Server mit einem 304 von wenigen hundert Byte.
+<FilesMatch "\.(html|js|css|json|webmanifest)$">
+  Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
+
+# --- Was sich praktisch nie ändert: eine Woche behalten
+#
+# Bilder, Klänge und Schriften tragen feste Namen und feste
+# Inhalte. Sie jedes Mal nachzufragen hieße bei über
+# siebzehnhundert Bildern siebzehnhundert Anfragen.
+<FilesMatch "\.(png|jpg|jpeg|gif|svg|ico|mp3|woff2?|ttf)$">
+  Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+
+# --- Die richtigen Typen
+AddType application/manifest+json .webmanifest
+AddType image/svg+xml .svg
+AddType audio/mpeg .mp3
+
+# --- Umlaute in den Texten
+AddDefaultCharset UTF-8
