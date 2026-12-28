@@ -5,6 +5,11 @@ fünfhundert Personen — fast alle tragen japanisch klingende Namen.
 Dieses Dokument geht ihnen nach: Was heißt das Wort wirklich, und
 wie nah liegt es an dem, was es im Spiel bezeichnet?
 
+> Auf der Webseite führt jeder Personenname zu seiner Seite, und
+> dahinter steht die Stadt, in der die Person wohnt. Die Links setzt
+> der Seitenbau; wer dieses Dokument im Projekt liest, sieht nur die
+> Namen — die Personenseiten gibt es nur im gebauten Verzeichnis.
+
 ## Wie sicher das ist
 
 Die Namen stehen in Umschrift ohne Längenzeichen, oft verkürzt und

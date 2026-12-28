@@ -1049,7 +1049,63 @@ def analysebilder(ziel):
     print(f"  Analysebilder: {n} Dateien")
 
 
-def analyseseiten(ziel):
+#: Ab welcher Überschrift in `Namen.md` Personennamen stehen. Davor
+#: stehen Städte, Sprüche und Tore — und drei davon heißen wie eine
+#: Person: die Stadt *Hido*, der Spruch *Kyofu*, das Tor *Kodoku*.
+#: Ohne diese Grenze zeigte der Städtename auf eine Person.
+PERSONENTEIL = "## Die Personen"
+
+
+def namen_verlinken(roh, personen):
+    """In `Namen.md` jeden Personennamen auf seine Seite zeigen lassen.
+
+    Greift nur in der ersten Spalte einer Tabellenzeile und nur
+    unterhalb von `PERSONENTEIL`. Hinter den Namen kommt die Stadt,
+    in der die Person steht.
+
+    Die Links entstehen erst hier und nicht in der Markdown-Datei:
+    Dort wären es Verweise auf Seiten, die es nur im gebauten
+    Verzeichnis gibt — wer das Dokument im Projekt liest, klickte
+    ins Leere.
+    """
+    schnitt = roh.find(PERSONENTEIL)
+    if schnitt < 0:
+        return roh
+    kopf, rumpf = roh[:schnitt], roh[schnitt:]
+
+    def verweis(name):
+        """Aus einem Namen den Markdown-Link machen, wenn es ihn gibt."""
+        eintrag = personen.get(nackt(name))
+        if not eintrag:
+            return None
+        return f"[{name}](../personen/{eintrag[0]}.html)", eintrag[1]
+
+    def zelle(treffer):
+        roh_zelle = treffer.group(1).strip()
+        # Die Fettschrift kann um die ganze Zelle stehen oder um
+        # jeden Namen einzeln: „**A**, **B**". Beides wird abgezogen
+        # und am Ende wieder angelegt.
+        fett = "**" in roh_zelle
+        namen = [t.strip().strip("*").strip()
+                 for t in roh_zelle.replace("**", "").split(",")]
+        gebaut = [verweis(n) for n in namen if n]
+        if not gebaut or not all(gebaut):
+            return treffer.group(0)
+        if len(gebaut) > 1:
+            # Stünde hinter jedem von elf Namen noch seine Stadt,
+            # bliebe von der Zeile nichts übrig.
+            inhalt = ", ".join(f"**{g[0]}**" if fett else g[0]
+                               for g in gebaut)
+            return f"| {inhalt} |"
+        link, stadt = gebaut[0]
+        if fett:
+            link = f"**{link}**"
+        return f"| {link}{f' *({stadt})*' if stadt else ''} |"
+
+    return kopf + re.sub(r"^\| *([^|]+?) *\|", zelle, rumpf, flags=re.M)
+
+
+def analyseseiten(ziel, inhalt=None):
     """Die Dokumente aus `Dokumentation/` als eigener Bereich.
 
     Gelesen wird unmittelbar aus dem Projekt — es gibt keine zweite
@@ -1061,6 +1117,16 @@ def analyseseiten(ziel):
         return
     ordner = os.path.join(ziel, "analyse")
     os.makedirs(ordner, exist_ok=True)
+
+    # Welcher Name welche Seite hat, und in welcher Stadt er steht.
+    personen = {}
+    for sammlung in (inhalt or {}).get("sammlungen", []):
+        if sammlung.get("kennung") != "personen":
+            continue
+        for e in sammlung.get("eintraege", []):
+            kp = e.get("kopf", {})
+            personen[nackt(kp.get("name", e.get("titel", "")))] = (
+                e["kennung"], kp.get("town", ""))
 
     bekannt = {}
     for _gruppe, stuecke in ANALYSE:
@@ -1082,6 +1148,8 @@ def analyseseiten(ziel):
             if kopf:
                 roh = roh[kopf.end():]
             roh = analyse_verweise(roh, bekannt)
+            if datei == "Namen.md" and personen:
+                roh = namen_verlinken(roh, personen)
             rumpf = markdown(roh, "bilder/analyse", tiefe=1, vorspann=True)
             rumpf, aufbau = inhaltsverzeichnis(rumpf)
             rumpf, aufbau = marken_setzen(rumpf), marken_setzen(aufbau)
@@ -3059,7 +3127,7 @@ def main():
     print(f"Bauen nach {ziel}")
     startseite(ziel, inhalt)
     kartenseite(ziel)
-    analyseseiten(ziel)
+    analyseseiten(ziel, inhalt)
     gaestebuchseite(ziel)
     spielseite(ziel, "--ohne-spiel" not in schalter)
     sammlungsseiten(ziel, inhalt, spielorte)

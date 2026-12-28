@@ -8701,3 +8701,49 @@ nachgefragt, weil eine Umleitung Serverkonfiguration ist.
 
 Das Symbol `source.svg` bleibt liegen. Es wird nicht mehr benutzt,
 schadet aber nichts.
+
+### Teil 117 — Die Personennamen werden anklickbar
+
+In `Namen.md` führt jetzt jeder Personenname auf seine Seite, und
+dahinter steht kursiv die Stadt, in der die Person wohnt:
+**ANNAI-SAN** *(Namazaki)*. **535 Links** sind es geworden.
+
+#### Warum der Seitenbau das macht und nicht die Datei
+
+Die Links stehen nicht im Markdown. Dort wären es Verweise auf
+`../personen/…`, die es nur im gebauten Verzeichnis gibt — wer das
+Dokument im Projekt oder auf GitHub liest, klickte ins Leere. Also
+setzt sie `namen_verlinken()` beim Bauen, und die Datei bleibt
+lesbar. Ein Hinweis in der Einleitung sagt das.
+
+#### Die Falle: drei Namen gibt es doppelt
+
+Vor dem Verlinken habe ich die Namensräume gegeneinander gehalten,
+und es gibt tatsächlich Überschneidungen: Die **Stadt Hido** heißt
+wie eine Person, der **Spruch Kyofu** auch, und das **Tor Kodoku**
+ebenso. Eine Ersetzung über das ganze Dokument hätte in der
+Städtetabelle einen Link auf eine Person gelegt.
+
+Darum greift die Funktion erst unterhalb von »## Die Personen«.
+Nachgemessen: **null Personenlinks oberhalb dieser Grenze.**
+
+#### Zwei Anläufe für die Zellen
+
+Mein erster Ausdruck verlangte eine Zelle ohne `*`, weil ich die
+Fettschrift nur außen erwartet hatte. In drei Zeilen steht sie aber
+um jeden Namen einzeln — `**HON-DA**, **SU-ZUKI**, **KOBOYASHI**` —,
+und die blieben unverlinkt. Der zweite Anlauf zieht erst alle
+Sternchen ab, zerlegt am Komma und legt die Fettschrift danach
+wieder an. Damit kamen 28 Namen in Sammelzellen dazu.
+
+Bei einer Zelle mit elf Namen bleibt die Stadt weg; sonst bliebe von
+der Zeile nichts übrig.
+
+#### Was absichtlich unverlinkt bleibt
+
+Die Waffenzeile *Jin-Katana, Jin-No-Dachi, Jin-Shuriken* (steht
+oberhalb der Grenze) und die drei Anreden *-san*, *-chan*, *-sama* —
+das sind Endungen, keine Personen.
+
+Geprüft: 535 Links, davon drei Stichproben einzeln abgerufen (alle
+200), und `pruefen.py` geht ohnehin jedem der 26 944 Verweise nach.
