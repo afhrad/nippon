@@ -262,6 +262,7 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
     der Textdatei schreiben.
     """
     aus, liste, absatz, tabelle = [], None, [], []
+    listenzeile = ""
     zitat, code, codeart = [], None, ""
 
     def zitat_schliessen():
@@ -372,11 +373,19 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
                 liste_schliessen()
                 aus.append(f"<{art}>")
                 liste = art
-            aus.append(f"<li>{inline((p or n).group(1))}</li>")
+            listenzeile = (p or n).group(1)
+            aus.append(f"<li>{inline(listenzeile)}</li>")
             continue
         # Eine eingerückte Folgezeile gehört zum letzten Listenpunkt.
+        #
+        # Gerendert wird der Punkt dabei neu, aus dem gesammelten
+        # Rohtext. Hängte man nur das gerenderte Stück an, zerfiele
+        # alles, was über den Zeilenumbruch reicht: Bei `**fett über
+        # zwei Zeilen**` fände keine Hälfte ihr Gegenstück, und die
+        # Sternchen blieben im Text stehen.
         if liste and re.match(r"^\s{2,}\S", zeile) and aus[-1].endswith("</li>"):
-            aus[-1] = aus[-1][:-5] + " " + inline(roh.strip()) + "</li>"
+            listenzeile = f"{listenzeile} {roh.strip()}"
+            aus[-1] = f"<li>{inline(listenzeile)}</li>"
             continue
         liste_schliessen()
         # Eine Zeile, auf der nichts als Bilder steht, bildet einen
@@ -421,6 +430,13 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
     return ergebnis
 
 
+#: Zeichen, die unmittelbar an Inline-Code stoßen dürfen. Dort
+#: fällt dessen Polsterung weg, damit kein Abstand entsteht, den
+#: niemand getippt hat.
+ENG_DAVOR = "([„»/"
+ENG_DANACH = ",.;:!?)]“«/"
+
+
 def inline(t):
     """Bilder, Links, fett, kursiv, Code — alles andere wird entschärft.
 
@@ -448,8 +464,27 @@ def inline(t):
                          f'{m.group(1)}</a>', t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<![*\w])\*([^*]+)\*(?!\w)", r"<em>\1</em>", t)
-    return re.sub(r"\x00(\d+)\x00",
-                  lambda m: f"<code>{beiseite[int(m.group(1))]}</code>", t)
+    def code_einsetzen(treffer):
+        """Code einsetzen — und die Polsterung dort wegnehmen, wo
+        unmittelbar ein Satzzeichen anstößt.
+
+        `code` trägt links und rechts fünf Punkte Luft. Steht
+        dahinter ein Komma, sieht das aus wie ein getipptes
+        Leerzeichen: »…und `OPFER` , wobei«. In der Quelle steht
+        keines; es ist allein die Polsterung.
+        """
+        stueck = beiseite[int(treffer.group(1))]
+        davor = treffer.string[treffer.start() - 1:treffer.start()]
+        danach = treffer.string[treffer.end():treffer.end() + 1]
+        klassen = []
+        if davor and davor in ENG_DAVOR:
+            klassen.append("eng-links")
+        if danach and danach in ENG_DANACH:
+            klassen.append("eng-rechts")
+        kennung = f' class="{" ".join(klassen)}"' if klassen else ""
+        return f"<code{kennung}>{stueck}</code>"
+
+    return re.sub(r"\x00(\d+)\x00", code_einsetzen, t)
 
 
 #: Das Handbuch verweist auf die Symbole unter einer Adresse, die es

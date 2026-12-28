@@ -249,6 +249,11 @@ pre { background: var(--kasten); padding: 18px; border-radius: 3px;
 code { background: var(--kasten); padding: 1px 5px; border-radius: 2px;
        font-size: .9em; }
 pre code { background: none; padding: 0; }
+/* Stößt ein Satzzeichen unmittelbar an den Code, fällt die
+ * Polsterung auf dieser Seite weg — sonst sähe »`OPFER`, wobei«
+ * aus wie ein getipptes Leerzeichen vor dem Komma. */
+code.eng-links  { padding-left: 1px; }
+code.eng-rechts { padding-right: 1px; }
 
 blockquote { border-left: 3px solid var(--rot); margin: 22px 0;
              padding: 2px 0 2px 20px; color: var(--grau); }

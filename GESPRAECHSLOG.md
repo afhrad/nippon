@@ -8881,3 +8881,47 @@ Nebenbei gelernt: Generische Klassennamen wie `marke`, `kopf` oder
 `zeile` sind in einem gewachsenen Stylesheet eine Falle. Der Fehler
 fiel erst auf, als jemand hinsah — die Seite hat nie gemeldet, daß
 sie etwas versteckt.
+
+### Teil 121 — Luft, die niemand getippt hat
+
+Im Fließtext stand »…und `OPFER` , wobei« — ein Abstand vor dem
+Komma. In der Quelle steht keiner; er kam allein aus der Polsterung
+des Inline-Codes (`padding: 1px 5px`).
+
+Gemessen, bevor ich etwas änderte: **957 Stellen**, an denen ein
+Satzzeichen unmittelbar auf Code folgt, und **345**, an denen eines
+davorsteht — meist die öffnende Klammer.
+
+CSS allein kann das nicht lösen: Es gibt keinen Weg, ein Element
+danach zu fragen, ob rechts von ihm ein Komma steht. Also entscheidet
+es der Renderer beim Einsetzen des Codes, wo der Nachbar bekannt ist,
+und vergibt `eng-links` oder `eng-rechts`. Das CSS nimmt dort die
+Polsterung auf einen Punkt zurück.
+
+Nachgezählt: genau 345 und 957 Klassen vergeben — dieselben Zahlen
+wie bei der Messung vorher.
+
+#### Ein zweiter Fund im selben Bild
+
+Beim Nachsehen fiel in derselben Liste auf: `**und übergibt erst
+dann Beute und Erfahrung.**` stand mit Sternchen im Text statt fett.
+
+Die Ursache: Die Fettschrift reicht in der Quelle über **zwei
+Zeilen**, und Listenpunkte wurden zeilenweise gerendert — die erste
+Hälfte fand ihr Gegenstück nicht, die zweite auch nicht. Bei
+gewöhnlichen Absätzen gibt es das nicht, die werden gesammelt und
+gemeinsam gerendert (`inline(' '.join(absatz))`).
+
+Jetzt sammelt auch der Listenpunkt seinen Rohtext und wird daraus
+neu gerendert. **Sechs Stellen auf fünf Seiten** waren betroffen,
+jetzt sind es null. Die Listen sind dabei heil geblieben: 10 063
+`<li>` und ebenso viele `</li>`.
+
+#### Mein eigener Fehler unterwegs
+
+Mein erstes Änderungsskript brach ab, weil ich die Zeile, die die
+Zähler anlegt, falsch erraten hatte. Das war die glückliche
+Variante: Der Abbruch kam **vor** dem Schreiben, die Datei blieb
+unberührt, und die Fehlermeldung nannte die richtige Zeile. Hätte
+ich stattdessen blind ersetzt, stünde jetzt eine halbe Änderung in
+der Datei.
