@@ -8311,3 +8311,51 @@ Durchgespielt wurde der ganze Weg ohne eine einzige Mail: Eintrag
 angenommen, in der Übersicht erschienen, von dort freigegeben, im
 Gästebuch sichtbar — und die Mailadresse war, wie sie soll, nicht
 mehr dabei.
+
+### Teil 107 — Selbst mit dem Mailserver reden
+
+`mail()` taugte für diesen Zweck nicht, und zwar aus einem Grund,
+der erst beim Nachmessen auffiel: **Es meldet auch dann Erfolg, wenn
+die Nachricht nie ankommt.** Es bestätigt nur die Übergabe an
+`sendmail`. Damit kann man keinen Fehler finden, weil es nie einen
+Fehler gibt.
+
+Also redet das Gästebuch jetzt selbst: rund 200 Zeilen, keine
+Bibliothek, STARTTLS und SMTPS, AUTH LOGIN und PLAIN. Der Gewinn ist
+nicht der Versand — der ging vorher auch manchmal —, sondern die
+**Antwort des Servers**. Die Mailprobe in der Übersicht zeigt jetzt
+das ganze Gespräch, und bei einem Fehlschlag steht da, woran es lag.
+
+#### Zwei Fehler meinerseits
+
+Beim Einbauen traf mein Ersetzen die falsche Stelle: Ich suchte nach
+`antworten(200, …)`, und das erste Vorkommen war der Honeypot weiter
+oben. Dadurch wurde der Mittelteil der Datei verdoppelt. Git hatte
+die heile Fassung; danach habe ich mit dem vollständigen Block
+ersetzt statt mit einem Suchbegriff, der mehrmals vorkommt.
+
+Der zweite war im Testaufbau: Mein nachgebauter SMTP-Server
+antwortete auf `STARTTLS` mit `334`. Der Client hat das richtig
+erkannt und sauber abgebrochen — der Fehler lag in meinem Server.
+Danach einen mit echtem TLS gebaut und den ganzen Weg durchgespielt.
+
+#### Was dabei geprüft wurde
+
+Die Dinge, die man bei SMTP leicht falsch macht: **Punkt-Stuffing**
+(eine Zeile, die mit `.` beginnt, bricht sonst die Nachricht ab),
+der **Betreff nach RFC 2047**, keine Zeilenumbrüche in Kopfzeilen,
+und daß unverschlüsselt nichts hinausgeht. Dazu: Im Mitschnitt, den
+die Übersicht im Browser anzeigt, stehen weder Kennwort noch
+Benutzername — dort steht `***`.
+
+#### Microsoft 365
+
+Das Postfach liegt bei Microsoft, und dort wird die Anmeldung mit
+Kennwort gerade abgeschaltet — angekündigt für Ende Dezember 2026,
+also in diesen Tagen. Die Fehler `5.7.30` und `5.7.139` fängt das
+Gästebuch ab und sagt, was sie bedeuten.
+
+Der Rat ist darum, den SMTP-Server des Hosters einzutragen statt
+Microsoft. Kein OAuth, keine Abschaltung, und die Mail kommt von der
+eigenen Domain — was die Spamfilter ohnehin lieber mögen.
+Festgehalten als **E-033**.

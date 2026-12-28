@@ -31,6 +31,7 @@ if (!hash_equals($schluessel, (string)($_GET['schluessel'] ?? ''))) {
 }
 
 $hier = '?schluessel=' . rawurlencode($schluessel);
+$h = fn($t) => htmlspecialchars((string)$t, ENT_QUOTES, 'UTF-8');
 
 // --- Eine Entscheidung, direkt von hier aus -------------------------
 $meldung = '';
@@ -56,21 +57,41 @@ $fehler = is_file($fehlerdatei) ? trim((string)@file_get_contents($fehlerdatei))
 
 // --- Eine Mailprobe ------------------------------------------------
 if (isset($_GET['probe'])) {
-    $ging = @mail($EINST['empfaenger'],
-        mime_betreff('Gästebuch: eine Probe'),
-        "Diese Mail ist eine Probe aus der Übersicht der wartenden\n"
-        . "Einträge. Kommt sie an, geht der Versand.\n\n"
-        . 'Abgeschickt am ' . date('d.m.Y H:i') . ".\n",
-        ['From' => $EINST['absender'],
-         'Content-Type' => 'text/plain; charset=utf-8',
-         'MIME-Version' => '1.0'],
-        '-f' . $EINST['absender']);
-    $meldung = $ging
-        ? '<p class="gut">Die Probe wurde dem Server übergeben. Kommt sie '
-          . 'nicht an, liegt es am Hoster oder am Spamfilter — sehen Sie '
-          . 'auch im Spam-Ordner nach.</p>'
-        : '<p class="schlecht">Der Server hat die Mail nicht angenommen. '
-          . 'PHPs <code>mail()</code> ist hier offenbar nicht benutzbar.</p>';
+    $betreff = 'Gästebuch: eine Probe';
+    $text = "Diese Mail ist eine Probe aus der Übersicht der wartenden\n"
+          . "Einträge. Kommt sie an, geht der Versand.\n\n"
+          . 'Abgeschickt am ' . date('d.m.Y H:i') . ".\n";
+
+    if (($EINST['smtp_wirt'] ?? '') !== '') {
+        // Mit Mitschnitt: Bei SMTP sagt der Server, woran es liegt,
+        // und das ist bei der Fehlersuche alles wert.
+        require_once __DIR__ . '/smtp.php';
+        [$ging, $warum, $log] = smtp_senden($EINST, $EINST['empfaenger'],
+            mime_betreff($betreff), $text, [], true);
+        $weg = 'SMTP über ' . $h($EINST['smtp_wirt']) . ':'
+             . (int)($EINST['smtp_tor'] ?? 587);
+    } else {
+        [$ging, $warum] = nachricht_senden($EINST['empfaenger'], $betreff, $text);
+        $log = [];
+        $weg = 'PHPs mail()';
+    }
+
+    if ($ging) {
+        $meldung = '<p class="gut"><strong>Verschickt</strong> — ' . $weg . '. '
+            . ($log
+               ? 'Der Mailserver hat die Nachricht angenommen; sie ist unterwegs.'
+               : 'Kommt sie nicht an, liegt es am Hoster oder am Spamfilter — '
+                 . 'sehen Sie auch im Spam-Ordner nach. Verläßlich ist mail() nicht: '
+                 . 'es meldet auch dann Erfolg, wenn nichts ankommt.')
+            . '</p>';
+    } else {
+        $meldung = '<p class="schlecht"><strong>Nicht verschickt</strong> — '
+            . $weg . '.<br>' . $h($warum) . '</p>';
+    }
+    if ($log) {
+        $meldung .= '<details><summary>Das Gespräch mit dem Mailserver</summary><pre>'
+            . $h(implode("\n", $log)) . '</pre></details>';
+    }
 }
 
 // --- Was wartet ----------------------------------------------------
@@ -84,7 +105,6 @@ usort($wartend, fn($a, $b) => ($a['wann'] ?? '') <=> ($b['wann'] ?? ''));
 $oeffentlich = oeffentlich_lesen();
 
 // --- Anzeigen ------------------------------------------------------
-$h = fn($t) => htmlspecialchars((string)$t, ENT_QUOTES, 'UTF-8');
 $rumpf = $meldung;
 
 if ($fehler !== '') {
@@ -159,6 +179,11 @@ function uebersicht_zeigen(string $rumpf): never
              padding: .9rem 1.2rem; }
       .schlecht { background: #fdf3f2; border-left: 4px solid #b03a2e;
                   padding: .9rem 1.2rem; }
+      details { margin: 1rem 0; }
+      summary { cursor: pointer; color: #666; font-size: .9rem; }
+      details pre { background: #2b2b2b; color: #ddd; padding: .9rem 1.1rem;
+                    border-radius: 4px; font-size: .78rem; overflow-x: auto;
+                    line-height: 1.45; }
     </style></head>
     <body><h1>Wartende Einträge</h1>
     $rumpf

@@ -155,6 +155,78 @@ worden, und es kommt trotzdem nichts an, liegt es am Weg dahinter.
 **4. Beim Hoster nachsehen.** Manche Tarife schalten `mail()` ab
 oder verlangen, daß über SMTP mit Anmeldung verschickt wird.
 
-Hilft nichts davon, dann verzichten Sie einfach auf die Mail. Die
-Übersicht als Lesezeichen genügt vollkommen — Sie sehen dort beim
-nächsten Besuch, was wartet.
+Hilft nichts davon, dann stellen Sie auf SMTP um — oder verzichten
+auf die Mail. Die Übersicht als Lesezeichen genügt vollkommen.
+
+## Der Versand über SMTP
+
+`mail()` wirft die Nachricht über den Zaun und sieht nicht hin.
+Beim Versand über SMTP redet das Gästebuch selbst mit dem
+Mailserver und sagt hinterher, was er geantwortet hat. Scheitert
+es, steht in der Übersicht, woran — mitsamt dem Gespräch.
+
+Vier Zeilen in `einstellungen.php`:
+
+```php
+'smtp_wirt'     => 'smtp.hosteurope.de',
+'smtp_tor'      => 587,
+'smtp_nutzer'   => 'gaestebuch@nippon-museum.de',
+'smtp_kennwort' => '…',
+```
+
+Dann in der Übersicht die **Mailprobe** schicken. Sie zeigt das
+ganze Gespräch mit dem Server.
+
+**Port 587** spricht erst offen und schaltet mit STARTTLS um,
+**465** ist von der ersten Zeile an verschlüsselt. Beides geht;
+unverschlüsselt verschickt das Gästebuch nichts, auch dann nicht,
+wenn der Server es anböte.
+
+### Zum Kennwort
+
+Es steht im Klartext in `einstellungen.php` — anders kann sich ein
+Programm nicht anmelden. Darum:
+
+- `chmod 600`, damit nur Ihr Benutzerkonto sie lesen kann
+- Sie steht in `.gitignore` und wird nie hochgeladen
+- Die `.htaccess` sperrt sie zusätzlich
+- Nehmen Sie ein **eigenes Postfach** fürs Gästebuch, nicht Ihr
+  persönliches. Kommt die Datei doch einmal jemandem in die Hände,
+  ist nur dieses eine Postfach betroffen
+
+Im Mitschnitt der Mailprobe erscheinen weder Kennwort noch
+Benutzername — dort steht `***`.
+
+### Microsoft 365
+
+Hier ist Vorsicht geboten: **Microsoft schaltet die Anmeldung mit
+Kennwort gerade ab.** Angekündigt ist, daß sie bei bestehenden
+Mandanten Ende Dezember 2026 standardmäßig aus ist; die endgültige
+Abschaltung soll 2027 folgen. Wo es heute noch geht, geht es
+vielleicht nicht mehr lange.
+
+Trifft es Sie, meldet die Mailprobe einen dieser Fehler, und das
+Gästebuch sagt dazu, was er bedeutet:
+
+| Fehler | was er heißt |
+|---|---|
+| `5.7.30` | Die Anmeldung mit Kennwort ist abgeschaltet — nötig wäre OAuth |
+| `5.7.139` | SMTP ist für diesen Mandanten oder dieses Postfach gesperrt; ein Administrator kann es im Exchange-Admin-Center einschalten |
+| `535` | Benutzername oder Kennwort falsch — bei Microsoft ist der Benutzername die **volle** Mailadresse |
+
+**Der ruhigere Weg ist der SMTP-Server Ihres Hosters**, also
+`smtp.hosteurope.de` statt `smtp.office365.com`. Der verlangt kein
+OAuth und wird nicht abgeschaltet. Die Mail kommt dann von Ihrer
+Domain, was ohnehin besser durch die Spamfilter geht.
+
+Soll es trotzdem Microsoft sein, führt mittelfristig nur OAuth
+dorthin. Das braucht eine App-Registrierung in Azure und einen
+Token, der sich selbst erneuert — deutlich mehr als diese paar
+Zeilen. Sagen Sie Bescheid, wenn es soweit ist.
+
+### Wenn die Verbindung gar nicht zustande kommt
+
+Meldet die Probe »Keine Verbindung«, sperrt Ihr Webhoster
+wahrscheinlich ausgehende Verbindungen auf diesen Port. Das machen
+manche, um Spam aus gekaperten Konten zu verhindern. Fragen Sie dort
+nach, welcher Weg hinaus offen ist.

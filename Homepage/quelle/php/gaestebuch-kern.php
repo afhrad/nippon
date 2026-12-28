@@ -65,6 +65,39 @@ function signatur_stimmt(string $erwartet, string $gegeben): bool
 }
 
 /** Die Adresse des Besuchers, gekürzt auf das, was wir brauchen. */
+/**
+ * Eine Nachricht verschicken — über SMTP, wenn eingerichtet, sonst
+ * über `mail()`.
+ *
+ * `mail()` bleibt als Rückfall, weil es ohne jede Einrichtung
+ * funktioniert. Verlassen sollte man sich nicht darauf: Es meldet
+ * auch dann Erfolg, wenn die Nachricht nie ankommt. SMTP redet mit
+ * dem Mailserver und sagt hinterher, was er geantwortet hat.
+ *
+ * @return array{0:bool,1:string} ging es, und wenn nicht: warum
+ */
+function nachricht_senden(string $an, string $betreff, string $rumpf,
+                          array $kopf = []): array
+{
+    global $EINST;
+    if (($EINST['smtp_wirt'] ?? '') !== '') {
+        require_once __DIR__ . '/smtp.php';
+        [$ging, $warum] = smtp_senden($EINST, $an, mime_betreff($betreff),
+                                      $rumpf, $kopf);
+        return [$ging, $warum];
+    }
+    $ging = @mail($an, mime_betreff($betreff), $rumpf, array_merge([
+        'From' => $EINST['absender'],
+        'Content-Type' => 'text/plain; charset=utf-8',
+        'Content-Transfer-Encoding' => '8bit',
+        'MIME-Version' => '1.0',
+        'X-Mailer' => 'Nippon-Gaestebuch',
+    ], $kopf), '-f' . $EINST['absender']);
+    return [$ging, $ging ? ''
+        : 'PHPs mail() hat die Nachricht nicht angenommen. Richten Sie '
+        . 'den SMTP-Versand ein — siehe GAESTEBUCH.md.'];
+}
+
 /** Einen Betreff so kodieren, daß Umlaute überall ankommen (RFC 2047). */
 function mime_betreff(string $roh): string
 {

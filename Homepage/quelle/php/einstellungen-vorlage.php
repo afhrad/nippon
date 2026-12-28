@@ -36,5 +36,46 @@ return [
     //     php -r "echo bin2hex(random_bytes(16)), PHP_EOL;"
     'schluessel' => '',
 
+    // --- Wie die Mail verschickt wird ----------------------------
+
+    //
+
+    // Bleibt `smtp_wirt` leer, nimmt das Gästebuch PHPs mail().
+
+    // Das kostet keine Einrichtung, ist aber unzuverlässig: Es
+
+    // meldet auch dann Erfolg, wenn die Mail nie ankommt.
+
+    //
+
+    // Mit einem Eintrag hier redet das Gästebuch selbst mit dem
+
+    // Mailserver und sagt hinterher, was er geantwortet hat.
+
+    //
+
+    // Beim eigenen Hoster, etwa Host Europe:
+
+    //     'smtp_wirt' => 'smtp.hosteurope.de', 'smtp_tor' => 587
+
+    //
+
+    // Bei Microsoft 365: 'smtp.office365.com', Port 587 — aber
+
+    // Microsoft schaltet die Anmeldung mit Kennwort gerade ab
+
+    // (Fehler 5.7.30). Wo es noch geht, geht es vielleicht nicht
+
+    // mehr lange; der SMTP-Server des Hosters ist der ruhigere Weg.
+
+    'smtp_wirt' => '',
+
+    'smtp_tor' => 587,          // 587 mit STARTTLS, 465 verschlüsselt
+
+    'smtp_nutzer' => '',        // meist die volle Mailadresse
+
+    'smtp_kennwort' => '',      // darum gehört diese Datei auf 0600
+
+
     'geheimnis' => 'HIER-EIN-LANGES-ZUFAELLIGES-GEHEIMNIS-EINTRAGEN',
 ];
