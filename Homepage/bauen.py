@@ -58,7 +58,7 @@ NAVIGATION = [
     ("spielen.html", "Spielen"),
     ("galerie.html", "Galerie"),
     ("texte.html", "Texte"),
-    ("quelltext.html", "Source"),
+    ("gaestebuch.html", "Gästebuch"),
     ("karte.html", "Karten"),
 ]
 
@@ -76,6 +76,7 @@ LEISTE = [
     ("teleporter.html", "Teleporter"),
     ("klaenge.html", "Sounds"),
     ("analyse.html", "Analyse"),
+    ("quelltext.html", "Source"),
     ("gaestebuch.html", "Gästebuch"),
 ]
 

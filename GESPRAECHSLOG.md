@@ -8410,3 +8410,17 @@ Gästebuch."* — ohne Namen. PHP hatte `$wer“` als Variablennamen
 gelesen: Das typografische Anführungszeichen ist ein Byte über 0x7F
 und zählt für PHP zum Namen. `{$wer}` beendet ihn. In diesem Projekt
 stehen solche Anführungszeichen überall.
+
+### Teil 109 — Das Gästebuch kommt nach oben
+
+In der Kopfzeile steht jetzt **Gästebuch**, wo bisher *Source* war.
+
+Eine Kleinigkeit mit einem Haken: Alle 711 Verweise auf
+`quelltext.html` kamen aus genau dieser Kopfzeile — sie ist auf
+jeder Seite. Ein Tausch allein hätte die Seite also nicht nur
+versteckt, sondern von nirgendwo mehr erreichbar gemacht. Sie ist
+darum in die Seitenleiste gerutscht, neben die Analyse, wo sie
+thematisch ohnehin hingehört.
+
+Daß das Gästebuch jetzt in beiden Listen steht, ist kein Versehen:
+Die Karten standen schon immer oben *und* in der Leiste.

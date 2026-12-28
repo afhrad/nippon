@@ -13,6 +13,8 @@ Platzhalter, den der Bau ersetzt:
   {{liste}}   das Gitter mit allen Teleportern
 -->
 
-Die Nippon Karte war für damalige Verhältnisse riesengross. Also mussten alternative Transportwege geschaffen werden. Teleporter sind einfach und man muss sie nicht erklären. Magie ist überall. Sie verbanden jedoch nur zwei Punkte miteinander (eine Stadt mit einem auf dem Land stehenden Teleporter). Damit das Reisen etwas kniffliger wurde, hatte man die Gelegenheit Schlüssel für Teleporter zu kaufen (die sich selbstverständlich danach verbrauchten).
+Die Nippon Karte war für damalige Verhältnisse riesengross. Also mussten alternative Transportwege geschaffen werden. Teleporter sind einfach und man muss sie nicht erklären. Magie ist überall. 
+
+Sie verbanden jedoch nur zwei Punkte miteinander (eine Stadt mit einem auf dem Land stehenden Teleporter). Damit das Reisen etwas kniffliger wurde, hatte man die Gelegenheit Schlüssel für Teleporter zu kaufen (die sich selbstverständlich danach verbrauchten).
 
 {{liste}}
