@@ -8424,3 +8424,21 @@ thematisch ohnehin hingehört.
 
 Daß das Gästebuch jetzt in beiden Listen steht, ist kein Versehen:
 Die Karten standen schon immer oben *und* in der Leiste.
+
+### Teil 110 — Source fällt weg
+
+Die Seite *Source* wird nicht mehr gebaut. Was dort stand — wie die
+Assembler-Quellen mit Milan-Ass und einem Perl-Skript
+wiederhergestellt wurden, und der TextEddie —, steht heute
+ausführlicher und belegt im Bereich **Analyse**.
+
+Drei Stellen: aus der Seitenleiste heraus, in `einfache_seiten` auf
+die Ausschlußliste, und die alte Grav-Adresse `/source` zeigt jetzt
+auf `analyse.html` statt ins Leere. Das ist die richtige
+Nachfolge — es ist dasselbe Thema, nur besser belegt.
+
+`texte/quelltext.md` bleibt liegen. Der Text ist vom Autor, und
+„erstmal nicht mehr" heißt nicht „nie wieder": Wer die Seite
+zurückholen will, nimmt `quelltext` aus der Ausschlußliste.
+
+710 Seiten statt 711, und kein Verweis zeigt mehr ins Leere.

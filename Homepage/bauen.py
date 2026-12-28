@@ -76,7 +76,6 @@ LEISTE = [
     ("teleporter.html", "Teleporter"),
     ("klaenge.html", "Sounds"),
     ("analyse.html", "Analyse"),
-    ("quelltext.html", "Source"),
     ("gaestebuch.html", "Gästebuch"),
 ]
 
@@ -446,7 +445,7 @@ UMLEITUNG = {
     "/merchants": "haendler.html", "/riddles": "raetsel.html",
     "/teleporters": "teleporter.html", "/sounds": "klaenge.html",
     "/gallery": "galerie.html", "/story": "texte.html",
-    "/source": "quelltext.html", "/home": "index.html",
+    "/source": "analyse.html", "/home": "index.html",
 }
 
 
@@ -2847,7 +2846,11 @@ def einfache_seiten(ziel, inhalt):
     bekommt jede ihre eigene Datei und die Hauptseite ein Verzeichnis.
     """
     for s in inhalt["seiten"]:
-        if s["kennung"] in ("start", "galerie", "karte"):
+        # `quelltext` fällt seit Sitzung 23 weg: Was dort stand — wie
+        # die Assembler-Quellen wiederhergestellt wurden —, steht
+        # heute ausführlicher im Bereich Analyse. Der Text liegt
+        # weiter in `texte/quelltext.md`, falls er zurück soll.
+        if s["kennung"] in ("start", "galerie", "karte", "quelltext"):
             continue
         kenn = s["kennung"]
         datei = f"{kenn}.html"
