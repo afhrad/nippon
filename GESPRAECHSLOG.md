@@ -8528,3 +8528,48 @@ Vermutung. **Von den 543 Personennamen sind 130 einzeln
 zugeordnet**, die übrigen nicht geprüft — das steht auch so im
 Dokument. Und was die Wörter heißen, ist etwas anderes als das, was
 1986 gemeint war; das weiß nur, wer dabei war.
+
+### Teil 113 — Ein README für das Repository
+
+Nach 153 Commits fiel auf, daß die oberste Ebene keine Datei hat, die
+erklärt, worum es hier geht. Wer das Verzeichnis zum ersten Mal
+öffnet, sieht sieben Ordner und muß raten.
+
+`CLAUDE.md` erklärt die Arbeitsweise, nicht das Projekt — es richtet
+sich an jemanden, der schon mitarbeitet. Das README richtet sich an
+jemanden, der gerade angekommen ist.
+
+#### Was ich hineingeschrieben habe
+
+Zuerst der Satz, der alles andere erklärt: Das Spiel wird **nicht
+emuliert**, sondern aus dem Assembler heraus verstanden und neu
+geschrieben. Wer das nicht weiß, sucht im Repository nach einem
+Emulator und wundert sich.
+
+Dann drei Zwecke in ihrer Rangfolge — Analyse, Spiel, Webseite. Die
+Reihenfolge ist Absicht: die Analyse ist der Wert, der Code folgt
+daraus. Dazu der Weg vom Assembler zur Dokumentation zum TypeScript,
+mit Zahlen.
+
+**Alle Zahlen sind gemessen, keine geschätzt:** 17 801 Zeilen
+Assembler, 16 Dokumente mit 12 311 Zeilen, 49 TypeScript-Dateien mit
+13 869 Zeilen, 613 Tests (eben durchgelaufen, 0 Fehler), 711 Seiten,
+34 Entscheidungen, 12 Werkzeuge.
+
+Die Leitregel bekam einen eigenen Abschnitt, samt der Begründung,
+warum die Tests gegen die *Originaldaten* prüfen und nicht gegen die
+Neufassung: »ob wirklich dreizehn Zeittore auf der Weltkarte stehen,
+ob `LTIMER` mit 1 genau 66,5 Millisekunden wartet«. Daneben die
+Tabelle der drei Quellenarten — die ist beim Mitarbeiten die
+wichtigste Regel überhaupt.
+
+Dann die Verzeichnisse mit Erklärung statt nur Namen, die
+Startbefehle für beide Hälften, die Dokumententabelle mit je einer
+Zeile Inhalt, Projektsprache, Rechtelage, Autoren.
+
+#### Geprüft
+
+Alle 21 Verweise im Dokument gegen das Dateisystem gehalten: keiner
+tot. Die Links zeigen auf Dateien, die es wirklich gibt — bei einem
+README, das vor allem weiterverweist, ist das der einzige Fehler, der
+zählt.
