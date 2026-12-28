@@ -186,7 +186,10 @@ $ja = $EINST['adresse'] . '/freigabe.php?kennung=' . $kennung
 $nein = $EINST['adresse'] . '/freigabe.php?kennung=' . $kennung
     . '&tun=nein&marke=' . signieren('freigabe:nein', $kennung);
 
-$betreff = 'Gästebuch: ein Eintrag von ' . $name;
+// Ein Betreff mit Umlauten muß nach RFC 2047 kodiert werden.
+// Roh hinausgeschickt wird er je nach Empfänger verstümmelt — oder
+// die Mail wird gleich verworfen, ohne daß jemand etwas merkt.
+$betreff = mime_betreff('Gästebuch: ein Eintrag von ' . $name);
 $rumpf = "Ein neuer Eintrag wartet auf Freigabe.\n\n"
     . "Name:  $name\n"
     . ($ort !== '' ? "Ort:   $ort\n" : '')
@@ -198,11 +201,28 @@ $rumpf = "Ein neuer Eintrag wartet auf Freigabe.\n\n"
     . "Freigeben:  $ja\n\n"
     . "Verwerfen:  $nein\n";
 
-@mail($EINST['empfaenger'], $betreff, $rumpf, [
+// Der fünfte Parameter setzt den Envelope-Absender. Ohne ihn
+// verschickt PHP im Namen des Webserver-Benutzers, und mancher
+// Hoster — IONOS darunter — lehnt das ab.
+$gesendet = @mail($EINST['empfaenger'], $betreff, $rumpf, [
     'From' => $EINST['absender'],
+    'Reply-To' => $mail !== '' ? $mail : $EINST['absender'],
     'Content-Type' => 'text/plain; charset=utf-8',
+    'Content-Transfer-Encoding' => '8bit',
+    'MIME-Version' => '1.0',
     'X-Mailer' => 'Nippon-Gaestebuch',
-]);
+], '-f' . $EINST['absender']);
+
+// Schlägt der Versand fehl, ist der Eintrag trotzdem sicher — er
+// liegt in `wartend/`. Aber der Betreiber muß davon erfahren, sonst
+// wartet er auf eine Mail, die nie kommt. Darum ein Vermerk neben
+// den Einträgen, den `wartend.php` anzeigt.
+if (!$gesendet) {
+    @file_put_contents(ablage() . '/mailfehler.txt',
+        date('d.m.Y H:i') . "  Mail an " . $EINST['empfaenger']
+        . " ließ sich nicht abschicken (Eintrag $kennung).\n",
+        FILE_APPEND);
+}
 
 antworten(200, ['gut' => true, 'hinweis' =>
     'Vielen Dank! Der Eintrag wird noch gelesen und erscheint dann '

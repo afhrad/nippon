@@ -46,6 +46,7 @@ schon auf dem Server — kopieren, umbenennen, ausfüllen:
 | `empfaenger` | wohin die Freigabemail geht |
 | `absender` | eine Adresse **dieser Domain**, sonst hält der empfangende Server sie für Spam |
 | `geheimnis` | was aus Schritt 1 kam |
+| `schluessel` | noch so eine Zufallsfolge, für die Übersicht (Schritt 5) |
 
 **3. Rechte setzen.** Die Einstellungen soll niemand lesen können,
 das Datenverzeichnis muß PHP beschreiben dürfen:
@@ -59,14 +60,34 @@ mkdir -p ../gaestebuch-daten && chmod 770 ../gaestebuch-daten
 muß `[]` zeigen — eine leere Liste. Kommt statt dessen „Das Gästebuch
 ist noch nicht eingerichtet", fehlt die Datei aus Schritt 2.
 
+**5. Die Übersicht als Lesezeichen.** Rufen Sie einmal auf:
+
+```
+https://nippon-museum.de/wartend.php?schluessel=IHR-SCHLÜSSEL
+```
+
+Diese Seite zeigt, was auf eine Entscheidung wartet, und läßt von
+dort freigeben oder verwerfen. **Legen Sie sie als Lesezeichen an.**
+Sie ist der Weg, der auch dann funktioniert, wenn keine Mail ankommt
+— und das kommt öfter vor, als einem lieb ist.
+
+Ohne den richtigen Schlüssel antwortet die Seite mit 404, als gäbe
+es sie nicht. Das ist kein Hochsicherheitsschloß: Der Schlüssel steht
+in der Adreßzeile und damit in den Serverprotokollen. Für diesen
+Zweck reicht es.
+
 ## Wie es dann läuft
 
 1. Jemand schreibt einen Eintrag
 2. Die fünf Filter prüfen ihn (E-031)
 3. Übersteht er sie, landet er in `wartend/` — **nicht** auf der Seite
-4. Sie bekommen eine Mail mit dem Eintrag und zwei Links
+4. Sie bekommen eine Mail mit dem Eintrag und zwei Links — **oder**
+   Sie sehen ihn in der Übersicht `wartend.php`
 5. **Freigeben** verschiebt ihn in `oeffentlich.json` und er steht da
 6. **Verwerfen** löscht ihn
+
+Beide Wege führen zum selben Ziel. Die Mail ist bequemer, die
+Übersicht ist verläßlicher.
 
 Ein Eintrag erscheint also nie, ohne daß Sie ihn gesehen haben.
 
@@ -98,6 +119,42 @@ sichern, mehr braucht es nicht.
 |---|---|
 | „noch nicht eingerichtet" | `einstellungen.php` fehlt |
 | „Der Eintrag ließ sich nicht ablegen" | Rechte am Datenverzeichnis |
-| Keine Mail | `absender` gehört nicht zur Domain, oder der Hoster sperrt `mail()` |
+| Keine Mail | siehe den eigenen Abschnitt unten |
 | „Die Liste ließ sich nicht speichern" | Rechte am Datenverzeichnis |
 | Der Link aus der Mail sagt „stimmt nicht" | das Geheimnis wurde seither geändert |
+
+## Wenn keine Mail ankommt
+
+Das ist der häufigste Ärger mit PHP-Mail, und es hat eine
+unangenehme Eigenschaft: **PHPs `mail()` meldet auch dann Erfolg,
+wenn die Mail nie ankommt.** Die Funktion sagt nur, daß der Server
+sie entgegengenommen hat — was danach geschieht, erfährt sie nicht.
+Ein Fehlervermerk erscheint deshalb nur bei harten Fehlern.
+
+**Zuerst die Entwarnung:** Der Eintrag ist nicht verloren. Er liegt
+in `wartend/` und steht in der Übersicht. Öffnen Sie
+`wartend.php?schluessel=…` — ist er dort, hat das Gästebuch alles
+richtig gemacht und nur die Benachrichtigung fehlt.
+
+Dann der Reihe nach:
+
+**1. Im Spam-Ordner nachsehen.** Eine Mail, die ein Server an sich
+selbst schickt, landet dort erstaunlich oft.
+
+**2. Den Absender prüfen.** `absender` muß eine Adresse **dieser
+Domain** sein, also etwas wie `gaestebuch@nippon-museum.de`. Eine
+fremde Adresse — eine GMX- oder Gmail-Adresse etwa — lassen die
+meisten Empfänger durchfallen, weil der Server nicht berechtigt ist,
+in deren Namen zu schreiben (SPF).
+
+**3. Die Mailprobe schicken.** In der Übersicht gibt es dafür einen
+Link. Sagt sie „Der Server hat die Mail nicht angenommen", ist
+`mail()` bei Ihrem Hoster gesperrt. Sagt sie, die Mail sei übergeben
+worden, und es kommt trotzdem nichts an, liegt es am Weg dahinter.
+
+**4. Beim Hoster nachsehen.** Manche Tarife schalten `mail()` ab
+oder verlangen, daß über SMTP mit Anmeldung verschickt wird.
+
+Hilft nichts davon, dann verzichten Sie einfach auf die Mail. Die
+Übersicht als Lesezeichen genügt vollkommen — Sie sehen dort beim
+nächsten Besuch, was wartet.

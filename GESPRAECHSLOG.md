@@ -8261,3 +8261,53 @@ Der juristische Rahmen stammt weiter aus dem Generator. Berichtigt
 habe ich die Beschreibung der Technik — da weiß ich, was der Code
 tut. Ob die Erklärung als Ganzes genügt, ist eine Frage für einen
 Anwalt, und das steht auch so in E-032.
+
+### Teil 106 — Die Mail, die nicht ankam
+
+Ein Testeintrag auf dem echten Server, und keine Mail. Beim
+Nachsehen kamen drei Dinge zutage, von denen das dritte das
+eigentliche ist.
+
+#### Der Betreff war nicht kodiert
+
+`Gästebuch: ein Eintrag von …` ging als rohes UTF-8 hinaus. Ein
+Betreff mit Umlauten muß nach **RFC 2047** kodiert werden; roh
+verschickt wird er je nach Empfänger verstümmelt — oder die Mail
+wird gleich verworfen. Das allein kann die Ursache sein.
+
+#### `mail()` wurde nicht geprüft
+
+Da stand `@mail(…)`: das Klammeräffchen unterdrückt jede
+Fehlermeldung, und der Rückgabewert wurde weggeworfen. Gut gemeint
+— ein Mailfehler sollte den Eintrag nicht gefährden —, aber so
+erfuhr niemand etwas.
+
+Beim Nachbessern stellte sich allerdings heraus, daß die Prüfung
+weniger wert ist als gedacht: **`mail()` gibt auch dann `true`
+zurück, wenn die Mail nie ankommt.** Lokal nachgemessen — die
+Funktion bestätigt nur die Übergabe an `sendmail`, nicht die
+Zustellung. Ein harter Fehler wird jetzt vermerkt, aber auf diesen
+Vermerk ist kein Verlaß.
+
+#### Und der eigentliche Mangel
+
+Mein Entwurf hing **vollständig an der Mail**. Kam sie nicht an, war
+das Gästebuch unbedienbar: Die Einträge lagen sicher auf dem Server,
+aber niemand kannte die Freigabelinks, und niemand erfuhr überhaupt,
+daß etwas wartete. Ein Weg, der auf einem Dienst beruht, den man
+nicht kontrolliert, braucht einen zweiten.
+
+Den gibt es jetzt: **`wartend.php`** zeigt, was auf eine Entscheidung
+wartet, und läßt von dort freigeben oder verwerfen — ohne Mail.
+Geschützt durch einen Schlüssel in den Einstellungen; ohne ihn
+antwortet die Seite mit 404, als gäbe es sie nicht. Ein Lesezeichen
+genügt.
+
+Beim Prüfen fiel auf, daß sie zunächst 200 statt 404 antwortete:
+`seite_zeigen` setzte den Status hart. Inhalte sickerten keine
+durch, aber der Code war falsch; die Zeile ist weg.
+
+Durchgespielt wurde der ganze Weg ohne eine einzige Mail: Eintrag
+angenommen, in der Übersicht erschienen, von dort freigegeben, im
+Gästebuch sichtbar — und die Mailadresse war, wie sie soll, nicht
+mehr dabei.

@@ -65,6 +65,16 @@ function signatur_stimmt(string $erwartet, string $gegeben): bool
 }
 
 /** Die Adresse des Besuchers, gekürzt auf das, was wir brauchen. */
+/** Einen Betreff so kodieren, daß Umlaute überall ankommen (RFC 2047). */
+function mime_betreff(string $roh): string
+{
+    if (preg_match('/^[\x20-\x7E]*$/', $roh)) return $roh;   // reines ASCII
+    if (function_exists('mb_encode_mimeheader')) {
+        return mb_encode_mimeheader($roh, 'UTF-8', 'B');
+    }
+    return '=?UTF-8?B?' . base64_encode($roh) . '?=';
+}
+
 function herkunft(): string
 {
     $roh = $_SERVER['REMOTE_ADDR'] ?? '';
@@ -122,7 +132,6 @@ function antworten(int $code, array $daten): never
 /** Eine Antwort als Seite, für den Betreiber im Browser. */
 function seite_zeigen(string $titel, string $text, bool $gut = true): never
 {
-    http_response_code(200);
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     $t = htmlspecialchars($titel, ENT_QUOTES, 'UTF-8');

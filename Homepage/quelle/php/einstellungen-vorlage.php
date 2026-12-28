@@ -30,5 +30,11 @@ return [
 
     // Das Geheimnis für die Signaturen. Lang, zufällig, nie teilen.
     // Wird es geändert, verfallen alle offenen Freigabelinks.
+    // Der Schlüssel für `wartend.php`, die Übersicht der Einträge,
+    // die auf eine Entscheidung warten. Mindestens 16 Zeichen.
+    // Dieselbe Zeile wie beim Geheimnis erzeugt ihn:
+    //     php -r "echo bin2hex(random_bytes(16)), PHP_EOL;"
+    'schluessel' => '',
+
     'geheimnis' => 'HIER-EIN-LANGES-ZUFAELLIGES-GEHEIMNIS-EINTRAGEN',
 ];
