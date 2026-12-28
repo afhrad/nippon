@@ -211,7 +211,10 @@ def assembler_faerben(zeile):
         elif gross in LENKWORTE:
             stuecke.append(f'<b class="lenkwort">{html.escape(wort)}</b>')
         elif i == 0 and re.match(r"^[A-Za-z_][\w]*$", wort):
-            stuecke.append(f'<b class="marke">{html.escape(wort)}</b>')
+            # Nicht `marke`: so heißt die Wortmarke im Seitenkopf,
+            # und deren Regel versteckt ihren Text (`text-indent`).
+            stuecke.append(
+                f'<b class="sprungmarke">{html.escape(wort)}</b>')
         else:
             stuecke.append(html.escape(wort))
     aus = "".join(stuecke)

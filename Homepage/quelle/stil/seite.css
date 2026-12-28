@@ -1076,7 +1076,7 @@ figure.ohnebild figcaption { padding: 6px; text-align: center; }
 }
 .analysetext pre code { color: inherit; }
 /* Label, Befehl, Kommentar — mehr Farbe macht Assembler nicht klarer. */
-.analysetext .marke     { color: #e8b84b; font-weight: 600; }
+.analysetext .sprungmarke { color: #e8b84b; font-weight: 600; }
 .analysetext .befehl    { color: #7fb5e8; font-weight: 600; }
 .analysetext .lenkwort  { color: #c08ad8; font-weight: 600; }
 .analysetext .bemerkung { color: #7f8a7a; font-style: normal; }

@@ -8831,3 +8831,53 @@ die Zeilen einzeln einrahmen.
 
 Geprüft: drei Absätze im HTML, alle drei `text-align: center`, die
 Überschrift und die Kacheln unverändert linksbündig.
+
+### Teil 120 — Zwei Dinge hießen `marke`
+
+Im Assembler sah jedes Sprungziel falsch aus: An seiner Stelle
+klaffte eine Lücke, und der Befehl der Zeile stand allein und
+verrutscht da. In `Datenformate.md` etwa fehlte `ZSDATCPYA`, und
+`LDA (ZPA),Y` hing zwei Zeilen tiefer schief im Block.
+
+#### Die Ursache war ein Klassenname zu viel
+
+Der Einfärber gibt einem Sprungziel `class="marke"`. Diese Klasse
+war aber schon vergeben — an die **Wortmarke im Seitenkopf**:
+
+```css
+.marke {
+  display: block; width: 260px; height: 64px;
+  text-indent: -9999px; overflow: hidden;
+}
+```
+
+Das ist der alte Kniff, mit dem ein Schriftzug durch ein Bild
+ersetzt wird: Der Text wandert 9999 Punkte nach links aus dem Bild.
+Angewandt auf ein Assembler-Label heißt das: ein Block von 260 × 64
+Punkten, dessen Beschriftung niemand sieht. Genau die Lücke.
+
+Die spätere Regel `.analysetext .marke { color: … }` gab zwar Farbe
+und Gewicht, konnte aber `display`, `width`, `height` und
+`text-indent` nicht zurücknehmen — sie setzt diese Eigenschaften gar
+nicht erst.
+
+#### Behoben, und zwar am richtigen Ende
+
+Das Sprungziel heißt jetzt `sprungmarke`. Die Wortmarke behält
+ihren Namen, denn sie hatte ihn zuerst und ihre Regel ist richtig.
+**138 Labels auf 16 Seiten** sind betroffen gewesen.
+
+Im Quelltext steht jetzt ein Hinweis an der Stelle, damit der Name
+nicht wieder zurückfällt.
+
+#### Nachgemessen
+
+Die Marke ist wieder `display: inline`, `text-indent: 0`, gelb und
+68 Punkte breit statt 260. Über alle Blöcke einer Seite gezählt:
+**null Marken, die nicht inline stehen.** Die Wortmarke im Kopf ist
+unverändert 260 × 64 mit ihrem versteckten Text.
+
+Nebenbei gelernt: Generische Klassennamen wie `marke`, `kopf` oder
+`zeile` sind in einem gewachsenen Stylesheet eine Falle. Der Fehler
+fiel erst auf, als jemand hinsah — die Seite hat nie gemeldet, daß
+sie etwas versteckt.
