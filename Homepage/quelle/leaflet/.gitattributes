@@ -1,0 +1,5 @@
+# Leaflet kommt so, wie es das Projekt veröffentlicht. Git darf die
+# Zeilenenden nicht anfassen: sonst stimmen die Prüfsummen in
+# WOHER.md nicht mehr, und wer sie nachrechnet, müßte die Dateien
+# für verfälscht halten.
+* -text
