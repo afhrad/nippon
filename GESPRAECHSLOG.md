@@ -8359,3 +8359,54 @@ Der Rat ist darum, den SMTP-Server des Hosters einzutragen statt
 Microsoft. Kein OAuth, keine Abschaltung, und die Mail kommt von der
 eigenen Domain — was die Spamfilter ohnehin lieber mögen.
 Festgehalten als **E-033**.
+
+### Teil 108 — Gar keine Mail
+
+Erst sollte eine Mail den Freigabelink bringen. Dann kam keine an.
+Dann sollte SMTP es richten — gebaut, geprüft, funktionierte. Und
+dann kam der Satz, der die ganze Richtung umdrehte: *„nimm den
+Mailversand komplett raus. Wenn ich die wartend.php url speichere,
+schaue ich immer mal wieder dort hinein."*
+
+Das ist die richtige Entscheidung, und sie war die ganze Zeit zu
+haben. Die Mail sollte **benachrichtigen**, nicht freigeben — das
+konnte die Verwaltungsseite längst allein. Für ein Gästebuch, in dem
+ein Eintrag im Monat erscheint, ist eine Benachrichtigung aber kein
+Gewinn, sondern eine Abhängigkeit: ein Kennwort auf dem Server, ein
+Anbieter, der sein Verfahren umstellt, ein Weg mehr, der kaputtgehen
+kann. Und es drängt ja nichts.
+
+#### Was wegfiel
+
+`smtp.php` mit 225 Zeilen, `freigabe.php` mit 76 (ging in
+`wartend.php` auf), zwei Funktionen aus dem Kern, sieben
+Einstellungsfelder wurden drei. Zusammen gut 300 Zeilen weniger —
+und ein Geheimnis weniger, das auf dem Server liegt. Die
+Microsoft-365-Frage hat sich erledigt, bevor sie eine wurde.
+
+Daß der SMTP-Code nur einen halben Tag gehalten hat, ist kein
+Verlust: Er steht in der Versionsgeschichte, falls er je wieder
+gebraucht wird. Festgehalten als **E-034**, E-033 ist als überholt
+vermerkt.
+
+#### Zwei Dinge wurden beim Umbau besser
+
+Die Entscheidung läuft jetzt über **POST**, nicht über einen Link.
+Ein Link, der etwas ändert, wird früher oder später von einem
+Browser vorgeladen — und gibt dann Einträge frei, die niemand
+gesehen hat. Nachgeprüft: Der alte GET-Weg tut nichts mehr.
+
+Und **`bauen.py` räumt im Ziel auf**. Beim Löschen der beiden
+PHP-Dateien blieben sie im `dist` liegen und wären mitgegangen. Eine
+alte `freigabe.php` auf dem Server wäre ein zweiter Weg ins
+Gästebuch gewesen, den niemand mehr im Blick hat. Darum steht in der
+Anleitung jetzt auch, daß beide beim Umstieg von Hand zu löschen
+sind.
+
+#### Ein Fehler, den ich mir merke
+
+Die Meldung erschien als *„Der Eintrag von „, steht jetzt im
+Gästebuch."* — ohne Namen. PHP hatte `$wer“` als Variablennamen
+gelesen: Das typografische Anführungszeichen ist ein Byte über 0x7F
+und zählt für PHP zum Namen. `{$wer}` beendet ihn. In diesem Projekt
+stehen solche Anführungszeichen überall.

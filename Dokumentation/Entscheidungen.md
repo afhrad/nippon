@@ -1313,57 +1313,70 @@ in ihrer Form genügt, kann nur ein Anwalt sagen.
 
 ## E-033 — Der Mailversand redet selbst mit dem Server
 
+**Stand:** überholt durch [E-034](#e-034--das-gästebuch-verschickt-gar-nichts) (Sitzung 23)
+
+Weil `mail()` auch dann Erfolg meldet, wenn nichts ankommt, sprach
+das Gästebuch eine Zeitlang selbst SMTP: rund 200 Zeilen, STARTTLS,
+AUTH LOGIN. Es funktionierte und war gegen einen eigenen Server mit
+echtem TLS geprüft.
+
+Gehalten hat es einen halben Tag. Die Entscheidung dagegen steht in
+E-034 — kurz: Wer ohnehin regelmäßig in die Verwaltung sieht,
+braucht die Benachrichtigung nicht, und was man nicht braucht, soll
+man nicht pflegen. Der Code ist gelöscht; er steht in der
+Versionsgeschichte, falls er je wieder gebraucht wird.
+
+## E-034 — Das Gästebuch verschickt gar nichts
+
 **Stand:** entschieden, umgesetzt (Sitzung 23)
 
-Ein Testeintrag kam an, die Mail nicht. Beim Nachsehen zeigte sich,
-daß PHPs `mail()` für diesen Zweck zu wenig taugt: **Es meldet auch
-dann Erfolg, wenn die Nachricht nie ankommt** — nachgemessen, nicht
-vermutet. Die Funktion bestätigt nur die Übergabe an `sendmail`.
-Damit läßt sich kein Fehler finden, weil es nie einen Fehler gibt.
+Erst sollte eine Mail den Freigabelink bringen, dann kam keine an,
+dann sollte SMTP es richten. Die Entscheidung danach war die
+richtige: **gar keine Mail.** Ein Lesezeichen auf `wartend.php`, und
+beim Hineinsehen steht da, was wartet.
 
-Also redet das Gästebuch jetzt selbst mit dem Mailserver: rund 200
-Zeilen, keine Bibliothek, STARTTLS und SMTPS, AUTH LOGIN und PLAIN.
-Der Gewinn ist nicht der Versand — der ging vorher auch manchmal —,
-sondern die **Antwort**: Wenn es scheitert, steht da, was der Server
-gesagt hat, und die Übersicht zeigt das ganze Gespräch.
+Dahinter steckt eine nüchterne Überlegung. Die Mail sollte
+benachrichtigen, nicht freigeben — das Freigeben konnte die
+Verwaltungsseite längst allein. Für ein Gästebuch, in dem ein
+Eintrag im Monat erscheint, ist eine Benachrichtigung aber kein
+Gewinn, sondern eine Abhängigkeit: ein Kennwort, ein fremder
+Dienst, ein Anbieter, der sein Verfahren umstellt. Nichts davon
+trägt etwas zur Sache bei. Und es drängt ja nichts — ein Eintrag
+kann drei Tage warten.
 
-`mail()` bleibt als Rückfall, wenn nichts eingetragen ist. Ohne
-Einrichtung funktioniert es, und für manchen Hoster reicht es.
+### Was dabei wegfiel
 
-### Was geprüft wurde
+| | |
+|---|---|
+| `smtp.php` | 225 Zeilen |
+| `freigabe.php` | 76 Zeilen, ging in `wartend.php` auf |
+| `nachricht_senden`, `mime_betreff` | aus dem Kern |
+| `adresse`, `empfaenger`, `absender`, vier `smtp_*` | aus den Einstellungen |
+| Das Kennwort auf dem Server | ganz |
+| Die Microsoft-365-Frage | erledigt, bevor sie eine wurde |
 
-Gegen einen eigenen SMTP-Server mit echtem TLS durchgespielt:
-STARTTLS, Anmeldung, Zustellung. Dabei die Dinge, die man leicht
-falsch macht:
+Die Einstellungen schrumpften von sieben Feldern auf drei, der
+PHP-Teil um gut 300 Zeilen. Weniger Text, weniger, was schiefgehen
+kann, und ein Geheimnis weniger, das auf dem Server liegt.
 
-- **Punkt-Stuffing** — eine Zeile, die mit `.` beginnt, muß
-  verdoppelt werden, sonst bricht sie die Nachricht ab. Geprüft.
-- **Betreff nach RFC 2047** — sonst verstümmeln Umlaute die Mail
-  oder sie wird verworfen.
-- **Keine Zeilenumbrüche in Kopfzeilen** — sonst schiebt jemand
-  eigene hinein und verschickt Post in fremdem Namen.
-- **Unverschlüsselt wird nichts verschickt**, auch wenn der Server
-  es anböte.
-- **Zugangsdaten erscheinen nicht im Mitschnitt** — dort steht `***`.
+### Zwei Dinge wurden dabei besser
 
-### Das Kennwort
+**Entschieden wird jetzt per POST**, nicht über einen Link. Ein Link,
+der etwas ändert, wird früher oder später von einem Browser
+vorgeladen oder von einem Lesezeichendienst angetippt — und gibt
+dann Einträge frei, die niemand gesehen hat. Geprüft: Der alte
+GET-Weg tut nichts mehr.
 
-Es muß im Klartext in `einstellungen.php` stehen; anders meldet sich
-kein Programm an. Die Datei liegt auf 0600, steht in `.gitignore`,
-wird nie hochgeladen und ist von der `.htaccess` gesperrt. Die
-Empfehlung ist ein **eigenes Postfach** fürs Gästebuch — kommt die
-Datei doch einmal abhanden, ist nur dieses betroffen.
+**`bauen.py` räumt im Ziel auf.** Beim Löschen von `smtp.php` und
+`freigabe.php` blieben beide im `dist` liegen und wären
+mitgegangen — eine alte `freigabe.php` auf dem Server wäre ein
+zweiter Weg ins Gästebuch gewesen, den niemand mehr im Blick hat.
 
-### Microsoft 365
+### Ein Fehler, der lehrreich war
 
-Das Postfach liegt bei Microsoft 365, und dort wird die Anmeldung
-mit Kennwort gerade abgeschaltet: bei bestehenden Mandanten
-standardmäßig **Ende Dezember 2026**, endgültig 2027. Die Fehler
-`5.7.30` und `5.7.139` fängt das Gästebuch ab und erklärt sie.
-
-Der Rat lautet darum, den **SMTP-Server des Hosters** einzutragen
-statt Microsoft: kein OAuth, keine Abschaltung, und die Mail kommt
-von der eigenen Domain, was die Spamfilter ohnehin lieber mögen.
-OAuth wäre der andere Weg — App-Registrierung in Azure und ein
-Token, der sich selbst erneuert. Das ist eine eigene Aufgabe und
-wartet, bis sie nötig wird.
+In `"Der Eintrag von „$wer“ steht jetzt im Gästebuch."` las PHP
+`$wer“` als Variablennamen — das typografische Anführungszeichen
+ist ein Byte über 0x7F und zählt für PHP zum Namen. Die Meldung
+erschien ohne Namen. `{$wer}` beendet ihn eindeutig. Solche
+Anführungszeichen stehen in diesem Projekt überall; der Fehler kann
+wiederkommen.

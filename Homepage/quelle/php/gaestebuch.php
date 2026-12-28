@@ -180,37 +180,6 @@ if ($geschrieben === false) {
         'Der Eintrag ließ sich nicht ablegen. Bitte später noch einmal.']);
 }
 
-// Die Mail an den Betreiber: zwei Links, mehr braucht es nicht.
-$ja = $EINST['adresse'] . '/freigabe.php?kennung=' . $kennung
-    . '&tun=ja&marke=' . signieren('freigabe:ja', $kennung);
-$nein = $EINST['adresse'] . '/freigabe.php?kennung=' . $kennung
-    . '&tun=nein&marke=' . signieren('freigabe:nein', $kennung);
-
-$betreff = 'Gästebuch: ein Eintrag von ' . $name;
-$rumpf = "Ein neuer Eintrag wartet auf Freigabe.\n\n"
-    . "Name:  $name\n"
-    . ($ort !== '' ? "Ort:   $ort\n" : '')
-    . ($mail !== '' ? "Mail:  $mail\n" : '')
-    . 'Wann:  ' . date('d.m.Y H:i') . "\n"
-    . "\n--------------------------------------------\n"
-    . $text
-    . "\n--------------------------------------------\n\n"
-    . "Freigeben:  $ja\n\n"
-    . "Verwerfen:  $nein\n";
-
-[$gesendet, $warum] = nachricht_senden($EINST['empfaenger'], $betreff, $rumpf,
-    ['Reply-To' => $mail !== '' ? $mail : $EINST['absender']]);
-
-// Schlägt der Versand fehl, ist der Eintrag trotzdem sicher — er
-// liegt in `wartend/`. Aber der Betreiber muß davon erfahren, sonst
-// wartet er auf eine Mail, die nie kommt. Darum ein Vermerk neben
-// den Einträgen, den `wartend.php` anzeigt.
-if (!$gesendet) {
-    @file_put_contents(ablage() . '/mailfehler.txt',
-        date('d.m.Y H:i') . "  Eintrag $kennung: $warum\n",
-        FILE_APPEND);
-}
-
 antworten(200, ['gut' => true, 'hinweis' =>
     'Vielen Dank! Der Eintrag wird noch gelesen und erscheint dann '
     . 'im Gästebuch.']);

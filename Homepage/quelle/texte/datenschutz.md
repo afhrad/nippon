@@ -123,7 +123,7 @@ Auf der Seite [Gästebuch](gaestebuch.html) können Sie einen Eintrag hinterlass
 
 **Was zusätzlich gespeichert wird:** Ihre IP-Adresse und der Zeitpunkt. Das geschieht auf Grundlage unseres berechtigten Interesses nach Art. 6 Abs. 1 lit. f DSGVO, um Mißbrauch abzuwehren — ein Gästebuch ohne solchen Schutz ist binnen Tagen mit Werbung gefüllt.
 
-**Wie es weitergeht:** Jeder Eintrag wird zunächst nur auf unserem Server abgelegt und uns per E-Mail zur Freigabe vorgelegt. Er erscheint erst, wenn wir ihn freigegeben haben. Mit dieser Entscheidung werden **E-Mail-Adresse und IP-Adresse gelöscht**, und zwar in beiden Fällen: ob wir den Eintrag freigeben oder verwerfen.
+**Wie es weitergeht:** Jeder Eintrag wird zunächst nur auf unserem Server abgelegt, wo wir ihn lesen. Er erscheint erst, wenn wir ihn freigegeben haben. Mit dieser Entscheidung werden **E-Mail-Adresse und IP-Adresse gelöscht**, und zwar in beiden Fällen: ob wir den Eintrag freigeben oder verwerfen. Die Daten verlassen dabei unseren Server nicht; es wird insbesondere keine Benachrichtigung verschickt, die sie enthielte.
 
 **Was danach öffentlich steht:** Name, Ort, Text und Datum — mehr nicht. Diese Angaben bleiben sichtbar, bis Sie widersprechen.
 

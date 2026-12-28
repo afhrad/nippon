@@ -966,24 +966,34 @@ def gaestebuchseite(ziel):
 
 
 def php_kopieren(ziel):
-    """Die drei PHP-Dateien des Gästebuchs neben die Seite legen.
+    """Die PHP-Dateien des Gästebuchs neben die Seite legen.
 
-    `einstellungen.php` ist **nicht** dabei: Sie trägt ein Geheimnis,
-    steht darum nicht im Repository und wird auf dem Server einmal
-    von Hand angelegt. Nur ihre Vorlage kommt mit.
+    `einstellungen.php` ist **nicht** dabei: Sie trägt zwei
+    Geheimnisse, steht darum nicht im Repository und wird auf dem
+    Server einmal von Hand angelegt. Nur ihre Vorlage kommt mit.
+
+    Was in der Quelle nicht mehr steht, wird hier gelöscht. Sonst
+    bleibt eine ausgemusterte Datei im Ziel liegen und geht beim
+    nächsten Hochladen mit — und eine alte `freigabe.php` wäre ein
+    zweiter Weg ins Gästebuch, den niemand mehr im Blick hat.
     """
     von = os.path.join(QUELLE, "php")
     if not os.path.isdir(von):
         return
-    n = 0
-    for name in sorted(os.listdir(von)):
-        if not name.endswith(".php"):
-            continue
-        if name == "einstellungen.php":      # darf nie mitgehen
-            continue
+    sollen = {n for n in os.listdir(von) if n.endswith(".php")}
+    sollen.discard("einstellungen.php")      # darf nie mitgehen
+
+    weg = 0
+    for name in sorted(os.listdir(ziel)):
+        if (name.endswith(".php") and name not in sollen
+                and name != "einstellungen.php"):
+            os.remove(os.path.join(ziel, name))
+            weg += 1
+
+    for name in sorted(sollen):
         shutil.copy2(os.path.join(von, name), os.path.join(ziel, name))
-        n += 1
-    print(f"  PHP: {n} Dateien")
+    print(f"  PHP: {len(sollen)} Dateien"
+          + (f", {weg} ausgemusterte entfernt" if weg else ""))
 
 
 def analysebilder(ziel):

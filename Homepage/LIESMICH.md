@@ -109,8 +109,9 @@ gelesen, nie geschrieben.
 ## Das Gästebuch
 
 Es ist das einzige Stück der Seite, das nicht statisch ist: drei
-kleine PHP-Dateien nehmen Einträge an, legen sie als JSON ab und
-schicken einen Freigabelink per Mail. Einmal einzurichten, siehe
+kleine PHP-Dateien nehmen Einträge an und legen sie als JSON ab.
+Verschickt wird nichts — unter `wartend.php` steht, was auf eine
+Entscheidung wartet. Einmal einzurichten, siehe
 [GAESTEBUCH.md](GAESTEBUCH.md).
 
 Die Einträge liegen **außerhalb** dessen, was hochgeladen wird — ein
