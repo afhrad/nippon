@@ -56,6 +56,20 @@ Wo die erzeugten Bilder stehen, bestimmt ebenfalls die Textdatei —
 Bilder bindet `![Unterschrift](datei.png)` ein; sie gehören nach
 `quelle/bilder/eigene/`.
 
+**Wie Bilder angeordnet werden, bestimmt die Zeile.** Eine Zeile, auf
+der nichts als Bilder steht, wird ein eigener Absatz:
+
+```markdown
+![eins](a.png)          zwei Zeilen, zwei Bilder untereinander
+![zwei](b.png)
+
+![eins](a.png) ![zwei](b.png)    eine Zeile: nebeneinander
+```
+
+Für Fließtext gilt das **nicht** — dort werden aufeinanderfolgende
+Zeilen wie üblich zu einem Absatz zusammengefaßt. Nur so bleiben die
+auf sechzig Zeichen umbrochenen Texte lesbar.
+
 Einzelheiten und die vollständige Übersicht:
 [quelle/texte/LIESMICH.md](quelle/texte/LIESMICH.md).
 

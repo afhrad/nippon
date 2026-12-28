@@ -8442,3 +8442,38 @@ Nachfolge — es ist dasselbe Thema, nur besser belegt.
 zurückholen will, nimmt `quelltext` aus der Ausschlußliste.
 
 710 Seiten statt 711, und kein Verweis zeigt mehr ins Leere.
+
+### Teil 111 — Bilder auf eigener Zeile stehen für sich
+
+In `galerie.md` stehen drei Bildverweise untereinander — im Browser
+standen sie nebeneinander. Das ist regelrechtes Markdown:
+Aufeinanderfolgende Zeilen werden zu einem Absatz zusammengefaßt,
+der Umbruch wird ein Leerzeichen.
+
+Der naheliegende Griff wäre gewesen, jeden Zeilenumbruch zu einem
+`<br>` zu machen — was viele Renderer als Schalter anbieten. Hier
+wäre das falsch gewesen, und das Nachmessen zeigte, wie falsch:
+**Fast jeder Text in diesem Projekt ist auf etwa sechzig Zeichen
+umbrochen**, die Analysedokumente wie die Seitentexte. Aus jedem
+dieser Umbrüche ein `<br>` zu machen hätte jeden Fließtext zerrissen
+— sechshundert Seiten kaputt, damit eine richtig wird.
+
+Also eine Regel, die nur das trifft, worum es geht: **Eine Zeile,
+auf der nichts als Bilder steht, bildet einen eigenen Absatz.** Der
+Gewinn ist, daß damit beides ausdrückbar wird:
+
+```markdown
+![eins](a.png)                   untereinander
+![zwei](b.png)
+
+![eins](a.png) ![zwei](b.png)    nebeneinander
+```
+
+Und genau so war `galerie.md` schon geschrieben: drei Startscreens
+in einer Zeile, die entrollte Startsequenz darunter. Die Absicht
+stand längst da, nur hat sie niemand gelesen.
+
+Nachgemessen: **3 von 710 Seiten** ändern sich, keine davon
+unbeabsichtigt. Bei der einen — dem Vorher/Nachher der Schlußkarte
+in der Originalanalyse — gehörten die Bilder ohnehin nebeneinander;
+dort stehen sie jetzt in einer Zeile.

@@ -73,6 +73,20 @@ aus ihrer Datei.
 Auf Start-, Karten- und Spielseite wird der erste Absatz größer
 gesetzt.
 
+**Mehrere Bilder:** Eine Zeile, auf der nichts als Bilder steht,
+wird ein eigener Absatz. Zwei Bilder auf zwei Zeilen stehen also
+untereinander, zwei in einer Zeile nebeneinander:
+
+```markdown
+![eins](a.png)
+![zwei](b.png)
+
+![eins](a.png) ![zwei](b.png)
+```
+
+Für Fließtext gilt das nicht: Dort werden aufeinanderfolgende Zeilen
+wie in Markdown üblich zu einem Absatz zusammengefaßt.
+
 ## Eigene Bilder
 
 Ein Bild bindet gewöhnliches Markdown ein:

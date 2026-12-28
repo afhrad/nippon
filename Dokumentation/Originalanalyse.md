@@ -605,8 +605,7 @@ Spalten 304–319, Zeilen 464–511.
 | **Mokuteki**, Stadt 38 | 314 / 502 | 628 / 1004 |
 | **Der Schädel**, Stadt 40 | 315 / 482 | 630 / 964 |
 
-![Vorher](Bilder/schlusskarte-vorher.png)
-![Nachher](Bilder/schlusskarte-nachher.png)
+![Vorher](Bilder/schlusskarte-vorher.png) ![Nachher](Bilder/schlusskarte-nachher.png)
 
 *Links die Karte, wie der Spieler sie kennt; rechts dieselbe Stelle nach dem
 Gebet. Erzeugt mit `Werkzeuge/schlusskarte.py`.*

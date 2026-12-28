@@ -239,6 +239,10 @@ def codeblock(zeilen, art):
     return f'<pre{kennung}><code>{rumpf}</code></pre>'
 
 
+#: Eine Zeile, die nichts als Bildverweise trägt.
+NUR_BILDER = re.compile(r"^\s*(?:!\[[^\]]*\]\([^)]*\)\s*)+$")
+
+
 def markdown(text, bilder="", tiefe=0, vorspann=False):
     """So viel Markdown, wie in den Texten vorkommt.
 
@@ -372,6 +376,22 @@ def markdown(text, bilder="", tiefe=0, vorspann=False):
             aus[-1] = aus[-1][:-5] + " " + inline(roh.strip()) + "</li>"
             continue
         liste_schliessen()
+        # Eine Zeile, auf der nichts als Bilder steht, bildet einen
+        # eigenen Absatz.
+        #
+        # Markdown faßt sonst aufeinanderfolgende Zeilen zu einem
+        # Absatz zusammen, und drei Bilder untereinander stünden im
+        # Browser nebeneinander. Die Zeilen pauschal umzubrechen wäre
+        # der falsche Weg: Fast alle Texte hier sind auf etwa sechzig
+        # Zeichen umbrochen, und aus jedem dieser Umbrüche ein <br>
+        # zu machen, zerrisse jeden Fließtext.
+        #
+        # Wer Bilder nebeneinander will, schreibt sie weiter in eine
+        # Zeile — diese Regel greift nur über ganze Zeilen.
+        if NUR_BILDER.match(roh):
+            absatz_schliessen()
+            aus.append(f"<p>{inline(roh.strip())}</p>")
+            continue
         absatz.append(roh.strip())
     if code is not None:
         aus.append(codeblock(code, codeart))
