@@ -8925,3 +8925,50 @@ Variante: Der Abbruch kam **vor** dem Schreiben, die Datei blieb
 unberührt, und die Fehlermeldung nannte die richtige Zeile. Hätte
 ich stattdessen blind ersetzt, stünde jetzt eine halbe Änderung in
 der Datei.
+
+### Teil 122 — Wie im Kampf geschlagen und geschossen wird
+
+TS fragte, wie der Kampf im Original funktioniert: Nahkampf, der
+eigene Schuß (Shuriken, Schiff) und der Schuß der Gegner (Drache).
+Die Antwort stand teils in `Kampfsystem.md`, das Entscheidende aber
+nicht — also im Assembler nachgesehen und als Abschnitt 2a ergänzt.
+
+#### Der Befund, der alles zusammenhält
+
+**Nah- und Fernkampf sind dieselbe Mechanik.** Beide legen ein
+Waffen-Sprite auf Platz 4, beide prüfen Berührung mit `PLRHITCHK`.
+Der einzige Unterschied ist ein Job:
+
+```asm
+MEJOB6          RTS
+```
+
+Job 6 tut nichts — das Sprite bleibt vor der Figur stehen, 25
+Durchläufe lang. Das *ist* der Schlag. Die Jobs 0 bis 3 dagegen
+bewegen es in eine Richtung, und das ist der Schuß.
+
+Welche Waffe welchen Job bekommt, hängt an **Bit 7 von `SHOTCOL`**,
+plus dem Speer, der in `WEAPONON` namentlich genannt wird
+(`CMP #8 ;SPEER`). Sieben der zwanzig Waffen sind Fernwaffen.
+
+#### Zwei Dinge, die ich nicht erwartet hatte
+
+**Diagonal greift kein Gegner an.** `ATTACKCHK` prüft erst Y, dann
+X; steht der Spieler schräg, fällt die Routine durch beide Zweige
+und tut nichts. Wer sich diagonal hält, ist sicher.
+
+**Ein Gegner mit Nahkampfwaffe kann gar nicht schießen.** `SETSHOT`
+prüft dieselbe Bedingung wie der Spieler — kein Bit 7, kein Schuß.
+Und selbst mit Fernwaffe entscheidet je Durchlauf ein Münzwurf
+(`LDA RANDOM / BMI`).
+
+#### Zum Drachen
+
+Er führt den **Feuerball** (Nr. 16), dieselbe Waffe wie Tatsu und
+Magman, Schaden 9, Treffer 35 — und dieselbe, die der Spieler als
+Zauber wirkt. Zusammen mit Harpie (Speer), Shikome (Kurzbogen),
+Tengu und Ninja (Shuriken) sind es sieben von zweiunddreißig Arten,
+die auf Entfernung angreifen können.
+
+Alles aus `NIPPON.asm` belegt; die Waffen- und Gegnerwerte stammen
+aus `kampf.json`, das aus `SHOTDAT` ($7580) erzeugt wird.

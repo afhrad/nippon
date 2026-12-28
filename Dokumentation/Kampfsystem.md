@@ -84,6 +84,127 @@ ganz.
 
 ---
 
+## 2a. Schlagen und Schießen sind dasselbe ✅
+
+Nah- und Fernkampf benutzen **dieselbe Mechanik**. Beide erzeugen ein
+Waffen-Sprite, das einen Gegner berührt; der einzige Unterschied ist,
+**ob dieses Sprite sich bewegt**.
+
+### Der Spieler: `PLRHIT`
+
+Der Feuerknopf legt ein Sprite auf Platz 4 an, eine Kachel vor der
+Figur (`MAPCX128 + ATTACKSPA`), mit 25 Durchläufen Lebensdauer
+(`PLRHITCTR`). Welche Waffe, entscheidet `SHAPE`:
+
+```asm
+                LDA SHAPE
+                BNE PLRHITB
+                LDX MOMWEAPON     ; zu Fuß: die getragene Waffe
+                DAT $2C
+PLRHITB         LDX #17           ; zu Schiff oder zu Pferd: die Kanone
+                STX SMWEAPON
+```
+
+`DAT $2C` ist der alte Kniff: Das Byte beginnt ein `BIT $xxxx` und
+schluckt so die folgenden zwei Bytes, wenn von oben durchgelaufen
+wird.
+
+### Der Unterschied steckt in `SHOTJOB`
+
+`WEAPONON` gibt dem Sprite einen **Job**. Die Jobs 0 bis 3 bewegen es
+in eine der vier Richtungen, Job 6 ist:
+
+```asm
+MEJOB6          RTS
+```
+
+**Nichts.** Das Sprite bleibt, wo es ist. Genau das ist der
+Nahkampf: Die Waffe steht 25 Durchläufe lang vor der Figur und
+trifft, wen sie berührt.
+
+Wer welchen Job bekommt, entscheidet eine Zeile in `WEAPONON`:
+
+```asm
+                CMP #8            ;SPEER
+                BEQ WEAPONOND     ; der Speer behält die Richtung
+                BIT IB
+                BMI WEAPONOND     ; Bit 7 von SHOTCOL: Fernwaffe
+                LDA #6
+                STA SHOTJOB       ; sonst: Job 6, also stehenbleiben
+```
+
+Fernwaffe ist also, was **Bit 7 in `SHOTCOL`** trägt — plus der
+Speer, der als Nummer 8 ausdrücklich genannt wird. Das sind sieben
+der zwanzig Waffen: Shuriken, Han-Kyu, Yari, Dai-Kyu, Jin-Shuriken,
+Feuerball und Kanone.
+
+### Die Gegner schießen nach denselben Regeln
+
+Ein Gegner trägt in `SMWEAPON` seine eigene Waffe, und `ATTACKCHK`
+entscheidet aus der Lage des Spielers, was er tut:
+
+```asm
+ATTACKCHK       LDA #1
+                STA SHOTJOB
+                LDA ISATTPOSY
+                BNE ATTCKCHKA
+                LDA ISATTPOSX
+                CMP #255          ; eine Kachel links
+                BEQ SETHIT
+                CMP #1            ; eine Kachel rechts
+                BEQ SETHIT
+                JMP SETSHOT       ; weiter weg: schießen
+```
+
+| Lage des Spielers | was der Gegner tut |
+|---|---|
+| eine Kachel daneben, waagerecht oder senkrecht | `SETHIT` — zuschlagen |
+| gleiche Zeile oder Spalte, aber weiter weg | `SETSHOT` — schießen |
+| **diagonal** | **gar nichts** |
+
+Die dritte Zeile ist kein Versehen, sondern fällt aus der Prüfung:
+Ist `ISATTPOSY` ungleich null, verlangt der zweite Zweig
+`ISATTPOSX = 0`, sonst bricht er ab. **Wer schräg zum Gegner steht,
+wird nicht angegriffen.**
+
+Und auch wer in der Schußlinie steht, kommt oft davon:
+
+```asm
+SETSHOT         LDA RANDOM
+                BMI ATTCKCHKX     ; in der Hälfte der Fälle: kein Schuß
+                LDA SMWEAPON,X
+                AND #31
+                CMP #8
+                BEQ SETSHOTB      ; Speer darf
+                TAY
+                LDA SHOTCOL,Y
+                BPL ATTCKCHKX     ; keine Fernwaffe: kein Schuß
+```
+
+Ein Gegner mit Nahkampfwaffe kann also **überhaupt nicht** auf
+Entfernung angreifen. Wer eine Fernwaffe führt, trifft die
+Entscheidung je Durchlauf mit **1 : 2**.
+
+### Welcher Gegner schießt
+
+Sieben der zweiunddreißig Arten tragen eine Fernwaffe:
+
+| Gegner | Waffe | Schaden | Treffer |
+|---|---|---|---|
+| Drachen | Feuerball | 9 | 35 |
+| Tatsu | Feuerball | 9 | 35 |
+| Magman | Feuerball | 9 | 35 |
+| Harpie | Yari (Speer) | 7 | 30 |
+| Shikome | Han-Kyu (Kurzbogen) | 6 | 25 |
+| Tengu | Shuriken | 3 | 16 |
+| Ninja | Shuriken | 3 | 16 |
+
+Der **Drache** schießt also mit demselben Feuerball, den der Spieler
+als Zauber wirkt — Waffe Nummer 16, die einzige neben der Kanone,
+die sich nicht abnutzt (`nutztAb = false`).
+
+---
+
 ## 3. Die Trefferberechnung ✅
 
 Herzstück ist die Routine `GETHIT` mit `SCHLAEGER` (Angreifer) und `OPFER`, wobei
