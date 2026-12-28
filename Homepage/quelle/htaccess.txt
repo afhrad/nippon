@@ -27,6 +27,22 @@
   Header set Cache-Control "public, max-age=604800"
 </FilesMatch>
 
+# --- Das Gästebuch
+#
+# Zwei der PHP-Dateien sind keine Einstiegspunkte: `-kern.php` wird
+# von den anderen eingebunden, und die Vorlage ist nur zum Abschreiben
+# da. Wer sie aufruft, soll nichts bekommen.
+<FilesMatch "^(gaestebuch-kern|einstellungen.*)\.php$">
+  Require all denied
+</FilesMatch>
+
+# Das Datenverzeichnis gehört nicht ins Netz. Es liegt zwar nach der
+# Vorlage außerhalb der Webwurzel — aber wer es doch daneben legt,
+# soll dadurch nichts verlieren.
+<IfModule mod_alias.c>
+  RedirectMatch 404 ^/gaestebuch-daten(/|$)
+</IfModule>
+
 # --- Die richtigen Typen
 AddType application/manifest+json .webmanifest
 AddType image/svg+xml .svg

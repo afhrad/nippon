@@ -31,3 +31,8 @@ Homepage-Grav/
 #   python3 Homepage/bauen.py
 Homepage/dist/
 Homepage/quelle/bilder/karte/
+
+# Die Einstellungen des Gästebuchs tragen ein Geheimnis und eine
+# Mailadresse. Nur die Vorlage gehört ins Repository.
+Homepage/quelle/php/einstellungen.php
+Homepage/dist/

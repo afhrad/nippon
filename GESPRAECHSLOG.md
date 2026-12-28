@@ -8150,3 +8150,67 @@ findet im `title` das ausgeschriebene Datum.
 sie mit hin. Damit beantwortet ein einziger Lauf beide Fragen, die
 man nach dem Hochladen hat: Ist alles angekommen — und ist es das
 Neue?
+
+### Teil 104 — Ein Gästebuch, das Bots nicht mögen
+
+Erst war PHP gesetzt, dann sollte es ganz verschwinden, dann durfte
+es doch bleiben — aber als das, was es hier ist: drei kleine Dateien,
+kein CMS. Festgehalten als **E-031**.
+
+Der Weg dorthin führte über eine Einsicht, die ich erst aussprechen
+mußte: **Browser-JavaScript kann auf dem Server nichts ablegen.** Was
+im `localStorage` steht, sieht nur, wer es geschrieben hat; das ist
+kein Gästebuch, sondern ein Notizzettel. Irgendwo muß etwas laufen,
+das schreibt — die Frage war nur, wo. Ein Dienst eines Dritten hätte
+es getan, aber dieses Projekt schreibt sich seinen YAML-Leser, seinen
+PNG-Leser und seinen Markdown-Wandler selbst; da wäre ein fremdes
+Konto ein seltsamer Bruch gewesen.
+
+#### Wo die Einträge liegen
+
+Der heikle Punkt bei einer Seite, die als Ganzes hochgeladen wird:
+Alles unterhalb von `dist/` kann beim nächsten Mal weg sein. Die
+Einträge liegen darum **neben** der Seite, in einem Verzeichnis, das
+der Upload nie berührt und das `bauen.py` gar nicht kennt.
+
+Zwei Dateien, aus einem Grund: Die wartende trägt alles, auch
+Mailadresse und IP. Die öffentliche trägt nur Name, Ort, Text und
+Datum — das Feld für die Mailadresse gibt es dort nicht einmal. Mit
+der Freigabe verschwindet die wartende Datei, und damit auch alles,
+was den Schreiber betrifft.
+
+#### Die fünf Filter, geprüft
+
+Jeden einzeln durchgespielt, dazu ein paar Angriffe:
+
+| | |
+|---|---|
+| Honeypot ausgefüllt | still geschluckt, nichts abgelegt |
+| Ticket gefälscht | abgewiesen |
+| Ticket zu alt (zwei Stunden) | abgewiesen |
+| In unter vier Sekunden gesendet | abgewiesen |
+| Fachfrage falsch oder leer | abgewiesen |
+| Link als `www.`, `https://` oder bloße Domain | dreimal abgewiesen |
+| Zweiter Eintrag von derselben Adresse | abgewiesen |
+| Freigabelink mit falscher Signatur | abgewiesen |
+| **Ja-Marke als Nein-Link benutzt** | abgewiesen |
+| **Kennung `../../etc/passwd`** | abgewiesen |
+| Freigabelink zweimal geklickt | „Schon erledigt" |
+
+Die beiden fettgedruckten sind der Grund, warum die Signatur den
+Zweck mit einschließt und warum die Kennung geprüft wird, bevor sie
+einen Dateinamen bildet.
+
+#### Und der wichtigste Test
+
+Ein Eintrag mit `<script>document.title="GEKAPERT"</script>` und
+einem `<img onerror=…>` — freigegeben und angesehen: kein Skript
+lief, kein Bild wurde geladen, der Titel blieb, wie er war. Alles
+stand als sichtbarer Text da. Der Grund ist eine einzige
+Entscheidung im Browserskript: `textContent`, niemals `innerHTML`.
+
+#### Was noch zu tun ist
+
+Auf dem Server einmal `einstellungen.php` anlegen — Geheimnis,
+Adressen, Pfad — und das Datenverzeichnis beschreibbar machen. Steht
+Schritt für Schritt in [GAESTEBUCH.md](Homepage/GAESTEBUCH.md).

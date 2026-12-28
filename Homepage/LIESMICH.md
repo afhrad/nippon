@@ -28,6 +28,7 @@ cd Homepage/dist && python3 -m http.server 8000
 | Städte, Tore, Fundorte auf der Karte | `Spiel/public/daten/` |
 | Die Kartenkacheln | aus `Referenzen/C64/` erzeugt |
 | Der Bereich **Analyse** | `Dokumentation/*.md`, unverändert gelesen (E-030) |
+| Die Gästebucheinträge | vom Webserver, nicht aus dem Bau (E-031) |
 | Das Spiel | `npm run bauen` in `Spiel/` |
 
 Die Analysedokumente werden **nicht kopiert**, sondern beim Bauen
@@ -104,6 +105,18 @@ python3 -I Homepage/werkzeuge/marker.py
 `Homepage-Grav/` wird nicht mehr gebraucht. Alles, was von dort
 gebraucht wird, steht in `Homepage/quelle/`. Der Ordner wird nur
 gelesen, nie geschrieben.
+
+## Das Gästebuch
+
+Es ist das einzige Stück der Seite, das nicht statisch ist: drei
+kleine PHP-Dateien nehmen Einträge an, legen sie als JSON ab und
+schicken einen Freigabelink per Mail. Einmal einzurichten, siehe
+[GAESTEBUCH.md](GAESTEBUCH.md).
+
+Die Einträge liegen **außerhalb** dessen, was hochgeladen wird — ein
+Upload kann sie also nicht überschreiben. Und `einstellungen.php`,
+die das Geheimnis trägt, steht nicht im Repository und wird nie mit
+hochgeladen.
 
 ## Hochladen
 

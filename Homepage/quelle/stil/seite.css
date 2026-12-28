@@ -1157,3 +1157,132 @@ figure.ohnebild figcaption { padding: 6px; text-align: center; }
   color: var(--rot);
   border-color: var(--rot);
 }
+
+/* ============================================================ Gästebuch */
+
+.gbform {
+  background: var(--kasten);
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+  padding: 22px 24px 24px;
+  margin: 28px 0 44px;
+  max-width: 44rem;
+}
+.gbform h2 { margin: 0 0 16px; font-size: 1.2rem; }
+.gbform label {
+  display: block;
+  margin-bottom: 14px;
+  font-size: .9rem;
+  color: var(--grau);
+}
+.gbform .freiwillig {
+  color: var(--grau-hell);
+  font-size: .8rem;
+  font-style: italic;
+}
+.gbform input[type=text],
+.gbform input[type=email],
+.gbform textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: .55rem .7rem;
+  font: inherit;
+  font-size: .95rem;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--linie);
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+.gbform input:focus-visible, .gbform textarea:focus-visible {
+  outline: 2px solid var(--rot);
+  outline-offset: 1px;
+  border-color: var(--rot);
+}
+.gbform textarea { resize: vertical; min-height: 7rem; line-height: 1.55; }
+.gbform .feldpaar { display: flex; gap: 16px; flex-wrap: wrap; }
+.gbform .feldpaar label { flex: 1 1 14rem; }
+
+/* Die Fachfrage steht abgesetzt — sie ist keine Angabe zur Person,
+ * sondern der Türsteher. */
+.gbform .frage {
+  background: #fff;
+  border: 1px solid var(--linie);
+  border-left: 3px solid var(--rot);
+  border-radius: 3px;
+  padding: 12px 14px;
+  color: var(--text);
+}
+.gbform .frage input { max-width: 16rem; }
+
+/* Der Honeypot. Nicht `display: none` — manche Bots prüfen darauf
+ * und lassen solche Felder dann aus. So steht es im Satz, nur eben
+ * weit außerhalb des Bildes. */
+.gbform .nureinbot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.gbform .hinweis {
+  color: var(--grau-hell);
+  font-size: .84rem;
+  margin: 4px 0 16px;
+}
+.gbform button[type=submit] {
+  font: inherit;
+  font-family: var(--schrift-titel, inherit);
+  font-size: 1.02rem;
+  color: #fff;
+  background: var(--rot);
+  border: 0;
+  border-radius: 3px;
+  padding: .55rem 1.5rem;
+  cursor: pointer;
+}
+.gbform button[type=submit]:hover:not(:disabled) { background: #c81f2b; }
+.gbform button[type=submit]:disabled { opacity: .55; cursor: default; }
+
+.formularmeldung {
+  margin: 14px 0 0;
+  padding: .7rem .9rem;
+  border-radius: 3px;
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.formularmeldung.gut { background: #e8f3ea; color: #2d6b3c; }
+.formularmeldung.schlecht { background: #fdeceb; color: #a23227; }
+
+/* --- Die Einträge */
+
+.eintraege { max-width: 44rem; }
+.nocheinleer { color: var(--grau-hell); font-style: italic; }
+
+.eintrag {
+  border-top: 1px solid var(--linie);
+  padding: 20px 0 6px;
+}
+.eintrag:first-child { border-top: 0; }
+.eintrag h3 {
+  margin: 0;
+  font-family: var(--schrift-titel, inherit);
+  color: var(--rot);
+  font-size: 1.1rem;
+}
+.eintrag h3 .ort {
+  color: var(--grau-hell);
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: normal;
+  margin-left: .6rem;
+}
+.eintrag .wann {
+  display: block;
+  color: var(--grau-hell);
+  font-size: .8rem;
+  margin: 3px 0 10px;
+}
+.eintragstext p { margin: 0 0 .8em; }

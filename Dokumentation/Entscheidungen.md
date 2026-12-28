@@ -1184,3 +1184,83 @@ Befehl, Kommentar —, die ohne Fremdbibliothek auskommt.
 
 `GESPRAECHSLOG.md` ist das Protokoll der Arbeitssitzungen, kein Befund
 über das Spiel. Es bleibt im Projekt.
+
+---
+
+## E-031 — Das Gästebuch bekommt ein eigenes kleines PHP
+
+**Sitzung 23.** Die Seite bekommt ein Gästebuch. Einträge nimmt ein
+kleines PHP-Skript entgegen, legt sie als JSON im Dateisystem ab und
+schickt dem Betreiber einen Freigabelink per Mail. Erst sein Klick
+macht einen Eintrag sichtbar.
+
+### Warum überhaupt wieder PHP
+
+[E-001](#e-001--neuimplementierung-statt-emulation) und der Umzug von
+Grav hatten das Ziel, von PHP wegzukommen. Das galt dem **CMS**:
+vierzigtausend Dateien, ein Framework, eine Angriffsfläche, die
+niemand mehr überblickt. Ein Gästebuch braucht davon nichts.
+
+Die Alternativen wurden erwogen und verworfen:
+
+- **Browser-JavaScript allein** kann auf dem Server nichts ablegen.
+  Was im `localStorage` steht, sieht nur, wer es geschrieben hat —
+  das ist kein Gästebuch.
+- **Ein Dienst eines Dritten** (Formspree, Disqus, Cloudflare
+  Workers) bedeutet ein weiteres Konto, fremde Hände an den Daten der
+  Besucher und eine Abhängigkeit, die dieses Projekt sonst nirgends
+  eingeht — es schreibt sich seinen YAML-Leser, seinen PNG-Leser und
+  seinen Markdown-Wandler selbst.
+
+Bleibt das, was der Webserver ohnehin kann. Drei Dateien, keine
+Bibliothek, keine Datenbank.
+
+### Die Daten liegen außerhalb des Uploads
+
+Der heikle Punkt bei einer statischen Seite, die als Ganzes
+hochgeladen wird: Alles unterhalb von `dist/` kann beim nächsten Mal
+überschrieben werden. Die Einträge liegen darum in einem eigenen
+Verzeichnis **neben** der Seite, das der Upload nie berührt und das
+`bauen.py` auch nicht kennt. Für den Browser ist es gesperrt.
+
+Zwei Dateien, aus einem Grund:
+
+| | was darin steht | wer es sehen darf |
+|---|---|---|
+| `wartend/<kennung>.json` | alles — auch Mailadresse und IP | niemand |
+| `oeffentlich.json` | Name, Text, Datum | jeder |
+
+Die Mailadresse eines Besuchers kommt also nie auf die Seite, auch
+nicht versehentlich: Sie steht in der Datei, die öffentlich
+ausgeliefert wird, überhaupt nicht drin.
+
+### Freigabe vorab
+
+Nichts erscheint, bevor der Betreiber es gesehen hat. Damit ist Spam
+kein Veröffentlichungsproblem mehr, sondern nur noch eine Mail zuviel
+— und die Filter davor sorgen dafür, daß auch die selten kommt.
+
+Der Freigabelink trägt eine Signatur (HMAC) über Kennung und Zweck.
+Ohne das Geheimnis des Servers läßt er sich nicht erraten und nicht
+auf einen anderen Eintrag umbiegen.
+
+### Die Filter
+
+In dieser Reihenfolge, vom Billigsten zum Teuersten:
+
+1. **Honeypot** — ein Feld, das kein Mensch sieht. Ist es ausgefüllt,
+   war es ein Bot.
+2. **Zeitfalle** — das Formular holt sich beim Laden ein signiertes
+   Ticket. Wer in unter vier Sekunden absendet, hat nicht getippt.
+   Die Signatur ist nötig, weil die Seite statisch ist und den
+   Zeitstempel sonst jeder selbst setzen könnte.
+3. **Fachfrage** — „Auf welchem Computer lief Nippon?" Ein
+   allgemeiner Spambot kennt die Antwort nicht. Besser als ein
+   CAPTCHA: kein Dritter, kein Tracking, und für die Besucher dieser
+   Seite keine Hürde, sondern ein Augenzwinkern.
+4. **Keine Links** — ein Eintrag mit `http`, `www.` oder einem
+   Klammeraffen wird abgewiesen. Spam gibt es, um Links zu setzen;
+   wo keiner durchkommt, lohnt der Aufwand nicht.
+5. **Zeitsperre je Adresse** — ein Eintrag alle zehn Minuten.
+
+Kein CAPTCHA, keine Rechenaufgabe, kein Cookie.

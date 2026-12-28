@@ -68,6 +68,7 @@ LEISTE = [
     ("teleporter.html", "Teleporter"),
     ("klaenge.html", "Sounds"),
     ("analyse.html", "Analyse"),
+    ("gaestebuch.html", "Gästebuch"),
 ]
 
 
@@ -647,6 +648,8 @@ ZUSATZKACHELN = [
      "Sechsundsechzig Schritte, von den Autoren nachgespielt"),
     ("analyse.html", "analysis", "Die Analyse",
      "Was im Quelltext von 1986 wirklich steht"),
+    ("gaestebuch.html", "guestbook", "Gästebuch",
+     "Erinnerungen, Fragen und Grüße"),
 ]
 
 
@@ -880,6 +883,99 @@ def inhaltsverzeichnis(rumpf):
     eintraege = "".join(f'<li><a href="#{k}">{t}</a></li>' for k, t in punkte)
     return rumpf, (f'<nav class="aufbau" aria-label="Inhalt">'
                    f'<h2>Auf dieser Seite</h2><ul>{eintraege}</ul></nav>')
+
+
+#: Das Formular des Gästebuchs.
+#:
+#: Die Felder `webseite`, `zeit` und `marke` sind keine Eingaben,
+#: sondern Fallen und Belege: `webseite` ist der Honeypot, `zeit`
+#: und `marke` das signierte Ticket gegen zu schnelles Absenden
+#: (E-031). Geprüft wird alles in `gaestebuch.php` — was hier steht,
+#: hält niemanden auf, der es darauf anlegt.
+FORMULAR = """<form id="gaestebuchform" class="gbform" novalidate>
+  <h2>Etwas hinterlassen</h2>
+
+  <div class="feldpaar">
+    <label>Name
+      <input name="name" type="text" maxlength="40" required
+             autocomplete="nickname">
+    </label>
+    <label>Woher <span class="freiwillig">freiwillig</span>
+      <input name="ort" type="text" maxlength="60">
+    </label>
+  </div>
+
+  <label>Mailadresse <span class="freiwillig">freiwillig, erscheint nicht</span>
+    <input name="mail" type="email" maxlength="120" autocomplete="email">
+  </label>
+
+  <label>Der Eintrag
+    <textarea name="text" rows="6" maxlength="2000" required></textarea>
+  </label>
+
+  <label class="frage">Auf welchem Computer lief Nippon?
+    <input name="frage" type="text" maxlength="40" required
+           autocomplete="off" spellcheck="false">
+  </label>
+
+  <!-- Für Menschen unsichtbar. Wer hier etwas einträgt, hat das
+       Formular nicht gesehen, sondern gelesen. -->
+  <div class="nureinbot" aria-hidden="true">
+    <label>Webseite
+      <input name="webseite" type="text" tabindex="-1" autocomplete="off">
+    </label>
+  </div>
+  <input type="hidden" name="zeit" value="">
+  <input type="hidden" name="marke" value="">
+
+  <p class="hinweis">Jeder Eintrag wird gelesen, bevor er erscheint.
+     Internetadressen sind nicht möglich.</p>
+
+  <button type="submit">Eintragen</button>
+  <p id="formularmeldung" class="formularmeldung" role="status" hidden></p>
+</form>"""
+
+
+def gaestebuchseite(ziel):
+    """Das Gästebuch: eine statische Seite, die sich füllen läßt.
+
+    Die Einträge holt sie beim Aufruf von `gaestebuch.php`; neue
+    schickt sie dorthin. Die Seite selbst weiß von nichts und wird
+    wie jede andere gebaut (E-031).
+    """
+    text = ('<h1>Gästebuch</h1>'
+            + mit_platzhaltern(seitentext("gaestebuch.md"), {
+                "formular": FORMULAR,
+                "eintraege": ('<h2 id="eintragszahl">Was andere '
+                              'geschrieben haben</h2>'
+                              '<div id="eintraege" class="eintraege">'
+                              '<p class="nocheinleer">Wird geladen …</p>'
+                              '</div>'),
+            }))
+    kopf = f'<script src="skript/gaestebuch.js?v={fassung()}" defer></script>'
+    schreiben(ziel, "gaestebuch.html",
+              seite("Gästebuch", text, "gaestebuch.html", kopfzusatz=kopf))
+
+
+def php_kopieren(ziel):
+    """Die drei PHP-Dateien des Gästebuchs neben die Seite legen.
+
+    `einstellungen.php` ist **nicht** dabei: Sie trägt ein Geheimnis,
+    steht darum nicht im Repository und wird auf dem Server einmal
+    von Hand angelegt. Nur ihre Vorlage kommt mit.
+    """
+    von = os.path.join(QUELLE, "php")
+    if not os.path.isdir(von):
+        return
+    n = 0
+    for name in sorted(os.listdir(von)):
+        if not name.endswith(".php"):
+            continue
+        if name == "einstellungen.php":      # darf nie mitgehen
+            continue
+        shutil.copy2(os.path.join(von, name), os.path.join(ziel, name))
+        n += 1
+    print(f"  PHP: {n} Dateien")
 
 
 def analysebilder(ziel):
@@ -2903,6 +2999,7 @@ def main():
     startseite(ziel, inhalt)
     kartenseite(ziel)
     analyseseiten(ziel)
+    gaestebuchseite(ziel)
     spielseite(ziel, "--ohne-spiel" not in schalter)
     sammlungsseiten(ziel, inhalt, spielorte)
     klangseite(ziel, inhalt)
@@ -2927,6 +3024,8 @@ def main():
     if os.path.exists(regeln):
         shutil.copy2(regeln, os.path.join(ziel, ".htaccess"))
         print("  .htaccess: 1 Datei")
+
+    php_kopieren(ziel)
 
     wurzelsymbol = os.path.join(QUELLE, "symbole", "favicon.ico")
     if os.path.exists(wurzelsymbol):
