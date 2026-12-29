@@ -222,6 +222,7 @@ import {
   startplatzVergessen, type Startplatz,
 } from "./admin";
 
+import { roehreSetzen } from "./fernsehbild";
 import { KNOPF_ZUM_VERLASSEN, Rolle, ROLLE_SPALTEN, type Rollentaste }
   from "./rolle";
 import {
@@ -1209,6 +1210,13 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
+      case "fernsehbild":
+        // E-039: Der Filter haengt an der Vergroesserung, darum beides
+        // zusammen - und noch einmal, wenn sich das Fenster aendert.
+        roehreSetzen(admin.fernsehbild, anzeige.vergroesserung);
+        rolle.melde(admin.fernsehbild
+          ? "FERNSEHBILD AN" : "FERNSEHBILD AUS");
+        break;
       case "zumEnde": {
         // Alles, was `ICON6C` und `ENDLOAD` verlangen.
         held.artefakte |= 1 << INSCHRIFT;
@@ -3288,6 +3296,12 @@ async function start(): Promise<void> {
   // ohne Vorwarnung aufgibt. Vier Sekunden kosten nichts — der
   // Stand ist wenige Kilobyte groß — und mehr als vier Sekunden
   // Spiel verliert so niemand.
+  // E-039: Der Filter rechnet mit der Vergroesserung, und die aendert
+  // sich mit dem Fenster. `Anzeige` passt sich selbst an; wir ziehen
+  // das Fernsehbild hinterher.
+  addEventListener("resize", () => {
+    roehreSetzen(admin.fernsehbild, anzeige.vergroesserung);
+  });
   addEventListener("pagehide", laufendSichern);
   addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") laufendSichern();

@@ -9357,3 +9357,67 @@ beschrieben. Wir wissen es nicht weniger, weil wir es anders machen.
 wird beendet und die Staffel setzt auf dem alten Wert auf — 20 → 24
 statt der wirkungslosen 47 —, ein Geschick-Rätsel läßt ihn laufen, und
 ohne Trank funkt `alteMaxStr` nicht dazwischen).
+
+### Teil 130 — Ein Fernsehbild über das Spiel
+
+TS: „durch den damaligen Einsatz von Fernsehern als Monitor für den
+C64 waren die Grafiken nicht so scharf zu sehen, wie hier. gibt es
+einen Filter, der das emulieren könnte?" — und nach der Übersicht:
+„baue weg A mit schalter im testmenü".
+
+#### Der Punkt, den die meisten CRT-Filter verfehlen
+
+Am Fernseher verschmiert das Bild **nur waagerecht**. Das FBAS-Signal
+überträgt die Farbe mit weit geringerer Bandbreite als die Helligkeit;
+Farben laufen seitlich ineinander, die Zeilen bleiben scharf. Genau
+daher kommt der C64-Kniff, aus zwei abwechselnden Farbspalten eine
+dritte Mischfarbe zu machen. Ein rundes Weichzeichnen, wie CSS
+`blur()` es kann, trifft das nicht.
+
+Ein SVG-Filter kann es: `feGaussianBlur stdDeviation="x 0"` verwischt
+waagerecht und läßt die Senkrechte in Ruhe. Darum liegt der Filter als
+Inline-SVG in der Seite, das Canvas trägt `filter: url(#roehre)`, und
+das Strahlen entsteht im selben Durchgang — zweite, weite Unschärfe,
+mit `screen` daraufgeblendet.
+
+Die **Zeilenlücken** kommen dagegen als eigene Schicht darüber. Das
+ist kein Umweg, sondern die Sache selbst: Sie entstehen am
+Bildschirm, nicht im Signal, und dürfen deshalb nicht mitverwischen.
+
+#### Alles hängt am Zoomfaktor
+
+Das Bild ist 320 × 200 und wird ganzzahlig vergrößert, ein Spielpunkt
+ist also `zoom` Bildschirmpunkte breit. Schmier (0,55 × zoom),
+Strahlen (2,2 × zoom) und Zeilenteilung (genau `zoom`) müssen
+mitwachsen. Die Teilung ist der heikle Wert: Jede andere als genau ein
+Spielpunkt ergäbe Schwebungen, und beim Rollen wanderten dunkle Bänder
+durchs Bild.
+
+Unter dreifacher Vergrößerung gibt es **keine** Zeilen. Bei
+zweifacher wäre jede zweite Bildschirmzeile dunkel — das nimmt dem
+Bild die Hälfte seines Lichts und macht es unleserlich, statt es alt
+aussehen zu lassen.
+
+#### Im Browser angesehen
+
+Diesmal habe ich es gesehen, nicht nur gerechnet: Ich habe die
+CSS-Klasse von Hand gesetzt — den Filter, nicht das Testmenü — und
+denselben Ausschnitt zweimal vergrößert. Ohne Filter steht die Schrift
+gestochen da; mit Filter sind die Zeilenlücken deutlich, die
+Buchstabenränder weich und seitlich verlaufen, und das Ganze bleibt
+lesbar. Genau das war gewollt.
+
+#### Eine Doppelung, gleich wieder beseitigt
+
+Die Strahlstärke stand zuerst an zwei Stellen: als Konstante
+`STRAHLSTAERKE` im Modul und fest im `slope`-Attribut des HTML. Einer
+der beiden Werte wäre eines Tages der falsche gewesen. Jetzt setzt das
+Modul auch diesen Wert.
+
+#### Geprüft
+
+`npx tsc --noEmit` sauber, **652 Tests** grün (sieben neue: das
+Mitwachsen mit der Vergrößerung, der Schmier unter einem ganzen
+Spielpunkt, die Zeilenteilung für sechs Zoomstufen, die Schwelle bei
+drei, die Tiefe als Schleier statt Wand, `roehreSetzen` ohne `document`
+— und der Schalter F im Testmenü).

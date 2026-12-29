@@ -1621,3 +1621,59 @@ angeht.
 Die Stelle im Original bleibt in [Raetselsystem.md](Raetselsystem.md)
 beschrieben. Was wir vom Original wissen, geht nicht verloren, weil wir
 es anders machen.
+
+## E-039 — Ein Fernsehbild über das Spiel legen
+
+*Entschieden am 29.12.2026.*
+
+Nippon wurde 1986–88 an **Fernsehern** gespielt, nicht an scharfen
+Bildschirmen. Unsere Darstellung zeigt jeden Punkt gestochen — das ist
+nicht falsch, aber es ist nicht das Bild, das damals jemand sah.
+
+### Was der Fernseher tat
+
+| | |
+|---|---|
+| **Waagerechter Schmier** | Das FBAS-Signal überträgt die Farbe mit weit geringerer Bandbreite als die Helligkeit. Farben laufen **seitlich** ineinander, die Zeilen bleiben scharf. Daher der C64-Kniff, aus zwei abwechselnden Farbspalten eine dritte Mischfarbe zu machen. |
+| **Zeilenlücken** | Zweihundert Bildzeilen auf einem gröberen Raster: zwischen ihnen bleibt es dunkel. |
+| **Strahlen** | Helle Flächen leuchten in dunkle Nachbarschaft hinein. |
+
+### Weg A: SVG-Filter und eine Schicht darüber
+
+Der Schmier ist **anisotrop** — nur waagerecht. Das kann CSS `blur()`
+nicht, es ist immer rund; ein SVG-Filter kann es:
+
+```xml
+<feGaussianBlur stdDeviation="1.6 0"/>
+```
+
+Darum liegt der Filter als Inline-SVG in der Seite, und das Canvas trägt
+`filter: url(#roehre)`. Strahlen entstehen im selben Filter — zweite,
+weite Unschärfe, mit `screen` daraufgeblendet. Die **Zeilen** dagegen
+kommen als eigene Schicht über das gefilterte Bild: Sie entstehen am
+Bildschirm, nicht im Signal, und dürfen deshalb nicht mitverwischen.
+
+Verworfen wurden: Nachbearbeitung im Canvas (Rechenzeit in jedem Bild,
+ohne sichtbaren Gewinn) und ein WebGL-Shader (am nächsten am echten
+Gerät, aber ein zweites Canvas, ein Shader-Durchgang je Bild und
+deutlich mehr Code — bleibt möglich, ohne daß am Spiel etwas anders
+wird).
+
+### Alles hängt am Zoomfaktor
+
+Das Bild ist 320 × 200 und wird **ganzzahlig** vergrößert
+([E-008](#e-008--pixelgenaue-darstellung)). Ein Spielpunkt
+ist also `zoom` Bildschirmpunkte breit, und beides muß mitwachsen: der
+Schmier (`0,55 × zoom`, also gut ein halber Spielpunkt) und die
+Zeilenteilung (genau `zoom`, sonst entstehen Schwebungen und das Bild
+flimmert beim Rollen).
+
+**Unter dreifacher Vergrößerung keine Zeilen.** Bei zweifacher wäre jede
+zweite Bildschirmzeile dunkel — das nimmt dem Bild die Hälfte seines
+Lichts und macht es unleserlich, statt es alt aussehen zu lassen.
+
+### Aus, solange nichts anderes gesagt wird
+
+Der Schalter sitzt im **Testmenü** auf **F**. Zum Entwickeln ist das
+scharfe Bild besser, und auf einem kleinen Bildschirm kostet der Filter
+Lesbarkeit. Wer das alte Bild sehen will, schaltet es dazu.

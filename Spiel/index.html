@@ -17,6 +17,24 @@
         display: block;
         box-shadow: 0 0 0 2px #2a2a3a;
       }
+      /* Das Fernsehbild (E-039). Aus, solange `html` nicht `roehre`
+         traegt; der Schalter sitzt im Testmenue auf F. */
+      #schirm { position: relative; line-height: 0; }
+      .roehre canvas { filter: url(#roehre); }
+      /* Die Zeilenluecken liegen UEBER dem gefilterten Bild: Sie
+         entstehen am Bildschirm, nicht im Signal, und duerfen deshalb
+         nicht mitverwischen. Die Teilung ist genau ein Spielpunkt
+         (--zeilenteilung), sonst gibt es Schwebungen beim Rollen. */
+      #zeilen { display: none; }
+      .roehre #zeilen {
+        display: block;
+        position: absolute; inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          to bottom,
+          rgb(0 0 0 / var(--zeilentiefe, 0)) 0 1px,
+          transparent 1px var(--zeilenteilung, 3px));
+      }
       #hinweis { position: fixed; bottom: .6rem; color: #666; font-size: .8rem; }
       /* Die Fassungsnummer: wann dieses Spiel gebaut wurde. Oben
          rechts, wo nichts vom Bild liegt, und leise genug, um beim
@@ -31,7 +49,28 @@
     </style>
   </head>
   <body>
-    <canvas id="bild"></canvas>
+    <!-- Der Filter des Fernsehbildes (E-039). `stdDeviation="x 0"`
+         verwischt NUR waagerecht - genau das tut das FBAS-Signal mit
+         der Farbe. CSS `blur()` koennte das nicht, es ist immer rund.
+         Die Werte setzt fernsehbild.ts nach der Vergroesserung. -->
+    <svg width="0" height="0" aria-hidden="true"
+         style="position:absolute">
+      <filter id="roehre" x="-2%" y="-4%" width="104%" height="108%"
+              color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.6 0"
+                        id="roehre-schmier" result="schmier" />
+        <feGaussianBlur in="schmier" stdDeviation="6.6"
+                        id="roehre-strahlen" result="weit" />
+        <feComponentTransfer in="weit" result="schein">
+          <feFuncA type="linear" slope="0.4" id="roehre-staerke" />
+        </feComponentTransfer>
+        <feBlend in="schmier" in2="schein" mode="screen" />
+      </filter>
+    </svg>
+    <div id="schirm">
+      <canvas id="bild"></canvas>
+      <div id="zeilen"></div>
+    </div>
     <p id="fassung"></p>
     <p id="hinweis">Pfeiltasten oder WASD zum Gehen · <b>Leertaste</b> wählt einen Befehl, dann <b>A</b>/<b>D</b> blättern, <b>Enter</b> führt aus, <b>Esc</b> bricht ab · In der <b>Schriftrolle</b> ist es andersherum: <b>W</b>/<b>S</b> blättert, <b>A</b>/<b>D</b> bricht ab</p>
     <script type="module" src="/src/main.ts"></script>

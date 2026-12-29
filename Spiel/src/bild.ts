@@ -249,6 +249,17 @@ export class Anzeige {
     addEventListener("resize", () => this.anpassen());
   }
 
+  /**
+   * Die ganzzahlige Vergrößerung, wie sie gerade gilt.
+   *
+   * Das Fernsehbild (E-039) rechnet damit: Ein Spielpunkt ist `zoom`
+   * Bildschirmpunkte breit, und Schmier wie Zeilenteilung müssen
+   * mitwachsen.
+   */
+  get vergroesserung(): number {
+    return this.zoom;
+  }
+
   /** Ganzzahlige Vergrößerung, keine Glättung (E-008). */
   private anpassen(): void {
     this.zoom = Math.max(1, Math.min(

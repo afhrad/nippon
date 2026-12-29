@@ -304,6 +304,7 @@ zieht, niemand greift an.
 | **9** | Alle zehn **Sprüche** und alle zehn **Artefakte** geben, dazu die Zauberkunde des Sensei und volle Weisheit. Die Weisheit wird **nicht** über ihren Höchstwert gehoben: Der Statusbalken reicht nur bis 48, ein künstlicher Wert verdeckte gerade das, was man beim Zaubern sehen will. |
 | **0** | Schiff aufs **nächstgelegene offene Wasser** setzen, Pferd auf ein begehbares Nachbarfeld. Die Meldung nennt die Entfernung. Steht man tief im Binnenland, kommt „HIER IST KEIN WASSER IN DER NÄHE". Spart den Weg nach Watashibune und die 1.500 Gold. |
 | **L** | Die **Landkarte** zeigen (`ICON17C`) — nur in einer Stadt, denn sie zeigt die Stadt. Draußen heißt es „HIER IST KEINE LANDKARTE“. |
+| **F** | **Fernsehbild** an/aus ([E-039](Entscheidungen.md#e-039--ein-fernsehbild-über-das-spiel-legen)): waagerechter Farbschmier, Zeilenlücken, Strahlen — wie an einem Fernseher von 1988. Zeilen gibt es erst ab dreifacher Vergrößerung. |
 
 ### Zwei Fallen beim Prüfen
 
