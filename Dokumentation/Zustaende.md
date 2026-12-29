@@ -113,6 +113,14 @@ SLEEPCTR = 48      (mit Ausdauer)
 - **Es gibt zwei eigene Schlafsprites**, 253 und 254, und welches gilt,
   hängt an der Gestalt. Siehe
   [Datenformate.md](Datenformate.md#die-vier-sondersprites-251-bis-254-).
+- **Wer auf dem Pferd einschläft, dessen Pferd lahmt.** `ASLEEP` ruft
+  `LSTEEDIN` mit gesetztem Carry, und genau danach fragt die Routine, um
+  `STEEDSTAT = 1` zu setzen. Es ist dieselbe Stelle, die auch die
+  mißglückte Landung bestraft ([E-041](Entscheidungen.md#e-041--die-vier-sondersprites-und-was-der-wachhund-wirklich-tut)).
+
+Alles drei ist seit Sitzung 32 umgesetzt, zusammen mit den vier Zählern,
+die den Stundenschlag bis dahin nicht kannten
+([E-040](Entscheidungen.md#e-040--die-stunde-schlägt-vollständig-und-nur-an-einer-stelle)).
 
 Damit ist die Fertigkeit **Ausdauer** auch erklärt: Sie ist die einzige der
 fünf Sensei-Fertigkeiten, die kein Befehlssymbol freischaltet. Ihr ganzer
@@ -131,6 +139,32 @@ mit Wachhund:    4 Durchläufe je Stunde
 **Mit Wachhund vergeht der Schlaf zehnmal schneller** — und damit sinkt die Zeit,
 in der die Figur wehrlos ist, um 90 %. Das erklärt den hohen Preis von 700 Gold
 und macht den Hund zu einer der lohnendsten Anschaffungen des Spiels.
+
+**Sitzung 32: „wehrlos" ist wörtlich zu nehmen.** In der Schleife steht
+mehr als das Warten:
+
+```
+ASLEEPA   LDA #1 / JSR LTIMER
+          JSR JOYSTICK          ← und darin: JSR KOLLISION
+          DEC FOUNDVAR / BNE ASLEEPA
+```
+
+`KOLLISION` ruft über `KOLL1EXE` das `GETHIT` des Spielers. Wer neben
+einem Gegner einschläft, **wird im Schlaf getroffen**; der Hund kürzt die
+Gelegenheit dazu auf ein Zehntel. Bewegt werden die Gegner dabei nicht —
+`MEJOB` läuft nur aus der Hauptschleife —, es trifft also, wer schon
+danebensteht.
+
+Wie lange das dauert, läßt sich beziffern: `LTIMER` mit A = 1 lädt Timer
+A von CIA 1 mit `$FFFF` und läßt Timer B einen einzigen Unterlauf zählen
+— 65.536 Takte, bei 985.248 Hz rund **66,5 ms**. Eine Schlafstunde
+dauert also 2,7 Sekunden, mit Hund 0,27. Eine **wache** Spielstunde
+braucht 60 × 0,497 s, fast eine halbe Minute: **im Schlaf läuft die Zeit
+elfmal schneller.**
+
+Der Hund hält nicht ewig: `DOGCHK` prüft jeden Monat und jedes Jahr ein
+Zufallsbyte gegen 240, in einem von sechzehn Fällen ist er fort. Im
+Schnitt sind das etwa acht Monate.
 
 ---
 

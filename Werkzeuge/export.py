@@ -7,6 +7,7 @@ Erzeugt unter Spiel/public/daten/:
     weltkarte.bin   320 × 512 Bytes, ein Byte je Feld (Kachel + Flags)
     kacheln.png     64 Kacheln à 16 × 16 Punkte, nebeneinander
     figur.png       8 Spielfigur-Sprites à 24 × 21 Punkte
+    sondersprites.png  Schwimmen, Meditieren, Schlafen, Schlafen an Bord
     welt.json       Kennzahlen und Kacheltabelle
 
 Liest ausschließlich aus Referenzen/ und schreibt nur nach Spiel/public/daten/.
@@ -783,7 +784,8 @@ CHDT_FELDER = {
     "ort": (1, 1), "spalteRoh": (2, 2), "zeileRoh": (4, 2),
     "minute": (6, 1), "stunde": (7, 1), "tag": (8, 1), "monat": (9, 1),
     "jahr": (0x0A, 2), "waffe": (0x0D, 1), "ruestung": (0x0E, 1),
-    "schlaf": (0x15, 1), "hunger": (0x17, 1), "krankheit": (0x19, 1),
+    "schlaf": (0x15, 1), "regeneration": (0x16, 1),
+    "hunger": (0x17, 1), "krankheit": (0x19, 1),
     "widerstandMax": (0x1A, 1), "widerstand": (0x1B, 1), "alter": (0x1C, 1),
     "fluchTyp": (0x1D, 1),
     # SHIPPOS, vier Byte: Spalte, Zeile, Stadt, Kennzeichen. Bit 7 der
@@ -1569,6 +1571,17 @@ if __name__ == "__main__":
         "ship_steed", festfarbe=(SCHIFFSFARBE, PFERDEFARBE))
     png(os.path.join(ZIEL, "fahrzeuge.png"), b, h, fest)
     print(f"fahrzeuge.png   {b} × {h}  ({anzahl} Sprites: 8 Schiff, 8 Pferd)")
+
+    # Die vier Sondersprites der Spielfigur: `SWIMSHP` 251, `MEDISHP` 252,
+    # `SLEEPSHP1` 253, `SLEEPSHP2` 254. Im Original liegen sie am oberen
+    # Ende des Speichers von $FEC0 bis $FFBF; `div spr` traegt dieselben
+    # vier Bloecke in derselben Reihenfolge. Sie tragen wie der Mann die
+    # Farbe des Spielers, brauchen also beide Ebenen.
+    fest, eigen, b, h, anzahl = spritebild("div spr")
+    png(os.path.join(ZIEL, "sondersprites.png"), b, h, fest)
+    png(os.path.join(ZIEL, "sondersprites-eigen.png"), b, h, eigen)
+    print(f"sondersprites.png {b} × {h}  ({anzahl}: schwimmen, "
+          f"meditieren, schlafen, schlafen auf dem Schiff)")
 
     zeilen, b, h, symbfarben = symbolbild()
     png(os.path.join(ZIEL, "symbole.png"), b, h, zeilen)

@@ -70,6 +70,35 @@ export function pferdLahm(held: Charakter): boolean {
   return (held.schaeden[PFERD_ZUSTAND] ?? 0) !== 0;
 }
 
+/**
+ * `LSTEEDIN` **mit gesetztem Carry** — der Sturz aus dem Flug.
+ *
+ * ```
+ * LSTEEDIN  PHP
+ *           ...                  ; Pferd in die Karte, SHAPE = 0, PLNEPOS
+ *           PLP
+ *           BCC LSTEEDA          ; Carry frei: alles gut
+ *           LDA #1
+ *           STA STEEDSTAT        ; Carry gesetzt: das Pferd ist lahm
+ *           JMP ESTEEDPR
+ * ```
+ *
+ * `LEAVESTED` läßt das Carry von `STEEDEXE` setzen — darum ist das Pferd
+ * nach einer mißglückten Landung lahm. **`ASLEEP` setzt es von Hand**
+ * (`SEC / JSR LSTEEDIN`): Wer im Flug einschläft, kommt zwar herunter,
+ * aber sein Pferd muß in den Stall.
+ *
+ * Das Tier bleibt dabei, wo die Figur steht; einen Landelauf gibt es
+ * nicht.
+ */
+export function pferdAbsetzen(held: Charakter): string[] {
+  held.gestalt = ZU_FUSS;
+  held.pferdX = held.spalte;
+  held.pferdY = held.zeile;
+  held.schaeden[PFERD_ZUSTAND] = 1;
+  return ["DAS PFERD IST LAHM"];
+}
+
 export interface Aufsitzfolge {
   gelungen: boolean;
   text: string[];

@@ -568,8 +568,10 @@ Städte** haben eine Taverne (Tokoro Chian, Kokuso-Do, Namazaki, Ubamachi,
 Yamabito, Kami-No-Mura, Atsamui, Atatakami, Kokoro-Hi), bei den übrigen
 steht 255.
 
-⚠️ **Im Spiel wird noch nicht versetzt.** `taverne()` in `dienste.ts`
-schläft und heilt, läßt den Helden aber stehen, wo er war.
+Seit Sitzung 32 wird auch im Spiel versetzt: `tavernenbett` in
+`dienste.ts` rechnet die halben Kacheln um, und `taverne()` setzt den
+Helden dorthin, **bevor** es schläft — in dieser Reihenfolge, wie
+`SHOP13`.
 
 ### Das Badehaus
 

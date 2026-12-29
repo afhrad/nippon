@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { VERSCHLEISS_AB, hundPruefen, sackPruefen } from "../src/bewegung";
+import { VERSCHLEISS_AB, hundPruefen, sackPruefen } from "../src/zustaende";
 import { BAUM, HAIN, hainSetzen, ORT_DER_MEDITATION } from "../src/ende";
 import { SACK, WACHHUND } from "../src/held";
 import { RATIONEN_VON } from "../src/laden";

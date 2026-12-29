@@ -256,11 +256,20 @@ Sprüche kommen aus `ARTPOS` und `SPELLPOS`; die fehlen uns noch
 
 **Schlafen (`ICON18` / `ASLEEP`).** Geschlafen wird erst, wenn `SLEEPCTR`
 unter acht steht — auf Vorrat schläft niemand. Sechs Stunden vergehen,
-danach steht der Zähler auf 24, mit Ausdauer auf 48. Drei Trefferpunkte
-kommen zurück, sofern der Hungerzähler **nicht negativ** ist und keine
-Krankheit vorliegt (`BMI ASLEEPH`). Ein Wachhund (`WATCHDOG`) bringt den
-Satz „ABER EUER HUND WACHT" und läßt das Original den Schlaf in einem
-Zehntel der Zeit abspielen — am Ergebnis ändert er nichts.
+und **jede ist eine volle Stunde**: Hunger, Krankheit und Erholung laufen
+mit, denn die Schleife ruft `CLOCKEXE` mit `X = 0, Y = 1`. Danach steht
+der Zähler auf 24, mit Ausdauer auf 48. Drei Trefferpunkte kommen zurück,
+sofern der Hungerzähler **nicht negativ** ist und keine Krankheit
+vorliegt (`BMI ASLEEPH`) — und weil diese Prüfung hinter der Schleife
+steht, braucht es dafür sechs Stunden Vorrat.
+
+Ein Wachhund (`WATCHDOG`) bringt den Satz „ABER EUER HUND WACHT" und
+läßt den Schlaf in einem Zehntel der Zeit abspielen. Das ist mehr als
+Darstellung: In der Schleife steht `JSR JOYSTICK` und darin
+`KOLLISION` — wer neben einem Gegner einschläft, wird im Schlaf
+getroffen. Wer auf dem Pferd einschläft, steigt ab, und das Tier lahmt
+hinterher ([E-041](Entscheidungen.md#e-041--die-vier-sondersprites-und-was-der-wachhund-wirklich-tut)).
+Die schlafende Figur hat ihr eigenes Sprite, an Bord ein zweites.
 
 ## Symbol 7 „Programm" ✅
 

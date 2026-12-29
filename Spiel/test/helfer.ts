@@ -19,7 +19,7 @@ export function held(abweichend: Partial<Charakter> = {}): Charakter {
     waren: new Array<number>(77).fill(0),
     schaeden: new Array<number>(32).fill(0),
     erfahrung: 500, stufe: 2, erfahrungZaehler: 0, beuteZaehler: 0,
-    hunger: 10, schlaf: 2, krankheit: 0,
+    hunger: 10, schlaf: 2, regeneration: 2, krankheit: 0,
     widerstand: 10, widerstandMax: 10, fluch: 0, fluchTyp: 255, raetsel: 0,
     schiffX: 255, schiffY: 255, schiffOrt: 0, schiffMerker: 0,
     fremdschiffX: -1, fremdschiffY: 0, fremdschiffOrt: 0,

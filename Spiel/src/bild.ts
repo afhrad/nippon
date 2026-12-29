@@ -6,7 +6,7 @@ import {
 import { figurgruppe, magischeWaffe, waffenkenntnis } from "./ausruestung";
 import { schattenwurf } from "./schatten";
 import { STADT_KANTE } from "./landkarte";
-import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
+import { lage, lageNr } from "./animation";
 import { zeichneBalken } from "./statusfeld";
 import { kleineZiffern, Statuszeichner, ZEICHEN } from "./statuszeichen";
 import {
@@ -157,8 +157,11 @@ export interface Szene {
   ohneKarte?: boolean;
   /** Magiebalken erst nach dem Sensei-Kauf (MSENSEI). */
   magieGelernt?: boolean;
-  /** Die Figur steht im Wasser und schwimmt. */
-  schwimmt?: boolean;
+  /**
+   * Eines der vier Sondersprites statt des Laufbildes — schwimmen,
+   * meditieren, schlafen, schlafen an Bord. Siehe animation.ts.
+   */
+  sonderbild?: number;
   gewaehlt: number;
   /** Iconmodus (ICONFLG): das mittlere Fenster blinkt, a/d blättert. */
   iconmodus?: boolean;
@@ -222,6 +225,9 @@ export class Anzeige {
     private readonly leinwand: HTMLCanvasElement,
     private readonly figur: HTMLImageElement,
     private readonly figurEigen: HTMLImageElement,
+    /** Die vier Sondersprites 251–254 — siehe animation.ts. */
+    private readonly sondersprites: HTMLImageElement,
+    private readonly sonderspritesEigen: HTMLImageElement,
     private readonly symbole: HTMLImageElement,
     private readonly gestalten: HTMLImageElement,
     private readonly gestaltenEigen: HTMLImageElement,
@@ -305,14 +311,14 @@ export class Anzeige {
       // Die Waffe liegt auf Sprite 4 und damit über den Wesen.
       this.zeichneGeschosse(s);
       if (s.spiegelbild) {
-        this.zeichneFigur(s.held, s.figurfarbe, false, s.spiegelbild);
+        this.zeichneFigur(s.held, s.figurfarbe, undefined, s.spiegelbild);
       }
       // Bit 0 von `HITIRQFLG` gehört dem Spieler.
       const eigen = s.blitze?.farbe(0, performance.now());
       this.zeichneFigur(s.held,
         eigen === null || eigen === undefined
           ? s.figurfarbe : this.paletteFarbe(eigen),
-        s.schwimmt ?? false, undefined, s.kampfplatz);
+        s.sonderbild, undefined, s.kampfplatz);
       c.restore();
     } else {
       this.zeichneLaden(s.ladenbild);
@@ -563,7 +569,7 @@ export class Anzeige {
    * dafür ein viertes Sprite mit `SMXPOS+4`). Es steht still, wo es
    * entstanden ist, während die Figur weiterläuft.
    */
-  private zeichneFigur(held: Charakter, farbe: string, schwimmt: boolean,
+  private zeichneFigur(held: Charakter, farbe: string, sonderbild?: number,
                        wo?: { spalte: number; zeile: number },
                        platz?: Kampfplatz): void {
     const sp = wo ? FIGUR_SPALTE + wo.spalte - held.spalte : FIGUR_SPALTE;
@@ -575,6 +581,15 @@ export class Anzeige {
     const versatzY = platz ? (platz.zeile - RUHE_ZEILE) * (KACHEL / 2) : 0;
     const x = sp * KACHEL - 4 + versatzX;
     const y = ze * KACHEL - 3 + versatzY;
+    // Die vier Sondersprites gehen allem vor — auch dem Schiff: `ASLEEP`
+    // und `ICON6` setzen den Spritezeiger, ohne nach der Gestalt zu
+    // fragen. Wer an Bord schläft, hat dafür sein eigenes Bild.
+    if (sonderbild !== undefined) {
+      const bild = this.spriteMitFarbe(
+        this.sondersprites, this.sonderspritesEigen, sonderbild, farbe);
+      this.ctx.drawImage(bild, x, y);
+      return;
+    }
     // Auf Schiff oder Pferd tritt eine andere Gestalt an die Stelle der
     // Figur — `PLRONSCR` setzt dafür bloss den Spritezeiger auf eine
     // andere Basis (`PONSCRDTA`). Sie trägt ihre eigene Farbe und braucht
@@ -584,8 +599,7 @@ export class Anzeige {
       this.ctx.drawImage(this.fahrzeuge, nr * 24, 0, 24, 21, x, y, 24, 21);
       return;
     }
-    // Im Wasser zeigt das Original ein eigenes Sprite (SWIMSHP).
-    const nr = schwimmt ? SCHWIMM_LAGE % 8 : lage(0, held.blick, held.bild);
+    const nr = lage(0, held.blick, held.bild);
     const bild = this.spriteMitFarbe(this.figur, this.figurEigen, nr, farbe);
     this.ctx.drawImage(bild, x, y);
   }

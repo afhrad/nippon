@@ -1693,3 +1693,117 @@ ein kaputter Eintrag und ein Browser, der den Speicher verweigert.
 
 Voreingestellt ist **aus**: Zum Entwickeln ist das scharfe Bild besser,
 und auf einem kleinen Bildschirm kostet der Filter Lesbarkeit.
+
+---
+
+## E-040 — Die Stunde schlägt vollständig, und nur an einer Stelle
+
+*Entschieden am 29.12.2026.*
+
+Der Spieler wurde nie müde. Der Grund stand als Kommentar im eigenen
+Quelltext: `zeitSchritt` rief zwei der sechs Routinen, die `CLOCKE0`
+abarbeitet, und die Zustände sollten „mit den Zuständen folgen".
+
+```
+CLOCKE0   JSR PLRSLEEP ;STD      ← fehlte
+          JSR PLRHUNGER          ← fehlte
+          JSR PLRTSTR            ✓
+          JSR HITREST            ← fehlte
+          JSR PLRSICK            ← fehlte
+          JMP SPELLSOFF          ✓
+```
+
+Die Folgen reichten weiter als bis zur Müdigkeit: Weil
+`darfSchlafen` einen Zähler unter acht verlangt und der Startwert acht
+ist, war **das Schlafen-Symbol von Anfang an tot** — es antwortete
+immer „IHR SEID NICHT MÜDE". Hunger und Krankheit standen ebenso still,
+und die stille Erholung (`HITREST`) gab es gar nicht.
+
+### Eine Stunde, eine Rechnung
+
+Die Stunde steht jetzt vollständig in `zustaende.ts`, samt Kalender, und
+**jeder** Weg führt dorthin: der Minutentakt der Hauptschleife ebenso wie
+die sechs Stunden eines Schlafs. Vorher gab es zwei Rechnungen — eine in
+`bewegung.ts`, eine kleinere in `dienste.ts` —, und die zweite kannte die
+Hälfte der Zähler nicht. Das ist derselbe Fehler wie die doppelte
+Strahlstärke bei
+[E-039](#e-039--ein-fernsehbild-über-das-spiel-legen), nur folgenreicher.
+
+Dafür zog die ganze Uhr aus `bewegung.ts` um: `tagesanbruch`,
+`sackPruefen`, `hundPruefen` und der Stundenschlag selbst. In
+`bewegung.ts` bleibt nur noch `zeitSchritt`, das die Minuten zählt und
+zum vollen Schlag die Stunde ruft.
+
+### Der Schlaf als Generator
+
+`ASLEEP` **führt den Schlaf vor**: sechs Stunden, je Stunde eine
+Wartezeit und das Schlafsprite statt des Laufbildes. Die Taverne und die
+Tests wollen dagegen nur das Ergebnis. Statt zweier Fassungen ist
+`schlafgang` ein Generator, der nach jeder Stunde anhält; `schlafen`
+läuft ihn in einem Zug leer. Gerechnet wird nur im Generator.
+
+### Was das für das Spiel heißt
+
+Es ist jetzt **möglich zu verhungern**, und der Startcharakter hat nichts
+zu essen. Nach 24 Stunden beginnt der Hunger zu zehren, nach weiteren
+acht ist der Startcharakter mit seinen acht Trefferpunkten tot. Das ist
+das Original: Der Laden mit den Rationen ist kein Schmuck, sondern der
+erste Weg. Wer krank einschläft, wacht womöglich nicht mehr auf — sechs
+Stunden zu drei Trefferpunkten sind achtzehn.
+
+---
+
+## E-041 — Die vier Sondersprites, und was der Wachhund wirklich tut
+
+*Entschieden am 29.12.2026.*
+
+Die Spielfigur hat vier Sprites außer ihren acht Laufbildern:
+`SWIMSHP` 251, `MEDISHP` 252, `SLEEPSHP1` 253, `SLEEPSHP2` 254. Keines
+davon war im Spiel; das Schwimmen behalf sich mit `SCHWIMM_LAGE % 8`,
+nahm also das vierte Laufbild. Sie liegen in `Editor1b/div spr`, in
+derselben Reihenfolge wie im Speicher von `$FEC0` bis `$FFBF`, und gehen
+jetzt als `sondersprites.png` mit.
+
+**Sie gehen allem vor, auch dem Schiff.** `ASLEEP` und `ICON6` schreiben
+den Spritezeiger geradeheraus, ohne nach `SHAPE` zu fragen — darum gibt
+es für den Schlaf an Bord ein eigenes Bild (254: eine liegende Gestalt
+unter einem Mast).
+
+### Wer reitet, dessen Pferd lahmt
+
+```
+ASLEEPG  LDA SHAPE / CMP #2 / BNE ASLEEPD
+         LDA #0 / STA SHADEFL
+         SEC
+         JSR LSTEEDIN
+```
+
+Das `SEC` ist kein Beiwerk: `LSTEEDIN` prüft mit `PLP / BCC` genau
+dieses Carry und setzt bei gesetztem `STEEDSTAT = 1`. Wer im Flug
+einschläft, kommt herunter — aber sein Pferd muß in den Stall. Dieselbe
+Stelle macht die mißglückte Landung aus (`LEAVESTED` läßt `STEEDEXE` das
+Carry setzen).
+
+### Der Wachhund kürzt die wehrlose Zeit
+
+Bisher stand in der Doku, der Hund lasse den Schlaf zehnmal schneller
+vergehen, und das sei „reine Darstellung". Das erste stimmt, das zweite
+nicht ganz:
+
+```
+ASLEEPA   LDA #1 / JSR LTIMER
+          JSR JOYSTICK          ← und darin: JSR KOLLISION
+          DEC FOUNDVAR / BNE ASLEEPA
+```
+
+`KOLLISION` ruft über `KOLL1EXE` das `GETHIT` des Spielers: **Wer neben
+einem Gegner einschläft, wird im Schlaf getroffen.** Je kürzer die Nacht,
+desto weniger Gelegenheit dazu. 700 Gold für den Hund sind damit
+erklärt.
+
+`LTIMER` mit A = 1 lädt Timer A von CIA 1 mit `$FFFF` und läßt Timer B
+einen Unterlauf zählen: 65.536 Takte, bei 985.248 Hz rund **66,5 ms**.
+Mit `FOUNDVAR = 40` dauert eine Schlafstunde 2,7 Sekunden, mit dem Hund
+0,27 — während eine wache Spielstunde 60 × `SPIELMINUTE_MS` braucht,
+also fast eine halbe Minute. **Im Schlaf läuft die Zeit elfmal
+schneller.** Beides ist übernommen.

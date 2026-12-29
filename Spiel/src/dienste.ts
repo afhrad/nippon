@@ -12,7 +12,8 @@
  * nirgends eine Preisprüfung.
  */
 import type { Charakter } from "./typen";
-import { AUSDAUER, SCHIFF, STAERKETRANK, ZAUBERKUNDE } from "./held";
+import { SCHIFF, ZAUBERKUNDE } from "./held";
+import { schlafen } from "./zustaende";
 
 /** Die Ladentypen, soweit sie hier eine Wirkung haben. */
 export const WAFFENSCHULE = 3;
@@ -179,6 +180,8 @@ export function reparatur(held: Charakter, angebot: number): Dienstfolge {
 export interface Hafen {
   nr: number;
   schiffplatz: readonly [number, number];
+  /** `CTAVPOS`, in halben Kacheln — wo man nach der Nacht aufwacht. */
+  tavernenplatz?: readonly [number, number];
 }
 
 export function ohneSchiff(held: Charakter): boolean {
@@ -303,8 +306,23 @@ function altern(held: Charakter, umWieviel: number): Dienstfolge {
  */
 export const TAVERNE_ERFAHRUNG = 250;
 
+/**
+ * `CTAVPOS` zählt in **halben** Kacheln, der Held in ganzen.
+ *
+ * `SHOP13` setzt damit den Kartenausschnitt (`MAPCX128 = CTAVPOS − 18`),
+ * und `PLRHITB` rechnet umgekehrt `(MAPCX128 + ATTACKSPA) >> 1` — ein
+ * halbes Feld sind acht Punkte, ein ganzes sechzehn. Siehe
+ * Dokumentation/Handel.md.
+ */
+export function tavernenbett(platz: readonly [number, number]):
+    { spalte: number; zeile: number } | null {
+  if (platz[0] === 255) return null;             // Stadt ohne Taverne
+  return { spalte: platz[0] >> 1, zeile: platz[1] >> 1 };
+}
+
 export function taverne(held: Charakter, angebot: number,
-                        zufall: () => number): Dienstfolge {
+                        zufall: () => number,
+                        stadt?: Hafen): Dienstfolge {
   let folge: Dienstfolge = {};
   if (angebot === 1) {
     staerken(held, 10);
@@ -321,83 +339,24 @@ export function taverne(held: Charakter, angebot: number,
     folge = { text: [...(folge.text ?? []),
                      ...erfahrungsmeldung(TAVERNE_ERFAHRUNG)] };
   }
+  // **Erst ins Bett, dann schlafen.** `SHOP13` setzt den Ausschnitt auf
+  // `CTAVPOS`, noch bevor es `ICON18A` ruft: Man wacht dort auf, wo das
+  // Bett steht, nicht dort, wo man den Wirt bezahlt hat.
+  const bett = stadt?.tavernenplatz
+    ? tavernenbett(stadt.tavernenplatz) : null;
+  if (bett) {
+    held.spalte = bett.spalte;
+    held.zeile = bett.zeile;
+  }
   // `SHOP13` schläft erst und füllt dann die Trefferpunkte ganz auf —
   // in dieser Reihenfolge, sonst gingen die drei Punkte des Schlafs
-  // zuerst verloren.
-  schlafen(held);
+  // zuerst verloren. Daß der Schlaf töten könnte, spielt hier darum
+  // keine Rolle: Die volle Heilung kommt danach.
+  schlafen(held, zufall);
   held.tre = held.maxTre;
   return folge;
 }
 
-/**
- * `ASLEEP` (NIPPON.asm 1903). Die Routine hinter dem Schlafen-Symbol, die
- * `SHOP13` für jedes Tavernenzimmer aufruft:
- *
- * - **Sechs Stunden** vergehen (`NMENUANZ = 6`, und die Schleife zählt je
- *   Durchlauf `INC STUNDE` und ruft `CLOCKEXE`).
- * - `SLEEPCTR` auf **24** — oder auf **48**, wenn man beim Sensei Ausdauer
- *   gelernt hat: `LDX ENDURANCE / BEQ / ASL` verdoppelt den Wert. Das ist
- *   die ganze Wirkung dieser Fertigkeit, und sie ist die einzige der fünf,
- *   die kein Befehlssymbol freischaltet.
- * - Drei Trefferpunkte zurück — aber nur, wenn man weder hungrig noch
- *   krank ist. Wer sich hungrig schlafen legt, erholt sich nicht.
- *
- * Die Taverne setzt die Trefferpunkte danach ohnehin auf das Maximum; die
- * drei Punkte gelten also nur fürs Schlafen im Freien.
- */
-export const SCHLAF_STUNDEN = 6;
-export const SCHLAF_ZAEHLER = 24;
-export const SCHLAF_HEILUNG = 3;
-
-/**
- * `ICON18 LDA SLEEPCTR / BMI ICON18A / CMP #8 / BCC ICON18A`: Schlafen
- * geht erst, wenn der Zähler unter acht steht. Auf Vorrat schläft niemand.
- */
-export const SCHLAF_SCHWELLE = 8;
-
-export function darfSchlafen(held: Charakter): boolean {
-  return held.schlaf < SCHLAF_SCHWELLE;
-}
-
-/** `STATTXT` Stück 2, von `ICON18` über `STATPRINT` ausgegeben. */
-export const NICHT_MUEDE = "IHR SEID NICHT MÜDE";
-/** `SLEEPTXT`, die drei Stücke von `ASLEEPPR`. */
-export const SCHLAEFT_EIN = "IHR SCHLAFT EIN";
-export const WACHT_AUF = "IHR WACHT AUF";
-/**
- * `ASLEEP LDA WATCHDOG / BEQ ASLEEPF`: Wer einen Wachhund hat, bekommt
- * diesen Satz dazu — und das Original spielt den Schlaf dann in einem
- * Zehntel der Zeit ab (`LDA #4` statt `LDA #40` als Wartezähler je
- * Stunde). Das ist reine Darstellung; am Ergebnis ändert der Hund nichts.
- */
-export const HUND_WACHT = "ABER EUER HUND WACHT";
-
-export function schlafen(held: Charakter): void {
-  for (let i = 0; i < SCHLAF_STUNDEN; i++) stundeWeiter(held);
-  held.schlaf = (held.waren[AUSDAUER] ?? 0) > 0
-    ? SCHLAF_ZAEHLER * 2 : SCHLAF_ZAEHLER;
-  // `LDA HUNGERCTR / BMI ASLEEPH`: Nur ein **negativer** Zähler verhindert
-  // die Erholung. Bei null ist man hungrig, aber noch nicht geschwächt.
-  if (held.hunger >= 0 && held.krankheit === 0) {
-    held.tre = Math.min(held.tre + SCHLAF_HEILUNG, held.maxTre);
-  }
-}
-
-/**
- * Eine Stunde weiter, mit Kalender. Dieselbe Rechnung wie `zeitSchritt` in
- * bewegung.ts, nur ohne die Minuten — `ASLEEP` zählt in `INC STUNDE`.
- */
-function stundeWeiter(held: Charakter): void {
-  staerketrankAblaufen(held);
-  if (++held.stunde < 24) return;
-  held.stunde = 0;
-  if (++held.tag <= 31) return;
-  held.tag = 1;
-  if (++held.monat <= 12) return;
-  held.monat = 1;
-  held.jahr++;
-  held.alter++;
-}
 
 /**
  * Typ 15, der Sensei. Er lehrt fünf Fertigkeiten, und anders als die
@@ -437,7 +396,7 @@ export function dienstleistung(held: Charakter, typ: number, angebot: number,
     case BESCHWOERER: return beschwoerer(held, angebot);
     case PFERDE: return pferdepflege(held);
     case HEILER: return heiler(held, angebot);
-    case TAVERNE: return taverne(held, angebot, zufall);
+    case TAVERNE: return taverne(held, angebot, zufall, stadt);
     case SENSEI: {
       lehrzeit(held, zufall);
       return sensei(held, warenplatz);
@@ -446,17 +405,3 @@ export function dienstleistung(held: Charakter, typ: number, angebot: number,
   }
 }
 
-/**
- * `PLRTSTR` (PROCS.asm 3333): Stündlich. Läuft der Stärketrank ab, kehrt
- * die alte Höchststärke zurück — die aktuelle Stärke bleibt, wo sie ist,
- * und wird beim nächsten Auffüllen gekappt.
- */
-export function staerketrankAblaufen(held: Charakter): boolean {
-  if (held.staerkeZaehler === 0) return false;
-  held.staerkeZaehler -= 1;
-  if (held.staerkeZaehler > 0) return false;
-  held.maxStr = held.alteMaxStr;
-  held.str = Math.min(held.str, held.maxStr);
-  held.waren[STAERKETRANK] = 0;
-  return true;
-}

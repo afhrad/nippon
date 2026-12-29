@@ -12,7 +12,9 @@ import {
   SCHIFFSKACHEL_WELT, schiffspruefung, wasserInDerNaehe, ZU_FUSS,
   type Standort,
 } from "./schiff";
-import { aufsteigen, landen, PFERDEKACHEL, PFERD_ZUSTAND } from "./pferd";
+import {
+  aufsteigen, landen, pferdAbsetzen, PFERDEKACHEL, PFERD_ZUSTAND,
+} from "./pferd";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus } from "./gegnerwelt";
@@ -44,10 +46,11 @@ import {
 } from "./symbole";
 import { SACK, SCHLUESSEL, SKLAVEN, UHR, WACHHUND, WEIHRAUCH, ZAUBERKUNDE }
   from "./held";
+import { dienstAblehnung, dienstleistung } from "./dienste";
 import {
-  darfSchlafen, dienstAblehnung, dienstleistung, HUND_WACHT, NICHT_MUEDE,
-  SCHLAEFT_EIN, schlafen, WACHT_AUF,
-} from "./dienste";
+  darfSchlafen, HUND_WACHT, NICHT_MUEDE, SCHLAEFT_EIN, schlafgang,
+  schlafstunde, WACHT_AUF,
+} from "./zustaende";
 import {
   DREI_RAEDER_NAME, FRAGE_JAHR, FRAGE_MONAT, FRAGE_TAG, HOECHSTER_TAG,
   HOECHSTES_JAHR, telfage, zeitSprung, zeitzeilen,
@@ -61,6 +64,7 @@ import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
   from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
 import { STADT_KANTE, kachelfarben } from "./landkarte";
+import { schlafbild, SONDER_SCHWIMMT } from "./animation";
 import type { Toranimation, Uebersicht } from "./bild";
 import { Trefferblitze } from "./trefferblitz";
 import {
@@ -255,7 +259,8 @@ async function start(): Promise<void> {
 
   const [weltdaten, weltbytes, kampfdaten, animationsdaten, staedte,
     kacheln, stadtkacheln, animationsbilderWelt, animationsbilderStadt,
-    figur, figurEigen, symbole, gestalten, gestaltenEigen, fahrzeuge,
+    figur, figurEigen, sondersprites, sonderspritesEigen,
+    symbole, gestalten, gestaltenEigen, fahrzeuge,
     ausruestung, waffenbild, geschossbild, geschossbildEigen,
     statusfelddaten, statuszeichenbild, schriftrollebild, haendlerdaten,
      ladeninneres, einleitungsdaten, endbloecke] =
@@ -271,6 +276,8 @@ async function start(): Promise<void> {
       bildLaden("daten/animationsbilder-stadt.png"),
       bildLaden("daten/figur.png"),
       bildLaden("daten/figur-eigen.png"),
+      bildLaden("daten/sondersprites.png"),
+      bildLaden("daten/sondersprites-eigen.png"),
       bildLaden("daten/symbole.png"),
       bildLaden("daten/gestalten.png"),
       bildLaden("daten/gestalten-eigen.png"),
@@ -348,7 +355,8 @@ async function start(): Promise<void> {
   const status = new Statuszeichner(statuszeichenbild, schriftrollebild,
     statusfelddaten);
 
-  const anzeige = new Anzeige(leinwand, figur, figurEigen, symbole,
+  const anzeige = new Anzeige(leinwand, figur, figurEigen,
+    sondersprites, sonderspritesEigen, symbole,
     gestalten, gestaltenEigen, fahrzeuge, ausruestung, waffenbild,
     geschossbild, geschossbildEigen,
     weltdaten.waffenlage,
@@ -377,6 +385,11 @@ async function start(): Promise<void> {
    * und während die Schriftrolle spricht. Die Wahl überlebt das
    * Neuladen, denn sie gehört zum Gerät, nicht zum Charakter.
    */
+  /**
+   * Welches Sondersprite die Figur gerade zeigt, solange sie schläft —
+   * `SLEEPSHP1` oder `SLEEPSHP2`. Null heißt wach.
+   */
+  let schlafbildAn: number | null = null;
   let fernsehbild = fernsehbildLesen();
   // Gleich anwenden: Wer es eingeschaltet hatte, soll nach dem
   // Neuladen nicht ins scharfe Bild sehen.
@@ -2432,15 +2445,63 @@ async function start(): Promise<void> {
    * Fertigkeit Ausdauer auf 48. Drei Trefferpunkte kommen zurück, sofern
    * man weder hungert noch krank ist.
    */
+  /**
+   * Welches der vier Sondersprites gerade gilt (animation.ts).
+   *
+   * Der Schlaf geht vor: Wer im Wasser einschläft — was nur im
+   * Zusammenbruch vorkommt —, zeigt das Schlafbild, nicht den Schwimmer.
+   */
+  function sonderbild(): number | undefined {
+    if (schlafbildAn !== null) return schlafbildAn;
+    if (karte().kachelname(held.spalte, held.zeile) === "Wasser") {
+      return SONDER_SCHWIMMT;
+    }
+    return undefined;
+  }
+
   async function schlafengehen(): Promise<void> {
     if (!darfSchlafen(held)) {
       rolle.melde([NICHT_MUEDE]);
       return;
     }
+    await schlafVorfuehren();
+  }
+
+  /**
+   * Der Schlaf, wie das Original ihn zeigt — `ASLEEP`.
+   *
+   * Sechs Stunden, je Stunde eine Wartezeit und das Schlafsprite statt
+   * des Laufbildes. **Der Wachhund kürzt sie auf ein Zehntel** (`LDA #4`
+   * statt `LDA #40` als Wartezähler) und sagt dazu seinen Satz. Das ist
+   * seine ganze Wirkung hier, und sie ist mehr als Schmuck: In der
+   * Schleife steht `JSR JOYSTICK`, und darin `KOLLISION` — wer neben
+   * einem Gegner einschläft, wird im Schlaf getroffen. Je kürzer die
+   * Nacht, desto weniger Gelegenheit dazu.
+   *
+   * Wer auf dem Pferd sitzt, steigt ab (`JSR LSTEEDIN`); an Bord bleibt
+   * man und bekommt das zweite Schlafsprite.
+   */
+  async function schlafVorfuehren(): Promise<void> {
+    if (schlafbildAn !== null) return;             // schon am Schlafen
+    const mitHund = (held.waren[WACHHUND] ?? 0) > 0;
     const zeilen = [SCHLAEFT_EIN];
-    if ((held.waren[WACHHUND] ?? 0) > 0) zeilen.push(HUND_WACHT);
+    if (mitHund) zeilen.push(HUND_WACHT);
+    // `CMP #2 / BNE ASLEEPD / SEC / JSR LSTEEDIN`: vom Pferd herunter —
+    // und weil das Carry dabei gesetzt ist, lahmt es hinterher.
+    if (held.gestalt === AUF_PFERD) zeilen.push(...pferdAbsetzen(held));
     await rolle.text(zeilen);
-    schlafen(held);
+    schlafbildAn = schlafbild(held.gestalt);
+    try {
+      const gang = schlafgang(held, zufall);
+      let schritt = gang.next();
+      while (!schritt.done) {
+        await new Promise((f) => setTimeout(f, schlafstunde(mitHund)));
+        schritt = gang.next();
+      }
+      if (schritt.value.tot) { await sterben("entkraeftung"); return; }
+    } finally {
+      schlafbildAn = null;
+    }
     rolle.melde([WACHT_AUF]);
   }
 
@@ -3125,7 +3186,7 @@ async function start(): Promise<void> {
       magieGelernt: (held.waren[ZAUBERKUNDE] ?? 0) > 0,
       ladenbild: ladenOffen,
       ...(landkarte ? { uebersicht: landkarte } : {}),
-      schwimmt: karte().kachelname(held.spalte, held.zeile) === "Wasser",
+      sonderbild: sonderbild(),
       lage: symbollage(),
       iconmodus,
       ...(toranimation ? { toranimation } : {}),
@@ -3196,10 +3257,21 @@ async function start(): Promise<void> {
     // still, solange `ICONFLG` gesetzt ist, also im Symbolmodus.
     while (jetzt - seitLetzterMinute >= SPIELMINUTE_MS) {
       seitLetzterMinute += SPIELMINUTE_MS;
-      if (pause || gestorben || iconmodus || rolle.offen || admin.offen) {
+      // Beim Schlafen steht die Uhr der Hauptschleife still: `ASLEEP`
+      // ist eine Unterroutine und zählt die sechs Stunden selbst
+      // (`INC STUNDE`). Liefe hier weiter mit, verginge die Zeit doppelt.
+      if (pause || gestorben || iconmodus || rolle.offen || admin.offen
+          || schlafbildAn !== null) {
         continue;
       }
-      zeitSchritt(held);
+      // Was die Stunde geschlagen hat: Müdigkeit, Hunger, Krankheit und
+      // die stille Erholung (`CLOCKE0`, siehe zustaende.ts).
+      const folge = zeitSchritt(held);
+      if (folge.meldungen.length > 0) rolle.melde(folge.meldungen);
+      if (folge.tot) { void sterben("entkraeftung"); break; }
+      // `PLRSLEEP` bei −6: `JSR ASLEEP`. Wer nicht von selbst schlafen
+      // geht, bricht zusammen — und zwar dort, wo er gerade steht.
+      if (folge.einschlafen) void schlafVorfuehren();
       if (--gelaendezaehler > 0) continue;
       gelaendezaehler = GELAENDE_MINUTEN;
       gelaendeTakt();

@@ -739,9 +739,15 @@ Sprite-Tabellen zu je 35 Byte (`V1 EQU $0400`, `V2 $0423`, `V3 $0446`),
 die der Rasterinterrupt abarbeitet; `V1+27` ist der Bildzeiger des
 ersten Sprites, also der Spielfigur.
 
-⚠️ **Im Spiel fehlen alle vier.** `bild.ts` behilft sich mit
-`SCHWIMM_LAGE % 8`, nimmt also das vierte der acht Laufbilder statt des
-echten Blocks 251; die drei anderen Sprites kommen gar nicht vor.
+**Seit Sitzung 32 gehen sie mit.** `Editor1b/div spr` trägt dieselben
+vier Blöcke in derselben Reihenfolge; der Export macht daraus
+`sondersprites.png` und `sondersprites-eigen.png` — zwei Ebenen, denn sie
+tragen wie der Mann die Farbe des Spielers. Vorher behalf sich `bild.ts`
+mit `SCHWIMM_LAGE % 8`, nahm also das vierte Laufbild statt des echten
+Blocks 251.
+
+Benutzt werden bisher drei: das Schwimmen und die beiden Schlafbilder.
+`MEDISHP` wartet darauf, daß das Meditieren vorgeführt wird.
 
 ### Die Zeichensatzanimation ✅
 

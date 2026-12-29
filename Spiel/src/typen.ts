@@ -124,7 +124,8 @@ export interface Weltdaten {
     gold: number; alter: number;
     minute: number; stunde: number; tag: number; monat: number; jahr: number;
     waffe: number; ruestung: number;
-    hunger: number; schlaf: number; krankheit: number;
+    hunger: number; schlaf: number; regeneration: number;
+    krankheit: number;
     widerstand: number; widerstandMax: number;
     fluch: number; fluchTyp: number;
     schiffX: number; schiffY: number;
@@ -185,6 +186,12 @@ export interface Charakter {
   hunger: number;
   /** `SLEEPCTR` — Stunden bis zur Müdigkeit. */
   schlaf: number;
+  /**
+   * `HITPTCTR` — Stunden bis zur nächsten stillen Erholung. `HITREST`
+   * zählt ihn herunter und setzt ihn bei jedem Durchgang auf 2 zurück,
+   * erholt also alle drei Stunden. Siehe zustaende.ts.
+   */
+  regeneration: number;
   /** `SICKPTR` — 0 gesund, sonst die Schwere der Krankheit. */
   krankheit: number;
   /** `RESISTCTR` / `RESISTPTR` — Widerstandskraft und ihre Obergrenze. */

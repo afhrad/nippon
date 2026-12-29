@@ -14,11 +14,13 @@ import {
   ALTER_HOECHSTES, ALTER_JUENGSTES, BADEHAUS, BAD_ERFAHRUNG, BAD_WIDERSTAND,
   BESCHWOERER, dienstAblehnung, dienstleistung, HEILER, KENNTNIS_HOECHST,
   lehrzeit, PFERDE, PFERD_SCHADEN, REPARATUR, SCHIFFE, SCHIFF_SCHADEN,
-  SCHIFF_ZAEHLER,
-  SCHLAF_HEILUNG, SCHLAF_STUNDEN, SCHLAF_ZAEHLER, schlafen, SENSEI,
-  staerketrankAblaufen, TAVERNE, TAVERNE_ERFAHRUNG, TRANK_DAUER,
+  SCHIFF_ZAEHLER, SENSEI, TAVERNE, TAVERNE_ERFAHRUNG, TRANK_DAUER,
   TRANK_STAERKE, WAFFENSCHULE,
 } from "../src/dienste";
+import {
+  SCHLAF_HEILUNG, SCHLAF_STUNDEN, SCHLAF_ZAEHLER, schlafen,
+  staerketrankAblaufen,
+} from "../src/zustaende";
 import { ohneSchiff } from "../src/schiff";
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -298,27 +300,49 @@ test("Ausdauer verdoppelt, wie lange man wach bleibt", () => {
 });
 
 test("Wer hungrig oder krank schläft, erholt sich nicht", () => {
+  // `regeneration` hoch setzen, damit `HITREST` nicht dazwischenkommt:
+  // Hier geht es allein um die drei Punkte von `ASLEEP`.
   const satt = held();
-  satt.tre = 1;
-  schlafen(satt);
+  satt.tre = 1; satt.regeneration = 9;
+  schlafen(satt, () => 0);
   assert.equal(satt.tre, 1 + SCHLAF_HEILUNG);
 
-  // `LDA HUNGERCTR / BMI ASLEEPH`: Erst ein **negativer** Zaehler haelt die
-  // Erholung auf. Bei null ist man hungrig, aber noch nicht geschwaecht.
+  // `LDA HUNGERCTR / BMI ASLEEPH` steht **hinter** der Schleife, und die
+  // Schleife senkt den Zaehler. Wer mit leerem Vorrat einschlaeft, hat
+  // beim Aufwachen -1 und bekommt nichts zurueck - fuer die drei Punkte
+  // braucht es sechs Stunden Vorrat.
   const knapp = held();
-  knapp.tre = 1; knapp.hunger = 0;
-  schlafen(knapp);
-  assert.equal(knapp.tre, 1 + SCHLAF_HEILUNG, "bei null wird noch geheilt");
+  knapp.tre = 1; knapp.hunger = 6; knapp.regeneration = 9;
+  schlafen(knapp, () => 0);
+  assert.equal(knapp.hunger, 0);
+  assert.equal(knapp.tre, 1 + SCHLAF_HEILUNG, "genau noch geschafft");
 
+  const leer = held();
+  leer.tre = 7; leer.hunger = 0; leer.regeneration = 9;
+  schlafen(leer, () => 0);
+  // Fuenf der sechs Stunden zehren, die erste bringt den Zaehler nur auf -1.
+  assert.equal(leer.tre, 2, "kein Zurueck mehr");
+
+  // Hungrig und krank kostet der Schlaf sogar: sechs volle Stunden mit
+  // allem, was `CLOCKE0` austeilt. Mit einem Trefferpunkt im Rücken ist
+  // das der Tod.
   const hungrig = held();
-  hungrig.tre = 1; hungrig.hunger = -1;
-  schlafen(hungrig);
-  assert.equal(hungrig.tre, 1);
+  hungrig.tre = 1; hungrig.hunger = -1; hungrig.regeneration = 9;
+  assert.equal(schlafen(hungrig, () => 0).tot, true);
 
   const krank = held();
-  krank.tre = 1; krank.krankheit = 1;
-  schlafen(krank);
-  assert.equal(krank.tre, 1);
+  krank.tre = 1; krank.krankheit = 1; krank.regeneration = 9;
+  assert.equal(schlafen(krank, () => 0).tot, true);
+});
+
+test("Die stille Erholung wirkt auch im Schlaf", () => {
+  // `HITREST` alle drei Stunden, und sechs Stunden Schlaf sind zwei
+  // Durchgänge: zwei Punkte auf jeden Wert, dazu die drei von `ASLEEP`.
+  const h = held();
+  h.tre = 1; h.str = 1; h.regeneration = 2;
+  schlafen(h, () => 0);
+  assert.equal(h.tre, 1 + 2 + SCHLAF_HEILUNG);
+  assert.equal(h.str, 3);
 });
 
 test("Das Bad stärkt um zehn, das Frühstück macht satt", () => {
@@ -327,8 +351,27 @@ test("Das Bad stärkt um zehn, das Frühstück macht satt", () => {
   dienstleistung(h, TAVERNE, 1, 0, folge(0));
   assert.equal(h.widerstand, 10);
   const f = dienstleistung(h, TAVERNE, 2, 0, folge(0));
-  assert.equal(h.hunger, 24);
+  // `SHOP13R2` setzt 24 und schläft dann sechs Stunden: `SHOP13` ruft
+  // `ICON18A` erst danach, und der Schlaf verbraucht seinen Teil.
+  assert.equal(h.hunger, 24 - SCHLAF_STUNDEN);
   assert.deepEqual(f.text, ["MAMPF ... (GULP) !"]);
+});
+
+test("Jedes Zimmer bringt einen ins Bett der Stadt", () => {
+  // `SHOP13` setzt den Ausschnitt auf `CTAVPOS`, bevor es `ICON18A` ruft.
+  const h = held();
+  h.spalte = 3; h.zeile = 4;
+  dienstleistung(h, TAVERNE, 0, 0, folge(0),
+    { nr: 3, schiffplatz: [255, 255], tavernenplatz: [17, 10] });
+  assert.deepEqual([h.spalte, h.zeile], [8, 5], "halbe Kacheln, also /2");
+
+  // Neun Städte haben eine Taverne; in den anderen steht 255, und dann
+  // bleibt man liegen, wo man ist.
+  const o = held();
+  o.spalte = 3; o.zeile = 4;
+  dienstleistung(o, TAVERNE, 0, 0, folge(0),
+    { nr: 5, schiffplatz: [255, 255], tavernenplatz: [255, 255] });
+  assert.deepEqual([o.spalte, o.zeile], [3, 4]);
 });
 
 test("Das vierte Zimmer: 250 Erfahrung, in der Hälfte der Fälle Krankheit", () => {

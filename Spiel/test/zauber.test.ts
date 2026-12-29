@@ -276,7 +276,7 @@ import {
   benutzbareListe, benutzen, FEIN_BREITE, GRUNDLADUNG, KRISTALLKUGEL,
   PERLE_VON_KI, STEIN_VON_TOSHI, teleport,
 } from "../src/artefakte";
-import { tagesanbruch } from "../src/bewegung";
+import { tagesanbruch } from "../src/zustaende";
 
 test("Der Goldbeutel traegt zehn bis dreiundsiebzig Stuecke", () => {
   const h = held({ gold: 100 });

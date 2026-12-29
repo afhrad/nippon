@@ -17,7 +17,7 @@ import {
 import {
   darfSchlafen, HUND_WACHT, NICHT_MUEDE, SCHLAEFT_EIN, schlafen,
   SCHLAF_SCHWELLE, SCHLAF_STUNDEN, SCHLAF_ZAEHLER, WACHT_AUF,
-} from "../src/dienste";
+} from "../src/zustaende";
 import {
   fundzeilen, KARTENKACHEL, STATUENKACHEL, suchen, suchlage,
 } from "../src/suchen";
@@ -116,44 +116,48 @@ test("Sechs Stunden Schlaf, danach vierundzwanzig oder achtundvierzig", () => {
   const h = held();
   h.stunde = 20;
   h.tre = 10;
-  schlafen(h);
+  h.regeneration = 9;          // so lange, dass HITREST nicht dazwischenfunkt
+  schlafen(h, () => 0);
   assert.equal(h.stunde, (20 + SCHLAF_STUNDEN) % 24);
   assert.equal(h.tag, 2, "ueber Mitternacht hinaus");
   assert.equal(h.schlaf, SCHLAF_ZAEHLER);
   assert.equal(h.tre, 13, "drei Trefferpunkte zurueck");
+  // Sechs Stunden Schlaf kosten sechs Stunden Vorrat: `ASLEEP` ruft je
+  // Stunde einen vollen `CLOCKE0`, und darin steht `PLRHUNGER`.
+  assert.equal(h.hunger, 10 - SCHLAF_STUNDEN);
 
   const g = held();
   g.waren[AUSDAUER] = 1;
-  schlafen(g);
+  schlafen(g, () => 0);
   assert.equal(g.schlaf, SCHLAF_ZAEHLER * 2);
 });
 
 test("Wer hungert oder krank ist, erholt sich nicht", () => {
-  // `LDA HUNGERCTR / BMI ASLEEPH`: nur ein **negativer** Zaehler haelt
-  // die Erholung auf. Bei null ist man hungrig, aber noch nicht geschwaecht.
+  // Die Pruefung `LDA HUNGERCTR / BMI ASLEEPH` steht hinter der Schleife:
+  // Sechs Stunden Vorrat muss haben, wer die drei Punkte noch will.
   const h = held();
-  h.tre = 10;
-  h.hunger = 0;
-  schlafen(h);
-  assert.equal(h.tre, 13, "bei null wird noch geheilt");
+  h.tre = 10; h.hunger = SCHLAF_STUNDEN; h.regeneration = 9;
+  schlafen(h, () => 0);
+  assert.equal(h.tre, 13, "mit genau sechs Stunden Vorrat gerade noch");
 
+  // Wer hungert, zahlt je Stunde einen Trefferpunkt.
   const g = held();
-  g.tre = 10;
-  g.hunger = -1;
-  schlafen(g);
-  assert.equal(g.tre, 10, "darunter nicht mehr");
+  g.tre = 10; g.hunger = -1; g.regeneration = 9;
+  const folge = schlafen(g, () => 0);
+  assert.equal(g.tre, 10 - SCHLAF_STUNDEN);
+  assert.equal(folge.tot, false);
 
+  // Krankheit kostet drei Trefferpunkte je Stunde - achtzehn fuer eine
+  // Nacht. Wer mit zehn Punkten krank einschlaeft, wacht nicht auf.
   const k = held();
-  k.tre = 10;
-  k.krankheit = 2;
-  schlafen(k);
-  assert.equal(k.tre, 10);
+  k.tre = 10; k.krankheit = 2; k.regeneration = 9;
+  assert.equal(schlafen(k, () => 0).tot, true, "VOR ENTKRAEFTUNG");
 });
 
 test("Die Erholung geht nicht ueber den Hoechstwert", () => {
   const h = held();
   h.tre = h.maxTre - 1;
-  schlafen(h);
+  schlafen(h, () => 0);
   assert.equal(h.tre, h.maxTre);
 });
 

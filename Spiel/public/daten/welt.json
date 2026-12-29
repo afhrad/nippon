@@ -1495,6 +1495,7 @@
   "waffe": 19,
   "ruestung": 8,
   "schlaf": 8,
+  "regeneration": 0,
   "hunger": 24,
   "krankheit": 0,
   "widerstandMax": 40,

@@ -9531,3 +9531,110 @@ Neun der vierzig Städte haben eine Taverne, bei den übrigen steht 255.
 Das Feld liegt als `tavernenplatz` in `staedte.json` und ist in
 `stadt.ts` richtig beschrieben — benutzt wird es nirgends. Wer in der
 Taverne schläft, wacht bei uns dort auf, wo er sich hingelegt hat.
+
+### Teil 133 — Die Stunde schlägt endlich vollständig
+
+TS: „ja, bau alle drei ein, bedenke auch die Wachhunde und was sie für
+eine Auswirkung haben"
+
+Der Hinweis auf die Hunde war der wichtigste, denn er führte auf eine
+Stelle, die ich beim Lesen überflogen hatte.
+
+#### Was der Wachhund wirklich tut
+
+In der Doku stand bisher, er lasse den Schlaf zehnmal schneller
+vergehen, und das sei „reine Darstellung". Das erste stimmt, das zweite
+nicht. In der Warteschleife steht mehr als das Warten:
+
+```
+ASLEEPA   LDA #1 / JSR LTIMER
+          JSR JOYSTICK          ← und darin: JSR KOLLISION
+          DEC FOUNDVAR / BNE ASLEEPA
+```
+
+`KOLLISION` ruft über `KOLL1EXE` das `GETHIT` des Spielers. Wer neben
+einem Gegner einschläft, wird im Schlaf getroffen — der Hund kürzt die
+Gelegenheit dazu auf ein Zehntel. Bewegt werden die Gegner dabei nicht,
+`MEJOB` läuft nur aus der Hauptschleife; es trifft also, wer schon
+danebensteht. 700 Gold sind damit erklärt.
+
+Nebenbei ließ sich die Dauer beziffern: `LTIMER` mit A = 1 gibt Timer A
+`$FFFF` und läßt Timer B einen Unterlauf zählen — 65.536 Takte, rund
+66,5 ms. Eine Schlafstunde dauert 2,7 Sekunden, mit Hund 0,27. Eine
+wache Spielstunde braucht fast eine halbe Minute: **im Schlaf läuft die
+Zeit elfmal schneller.**
+
+#### Und was das Pferd angeht
+
+```
+CMP #2 / BNE ASLEEPD
+LDA #0 / STA SHADEFL
+SEC
+JSR LSTEEDIN
+```
+
+Das `SEC` hatte ich für Beiwerk gehalten. Es ist keins: `LSTEEDIN` prüft
+mit `PLP / BCC` genau dieses Carry und setzt bei gesetztem
+`STEEDSTAT = 1`. **Wer im Flug einschläft, dessen Pferd lahmt** und muß
+in den Stall. Dieselbe Stelle bestraft die mißglückte Landung.
+
+#### Eine Stunde, eine Rechnung
+
+Beim Einbau zeigte sich der eigentliche Schaden: Es gab **zwei**
+Stundenrechnungen — `zeitSchritt` in bewegung.ts und ein kleineres
+`stundeWeiter` in dienste.ts für den Schlaf —, und beide kannten nur
+zwei der sechs Zähler. Das ist derselbe Fehler wie die doppelte
+Strahlstärke beim Fernsehbild, nur folgenreicher.
+
+Also zog die ganze Uhr nach `zustaende.ts`: Müdigkeit, Hunger,
+Krankheit, Erholung, Stärketrank, Sprüche, dazu Tagesanbruch, Sack und
+Hund. In bewegung.ts blieb `zeitSchritt`, das die Minuten zählt und zum
+vollen Schlag `stunde()` ruft. Der Schlaf ruft dieselbe Stunde sechsmal.
+
+Damit er sich trotzdem vorführen läßt, ist `schlafgang` ein **Generator**,
+der nach jeder Stunde anhält; `schlafen` läuft ihn in einem Zug leer, für
+die Taverne und die Tests. Gerechnet wird nur im Generator.
+
+#### Was dabei auffiel
+
+`ASLEEP` setzt `SLEEPCTR` vor der Schleife auf 245 = −11. Sechs Stunden
+kommen auf −17 und treffen weder die Warnschwelle −1 noch die
+Zusammenbruchschwelle −6 — beides sind exakte Vergleiche. Ohne diesen
+Griff löste der Schlaf im Schlaf den nächsten Zusammenbruch aus.
+
+Die Prüfung „nicht hungrig, nicht krank" steht **hinter** der Schleife,
+und die Schleife senkt den Hungerzähler. Wer mit weniger als sechs
+Stunden Vorrat einschläft, bekommt die drei Trefferpunkte also nicht —
+das mußten vier Tests lernen, die bisher das Gegenteil behaupteten.
+
+Und `HITREST` steht hinter `PLRHUNGER`: Wer in dieser Stunde hungrig
+geworden ist, erholt sich nicht mehr.
+
+#### Die Sprites
+
+`Editor1b/div spr` trug die vier Sondersprites die ganze Zeit — 251 bis
+254 in derselben Reihenfolge wie im Speicher. Der Export macht daraus
+`sondersprites.png` mit der Ebene für die Spielerfarbe. Sie gehen allem
+vor, auch dem Schiff, denn `ASLEEP` und `ICON6` schreiben den
+Spritezeiger geradeheraus. Darum hat der Schlaf an Bord sein eigenes
+Bild.
+
+#### Das Bett in der Stadt
+
+`tavernenbett` rechnet `CTAVPOS` von halben auf ganze Kacheln, und
+`taverne()` setzt den Helden dorthin, bevor es schläft. Neun der vierzig
+Städte haben eine Taverne.
+
+#### Was das Spiel jetzt härter macht
+
+Es ist **möglich zu verhungern**, und der Startcharakter hat nichts zu
+essen. Nach 24 Stunden beginnt der Hunger zu zehren, nach weiteren acht
+ist er mit seinen acht Trefferpunkten tot. Der Laden mit den Rationen
+ist kein Schmuck, sondern der erste Weg. Wer krank einschläft, wacht
+womöglich nicht mehr auf: sechs Stunden zu drei Trefferpunkten sind
+achtzehn.
+
+#### Geprüft
+
+`npx tsc --noEmit` sauber, **667 Tests** grün, darunter elf neue für die
+Zähler und einer für die Versetzung. Produktionsbau 104,83 kB.

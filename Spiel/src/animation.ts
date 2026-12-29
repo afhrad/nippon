@@ -25,8 +25,35 @@ export const RICHTUNG_NR: Record<Richtung, number> = {
   oben: 0, unten: 1, links: 2, rechts: 3,
 };
 
-/** Sprite 251 — die Figur schwimmt (`SWIMSHP`). */
-export const SCHWIMM_LAGE = 251;
+/**
+ * **Die vier Sondersprites der Spielfigur**, in der Reihenfolge, in der
+ * sie in `div spr` und im Speicher stehen: `SWIMSHP` 251, `MEDISHP` 252,
+ * `SLEEPSHP1` 253, `SLEEPSHP2` 254 ($FEC0 bis $FFBF).
+ *
+ * Sie treten an die Stelle des Laufbildes, **auch an die Stelle von
+ * Schiff und Pferd**: `ASLEEP` und `ICON6` schreiben den Spritezeiger
+ * geradeheraus, ohne nach der Gestalt zu fragen.
+ */
+export const SONDER_SCHWIMMT = 0;
+export const SONDER_MEDITIERT = 1;
+export const SONDER_SCHLAEFT = 2;
+export const SONDER_SCHLAEFT_AN_BORD = 3;
+
+/**
+ * Welches Schlafbild gilt — `ASLEEP` entscheidet nach `SHAPE`:
+ *
+ * ```
+ * ASLEEPG  LDA SHAPE / CMP #1 / BEQ ASLEEPC    ; Schiff  -> SLEEPSHP2
+ *          CMP #2 / BNE ASLEEPD                ; zu Fuss -> SLEEPSHP1
+ *          JSR LSTEEDIN                        ; Pferd: absteigen,
+ * ASLEEPD  LDA #SLEEPSHP1                      ; dann wie zu Fuss
+ * ```
+ *
+ * Wer reitet, steigt also vorher ab; nur an Bord schläft man anders.
+ */
+export function schlafbild(gestalt: number): number {
+  return gestalt === 1 ? SONDER_SCHLAEFT_AN_BORD : SONDER_SCHLAEFT;
+}
 
 /**
  * **In der Stadt sehen vier Gestalten anders aus.**
