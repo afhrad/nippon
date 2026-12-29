@@ -54,7 +54,6 @@ export type Wirkung =
   | { art: "erfahrung" }
   | { art: "jinwaffe" }
   | { art: "zumEnde" }
-  | { art: "fernsehbild" }
 
 const SCHLUESSEL = "nippon.startplatz";
 
@@ -169,12 +168,6 @@ export class Admin {
    * paar Schritte in einen Kampf zu geraten.
    */
   angriffe = true;
-  /**
-   * An: das Bild sieht aus wie an einem Fernseher von 1988 (E-039).
-   * Aus, solange niemand es einschaltet - zum Entwickeln ist das
-   * scharfe Bild besser.
-   */
-  fernsehbild = false;
   zeit: Zeitlage = "uhr";
   eingabe: Eingabe | null = null;
 
@@ -267,12 +260,6 @@ export class Admin {
         // `ICON17C` setzt voraus, daß man in einer Stadt auf der
         // Kartenkachel steht. Zum Ansehen ist das ein weiter Weg.
         return { art: "landkarte" };
-      case "f":
-      case "F":
-        // Das Fernsehbild: waagerechter Schmier, Zeilenluecken,
-        // Strahlen. Siehe fernsehbild.ts und E-039.
-        this.fernsehbild = !this.fernsehbild;
-        return { art: "fernsehbild" };
       case "k":
       case "K":
         // Welche Kachel liegt unter der Figur? Beim Suchen und bei den
@@ -420,7 +407,6 @@ export class Admin {
       "G ZEHN TORSYMBOLE",
       "V VORRÄTE UND WERKZEUG",
       "K KACHEL UNTER MIR",
-      `F FERNSEHBILD   ${an(this.fernsehbild)}`,
       "L LANDKARTE",
       "E TAUSEND ERFAHRUNG",
       "J MAGISCHE WAFFE",

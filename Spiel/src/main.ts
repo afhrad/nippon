@@ -222,7 +222,8 @@ import {
   startplatzVergessen, type Startplatz,
 } from "./admin";
 
-import { roehreSetzen } from "./fernsehbild";
+import { fernsehbildLesen, fernsehbildSchreiben, roehreSetzen }
+  from "./fernsehbild";
 import { KNOPF_ZUM_VERLASSEN, Rolle, ROLLE_SPALTEN, type Rollentaste }
   from "./rolle";
 import {
@@ -369,8 +370,24 @@ async function start(): Promise<void> {
 
   // Entwicklungshilfe: ?stadt=<nr> startet unmittelbar in einer Stadt.
   const sofort = new URLSearchParams(location.search).get("stadt");
-  /** Das Testmenü, Taste C. Siehe admin.ts. */
+  /** Das Testmenü, Wahltaste-#. Siehe admin.ts. */
   const admin = new Admin();
+  /**
+   * Das Fernsehbild (E-039), Taste F — jederzeit, auch im Testmenü
+   * und während die Schriftrolle spricht. Die Wahl überlebt das
+   * Neuladen, denn sie gehört zum Gerät, nicht zum Charakter.
+   */
+  let fernsehbild = fernsehbildLesen();
+  // Gleich anwenden: Wer es eingeschaltet hatte, soll nach dem
+  // Neuladen nicht ins scharfe Bild sehen.
+  roehreSetzen(fernsehbild, anzeige.vergroesserung);
+  function fernsehbildUmschalten(): void {
+    fernsehbild = !fernsehbild;
+    fernsehbildSchreiben(fernsehbild);
+    // Der Filter hängt an der Vergrößerung, darum beides zusammen —
+    // und noch einmal, wenn sich das Fenster ändert.
+    roehreSetzen(fernsehbild, anzeige.vergroesserung);
+  }
   // Wann diese Fassung gebaut wurde — `JJMMTT.HHMM`, oben rechts.
   // Auf dem Entwicklungsserver sagt die Zahl nichts ueber den Stand
   // des Quelltextes, sondern nur, wann der Server gestartet wurde;
@@ -1210,13 +1227,6 @@ async function start(): Promise<void> {
         rolle.melde("MAGIE: ALLES DA.");
         return;
       }
-      case "fernsehbild":
-        // E-039: Der Filter haengt an der Vergroesserung, darum beides
-        // zusammen - und noch einmal, wenn sich das Fenster aendert.
-        roehreSetzen(admin.fernsehbild, anzeige.vergroesserung);
-        rolle.melde(admin.fernsehbild
-          ? "FERNSEHBILD AN" : "FERNSEHBILD AUS");
-        break;
       case "zumEnde": {
         // Alles, was `ICON6C` und `ENDLOAD` verlangen.
         held.artefakte |= 1 << INSCHRIFT;
@@ -1360,6 +1370,15 @@ async function start(): Promise<void> {
       e.preventDefault();
       gedrueckt.clear();
       standWirkung(standmenue.taste(e.key));
+      return;
+    }
+    // Das Fernsehbild geht als nächstes, also vor allem, was Tasten an
+    // sich zieht: Es soll jederzeit zu haben sein (E-039). Nur hinter
+    // dem Standfenster, denn dort wird ein Name getippt, und ein F
+    // gehört dann in den Namen.
+    if (e.key === "f" || e.key === "F") {
+      e.preventDefault();
+      fernsehbildUmschalten();
       return;
     }
     // Dann das Testmenü: solange es offen ist, zieht es alle Tasten an
@@ -3300,7 +3319,7 @@ async function start(): Promise<void> {
   // sich mit dem Fenster. `Anzeige` passt sich selbst an; wir ziehen
   // das Fernsehbild hinterher.
   addEventListener("resize", () => {
-    roehreSetzen(admin.fernsehbild, anzeige.vergroesserung);
+    roehreSetzen(fernsehbild, anzeige.vergroesserung);
   });
   addEventListener("pagehide", laufendSichern);
   addEventListener("visibilitychange", () => {

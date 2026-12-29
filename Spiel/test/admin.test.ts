@@ -244,15 +244,11 @@ test("Der Schalter fuer die Angriffe", () => {
   assert.equal(a.angriffe, true, "und zurueck");
 });
 
-test("F schaltet das Fernsehbild um (E-039)", () => {
+test("Das Fernsehbild gehoert nicht ins Testmenue (E-039)", () => {
+  // Es ist keine Entwicklungshilfe, sondern Geschmackssache, und
+  // liegt darum jederzeit auf F - siehe fernsehbild.ts.
   const a = new Admin();
   a.umschalten();
-  assert.equal(a.fernsehbild, false, "aus, bis jemand es einschaltet");
-  assert.deepEqual(a.taste("f"), { art: "fernsehbild" });
-  assert.equal(a.fernsehbild, true);
-  assert.deepEqual(a.taste("F"), { art: "fernsehbild" });
-  assert.equal(a.fernsehbild, false);
-  // Und es steht im Menue, mit seinem Stand.
-  a.taste("f");
-  assert.match(a.zeilen(HIER, null, 0).join("\n"), /F FERNSEHBILD\s+AN/);
+  assert.deepEqual(a.taste("f"), { art: "nichts" }, "nur geschluckt");
+  assert.doesNotMatch(a.zeilen(HIER, null, 0).join("\n"), /FERNSEHBILD/);
 });

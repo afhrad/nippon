@@ -21,6 +21,11 @@
  * Hier steht nur die Rechnung und das Anfassen von drei Attributen;
  * gezeichnet wird nichts. Alles hängt am Zoomfaktor, denn ein
  * Spielpunkt ist `zoom` Bildschirmpunkte breit.
+ *
+ * **Taste F**, jederzeit im Spiel. Es ist keine Entwicklungshilfe,
+ * sondern eine Frage des Geschmacks: Der eine will das Bild von 1988,
+ * der andere das scharfe. Darum sitzt der Schalter nicht im Testmenü
+ * und die Wahl überlebt das Neuladen.
  */
 
 /**
@@ -98,4 +103,34 @@ export function roehreSetzen(an: boolean, zoom: number): void {
   // waere eines Tages der falsche.
   const staerke = document.getElementById("roehre-staerke");
   staerke?.setAttribute("slope", String(STRAHLSTAERKE));
+}
+
+/**
+ * Wo die Wahl liegt — neben dem Spielstand, nicht darin.
+ *
+ * Das Fernsehbild gehört zum Gerät, nicht zum Charakter: Wer einen
+ * alten Stand lädt, will nicht dessen Bildschirmeinstellung dazu.
+ */
+const SCHLUESSEL = "nippon.fernsehbild";
+
+/**
+ * Die gemerkte Wahl. Alles, was nicht ausdrücklich „an" sagt, heißt
+ * aus — auch ein kaputter Eintrag und ein Browser, der den Speicher
+ * verweigert (privates Fenster, `file://`).
+ */
+export function fernsehbildLesen(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(SCHLUESSEL) === "an";
+  } catch {
+    return false;
+  }
+}
+
+/** Die Wahl merken. Geht es nicht, gilt sie eben nur diesmal. */
+export function fernsehbildSchreiben(an: boolean): void {
+  try {
+    globalThis.localStorage?.setItem(SCHLUESSEL, an ? "an" : "aus");
+  } catch {
+    // Kein Grund, das Spiel anzuhalten.
+  }
 }

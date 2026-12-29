@@ -1672,8 +1672,24 @@ flimmert beim Rollen).
 zweite Bildschirmzeile dunkel — das nimmt dem Bild die Hälfte seines
 Lichts und macht es unleserlich, statt es alt aussehen zu lassen.
 
-### Aus, solange nichts anderes gesagt wird
+### Taste F, jederzeit — und nicht im Testmenü
 
-Der Schalter sitzt im **Testmenü** auf **F**. Zum Entwickeln ist das
-scharfe Bild besser, und auf einem kleinen Bildschirm kostet der Filter
-Lesbarkeit. Wer das alte Bild sehen will, schaltet es dazu.
+Zuerst saß der Schalter im Testmenü. Das war falsch einsortiert: Das
+Fernsehbild ist **keine Entwicklungshilfe**, sondern eine Frage des
+Geschmacks. Der eine will das Bild von 1988, der andere das scharfe,
+und beide sind gewöhnliche Spieler — die haben im Testmenü nichts
+verloren, erst recht nicht hinter einem versteckten Tastengriff
+([E-036](#e-036--das-testmenü-hängt-an-einem-tastengriff-nicht-an-der-adresse)).
+
+**F** schaltet es, jederzeit: im Spiel, im offenen Testmenü, während
+die Schriftrolle spricht. Nur hinter dem Standfenster nicht — dort wird
+ein Name getippt, und ein F gehört dann in den Namen.
+
+**Die Wahl überlebt das Neuladen**, in `nippon.fernsehbild` neben dem
+Spielstand, nicht darin: Sie gehört zum Gerät, nicht zum Charakter. Wer
+einen alten Stand lädt, bekommt nicht dessen Bildschirmeinstellung
+dazu. Alles, was dort nicht ausdrücklich „an" sagt, heißt aus — auch
+ein kaputter Eintrag und ein Browser, der den Speicher verweigert.
+
+Voreingestellt ist **aus**: Zum Entwickeln ist das scharfe Bild besser,
+und auf einem kleinen Bildschirm kostet der Filter Lesbarkeit.

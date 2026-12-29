@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  SCHMIER, STRAHLEN, ZEILEN_AB_ZOOM, ZEILENTIEFE, roehreSetzen,
-  schmierweite, strahlweite, zeigtZeilen, zeilenteilung,
+  SCHMIER, STRAHLEN, ZEILEN_AB_ZOOM, ZEILENTIEFE, fernsehbildLesen,
+  fernsehbildSchreiben, roehreSetzen, schmierweite, strahlweite,
+  zeigtZeilen, zeilenteilung,
 } from "../src/fernsehbild";
 
 /** Das Fernsehbild — E-039. Hier steht die Rechnung, nicht das Bild. */
@@ -50,4 +51,38 @@ test("Ohne Seite tut roehreSetzen nichts und wirft nicht", () => {
   assert.equal(typeof document, "undefined");
   roehreSetzen(true, 3);
   roehreSetzen(false, 1);
+});
+
+test("Die Wahl wird gemerkt — und alles Unklare heißt aus", () => {
+  // Eine Attrappe: node hat keinen `localStorage`.
+  const laden = new Map<string, string>();
+  (globalThis as Record<string, unknown>)["localStorage"] = {
+    getItem: (k: string) => laden.get(k) ?? null,
+    setItem: (k: string, v: string) => { laden.set(k, v); },
+  };
+  try {
+    assert.equal(fernsehbildLesen(), false, "ohne Eintrag: aus");
+    fernsehbildSchreiben(true);
+    assert.equal(fernsehbildLesen(), true);
+    fernsehbildSchreiben(false);
+    assert.equal(fernsehbildLesen(), false);
+    // Was nicht „an" sagt, heißt aus — auch Unsinn aus fremder Hand.
+    laden.set("nippon.fernsehbild", "vielleicht");
+    assert.equal(fernsehbildLesen(), false);
+  } finally {
+    delete (globalThis as Record<string, unknown>)["localStorage"];
+  }
+});
+
+test("Ein Speicher, der sich verweigert, haelt das Spiel nicht auf", () => {
+  (globalThis as Record<string, unknown>)["localStorage"] = {
+    getItem: () => { throw new Error("privates Fenster"); },
+    setItem: () => { throw new Error("privates Fenster"); },
+  };
+  try {
+    assert.equal(fernsehbildLesen(), false);
+    fernsehbildSchreiben(true);          // wirft nicht
+  } finally {
+    delete (globalThis as Record<string, unknown>)["localStorage"];
+  }
 });

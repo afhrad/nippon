@@ -9421,3 +9421,42 @@ Mitwachsen mit der Vergrößerung, der Schmier unter einem ganzen
 Spielpunkt, die Zeilenteilung für sechs Zoomstufen, die Schwelle bei
 drei, die Tiefe als Schleier statt Wand, `roehreSetzen` ohne `document`
 — und der Schalter F im Testmenü).
+
+### Teil 131 — F gehört allen, nicht nur dem Testmenü
+
+TS: „Das Fernsehbild kann immer per ‚F' ein und ausgeschaltet werden.
+Nimm es aus dem Cheat Menu heraus"
+
+Richtig einsortiert ist es damit zum ersten Mal. Das Fernsehbild ist
+keine Entwicklungshilfe, sondern Geschmackssache — der eine will das
+Bild von 1988, der andere das scharfe, und beide sind gewöhnliche
+Spieler. Die haben im Testmenü nichts verloren, erst recht nicht
+hinter einem versteckten Tastengriff.
+
+**F** liegt jetzt ganz vorn in der Tastenweiche: vor dem Testmenü, vor
+der Schriftrolle, vor dem Symbolmodus. Nur **hinter** dem
+Standfenster, und das aus gutem Grund — dort wird ein Name getippt,
+und ein F gehört dann in den Namen und nicht an den Bildschirm.
+
+#### Die Wahl überlebt das Neuladen
+
+Das war nicht ausdrücklich verlangt, folgt aber aus dem Auftrag: Was
+jederzeit umschaltbar ist, ist eine Einstellung, und eine Einstellung,
+die jedes F5 vergißt, ist ein Ärgernis. Sie liegt in
+`nippon.fernsehbild` **neben** dem Spielstand, nicht darin: Das
+Fernsehbild gehört zum Gerät, nicht zum Charakter. Wer einen alten
+Stand lädt, bekommt nicht dessen Bildschirmeinstellung dazu.
+
+Alles, was dort nicht ausdrücklich „an" sagt, heißt aus — ein kaputter
+Eintrag ebenso wie ein Browser, der den Speicher verweigert (privates
+Fenster, `file://`). Dafür stehen zwei Tests mit einer Attrappe, einer
+davon mit einem Speicher, der bei jedem Zugriff wirft.
+
+Dazu steht F jetzt auch in der Fußzeile der Seite, bei den anderen
+Tasten. Es ist kein Versteck.
+
+#### Geprüft
+
+`npx tsc --noEmit` sauber, **654 Tests** grün. Der alte Admin-Test ist
+umgedreht: Er prüft jetzt, daß F im Testmenü **nichts** tut und dort
+auch nicht mehr steht.
