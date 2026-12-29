@@ -6,6 +6,7 @@ import {
   ALLE_FLUECHE, antworten, geloest, naechsteStufe, STUFEN, verfluchen,
 } from "../src/raetsel";
 import { held } from "./helfer";
+import { STAERKETRANK } from "../src/held";
 import type { Raetsel } from "../src/raetsel";
 
 const daten = join(import.meta.dirname, "..", "public", "daten");
@@ -127,4 +128,50 @@ test("vier Rätsel auf denselben Wert führen bis 47", () => {
     erreicht.push(h.maxStr);
   }
   assert.deepEqual(erreicht, STUFEN);
+});
+
+/**
+ * E-038 — ein Stärke-Rätsel beendet einen laufenden Stärketrank.
+ *
+ * Im Original prüft `SHOP14` dafür `CPX #STR`, vergleicht also einen
+ * Index mit einer Bitmaske und trifft das Geschick (A34, vom Autor als
+ * Verwechslung bestätigt). Wir prüfen auf Stärke.
+ */
+test("ein Stärke-Rätsel beendet den Stärketrank, bevor es anhebt", () => {
+  const r = raetsel()[0]!;              // Ochi-na, Stärke
+  assert.equal(r.wert, 0, "das Rätsel muß eines auf Stärke sein");
+  // So sieht ein Held unter dem Trank aus: beides auf 48, der alte
+  // Höchstwert liegt in `alteMaxStr`.
+  const h = held({ str: 48, maxStr: 48, alteMaxStr: 20,
+                   staerkeZaehler: 7 });
+  h.waren[STAERKETRANK] = 7;
+  const s = antworten(h, r, r.richtig);
+  assert.equal(s.art, "richtig");
+  assert.equal(h.staerkeZaehler, 0, "der Trank ist beendet");
+  assert.equal(h.waren[STAERKETRANK], 0);
+  // Ohne das Beenden stünde `maxStr` auf 48, die Staffel gäbe 47 —
+  // und zwölf Stunden später wäre wieder die 20 da. So geht es vom
+  // alten Wert 20 auf die nächste Stufe 24.
+  assert.equal(h.maxStr, 24);
+  assert.equal(h.str, 24);
+});
+
+test("ein anderes Rätsel läßt den Stärketrank laufen", () => {
+  const r = raetsel()[1]!;              // Takedo, Geschick
+  assert.equal(r.wert, 1);
+  const h = held({ str: 48, maxStr: 48, alteMaxStr: 20,
+                   staerkeZaehler: 7, bew: 10, maxBew: 10 });
+  h.waren[STAERKETRANK] = 7;
+  antworten(h, r, r.richtig);
+  assert.equal(h.staerkeZaehler, 7, "der Trank geht das Rätsel nichts an");
+  assert.equal(h.maxStr, 48, "und die Stärke bleibt, wo sie ist");
+  assert.equal(h.maxBew, 12, "das Geschick steigt wie gewohnt");
+});
+
+test("ohne laufenden Trank ändert sich am Stärke-Rätsel nichts", () => {
+  const r = raetsel()[0]!;
+  const h = held({ str: 3, maxStr: 8, alteMaxStr: 99, staerkeZaehler: 0 });
+  antworten(h, r, r.richtig);
+  assert.equal(h.maxStr, 12, "alteMaxStr darf nicht hineinfunken");
+  assert.equal(h.str, 12);
 });

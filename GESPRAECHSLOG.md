@@ -9325,3 +9325,35 @@ Bei uns bleibt ein laufender Trank bestehen.
 Das stand in keiner Datei, obwohl es eine Abweichung vom Original ist.
 Jetzt steht es in `Raetselsystem.md` unter „Was bei uns davon
 ankommt". Was damit geschehen soll, entscheidet TS.
+
+### Teil 129 — Der Fehler aus A34 ist behoben
+
+TS wählte von den drei Möglichkeiten die dritte: beheben.
+
+`raetsel.ts` beendet jetzt einen laufenden Stärketrank, wenn ein
+**Stärke**-Rätsel gelöst wird — der alte Höchstwert kehrt zurück, und
+erst darauf setzt die Staffel ihre nächste Stufe. Ein Rätsel auf eine
+andere Fähigkeit läßt den Trank laufen; den sinnlosen Zweig beim
+Geschick bauen wir nicht nach.
+
+#### Warum das E-002 nicht widerspricht
+
+„Das Original ist die Wahrheit, auch wo es sich irrt" schützt davor,
+eigene Vorstellungen für Befunde zu halten. Es verlangt nicht, jeden
+Tippfehler mitzuschleppen. Hier steht die **Absicht** im Quelltext
+selbst: Der Sonderfall ist da, und er ist da, um den Spieler zu
+schützen — nur die Prüfung daneben. Dazu kommt, daß dieser Fehler
+nicht als Eigenart spürbar wird, sondern als Verlust: Wer ihn bemerkt,
+hält ihn für einen Fehler unserer Umsetzung, denn er sieht nur, daß
+sein Rätsel nichts gebracht hat. Und jedes Rätsel ist nur einmal
+lösbar.
+
+Was das Original tatsächlich tut, bleibt in `Raetselsystem.md`
+beschrieben. Wir wissen es nicht weniger, weil wir es anders machen.
+
+#### Geprüft
+
+`npx tsc --noEmit` sauber, **645 Tests** grün (drei neue: der Trank
+wird beendet und die Staffel setzt auf dem alten Wert auf — 20 → 24
+statt der wirkungslosen 47 —, ein Geschick-Rätsel läßt ihn laufen, und
+ohne Trank funkt `alteMaxStr` nicht dazwischen).

@@ -197,9 +197,19 @@ gibt 47, und `staerketrankAblaufen` setzt `maxStr` auf `alteMaxStr` zurück).
 Beim Geschick-Rätsel weichen wir ab: Bei uns bleibt ein laufender Trank
 bestehen.
 
-Nach [E-002](Entscheidungen.md) ist das Original die Wahrheit, auch wo es sich
-irrt — ob der Fehler bleibt, ob wir ihn genau nachbauen oder ob wir ihn
-beheben, ist eine eigene Entscheidung und keine Nebenbei-Korrektur.
+### Was wir daraus gemacht haben
+
+**Wir beheben den Fehler** ([E-038](Entscheidungen.md#e-038--der-stärketrank-wird-vor-dem-rätsel-beendet)).
+`raetsel.ts` beendet einen laufenden Stärketrank, wenn ein **Stärke**-Rätsel
+gelöst wird, und nur dann: Der alte Höchstwert kehrt zurück, und erst darauf
+setzt die Staffel ihre nächste Stufe. Ein Rätsel auf eine andere Fähigkeit
+läßt den Trank laufen.
+
+[E-002](Entscheidungen.md) — das Original ist die Wahrheit, auch wo es sich
+irrt — steht dem nicht entgegen: Die **Absicht** ist im Quelltext selbst
+niedergeschrieben, der Sonderfall steht da und soll den Spieler schützen. Nur
+die Prüfung daneben. Was das Original tatsächlich tut, bleibt hier
+beschrieben; wir wissen es nicht weniger, weil wir es anders machen.
 
 ---
 

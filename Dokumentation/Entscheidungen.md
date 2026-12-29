@@ -1562,3 +1562,62 @@ nur der neueste Augenblick dasteht und sich nichts zurückspulen lasse.
 Das stimmte, aber ein Neuladen *löschte* die Gegner, statt die Lage
 zurückzuspulen — der Ausweg führte nicht in die Vergangenheit, sondern
 auf ein leeres Feld. Jetzt führt er nirgendwohin.
+
+## E-038 — Der Stärketrank wird vor dem Rätsel beendet
+
+*Entschieden am 29.12.2026. Eine bewußte Abweichung vom Original.*
+
+`SHOP14` will einen laufenden Stärketrank beenden, **bevor** ein Rätsel
+den Höchstwert anhebt — sonst holt `PLRTSTR` beim Ablaufen den alten
+Wert aus `OLDSTR` zurück und nimmt dem Spieler, was er sich eben
+erspielt hat. Der Vergleich dafür trifft aber die falsche Fähigkeit:
+
+```asm
+LDX SHOPRAM+4      ; Index der Faehigkeit: 0 = Staerke
+CPX #STR           ; STR ist eine Bitmaske mit dem Wert 1
+BNE SHOP14DA       ; also wird gegen Index 1 = Geschick geprueft
+```
+
+`SHOPRAM+4` ist ein **Index** (0 Stärke, 1 Geschick, 2 Gesundheit,
+3 Trefferpunkte, 4 Weisheit), `STR` dagegen eine **Bitmaske** mit dem
+Wert 1. Der Schutz greift damit beim Geschick, wo nie ein Stärketrank zu
+beenden wäre, und nicht bei der Stärke, wo es darauf ankäme. Thorsten
+Sommermann hat am 29.12.2026 bestätigt, daß es eine Verwechslung ist:
+„anders ergäbe es keinen Sinn" ([A34](Offene-Fragen.md)).
+
+### Was wir tun
+
+**Wir beheben den Fehler**, statt ihn nachzubilden: Ein laufender
+Stärketrank wird beendet, wenn ein **Stärke**-Rätsel gelöst wird, und
+nur dann. Der alte Höchstwert kehrt zurück, und erst darauf setzt die
+Staffel ihre nächste Stufe.
+
+Ohne das verpufft ein Stärke-Rätsel vollständig: Während des Tranks
+steht `MAXSTR` auf 48, die Staffel springt deshalb gleich auf ihre
+höchste Stufe 47 — und zwölf Stunden später steht wieder der alte Wert
+da. Der Spieler hat ein Rätsel verbraucht (jedes ist nur einmal lösbar)
+und nichts davon.
+
+### Warum nicht nachbilden
+
+[E-002](#e-002--der-original-quelltext-ist-die-maßgebliche-quelle) sagt,
+das Original sei die Wahrheit, auch wo es sich irrt. Diese Regel schützt
+davor, eigene Vorstellungen für Befunde zu halten — sie verlangt nicht,
+jeden Tippfehler mitzuschleppen. Hier ist die **Absicht** des Originals
+im Quelltext selbst niedergeschrieben: Der Sonderfall steht da, und er
+steht da, um den Spieler zu schützen. Nur die Prüfung daneben.
+
+Dazu kommt: Der Fehler ist nicht spürbar als Eigenart, sondern als
+Verlust. Wer ihn bemerkt, hält ihn für einen Fehler **unserer**
+Umsetzung — er sieht ja nur, daß sein Rätsel nichts gebracht hat.
+
+### Was der Fehler sonst noch anrichtet, bleibt behoben
+
+Im Original beendet der fehlgeleitete Zweig einen laufenden Trank beim
+**Geschick**-Rätsel, wo es dafür keinen Grund gibt. Auch das tun wir
+nicht: Ein Trank läuft bei uns weiter, wenn ein Rätsel ihn nichts
+angeht.
+
+Die Stelle im Original bleibt in [Raetselsystem.md](Raetselsystem.md)
+beschrieben. Was wir vom Original wissen, geht nicht verloren, weil wir
+es anders machen.

@@ -27,6 +27,10 @@
  * ```
  */
 import type { Charakter } from "./typen";
+import { STAERKETRANK } from "./held";
+
+/** Index der Stärke in `MOMABIL` — die 0, nicht die Bitmaske `STR`. */
+export const STAERKE = 0;
 
 /** `SHOP14TXT`, die vier Antworten der Statue. */
 export const SCHON_GELOEST = ["IHR HABT MEIN RÄTSEL", "BEREITS GELÖST,",
@@ -125,6 +129,7 @@ export function antworten(held: Charakter, r: Raetsel,
   const jetzt = jetzige[r.wert];
   if (!hoch || !jetzt) return { art: "falsch", text: VERFLUCHT };
 
+  trankBeenden(held, r.wert);
   const neu = naechsteStufe(held[hoch] as number);
   (held as unknown as Record<string, number>)[hoch] = neu;
   (held as unknown as Record<string, number>)[jetzt] = neu;
@@ -134,6 +139,40 @@ export function antworten(held: Charakter, r: Raetsel,
     text: [...GESEGNET, r.antworten[r.richtig] ?? ""],
     wert: r.wert, neu,
   };
+}
+
+/**
+ * Einen laufenden Stärketrank beenden, bevor der Höchstwert steigt
+ * (E-038).
+ *
+ * Das Original hat den Sonderfall, trifft aber die falsche Fähigkeit:
+ *
+ * ```asm
+ * LDX SHOPRAM+4      ; Index: 0 = Staerke
+ * CPX #STR           ; STR ist eine Bitmaske mit dem Wert 1
+ * BNE SHOP14DA       ; also wird gegen Index 1 = Geschick geprueft
+ * LDA TEMPSTR
+ * BEQ SHOP14DA       ; laeuft gar keiner
+ * LDA #0 / STA TEMPSTR
+ * LDA OLDSTR / STA MOMSTR / STA MAXSTR
+ * ```
+ *
+ * Index gegen Bitmaske — vom Autor als Verwechslung bestätigt (A34).
+ * Ohne die Behebung verpufft ein Stärke-Rätsel vollständig: Während
+ * des Tranks steht `MAXSTR` auf 48, die Staffel springt deshalb gleich
+ * auf 47, und zwölf Stunden später holt `PLRTSTR` den alten Wert
+ * zurück. Das Rätsel ist verbraucht, der Gewinn fort.
+ *
+ * Wir prüfen darum auf **Stärke**, und nur darauf: Ein Trank, den das
+ * Rätsel nichts angeht, läuft weiter.
+ */
+function trankBeenden(held: Charakter, wert: number): void {
+  if (wert !== STAERKE) return;
+  if (held.staerkeZaehler === 0) return;
+  held.staerkeZaehler = 0;
+  held.maxStr = held.alteMaxStr;
+  held.str = held.alteMaxStr;
+  held.waren[STAERKETRANK] = 0;
 }
 
 /**
