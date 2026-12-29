@@ -9282,3 +9282,46 @@ statt Verweis, Wiederherstellung von Stellung und Trefferpunkten, die
 Obergrenze von drei Wesen samt Wartezählern, das Abräumen, die
 Lesbarkeit alter Stände und zwei Proben, daß ein halber Kampfteil den
 ganzen Stand durchfallen läßt). Im Spiel nicht nachgemessen.
+
+### Teil 128 — „Kräftigen", und A34 ist beantwortet
+
+TS fragte, was „Kräftigen" beim Heiler bedeutet und ob es stimmt, daß
+es auch wirkt, wenn die Stärke schon auf dem Maximum steht. Ja — das
+ist gerade der Zweck: `SHOP12R1` setzt Stärke **und Höchststärke** auf
+48, den absoluten Höchstwert des Spiels, für zwölf Stunden. „Heilen"
+füllt bis zum persönlichen Höchstwert, „Kräftigen" hebt ihn.
+
+Drei Feinheiten dazu: Er stapelt nicht, kostet aber trotzdem
+(`SHOPDEAL1` kassiert, bevor `DEC TEMPSTR / BNE` abbricht). Wer schon
+48 hat, bekommt für sein Geld nichts. Und nach Ablauf holt `PLRTSTR`
+den alten Höchstwert zurück.
+
+#### A34, beantwortet vom Autor
+
+Daran hängt die alte Frage A34: `SHOP14` will vor dem Anheben eines
+Höchstwerts einen laufenden Trank beenden, vergleicht dafür aber
+`SHOPRAM+4` (ein Index, Stärke = 0) mit der Konstanten `STR` (eine
+Bitmaske, Wert 1) — und trifft damit das Geschick.
+
+TS: „ich denke, es war eine verwechslung, anders ergäbe es keinen
+Sinn."
+
+Damit ist es kein mutmaßlicher Fehler mehr, sondern ein belegter. Der
+Schaden ist doppelt, was ich vorher nicht sauber auseinandergehalten
+hatte: Das **Stärke**-Rätsel verpufft (der Trank läuft weiter, die
+Staffel springt wegen der 48 gleich auf 47, und beim Ablaufen holt
+`PLRTSTR` den alten Wert zurück), und das **Geschick**-Rätsel kostet
+einen laufenden Trank vorzeitig.
+
+#### Eine Abweichung, die bisher nirgends stand
+
+Beim Nachsehen fiel auf: Wir bilden den Sonderfall **gar nicht** nach.
+`raetsel.ts` kennt `staerkeZaehler` nicht. Im Stärkefall kommt
+dasselbe heraus wie im Original — auch bei uns steht `maxStr` während
+des Tranks auf 48, die Staffel gibt 47, und `staerketrankAblaufen`
+setzt auf `alteMaxStr` zurück. Beim Geschick-Rätsel weichen wir ab:
+Bei uns bleibt ein laufender Trank bestehen.
+
+Das stand in keiner Datei, obwohl es eine Abweichung vom Original ist.
+Jetzt steht es in `Raetselsystem.md` unter „Was bei uns davon
+ankommt". Was damit geschehen soll, entscheidet TS.

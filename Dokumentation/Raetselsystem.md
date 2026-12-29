@@ -151,7 +151,7 @@ stimmen mit dem überein, was das Spiel selbst als Wissen abfragt.
 
 ---
 
-## 5. Eine auffällige Stelle im Code 🟡
+## 5. Der Fehler in `SHOP14` ✅
 
 Beim Lösen eines Rätsels prüft `SHOP14`, ob gerade ein befristeter Stärkebonus
 des Heilers („kräftigen", siehe [Handel.md](Handel.md)) aktiv ist. Ist das der
@@ -169,15 +169,37 @@ BNE ...            ; also wird gegen Index 1 = DEX geprüft
 `SHOPRAM+4` ist ein **Index** (0–4), `STR` dagegen eine **Bitmaske** mit dem Wert
 1. Der Code prüft damit auf Geschick statt auf Stärke.
 
-🟡 Das sieht nach einer Verwechslung von Index und Bitmaske aus. Die Folge wäre
-gering, aber real: Löst man ein **Stärke**-Rätsel, während „kräftigen" aktiv ist,
-wird der Bonus nicht zurückgenommen, und beim Ablaufen fällt `MAXSTR` wieder auf
-den alten Wert — **die erspielte Stufe ginge verloren**.
+✅ **Es ist eine Verwechslung von Index und Bitmaske.** Thorsten Sommermann
+hat es am 29.12.2026 bestätigt: „ich denke, es war eine verwechslung, anders
+ergäbe es keinen Sinn." Damit ist A34 beantwortet.
 
-Zu klären, ob das wirklich ein Fehler ist (Frage A34). Nach
-[E-002](Entscheidungen.md) würde ein echter Fehler im Original zunächst
-übernommen; ob wir ihn beheben, ist eine bewusste Entscheidung und keine
-Nebenbei-Korrektur.
+### Was der Fehler anrichtet
+
+Der Sonderfall sollte einen laufenden Stärketrank beenden, **bevor** ein
+Stärke-Rätsel den Höchstwert anhebt — sonst überschreibt der ablaufende Trank
+die frisch erspielte Stufe. Weil er auf Geschick prüft, greift er genau
+verkehrt herum:
+
+| Rätsel | Gemeint | Was geschieht |
+|---|---|---|
+| Stärke, Trank läuft | Trank beenden, dann anheben | Der Trank läuft weiter. `MAXSTR` steht wegen des Tranks auf 48, die Staffel springt deshalb gleich auf **47** — und beim Ablaufen holt `PLRTSTR` den alten Wert aus `OLDSTR` zurück. **Die erspielte Stufe ist weg.** |
+| Geschick, Trank läuft | nichts | Der Stärketrank wird vorzeitig beendet; der Spieler verliert die restlichen Stunden. |
+
+Der Schaden ist also doppelt: Das Stärke-Rätsel verpufft, und das
+Geschick-Rätsel kostet den Trank.
+
+### Was bei uns davon ankommt
+
+Wir bilden den Sonderfall **gar nicht** nach — `raetsel.ts` kennt
+`staerkeZaehler` nicht. Für den Stärkefall kommt dasselbe heraus wie im
+Original (auch bei uns steht `maxStr` während des Tranks auf 48, die Staffel
+gibt 47, und `staerketrankAblaufen` setzt `maxStr` auf `alteMaxStr` zurück).
+Beim Geschick-Rätsel weichen wir ab: Bei uns bleibt ein laufender Trank
+bestehen.
+
+Nach [E-002](Entscheidungen.md) ist das Original die Wahrheit, auch wo es sich
+irrt — ob der Fehler bleibt, ob wir ihn genau nachbauen oder ob wir ihn
+beheben, ist eine eigene Entscheidung und keine Nebenbei-Korrektur.
 
 ---
 
