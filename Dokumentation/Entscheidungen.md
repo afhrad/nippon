@@ -1455,3 +1455,48 @@ ein Geschoß unterwegs ist, daß man es sieht, daß es den Falschen
 treffen kann und daß man ihm ausweichen kann. Der Kampf ist in
 Nippon nicht rundenbasiert, sondern eine Sache von Sprites, die
 einander berühren. Ohne fliegende Waffen bleibt davon nichts übrig.
+
+## E-036 — Das Testmenü hängt an einem Tastengriff, nicht an der Adresse
+
+*Entschieden am 29.12.2026.*
+
+Bisher gab es das Testmenü nur, wenn die aufrufende Adresse `cheat=1`
+trug ([E-010](#e-010--spielbarer-kern-zuerst) hatte es eingeführt, der
+Parameter kam später dazu). Das ist ein schlechtes Versteck: Eine
+Adresse steht in der Verlaufsliste des Browsers, wird mitsamt dem
+Parameter weitergereicht, taucht in Lesezeichen auf und bleibt jedem im
+Gedächtnis, der sie einmal gesehen hat. Wer Nippon auf
+nippon-museum.de spielt, soll nicht durch Zufall über einen Schalter
+stolpern, der Gold setzt und Sprüche verschenkt.
+
+**Stattdessen ein Tastengriff:**
+
+| | |
+|---|---|
+| Mac | **Wahltaste (Option) + #** |
+| Windows, Linux | **Strg + #** |
+
+Der Griff ist ein Umschalter: Beim ersten Mal wird freigeschaltet und
+das Menü geht gleich auf — sonst wüßte niemand, ob es gesessen hat.
+Beim zweiten Mal ist wieder gesperrt, ein offenes Menü fällt zu, eine
+halbfertige Eingabe verfällt und das Fenster nach innen
+(`globalThis.nippon`) verschwindet. Danach ist **C** wieder stumm und
+der Hinweis in der Fußzeile weg.
+
+**Geprüft wird `code`, nicht `key`.** Die Wahltaste verwandelt das
+Zeichen — auf deutschem Mac-Layout wird aus `#` ein `'` —, die *Lage*
+der Taste ändert sich nicht. `Backslash` ist auf deutscher Tastatur
+die Raute rechts neben dem Ä; auf amerikanischer liegt sie über der
+Drei, darum gilt `Digit3` ebenso. Die Befehlstaste schließt aus:
+Cmd-# gehört dem Browser.
+
+**Nicht dauerhaft.** Der Zugang überlebt kein Neuladen und wird
+nirgends gespeichert. Ein Eintrag im `localStorage` wäre bequemer,
+aber er bliebe stehen — und dann hätte jeder, der einmal
+freigeschaltet hat, das Menü für immer, auch auf einem geteilten
+Rechner. Ein Tastengriff nach dem Neuladen ist der kleinere Preis.
+Der gemerkte **Startplatz** bleibt davon unberührt; der liegt weiter
+im `localStorage` und ist ohne das Menü wirkungslos.
+
+Der Parameter `?stadt=<nr>`, der unmittelbar in einer Stadt beginnt,
+bleibt wie er war: Er verrät nichts und verschenkt nichts.

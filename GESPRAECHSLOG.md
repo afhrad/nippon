@@ -9107,3 +9107,61 @@ Warnsignal.
 Die Korrektur ist nicht im Spiel nachgemessen, weil TS das Testen
 übernommen hat. Sie ist aus dem Quelltext zwingend: `amSpielen` wird
 erst hinter `await einleitungSpielen()` gesetzt.
+
+### Teil 125 — Das Testmenü zieht hinter einen Tastengriff
+
+TS: „änder das cheat menü, es soll nicht mehr über den URL Parameter
+verfügbar sein, sondern über einen versteckten Keystroke. Beim Mac über
+Option-#, bei windows entsprechend über Ctrl-#"
+
+Der Parameter `cheat=1` war von Anfang an ein schwaches Versteck. Eine
+Adresse steht in der Verlaufsliste des Browsers, wandert beim
+Weiterreichen eines Links mit, landet in Lesezeichen und bleibt im
+Gedächtnis, wer sie einmal gesehen hat. Auf nippon-museum.de soll
+niemand zufällig an einen Schalter geraten, der Gold setzt und Sprüche
+verschenkt.
+
+#### Warum `code` und nicht `key`
+
+Der eigentliche Kniff steckt in der Frage, *woran* man die Taste
+erkennt. Auf dem Mac verwandelt die Wahltaste das Zeichen: Aus `#`
+wird auf deutschem Layout ein `'`. Wer `e.key` prüft, prüft also das
+falsche. Die **Lage** der Taste ändert sich dagegen nie — sie heißt
+`Backslash`, auch wenn dort eine Raute aufgedruckt ist (auf
+amerikanischer Tastatur liegt die Raute über der Drei, darum gilt
+`Digit3` ebenso). Die Befehlstaste schließt aus: Cmd-# gehört dem
+Browser.
+
+#### Ein Umschalter, der gleich aufgeht
+
+`freischalten()` legt den Zugang um und öffnet das Menü im selben Zug.
+Das ist kein Komfort, sondern die einzige Rückmeldung, die es gibt:
+Ein versteckter Griff, der nichts sichtbar tut, lässt einen rätseln,
+ob er gesessen hat. Derselbe Griff noch einmal sperrt wieder — das
+Menü fällt zu, eine halbfertige Zahleneingabe verfällt, und das
+Fenster nach innen (`globalThis.nippon`) wird abgeräumt, damit nach
+dem Sperren auch nichts mehr nachzumessen ist.
+
+#### Was bewusst **nicht** gespeichert wird
+
+Ein Eintrag im `localStorage` wäre bequemer — einmal freischalten und
+Ruhe. Aber dann bliebe er stehen, und auf einem geteilten Rechner
+hätte jeder spätere Spieler das Menü mit. Ein Tastengriff nach dem
+Neuladen ist der kleinere Preis. Der gemerkte **Startplatz** liegt
+weiter im `localStorage`, ist aber ohne Menü wirkungslos.
+`?stadt=<nr>` bleibt ebenfalls, denn der Parameter verrät nichts und
+verschenkt nichts.
+
+#### Geprüft
+
+`npx tsc --noEmit` sauber, **637 Tests** grün (einer fiel weg —
+`cheatErlaubt` gibt es nicht mehr —, drei kamen dazu: die beiden
+Tastenkombinationen samt der Fälle, die *nicht* zählen, und der
+Umschalter mitsamt der verfallenden Eingabe). Produktionsbau
+100,91 kB, Homepage 711 Seiten und 27 020 Verweise, alle Ziele
+vorhanden; die beiden neuen sind die Querverweise auf E-036.
+
+**Nicht geprüft:** ob der Griff an einer echten Tastatur sitzt. Dazu
+braucht es einen echten Tastendruck — synthetische Ereignisse aus dem
+Browser-Werkzeug tragen `code` und `key`, die ich selbst hineinschreibe,
+und beweisen deshalb nichts über das Layout. Das muss TS ausprobieren.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Admin, cheatErlaubt } from "../src/admin";
+import { Admin, istFreischalter } from "../src/admin";
 
 /**
  * Das Testmenü gehört nicht zum Original — hier wird nur geprüft, daß es
@@ -176,7 +176,7 @@ test("Das Menü zeigt, wie viele Sklaven man hat", () => {
                /8 SKLAVEN \(2\)/);
 });
 
-test("Ohne cheat=1 in der Adresse gibt es kein Testmenue", () => {
+test("Ohne den Tastengriff gibt es kein Testmenue", () => {
   const zu = new Admin(false);
   assert.equal(zu.taste("c"), null, "C tut nichts");
   assert.equal(zu.taste("C"), null);
@@ -186,19 +186,46 @@ test("Ohne cheat=1 in der Adresse gibt es kein Testmenue", () => {
   assert.equal(zu.faengtTasten, false);
 });
 
-test("Mit cheat=1 geht es auf", () => {
+test("Freigeschaltet geht es auf", () => {
   const auf = new Admin(true);
   assert.notEqual(auf.taste("c"), null);
   assert.equal(auf.offen, true);
 });
 
-test("cheatErlaubt liest den Parameter", () => {
-  assert.equal(cheatErlaubt("?cheat=1"), true);
-  assert.equal(cheatErlaubt("?spiel=1&cheat=1"), true);
-  assert.equal(cheatErlaubt(""), false);
-  assert.equal(cheatErlaubt("?cheat=0"), false);
-  assert.equal(cheatErlaubt("?cheat"), false);
-  assert.equal(cheatErlaubt("?cheat=ja"), false);
+test("Option-# und Strg-# schalten frei", () => {
+  // Mac: die Wahltaste macht aus der Raute ein anderes Zeichen, die
+  // Lage der Taste bleibt `Backslash`.
+  assert.equal(istFreischalter({ code: "Backslash", key: "\u2018",
+                                 altKey: true }), true);
+  // Windows: Strg laesst das Zeichen stehen.
+  assert.equal(istFreischalter({ code: "Backslash", key: "#",
+                                 ctrlKey: true }), true);
+  // Amerikanische Tastatur: die Raute liegt ueber der Drei.
+  assert.equal(istFreischalter({ code: "Digit3", key: "#",
+                                 ctrlKey: true }), true);
+});
+
+test("Ohne Beitaste oder mit der Befehlstaste schaltet nichts frei", () => {
+  assert.equal(istFreischalter({ code: "Backslash", key: "#" }), false);
+  assert.equal(istFreischalter({ code: "Backslash", key: "#",
+                                 altKey: true, metaKey: true }), false);
+  // Eine andere Taste mit derselben Beitaste geht das Menue nichts an.
+  assert.equal(istFreischalter({ code: "KeyC", key: "c", altKey: true }),
+               false);
+  assert.equal(istFreischalter({ code: "Slash", key: "-", ctrlKey: true }),
+               false);
+});
+
+test("Der Griff legt den Zugang um und nimmt ein offenes Menue mit", () => {
+  const a = new Admin(false);
+  assert.equal(a.freischalten(), true, "erster Griff schaltet frei");
+  assert.equal(a.offen, true, "und oeffnet gleich");
+  a.taste("4");                       // eine Eingabe beginnen
+  assert.notEqual(a.eingabe, null);
+  assert.equal(a.freischalten(), false, "zweiter Griff sperrt wieder");
+  assert.equal(a.offen, false);
+  assert.equal(a.eingabe, null, "die halbfertige Eingabe faellt mit");
+  assert.equal(a.taste("c"), null, "C ist wieder stumm");
 });
 
 test("Der Schalter fuer die Angriffe", () => {

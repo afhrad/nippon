@@ -280,6 +280,14 @@ Gehört **nicht** zum Original, sondern ist eine Entwicklungshilfe: Um eine
 Stelle der Welt zu prüfen, soll man nicht erst dorthin laufen müssen.
 `Spiel/src/admin.ts`.
 
+**Erst freischalten.** Es gibt das Menü nicht, bevor ein versteckter
+Tastengriff es hergibt — auf dem Mac **Wahltaste (Option) + #**, unter
+Windows und Linux **Strg + #**
+([E-036](Entscheidungen.md#e-036--das-testmenü-hängt-an-einem-tastengriff-nicht-an-der-adresse)).
+Der Griff geht gleich auf; derselbe Griff noch einmal sperrt wieder und
+schließt alles. Der Zugang überlebt **kein** Neuladen: Nach **F5** ist er
+erneut zu holen. Vorher und nachher ist **C** stumm.
+
 **C** öffnet und schließt es, **Esc** schließt ebenfalls. Solange es offen
 ist, zieht es **alle** Tasten an sich — sonst würde ein getipptes „5“
 nebenbei ein Symbol wählen — und das Spiel ruht: niemand zieht, niemand

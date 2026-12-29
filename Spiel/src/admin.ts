@@ -108,25 +108,48 @@ const GOLD_GRENZE = 65535;
  */
 const SKLAVEN_GRENZE = 255;
 
+/** Was `istFreischalter` von einem Tastenereignis braucht. */
+export interface Freischalttaste {
+  readonly code?: string;
+  readonly key?: string;
+  readonly altKey?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+}
+
 /**
- * Ob das Testmenue ueberhaupt zu haben ist.
+ * Ob diese Taste den Zugang zum Testmenue umlegt.
  *
- * Es gehoert nicht zum Spiel. Wer Nippon auf einer Webseite spielt,
- * soll es nicht finden - darum muss die aufrufende Adresse `cheat=1`
- * tragen:
+ *     Mac:     Wahltaste (Option) + #
+ *     Windows: Strg + #
  *
- *     http://localhost:5173/?cheat=1
+ * Das Menue gehoert nicht zum Spiel. Wer Nippon auf einer Webseite
+ * spielt, soll es nicht finden. Frueher stand dafuer `cheat=1` in der
+ * Adresse - nur steht eine Adresse in der Verlaufsliste, wird
+ * weitergereicht und bleibt im Gedaechtnis, wer sie einmal gesehen
+ * hat. Ein Tastengriff hinterlaesst nichts (E-036).
  *
- * Ohne das bleibt die Taste C stumm, und der Hinweis darauf
- * verschwindet aus der Fusszeile.
+ * Geprueft wird `code`, nicht `key`: Die Wahltaste veraendert das
+ * Zeichen - auf deutschem Mac-Layout wird aus `#` ein `'` -, die Lage
+ * der Taste aber nicht. `Backslash` ist auf deutscher Tastatur die
+ * Raute rechts neben dem Ae; auf amerikanischer liegt sie ueber der
+ * Drei, darum gilt `Digit3` ebenso. `key === "#"` faengt die Faelle,
+ * in denen das Zeichen doch unveraendert durchkommt.
+ *
+ * Die Befehlstaste schliesst aus: Cmd-# gehoert dem Browser.
  */
-export function cheatErlaubt(suche = globalThis.location?.search ?? ""): boolean {
-  return new URLSearchParams(suche).get("cheat") === "1";
+export function istFreischalter(e: Freischalttaste): boolean {
+  if (e.metaKey) return false;
+  if (!e.altKey && !e.ctrlKey) return false;
+  return e.code === "Backslash" || e.code === "Digit3" || e.key === "#";
 }
 
 export class Admin {
-  /** Ohne `cheat=1` in der Adresse gibt es das Menue nicht. */
-  constructor(readonly erlaubt: boolean = cheatErlaubt()) {}
+  /**
+   * Erst der Tastengriff aus `istFreischalter` macht das Menue
+   * zugaenglich; bis dahin ist die Taste C stumm.
+   */
+  constructor(public erlaubt: boolean = false) {}
 
   offen = false;
   /** Aus: durch Wände, Personen und Gegner hindurch. */
@@ -150,6 +173,20 @@ export class Admin {
   /** Nachts? `null` heißt: die Uhr soll entscheiden. */
   nachtErzwungen(): boolean | null {
     return this.zeit === "uhr" ? null : this.zeit === "nacht";
+  }
+
+  /**
+   * Den Zugang umlegen und den neuen Stand liefern.
+   *
+   * Freigeschaltet geht das Menue gleich auf - sonst wuesste niemand,
+   * ob der Griff gesessen hat. Gesperrt faellt es zu, samt einer
+   * halbfertigen Eingabe.
+   */
+  freischalten(): boolean {
+    this.erlaubt = !this.erlaubt;
+    this.offen = this.erlaubt;
+    this.eingabe = null;
+    return this.erlaubt;
   }
 
   /**

@@ -1079,7 +1079,10 @@ Speicherstellen (`CHEAT1` bis `CHEAT5`), das `NINPUT` benutzt.
 
 Unser eigenes Testmenü auf Taste C ([E-010](Entscheidungen.md)) ist damit
 nicht bloß ein Zugeständnis an die Entwicklung, sondern hat im Original ein
-Vorbild — das wir beim Bauen noch nicht kannten.
+Vorbild — das wir beim Bauen noch nicht kannten. Auch das Versteck hat eines:
+Im Original ist es die Abfolge *Essen, Gehen, Schlafen, Programm*, bei uns ein
+Tastengriff (Wahltaste-# auf dem Mac, Strg-# sonst,
+[E-036](Entscheidungen.md)).
 
 Was darin steht (Stand Sitzung 20):
 

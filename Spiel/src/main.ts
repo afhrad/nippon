@@ -218,8 +218,8 @@ type Ort =
   | { art: "stadt"; stadt: Stadtdaten; karte: Bytekarte; personen: Person[] };
 
 import {
-  Admin, startplatzLesen, startplatzSchreiben, startplatzVergessen,
-  type Startplatz,
+  Admin, istFreischalter, startplatzLesen, startplatzSchreiben,
+  startplatzVergessen, type Startplatz,
 } from "./admin";
 
 import { KNOPF_ZUM_VERLASSEN, Rolle, ROLLE_SPALTEN, type Rollentaste }
@@ -368,10 +368,15 @@ async function start(): Promise<void> {
   const sofort = new URLSearchParams(location.search).get("stadt");
   /** Das Testmenü, Taste C. Siehe admin.ts. */
   const admin = new Admin();
-  // Der Hinweis auf das Testmenue steht nur dann in der Fusszeile, wenn
-  // es das Menue auch gibt.
-  if (admin.erlaubt) {
-    document.getElementById("cheathinweis")?.removeAttribute("hidden");
+  /**
+   * Den Hinweis in der Fusszeile mit dem Zugang ein- und ausblenden,
+   * und das Fenster nach innen mit ihm wegnehmen.
+   */
+  function cheatzugang(an: boolean): void {
+    const hinweis = document.getElementById("cheathinweis");
+    if (an) hinweis?.removeAttribute("hidden");
+    else hinweis?.setAttribute("hidden", "");
+    if (!an) delete (globalThis as Record<string, unknown>)["nippon"];
   }
   // Wann diese Fassung gebaut wurde — `JJMMTT.HHMM`, oben rechts.
   // Auf dem Entwicklungsserver sagt die Zahl nichts ueber den Stand
@@ -1337,6 +1342,14 @@ async function start(): Promise<void> {
 
   addEventListener("keydown", (e) => {
     void klang.starten();
+    // Der versteckte Griff zum Testmenue geht allem voran, auch dem
+    // Standfenster: Option-# auf dem Mac, Strg-# auf Windows (E-036).
+    if (istFreischalter(e)) {
+      e.preventDefault();
+      gedrueckt.clear();
+      cheatzugang(admin.freischalten());
+      return;
+    }
     // Das Standfenster geht allem vor: Solange ein Name getippt wird,
     // darf kein Buchstabe als Bewegung durchschlagen.
     if (standmenue.offen) {
@@ -3112,9 +3125,9 @@ async function start(): Promise<void> {
       belebt.stadt.takt();
       geschosstakt();
     }
-    // Ein Fenster nach innen, nur mit `cheat=1`: Damit laesst sich im
-    // Browser nachmessen, was der Kampf gerade tut. Ohne den Schalter
-    // gibt es die Eigenschaft nicht.
+    // Ein Fenster nach innen, nur bei freigeschaltetem Testmenue: Damit
+    // laesst sich im Browser nachmessen, was der Kampf gerade tut.
+    // Ohne den Tastengriff gibt es die Eigenschaft nicht.
     if (admin.erlaubt) {
       (globalThis as Record<string, unknown>)["nippon"] = {
         geschosse: () => geschosse.map((g) => ({
