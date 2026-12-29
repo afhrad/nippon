@@ -187,3 +187,53 @@ test("Mehr Plaetze werden nicht nachgeschoben, als es gibt", () => {
   // Und sofort danach erscheint keiner — die Plaetze ruhen wieder.
   assert.equal(w.erscheinenLassen(k, h), undefined, "sofort nachgeschoben");
 });
+
+/** E-037 — die Wesen gehen mit in den Spielstand. */
+test("alsStand gibt Abschriften, keine Verweise", () => {
+  const w = new Gegnerwelt(daten, folge(0, 0, 50, 7, 3, 9));
+  w.erscheinenLassen(wiese(), held());
+  const stand = w.alsStand();
+  assert.equal(stand.length, w.gegner.length);
+  const vorher = stand[0]!.trefferpunkte;
+  w.gegner[0]!.trefferpunkte = 1;
+  assert.equal(stand[0]!.trefferpunkte, vorher,
+               "der Stand aendert sich nicht mehr mit");
+});
+
+test("ausStand stellt Stellung und Trefferpunkte wieder her", () => {
+  const w = new Gegnerwelt(daten, folge(5));
+  w.ausStand([
+    { art: 3, spalte: 120, zeile: 150, trefferpunkte: 7, feindlich: true,
+      richtung: 2, bild: 0, wartet: 4 },
+    { art: 11, spalte: 118, zeile: 152, trefferpunkte: 2, feindlich: false,
+      richtung: 0, bild: 1, wartet: 1 },
+  ]);
+  assert.equal(w.gegner.length, 2);
+  assert.equal(w.gegner[0]?.art, 3);
+  assert.equal(w.gegner[0]?.trefferpunkte, 7);
+  assert.equal(w.gegner[0]?.feindlich, true);
+  assert.equal(w.gegner[1]?.spalte, 118);
+  assert.equal(w.gegner[1]?.bild, 1);
+});
+
+test("ausStand nimmt nicht mehr Wesen an, als es Plaetze gibt", () => {
+  const w = new Gegnerwelt(daten, folge(5));
+  const einer = { art: 1, spalte: 10, zeile: 10, trefferpunkte: 3,
+                  feindlich: true, richtung: 0, bild: 0 as const, wartet: 1 };
+  w.ausStand(Array.from({ length: 9 }, () => ({ ...einer })));
+  assert.equal(w.gegner.length, GEGNER_PLAETZE);
+  // Zahl der Wartezaehler plus Zahl der Wesen ist stets GEGNER_PLAETZE:
+  // sind alle Plaetze besetzt, darf nichts Neues erscheinen.
+  w.takt(255);
+  const vorher = w.gegner.length;
+  w.erscheinenLassen(wiese(), held());
+  assert.equal(w.gegner.length, vorher, "kein vierter Gegner");
+});
+
+test("ausStand raeumt ab, was vorher dastand", () => {
+  const w = new Gegnerwelt(daten, folge(0, 0, 50, 7, 3, 9));
+  w.erscheinenLassen(wiese(), held());
+  assert.ok(w.gegner.length > 0);
+  w.ausStand([]);
+  assert.equal(w.gegner.length, 0);
+});

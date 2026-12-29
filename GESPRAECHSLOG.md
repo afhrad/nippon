@@ -9222,3 +9222,63 @@ davor so weit gekommen, daß die Landkarte draußen den Weltblock zeigte
 Tastendruck, mit dem ich den Griff im Browser nachstellen wollte,
 wurde vom Auto-Modus abgewiesen; einen Umweg dafür zu suchen verbietet
 sich. Die Probe im Spiel steht also aus.
+
+### Teil 127 — Der Kampf übersteht das Neuladen
+
+TS fragte, ob der Reload auch den laufenden Kampf samt Gegnern und
+Wesen mitnimmt. Er tat es nicht: `standUebernehmen` räumte die
+Gegnerwelt ab und setzte `imKampf` auf falsch. Wer mitten im Kampf F5
+drückte, behielt jeden Treffer, den er eingesteckt hatte — die Gegner
+aber waren fort. Auf die Frage, ob das bleiben soll: „ja", also
+ändern.
+
+#### Was jetzt mitgeht
+
+Die Wesen auf dem Schirm, jedes mit Art, Stellung, Trefferpunkten,
+Blickrichtung, Laufbild, Schrittzähler und dem Feindlichkeitsmerkmal,
+dazu die Angabe, ob gerade gekämpft wird. `Gegnerwelt` hat dafür zwei
+neue Methoden: `alsStand()` gibt **Abschriften** heraus — ein Verweis
+würde sich weiter mit dem Spiel verändern —, und `ausStand()` stellt
+sie wieder hin. Letzteres nimmt höchstens `GEGNER_PLAETZE` Wesen an,
+denn ein Stand von außen darf beliebig viele behaupten, und es zieht
+für jedes Wesen einen Wartezähler ab, damit die Rechnung des Originals
+aufgeht: Zähler plus Wesen ist stets drei.
+
+Die Wiederherstellung steht **hinter** dem Stadtzweig, denn `betreten`
+leert die Gegnerwelt selbst. Stünde sie davor, wäre die Arbeit gleich
+wieder zunichte.
+
+#### Was bewußt nicht mitgeht
+
+Fliegende Waffen — ein Geschoß lebt eine halbe Sekunde, und einen
+Bruchteil davon zu konservieren hieße nichts. Die Stadtleute: Sie
+stehen wieder auf ihren Startplätzen und tragen keinen Zustand mit
+sich. Die Wartezähler der leeren Plätze werden neu gewürfelt; ihr Sinn
+ist nur, daß sich der Schirm nicht sofort wieder auffüllt.
+
+#### Die Fassungsnummer bleibt bei 1
+
+Das Feld `kampf` ist freiwillig. Ein alter Stand ohne es wird gelesen
+wie bisher — dann stand eben niemand da. Eine neue Fassungsnummer
+würde alte Stände abweisen, ohne daß an ihnen etwas falsch wäre. Ist
+das Feld aber da, muß es vollständig sein: `istKampf` prüft jedes
+Zahlenfeld jedes Gegners. Eine Datei von außen ist nichts, dem man
+trauen müßte, und ein halb verstandener Gegner wäre schlimmer als gar
+keiner.
+
+#### Eine Lücke in E-029, die ich damals nicht sah
+
+E-029 argumentiert, der fortlaufende Faden hebele die Sperre
+`SAVEGAME` nicht aus, weil immer nur der neueste Augenblick dasteht
+und sich nichts zurückspulen lasse. Das stimmte — nur führte der
+Ausweg nicht in die Vergangenheit, sondern auf ein leeres Feld: Die
+Gegner wurden beim Laden gelöscht. Die Absicht des Originals war
+gewahrt, die Wirkung nicht.
+
+#### Geprüft
+
+`npx tsc --noEmit` sauber, **642 Tests** grün (sieben neue: Abschrift
+statt Verweis, Wiederherstellung von Stellung und Trefferpunkten, die
+Obergrenze von drei Wesen samt Wartezählern, das Abräumen, die
+Lesbarkeit alter Stände und zwei Proben, daß ein halber Kampfteil den
+ganzen Stand durchfallen läßt). Im Spiel nicht nachgemessen.

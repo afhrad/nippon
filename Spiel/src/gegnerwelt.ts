@@ -172,6 +172,32 @@ export class Gegnerwelt {
   }
 
   /**
+   * Die Wesen, wie sie in einen Spielstand gehören (E-037).
+   *
+   * Abschriften, keine Verweise: Was gespeichert wird, soll sich nicht
+   * mehr ändern, wenn das Spiel weiterläuft.
+   */
+  alsStand(): Gegner[] {
+    return this.gegner.map((g) => ({ ...g }));
+  }
+
+  /**
+   * Die Wesen eines Spielstandes wieder hinstellen.
+   *
+   * Mehr als `GEGNER_PLAETZE` nimmt das Spiel nicht an - ein Stand von
+   * außen koennte beliebig viele mitbringen. Fuer jedes Wesen faellt
+   * ein Wartezaehler weg, damit die Rechnung des Originals aufgeht:
+   * Zahl der Zaehler plus Zahl der Wesen ist stets `GEGNER_PLAETZE`.
+   */
+  ausStand(gegner: readonly Gegner[]): void {
+    this.leeren();
+    for (const g of gegner.slice(0, GEGNER_PLAETZE)) {
+      this.gegner.push({ ...g, bild: g.bild === 1 ? 1 : 0 });
+      this.wartet.pop();
+    }
+  }
+
+  /**
    * Die Zähler der leeren Plätze weiterlaufen lassen.
    *
    * `dekremente` sagt, wie viele Durchläufe des Originals auf einen

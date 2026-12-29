@@ -440,3 +440,50 @@ test("Vor dem neuen Spiel wird zurueckgefragt", () => {
   // `LDA #20 / JSR NORMTEXT` - Text 20 der Liste NTEXTTXT.
   assert.equal(WIRKLICH, "WOLLT IHR WIRKLICH ?");
 });
+
+/**
+ * E-037 — die Wesen auf dem Schirm gehören in den Stand.
+ *
+ * Vorher war ein Neuladen mitten im Kampf ein kostenloser Fluchtweg:
+ * Der Held behielt jeden Treffer, die Gegner waren fort.
+ */
+function probegegner() {
+  return [
+    { art: 3, spalte: 120, zeile: 150, trefferpunkte: 7, feindlich: true,
+      richtung: 2, bild: 0 as const, wartet: 4 },
+    { art: 11, spalte: 118, zeile: 152, trefferpunkte: 2, feindlich: false,
+      richtung: 0, bild: 1 as const, wartet: 1 },
+  ];
+}
+
+test("Ein Stand darf Gegner und den Kampf mitführen", () => {
+  const stand = { ...probestand(),
+                  kampf: { imKampf: true, gegner: probegegner() } };
+  const zurueck = ausText(JSON.stringify(stand));
+  assert.notEqual(zurueck, null);
+  assert.equal(zurueck?.kampf?.imKampf, true);
+  assert.equal(zurueck?.kampf?.gegner.length, 2);
+  assert.equal(zurueck?.kampf?.gegner[0]?.trefferpunkte, 7);
+  assert.equal(zurueck?.kampf?.gegner[1]?.feindlich, false);
+});
+
+test("Ein Stand ohne Kampfteil bleibt gueltig — Fassung 1 gilt weiter", () => {
+  const zurueck = ausText(JSON.stringify(probestand()));
+  assert.notEqual(zurueck, null, "alte Staende werden weiter gelesen");
+  assert.equal(zurueck?.kampf, undefined);
+  assert.equal(probestand().fassung, FASSUNG);
+});
+
+test("Ein halb verstandener Gegner laesst den ganzen Stand durchfallen", () => {
+  const ohneTreffer = probegegner();
+  delete (ohneTreffer[0] as Record<string, unknown>)["trefferpunkte"];
+  assert.equal(ausText(JSON.stringify(
+    { ...probestand(), kampf: { imKampf: true, gegner: ohneTreffer } })), null);
+  // Auch der Rahmen muss stimmen.
+  assert.equal(ausText(JSON.stringify(
+    { ...probestand(), kampf: { imKampf: true } })), null);
+  assert.equal(ausText(JSON.stringify(
+    { ...probestand(), kampf: { gegner: [] } })), null);
+  assert.equal(ausText(JSON.stringify(
+    { ...probestand(), kampf: "ja" })), null);
+});

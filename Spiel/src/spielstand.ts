@@ -9,10 +9,12 @@
  * etwas davon wüßte oder speicherte.
  *
  * Gespeichert wird **nur**, was sich nicht wiederherstellen läßt: der
- * Charakter, wo er steht und in welcher Stadt. Stadtkarten, Leute und
- * Gegner werden beim Laden neu erzeugt — sie stehen in den Spieldaten und
- * gehören nicht in den Stand. Das hält ihn klein und lesbar, und es macht
- * ihn verträglich mit späteren Fassungen der Daten.
+ * Charakter, wo er steht, in welcher Stadt — und seit E-037 die Wesen,
+ * die gerade auf dem Schirm stehen, mitsamt ihren Trefferpunkten, denn
+ * ein Kampf soll ein Neuladen überstehen. Stadtkarten und Stadtleute
+ * werden beim Laden neu erzeugt; sie stehen in den Spieldaten und tragen
+ * keinen Zustand. Das hält den Stand klein und lesbar, und es macht ihn
+ * verträglich mit späteren Fassungen der Daten.
  *
  * Alle Zugriffe sind gegen Ausnahmen gesichert. `localStorage` wirft im
  * privaten Modus mancher Browser, bei `file://` und wenn der Platz voll
@@ -20,6 +22,7 @@
  * Grund, das Spiel anzuhalten.
  */
 import type { Charakter } from "./typen";
+import type { Gegner } from "./kampf";
 
 /**
  * Die Fassung des Formats. Steigt, wenn sich der Aufbau so ändert, daß
@@ -85,6 +88,14 @@ export interface Spielstand {
   weltplatz: { spalte: number; zeile: number };
   /** Stadtnummer, oder `null` für die Weltkarte. */
   stadt: number | null;
+  /**
+   * Die Wesen auf dem Schirm und ob gerade gekämpft wird (E-037).
+   *
+   * Das Feld ist **freiwillig**: Fehlt es, stand niemand da — so sehen
+   * alle Stände aus, die vor dieser Änderung entstanden sind. Darum
+   * bleibt auch die Fassungsnummer, wo sie war.
+   */
+  kampf?: { imKampf: boolean; gegner: Gegner[] };
 }
 
 /** Was ein Platz über sich verrät, ohne ihn zu laden. */
@@ -127,7 +138,33 @@ function istStand(x: unknown): x is Spielstand {
   if (typeof wp["spalte"] !== "number" || typeof wp["zeile"] !== "number") return false;
   const stadt = o["stadt"];
   if (stadt !== null && typeof stadt !== "number") return false;
-  return true;
+  return istKampf(o["kampf"]);
+}
+
+/**
+ * Der freiwillige Kampfteil eines Standes.
+ *
+ * Fehlt er, ist alles in Ordnung — dann stand niemand da. Ist er da,
+ * muß er vollständig sein: Eine Datei von außen ist nichts, dem man
+ * trauen müßte, und ein halb verstandener Gegner wäre schlimmer als
+ * gar keiner.
+ */
+function istKampf(x: unknown): boolean {
+  if (x === undefined) return true;
+  if (typeof x !== "object" || x === null) return false;
+  const k = x as Record<string, unknown>;
+  if (typeof k["imKampf"] !== "boolean") return false;
+  const gegner = k["gegner"];
+  if (!Array.isArray(gegner)) return false;
+  return gegner.every((g: unknown) => {
+    if (typeof g !== "object" || g === null) return false;
+    const e = g as Record<string, unknown>;
+    for (const feld of ["art", "spalte", "zeile", "trefferpunkte",
+                        "richtung", "bild", "wartet"]) {
+      if (typeof e[feld] !== "number") return false;
+    }
+    return typeof e["feindlich"] === "boolean";
+  });
 }
 
 /**

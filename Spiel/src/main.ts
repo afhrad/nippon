@@ -105,7 +105,7 @@ import { eintragen, fundlisten, fundzeilen, IHR_FINDET, suchen, suchlage }
 import {
   ERFAHRUNGSPUNKTE, gegnerSchlaegt, GOLDSTUECKE, IHR_ERHALTET,
   IHR_KAEMPFT_MIT, kampfBeenden, maxTrefferpunkte, NIEMANDEM,
-  spielerSchlaegt, stand as standAus, type Kampfdaten,
+  spielerSchlaegt, stand as standAus, type Gegner, type Kampfdaten,
 } from "./kampf";
 import {
   FIGUR_SPALTE, FIGUR_ZEILE, FENSTER_SPALTEN, FENSTER_ZEILEN,
@@ -1105,6 +1105,7 @@ async function start(): Promise<void> {
         const geschrieben = standSchreiben(w.platz, {
           name: w.name,
           held, weltplatz: platz, stadt: stadtNr,
+          ...kampfJetzt(),
         });
         rolle.melde(geschrieben === null
           ? "SPEICHERN GING NICHT."
@@ -1129,6 +1130,7 @@ async function start(): Promise<void> {
           // sagt beim Wiederfinden mehr als ein Datum allein.
           name: ort.art === "stadt" ? ort.stadt.name : "UNTERWEGS",
           held, weltplatz: platz, stadt: stadtNr,
+          ...kampfJetzt(),
         };
         alsDatei(dateiname(stand.name, jetzt),
           JSON.stringify(stand, null, 2));
@@ -2215,6 +2217,12 @@ async function start(): Promise<void> {
       held.spalte = geladen.held.spalte;
       held.zeile = geladen.held.zeile;
     }
+    // Erst jetzt die Wesen (E-037): `betreten` raeumt die Gegnerwelt
+    // selbst ab, also muss das Wiederherstellen dahinter stehen.
+    if (geladen.kampf) {
+      gegnerwelt.ausStand(geladen.kampf.gegner);
+      imKampf = geladen.kampf.imKampf && gegnerwelt.gegner.length > 0;
+    }
     klang.setzeGestalt(held.gestalt);
     standmenue.schliessen();
     ladenAusHauptmenue = false;
@@ -2243,6 +2251,17 @@ async function start(): Promise<void> {
    */
   let letzterName = "";
 
+  /**
+   * Die Wesen auf dem Schirm, wie sie in den Stand gehören (E-037).
+   *
+   * Steht niemand da, bleibt das Feld weg: Ein Stand ohne Kampf soll
+   * aussehen wie die Stände, die es vor dieser Änderung gab.
+   */
+  function kampfJetzt(): { kampf?: { imKampf: boolean; gegner: Gegner[] } } {
+    if (gegnerwelt.gegner.length === 0) return {};
+    return { kampf: { imKampf, gegner: gegnerwelt.alsStand() } };
+  }
+
   /** Den laufenden Augenblick festhalten. */
   function laufendSichern(): void {
     if (!amSpielen || gestorben || einleitungLaeuft) return;
@@ -2256,6 +2275,7 @@ async function start(): Promise<void> {
       held,
       weltplatz: { ...platz },
       stadt: standort().stadt,
+      ...kampfJetzt(),
     });
   }
 

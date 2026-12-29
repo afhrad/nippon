@@ -1506,3 +1506,59 @@ im `localStorage` und ist ohne das Menü wirkungslos.
 
 Der Parameter `?stadt=<nr>`, der unmittelbar in einer Stadt beginnt,
 bleibt wie er war: Er verrät nichts und verschenkt nichts.
+
+## E-037 — Der Kampf übersteht das Neuladen
+
+*Entschieden am 29.12.2026.*
+
+Seit [E-029](#e-029--das-spiel-übersteht-ein-neuladen-der-seite) schreibt
+das Spiel alle vier Sekunden mit, wo der Held steht und wie es ihm geht.
+Was dabei **nicht** mitging, waren die Wesen auf dem Schirm: `gegnerwelt`
+wurde beim Übernehmen geleert, `imKampf` auf falsch gesetzt. Ein
+Neuladen mitten im Kampf war damit ein kostenloser Fluchtweg — der Held
+behielt jeden Treffer, den er eingesteckt hatte, aber die Gegner waren
+fort.
+
+**Die Gegner gehen jetzt mit in den Stand**, jeder mit Art, Stellung,
+Trefferpunkten, Blickrichtung, Laufbild, Schrittzähler und dem
+Feindlichkeitsmerkmal; dazu, ob gerade gekämpft wird. Nach dem Laden
+steht die Lage wieder so da, wie sie war.
+
+**Was weiterhin nicht mitgeht:**
+
+- **Fliegende Waffen.** Ein Geschoß ist nach einer halben Sekunde am
+  Ziel oder aus dem Bild. Es über ein Neuladen zu retten hieße, einen
+  Bruchteil einer Sekunde zu konservieren, der beim Wiederauftauchen
+  ohnehin nichts mehr bedeutet.
+- **Die Stadtleute.** Sie stehen nach dem Laden wieder auf ihren
+  Startplätzen. Wer wandert (`FIXPMART` Bit 7), steht also anderswo als
+  vorher. Sie tragen keinen Zustand mit sich, den man verlieren könnte.
+- **Die Wartezähler der leeren Plätze.** Sie werden neu gewürfelt. Ihr
+  Sinn ist, daß sich der Schirm nicht sofort wieder auffüllt; dafür ist
+  ein frischer Wurf so gut wie der alte.
+
+**Die Erfahrung des laufenden Kampfes bleibt liegen, wo sie lag.**
+`erfahrungZaehler` und `beuteZaehler` gehören zum Charakter und wurden
+schon immer mitgeschrieben. Da der Kampf jetzt weiterläuft statt
+abzubrechen, werden sie beim Beenden regulär gutgeschrieben — vorher
+verfielen sie beim nächsten Kampfbeginn.
+
+**Das Standformat bleibt bei Fassung 1.** Das neue Feld `kampf` ist
+optional: Ein alter Stand ohne es wird gelesen wie bisher, und es stand
+niemand da. Eine neue Fassungsnummer würde alte Stände abweisen, ohne
+daß etwas daran falsch wäre.
+
+Mitgeschrieben wird der Kampf auf **allen drei Wegen** — beim
+fortlaufenden Sichern, beim Speichern von Hand und beim Ausgeben als
+Datei. Ein Stand soll überall dasselbe bedeuten. Von Hand kommt dabei
+ohnehin nie ein laufender Kampf in einen Stand: `speichersperre`
+verweigert den Dienst im Kampf, wie `SAVEGAME` im Original. Was dort
+landen kann, sind Wesen, die dastehen, ohne daß gekämpft wird — und die
+gehören festgehalten wie alles andere auch.
+
+**Damit schließt sich eine Lücke, die E-029 offengelassen hatte.** Dort
+steht, der fortlaufende Faden hebele die Sperre nicht aus, weil immer
+nur der neueste Augenblick dasteht und sich nichts zurückspulen lasse.
+Das stimmte, aber ein Neuladen *löschte* die Gegner, statt die Lage
+zurückzuspulen — der Ausweg führte nicht in die Vergangenheit, sondern
+auf ein leeres Feld. Jetzt führt er nirgendwohin.
