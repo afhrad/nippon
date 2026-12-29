@@ -549,6 +549,28 @@ auf 1 und `RESISTCTR` auf 0 gesetzt. Man zahlt mit einer Krankheit, die
 fortan an Gesundheit und Trefferpunkten zehrt, bis man sie beim Heiler
 auskuriert.
 
+**Wo man aufwacht, steht im Stadtkopf.** `SHOP13` rechnet
+
+```
+LDA CTAVPOS   / SEC / SBC ATTACKSPA / STA MAPCX128
+LDA CTAVPOS+1 / SEC / SBC ATTACKZEI / STA MAPCY128
+```
+
+`ATTACKSPA` = 18 und `ATTACKZEI` = 6 sind der feste Abstand zwischen der
+linken oberen Ecke des Ausschnitts und der Figur, die immer in der Mitte
+steht — der Abzug setzt sie also genau auf `CTAVPOS`. Dieselbe Rechnung
+rückwärts steht in `PLRHITB` (`LDA MAPCX128 / CLC / ADC ATTACKSPA / LSR`),
+was zugleich die Einheit bestätigt: **halbe Kacheln**, siehe
+[Datenformate.md](Datenformate.md#die-vier-besonderen-stellen-einer-stadt-zählen-verschieden-).
+
+In den Spieldaten liegt das Feld als `tavernenplatz`; **neun der vierzig
+Städte** haben eine Taverne (Tokoro Chian, Kokuso-Do, Namazaki, Ubamachi,
+Yamabito, Kami-No-Mura, Atsamui, Atatakami, Kokoro-Hi), bei den übrigen
+steht 255.
+
+⚠️ **Im Spiel wird noch nicht versetzt.** `taverne()` in `dienste.ts`
+schläft und heilt, läßt den Helden aber stehen, wo er war.
+
 ### Das Badehaus
 
 Stellt die Krankheitsresistenz `RESISTCTR` wieder her, gedeckelt durch `RESISTPTR`:

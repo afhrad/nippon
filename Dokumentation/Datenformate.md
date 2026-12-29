@@ -685,6 +685,64 @@ Zwei Sonderfälle:
 (`MESJOBA`). Das trifft auf **199 der 565 Personen** zu; die übrigen stehen
 fest an ihrem Platz.
 
+### Die vier Sondersprites 251 bis 254 ✅
+
+Die Spielfigur hat über ihre acht Laufbilder hinaus **vier eigene
+Sprites**, und sie stehen in `LABEL.asm` direkt beieinander:
+
+| Block | Label | Wofür | Adresse |
+|---|---|---|---|
+| 251 | `SWIMSHP` | im Wasser schwimmen | `$FEC0` |
+| 252 | `MEDISHP` | meditieren (`ICON6`) | `$FF00` |
+| 253 | `SLEEPSHP1` | schlafen zu Fuß | `$FF40` |
+| 254 | `SLEEPSHP2` | schlafen auf dem Schiff | `$FF80` |
+
+**Die Adressen folgen aus der Blocknummer.** `$E000` ist Spriteblock 128
+(siehe oben), also liegt die VIC-Bank bei `$C000` und Block *n* bei
+`$C000 + 64n`. Die vier Blöcke liegen damit lückenlos von `$FEC0` bis
+`$FFBF` — die obersten 256 Byte des Speichers, hinter allem anderen. Sie
+stehen in der Datei **`B`** der Spieldiskette, die nach `$E000` lädt
+(8.192 Byte); im Bild selbst sind sie bei Versatz `$1EC0` bis `$1FBF` zu
+finden.
+
+Nachgesehen haben wir sie und sie zeigen, was ihre Namen sagen: 252 eine
+hockende Gestalt mit angewinkelten Beinen, 253 eine **waagerecht
+liegende** mit dem Kopf rechts, 254 eine liegende Gestalt unter einem
+senkrechten Mast — ein Schläfer an Bord.
+
+**Welches der beiden Schlafsprites gilt, entscheidet die Gestalt**
+(`ASLEEP`, NIPPON.asm 1919):
+
+```
+ASLEEPG  LDA SHAPE
+         CMP #1
+         BEQ ASLEEPC      ; Schiff  -> SLEEPSHP2
+         CMP #2
+         BNE ASLEEPD      ; zu Fuss -> SLEEPSHP1
+         LDA #0
+         STA SHADEFL
+         SEC
+         JSR LSTEEDIN     ; Pferd: erst absteigen,
+ASLEEPD  LDA #SLEEPSHP1   ; dann wie zu Fuss
+         DAT $2C
+ASLEEPC  LDA #SLEEPSHP2
+         STA V1+27
+```
+
+**Wer vom Pferd aus schlafen geht, steigt ab** — `LSTEEDIN` mit gesetztem
+Carry ist dieselbe Routine wie beim Absteigen von Hand. Am Ende setzt
+`ASLEEP` den Zeiger mit `LDA #4 / ADC SHAPENR` auf das gewohnte Laufbild
+zurück.
+
+`V1` ist dabei nicht der Bildschirm, sondern die erste von drei
+Sprite-Tabellen zu je 35 Byte (`V1 EQU $0400`, `V2 $0423`, `V3 $0446`),
+die der Rasterinterrupt abarbeitet; `V1+27` ist der Bildzeiger des
+ersten Sprites, also der Spielfigur.
+
+⚠️ **Im Spiel fehlen alle vier.** `bild.ts` behilft sich mit
+`SCHWIMM_LAGE % 8`, nimmt also das vierte der acht Laufbilder statt des
+echten Blocks 251; die drei anderen Sprites kommen gar nicht vor.
+
 ### Die Zeichensatzanimation ✅
 
 **Gefunden in Sitzung 20**, auf den Hinweis des Autors hin. Das Spiel

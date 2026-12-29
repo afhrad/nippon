@@ -98,6 +98,22 @@ SLEEPCTR = 48      (mit Ausdauer)
   also sechs Spielstunden, und die drei Punkte des Schlafs gehen in der
   vollen Heilung unter. Siehe [Handel.md](Handel.md), Abschnitt 6.
 
+**Sitzung 32, beim erneuten Durchgehen gefunden.** Drei Dinge fehlten noch:
+
+- **Während des Schlafs läuft die Uhr mit allen Folgen.** Die Schleife in
+  `ASLEEP` ruft je Stunde `CLOCKEXE` mit `X = 0, Y = 1`, und das ist
+  genau ein Durchlauf von `CLOCKE0` — also auch Hunger, Krankheit,
+  Regeneration und `SPELLSOFF`. Sechs Stunden Schlaf kosten damit sechs
+  Stunden Vorrat, und **keine Spruchwirkung übersteht eine Nacht**.
+- **`ASLEEP` sperrt sich selbst.** Vor der Schleife steht
+  `LDA #245 / STA SLEEPCTR`. Das ist −11, und die sechs Durchläufe von
+  `PLRSLEEP` zählen auf −17 herunter, ohne je die −1 oder die −6 zu
+  treffen. Ohne diesen Griff löste der Schlaf im Schlaf den nächsten
+  Zusammenbruch aus.
+- **Es gibt zwei eigene Schlafsprites**, 253 und 254, und welches gilt,
+  hängt an der Gestalt. Siehe
+  [Datenformate.md](Datenformate.md#die-vier-sondersprites-251-bis-254-).
+
 Damit ist die Fertigkeit **Ausdauer** auch erklärt: Sie ist die einzige der
 fünf Sensei-Fertigkeiten, die kein Befehlssymbol freischaltet. Ihr ganzer
 Nutzen sind diese 24 zusätzlichen Stunden Wachheit je Schlaf — bei 1.000

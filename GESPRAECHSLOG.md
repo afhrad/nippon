@@ -9460,3 +9460,74 @@ Tasten. Es ist kein Versteck.
 `npx tsc --noEmit` sauber, **654 Tests** grün. Der alte Admin-Test ist
 umgedreht: Er prüft jetzt, daß F im Testmenü **nichts** tut und dort
 auch nicht mehr steht.
+
+### Teil 132 — Warum der Spieler nie müde wird
+
+TS: „analysiere über den sourcecode noch mal das Schlafen. Der Spieler
+wird nie müde. ausserdem gibt es glaube ich ein Schlafen-Sprite.
+weiterhin gibt es pro Stadt ein Feld, wo man im Gasthaus aufwacht"
+
+Alle drei Punkte stimmen. Der Reihe nach.
+
+#### Die Uhr zählt nur zwei von sechs Zählern
+
+`CLOCKE0` — der Stundenschlag des Originals — ruft sechs Routinen:
+`PLRSLEEP`, `PLRHUNGER`, `PLRTSTR`, `HITREST`, `PLRSICK`, `SPELLSOFF`.
+`zeitSchritt()` in `bewegung.ts` ruft davon **zwei**: den Stärketrank und
+das Ende der Spruchwirkungen. Es steht sogar als Kommentar dort —
+„Hunger, Schlaf und Krankheit folgen mit den Zuständen".
+
+Also wird `held.schlaf` nie heruntergezählt. Der Startwert aus
+`chardat.beginner` ist 8, und `darfSchlafen` verlangt `< 8`. Damit ist
+nicht nur die Müdigkeit ohne Wirkung — **das Schlafen-Symbol ist im Spiel
+vollständig tot**: Es antwortet seit jeher und für immer „IHR SEID NICHT
+MÜDE". Dasselbe gilt für Hunger (bleibt auf 24) und Krankheit, und
+`HITREST`, die dreistündliche Regeneration aller vier Werte, fehlt ganz.
+
+Für den Einbau sind zwei Feinheiten wichtig, die beim Lesen auffielen:
+`ASLEEP` setzt `SLEEPCTR` vor der Schleife auf 245 — das ist −11, und
+sechs Durchläufe von `PLRSLEEP` kommen auf −17, treffen also weder die
+Warnschwelle −1 noch die Zusammenbruchschwelle −6. Ohne diesen Griff
+löst der Schlaf im Schlaf den nächsten Zusammenbruch aus. Und die
+Schlafschleife ruft je Stunde `CLOCKEXE` mit `X = 0, Y = 1`, also einen
+vollen `CLOCKE0`: Sechs Stunden Schlaf kosten sechs Stunden Vorrat, und
+keine Spruchwirkung übersteht eine Nacht. Unser `stundeWeiter()` in
+`dienste.ts` läßt nur den Stärketrank ablaufen.
+
+#### Es sind zwei Schlafsprites, nicht eines
+
+`LABEL.asm` führt vier Sondersprites der Spielfigur beieinander:
+`SWIMSHP` 251, `MEDISHP` 252, `SLEEPSHP1` 253, `SLEEPSHP2` 254. Weil
+`$E000` Block 128 ist, liegt die VIC-Bank bei `$C000` und die vier
+Blöcke damit lückenlos von `$FEC0` bis `$FFBF` — die obersten 256 Byte
+des Speichers. Gefunden haben wir sie in der Datei `B` der
+Spieldiskette, die nach `$E000` lädt, bei Versatz `$1EC0`.
+
+Ausgelesen und als Bitpaare ausgedruckt zeigen sie genau das, was ihre
+Namen sagen: 252 eine hockende Gestalt, 253 eine waagerecht liegende mit
+dem Kopf rechts, 254 eine liegende unter einem senkrechten Mast. Das ist
+der Schläfer an Bord, und `ASLEEP` wählt danach: `SHAPE` 1 (Schiff) →
+254, sonst 253 — und wer auf dem Pferd sitzt, steigt vorher ab
+(`JSR LSTEEDIN` mit gesetztem Carry).
+
+Dabei fiel nebenbei auf, daß `V1` keine Bildschirmadresse ist, sondern
+die erste von drei Sprite-Tabellen zu je 35 Byte, die der
+Rasterinterrupt abarbeitet; `V1+27` ist der Bildzeiger der Spielfigur.
+
+Im Spiel fehlen alle vier. `bild.ts` behilft sich mit
+`SCHWIMM_LAGE % 8` — das nimmt das vierte Laufbild statt des echten
+Sprites 251.
+
+#### Das Feld heißt `CTAVPOS`
+
+Es war schon dokumentiert, nur nicht mit dem Quelltextbeleg: `SHOP13`
+rechnet `CTAVPOS − ATTACKSPA` nach `MAPCX128`. Die beiden Abzüge 18 und
+6 sind der feste Abstand zwischen Ausschnittsecke und der Figur, die
+immer in der Mitte steht; der Abzug setzt sie also genau auf `CTAVPOS`.
+`PLRHITB` rechnet dasselbe rückwärts und bestätigt mit seinem `LSR`
+zugleich die Einheit: halbe Kacheln.
+
+Neun der vierzig Städte haben eine Taverne, bei den übrigen steht 255.
+Das Feld liegt als `tavernenplatz` in `staedte.json` und ist in
+`stadt.ts` richtig beschrieben — benutzt wird es nirgends. Wer in der
+Taverne schläft, wacht bei uns dort auf, wo er sich hingelegt hat.
