@@ -1,25 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BLOCK_KANTE, blockLage, kachelfarben } from "../src/landkarte";
+import { STADT_KANTE, kachelfarben } from "../src/landkarte";
 
-test("Ein Kartenblock faßt 64 Kacheln — MAPRAM hält 4096 Byte", () => {
-  assert.equal(BLOCK_KANTE * BLOCK_KANTE, 4096);
-});
-
-test("Der Block richtet sich an der Blockgrenze aus", () => {
-  assert.deepEqual(blockLage(0, 0),
-    { spalte: 0, zeile: 0, helSpalte: 0, helZeile: 0 });
-  assert.deepEqual(blockLage(63, 63),
-    { spalte: 0, zeile: 0, helSpalte: 63, helZeile: 63 });
-  assert.deepEqual(blockLage(64, 64),
-    { spalte: 64, zeile: 64, helSpalte: 0, helZeile: 0 });
-});
-
-test("Mitten in der Welt stimmt die Lage im Block", () => {
-  // Die Weltkarte ist 320 × 512; 124/156 ist AKUJI.
-  const b = blockLage(124, 156);
-  assert.deepEqual(b, { spalte: 64, zeile: 128, helSpalte: 60, helZeile: 28 });
-  assert.ok(b.helSpalte < BLOCK_KANTE && b.helZeile < BLOCK_KANTE);
+test("Eine Stadtkarte faßt 4096 Felder — MAPRAM hält 16 Sektoren", () => {
+  assert.equal(STADT_KANTE * STADT_KANTE, 4096);
 });
 
 /** Ein Streifen aus zwei 2 × 2-Kacheln. */

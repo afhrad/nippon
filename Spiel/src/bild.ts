@@ -5,7 +5,7 @@ import {
 } from "./typen";
 import { figurgruppe, magischeWaffe, waffenkenntnis } from "./ausruestung";
 import { schattenwurf } from "./schatten";
-import { BLOCK_KANTE } from "./landkarte";
+import { STADT_KANTE } from "./landkarte";
 import { lage, lageNr, SCHWIMM_LAGE } from "./animation";
 import { zeichneBalken } from "./statusfeld";
 import { kleineZiffern, Statuszeichner, ZEICHEN } from "./statuszeichen";
@@ -315,7 +315,7 @@ export class Anzeige {
   }
 
   /**
-   * `ICON17CEX` — die Landkarte über das ganze Bild.
+   * `ICON17CEX` — die Landkarte der Stadt über das ganze Bild.
    *
    * Das Original malt je Kachel ein Mehrfarbenpixel und verdoppelt es
    * waagerecht. Wir nehmen ein Quadrat von `UEBERSICHT_PUNKTE` Punkten
@@ -325,11 +325,11 @@ export class Anzeige {
   private zeichneUebersicht(u: Uebersicht): void {
     const c = this.ctx;
     const p = UEBERSICHT_PUNKTE;
-    const links = Math.floor((BILD_BREITE - BLOCK_KANTE * p) / 2);
-    const oben = Math.floor((BILD_HOEHE - BLOCK_KANTE * p) / 2);
-    for (let z = 0; z < BLOCK_KANTE; z++) {
-      for (let x = 0; x < BLOCK_KANTE; x++) {
-        c.fillStyle = u.farben[u.kacheln[z * BLOCK_KANTE + x] ?? 0] ?? "#000";
+    const links = Math.floor((BILD_BREITE - STADT_KANTE * p) / 2);
+    const oben = Math.floor((BILD_HOEHE - STADT_KANTE * p) / 2);
+    for (let z = 0; z < STADT_KANTE; z++) {
+      for (let x = 0; x < STADT_KANTE; x++) {
+        c.fillStyle = u.farben[u.kacheln[z * STADT_KANTE + x] ?? 0] ?? "#000";
         c.fillRect(links + x * p, oben + z * p, p, p);
       }
     }

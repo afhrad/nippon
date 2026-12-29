@@ -881,16 +881,40 @@ in der Technik und nur noch zum Teil in den Inhalten.
 ## `ICON17C` — die Landkarte ✅
 
 Wer in einer Stadt auf der Kachel `MAP` (25) sucht, findet „EINE
-LANDKARTE VON <Stadt>". Sie zeigt aber keine Stadt, sondern die
-**Weltkarte**: `ICON17CEX` liest `MAPRAM`, und darin steht der
-Weltkartenblock.
+LANDKARTE VON <Stadt>" — und sie zeigt **genau diese Stadt**.
 
-### Ein Block sind 64 × 64 Kacheln
+> **Korrektur (Sitzung 22).** Hier stand zuvor, die Landkarte zeige die
+> Weltkarte. Das war falsch gelesen: `CITYLDIN` ist kein Lader für die
+> Weltkarte, sondern der **Stadtlader**. Thorsten Sommermann hat den
+> Fehler gemeldet, der Quelltext bestätigt ihn.
 
-`CITYLDIN` lädt mit `LDA #16 / JSR NLOAD` sechzehn Sektoren à 256 Byte
-nach `MAPRAM` — 4096 Felder, also eine Kante von vierundsechzig. Mehr
-hat der C64 nie auf einmal; an der Blockgrenze lädt er nach. Die
-Landkarte zeigt genau diesen einen Block.
+### Warum die Stadt und nicht die Welt
+
+Drei Stellen sagen dasselbe:
+
+```asm
+CITYLOADC JSR SETLDFLGS
+          LDA #1
+          STA MAPFLG         ; wir sind in einer Stadt
+          ...
+CITYLDIN  JSR MULT8BIT
+          ...
+          LDX #MAPRAM<
+          LDY #MAPRAM>
+          LDA #16            ; 16 Sektoren a 256 Byte
+          JSR NLOAD          ; = 4096 Felder = 64 x 64
+```
+
+1. **`MAPRAM` hält in der Stadt die Stadtkarte.** `CITYLOADC` lädt sie
+   bei `CITYLDIN` dorthin, sechzehn Sektoren, 4096 Felder — genau die
+   64 × 64 einer Stadt.
+2. **`ICON17C` nennt `CITYNAME`**, den Namen der Stadt, in der man steht:
+   `LDX #CITYNAME< / LDY #CITYNAME> / JSR PRSTRING`.
+3. **Der Standort kommt aus `CSCANPTR`**, dem Zeiger in die Stadtkarte,
+   nicht aus den Weltkoordinaten des Helden.
+
+Es gibt sie deshalb auch nur in der Stadt: Die Kachel `MAP` gehört dem
+Stadtzeichensatz, und draußen stünde in `MAPRAM` etwas anderes.
 
 ### Wie das Bild entsteht
 
@@ -945,9 +969,9 @@ Punkte groß gezeichnet, die Karte mittig über das ganze Bild gelegt — das
 Original schaltet dafür mit `V+17 = %00001111` in den Bitmapmodus. Der
 Standort steht als weißes Kreuz darin, sichtbar auf jedem Untergrund.
 
-Im Browser bestätigt (Sitzung 22): brauner Grund, grüner Wald, graue
-Berge, blaue Flüsse, die Stadt als roter Punkt, das Kreuz an der
-richtigen Stelle. Der nächste Knopfdruck holt das Spiel zurück.
+Gezeichnet wird der Stadtzeichensatz, nicht der Geländezeichensatz —
+dieselbe Farbtabelle, aus der auch die Stadt selbst besteht. Der
+nächste Knopfdruck holt das Spiel zurück.
 
 ## Das Hauptmenü — was vor dem Spiel steht ✅
 

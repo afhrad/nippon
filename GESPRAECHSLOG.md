@@ -9165,3 +9165,60 @@ vorhanden; die beiden neuen sind die Querverweise auf E-036.
 braucht es einen echten Tastendruck — synthetische Ereignisse aus dem
 Browser-Werkzeug tragen `code` und `key`, die ich selbst hineinschreibe,
 und beweisen deshalb nichts über das Layout. Das muss TS ausprobieren.
+
+### Teil 126 — Die Landkarte zeigt die Stadt, und C fällt weg
+
+TS: „Stop. Die Landkarte kann nur in der Stadt aktiviert werden und
+zeigt nur diese. Alt-# öffnet immer das cheat-menü. die taste C ist
+dafür nicht mehr vorgesehen. Auch den Hinweis in der Fußzeile
+entfernst du"
+
+#### Ein Lesefehler, der ein Jahr alt war
+
+Ich hatte in `Originalanalyse.md` geschrieben, die Landkarte zeige die
+**Weltkarte**, weil `I17CEXLD` aus `MAPRAM` liest und `CITYLDIN`
+sechzehn Sektoren dorthin lädt. Der Fehler steckte im Namen: Ich hielt
+`CITYLDIN` für einen Weltkartenlader. Es ist der **Stadtlader**.
+`CITYLOADC` setzt davor `MAPFLG = 1` — wir sind in einer Stadt — und
+lädt dann die Stadtkarte nach `MAPRAM`. Sechzehn Sektoren à 256 Byte
+sind 4096 Felder, und das ist genau eine Stadt: 64 × 64.
+
+Zwei weitere Stellen sagen dasselbe, und ich hatte sie beide zitiert,
+ohne sie zu Ende zu lesen:
+
+- `ICON17C` druckt `CITYNAME` — den Namen der Stadt, in der man steht.
+- Der Standort kommt aus `CSCANPTR`, dem Zeiger in die **Stadt**karte,
+  nicht aus den Weltkoordinaten.
+
+Drei Belege, alle in dieselbe Richtung, und ich hatte sie gegen den
+einen Namen abgewogen, den ich falsch verstand. Die Lehre ist nicht
+„genauer lesen", sondern: Wenn drei Stellen dasselbe sagen und eine
+widerspricht, ist die eine erklärungsbedürftig, nicht die drei.
+
+Das Spiel zeigt jetzt die Stadtkarte, mit den Farben des
+**Stadt**zeichensatzes, und außerhalb einer Stadt heißt es „HIER IST
+KEINE LANDKARTE."
+
+#### Das Testmenü: ein Griff, sonst nichts
+
+Die Taste **C** ist raus — als Öffner und als Schließer. Ein
+Buchstabe ist kein Versteck, und wer in einem Namensfeld ein C tippt,
+soll nicht unversehens im Testmenü landen. Geblieben sind
+Wahltaste-# (Strg-# unter Windows) als Umschalter und **Esc** zum
+Schließen. Der Hinweis in der Fußzeile ist ganz entfernt: Ein
+Versteck, das sich ankündigt, ist keines.
+
+Das Fenster nach innen (`globalThis.nippon`) hängt jetzt an `benutzt`
+statt an `erlaubt` — einmal offen gewesen, bleibt es für die Sitzung
+da. Wer messen will, soll das Menü dafür nicht offen halten müssen.
+
+#### Geprüft
+
+`npx tsc --noEmit` sauber, **635 Tests** grün. Im Browser war ich
+davor so weit gekommen, daß die Landkarte draußen den Weltblock zeigte
+— also genau der Fehler, den TS gemeldet hat.
+
+**Nicht geprüft:** die neue Fassung im Spiel. Der synthetische
+Tastendruck, mit dem ich den Griff im Browser nachstellen wollte,
+wurde vom Auto-Modus abgewiesen; einen Umweg dafür zu suchen verbietet
+sich. Die Probe im Spiel steht also aus.

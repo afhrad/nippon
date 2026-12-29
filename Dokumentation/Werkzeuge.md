@@ -274,24 +274,22 @@ Ein Stand ist knapp tausend Zeichen groß. Gespeichert wird nur, was sich
 nicht wiederherstellen läßt — der Charakter, seine Stelle und die Stadt;
 Karten, Leute und Gegner entstehen beim Laden neu aus den Spieldaten.
 
-## Das Testmenü im Spiel (Taste C)
+## Das Testmenü im Spiel (Wahltaste-#)
 
 Gehört **nicht** zum Original, sondern ist eine Entwicklungshilfe: Um eine
 Stelle der Welt zu prüfen, soll man nicht erst dorthin laufen müssen.
 `Spiel/src/admin.ts`.
 
-**Erst freischalten.** Es gibt das Menü nicht, bevor ein versteckter
-Tastengriff es hergibt — auf dem Mac **Wahltaste (Option) + #**, unter
-Windows und Linux **Strg + #**
+**Ein versteckter Tastengriff macht es auf** — auf dem Mac **Wahltaste
+(Option) + #**, unter Windows und Linux **Strg + #**
 ([E-036](Entscheidungen.md#e-036--das-testmenü-hängt-an-einem-tastengriff-nicht-an-der-adresse)).
-Der Griff geht gleich auf; derselbe Griff noch einmal sperrt wieder und
-schließt alles. Der Zugang überlebt **kein** Neuladen: Nach **F5** ist er
-erneut zu holen. Vorher und nachher ist **C** stumm.
+Derselbe Griff schließt wieder, **Esc** ebenfalls. Einen anderen Weg
+hinein gibt es nicht: Die Taste **C** tut nichts mehr, und in der
+Fußzeile steht kein Hinweis darauf.
 
-**C** öffnet und schließt es, **Esc** schließt ebenfalls. Solange es offen
-ist, zieht es **alle** Tasten an sich — sonst würde ein getipptes „5“
-nebenbei ein Symbol wählen — und das Spiel ruht: niemand zieht, niemand
-greift an.
+Solange es offen ist, zieht es **alle** Tasten an sich — sonst würde ein
+getipptes „5“ nebenbei ein Symbol wählen — und das Spiel ruht: niemand
+zieht, niemand greift an.
 
 | Taste | Wirkung |
 |---|---|
@@ -305,6 +303,7 @@ greift an.
 | **8** | Zahl der **Sklaven** setzen. Sie bestimmt, wie viele Waffen und Rüstungen man tragen darf (siehe [Handel.md](Handel.md), Abschnitt 5), und ist deshalb das bequemste Stellrad, um die Tragfähigkeit zu prüfen. |
 | **9** | Alle zehn **Sprüche** und alle zehn **Artefakte** geben, dazu die Zauberkunde des Sensei und volle Weisheit. Die Weisheit wird **nicht** über ihren Höchstwert gehoben: Der Statusbalken reicht nur bis 48, ein künstlicher Wert verdeckte gerade das, was man beim Zaubern sehen will. |
 | **0** | Schiff aufs **nächstgelegene offene Wasser** setzen, Pferd auf ein begehbares Nachbarfeld. Die Meldung nennt die Entfernung. Steht man tief im Binnenland, kommt „HIER IST KEIN WASSER IN DER NÄHE". Spart den Weg nach Watashibune und die 1.500 Gold. |
+| **L** | Die **Landkarte** zeigen (`ICON17C`) — nur in einer Stadt, denn sie zeigt die Stadt. Draußen heißt es „HIER IST KEINE LANDKARTE“. |
 
 ### Zwei Fallen beim Prüfen
 

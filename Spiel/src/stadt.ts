@@ -121,6 +121,8 @@ export class Staedte {
   }
 
   get kante(): number { return this.beschreibung.kante; }
+  /** Wie viele Kacheln der Stadtzeichensatz hat: 64. */
+  get kachelzahl(): number { return this.beschreibung.kacheln.length; }
   get wechselzeichen(): number { return this.beschreibung.wechselzeichen; }
   get lagenJeGestalt(): number { return this.beschreibung.lagenJeGestalt; }
   get alle(): readonly Stadtdaten[] { return this.beschreibung.staedte; }

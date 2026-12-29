@@ -60,7 +60,7 @@ import { freigegeben, schritt, zeitSchritt } from "./bewegung";
 import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
   from "./gelaende";
 import { schrittAnimieren, stehen } from "./animation";
-import { BLOCK_KANTE, blockLage, kachelfarben } from "./landkarte";
+import { STADT_KANTE, kachelfarben } from "./landkarte";
 import type { Toranimation, Uebersicht } from "./bild";
 import { Trefferblitze } from "./trefferblitz";
 import {
@@ -317,17 +317,19 @@ async function start(): Promise<void> {
     weltbytesRoh, weltdaten.breite, weltdaten.hoehe,
     weltdaten.kacheln.map((k) => k.name),
   );
-  // Die Landkarte (`ICON17C`) braucht eine Farbe je Gelaendekachel. Das
-  // Original nimmt zwei Bit aus `ZSKOLDAT`; wir mitteln den Kachelpunkt
-  // und bekommen damit dieselbe Flaeche in feinerer Aufloesung.
-  const gelaendefarben = (() => {
+  // Die Landkarte (`ICON17C`) braucht eine Farbe je Stadtkachel. Das
+  // Original nimmt zwei Bit aus `ZSKOLDAT`; wir nehmen die
+  // kennzeichnende Farbe des Kachelbildes und bekommen damit dieselbe
+  // Flaeche in feinerer Aufloesung.
+  const stadtfarben = (() => {
     const h = document.createElement("canvas");
-    h.width = kacheln.width; h.height = kacheln.height;
+    h.width = stadtkacheln.width; h.height = stadtkacheln.height;
     const hc = h.getContext("2d");
-    if (!hc) return weltdaten.kacheln.map(() => "rgb(0,0,0)");
-    hc.drawImage(kacheln, 0, 0);
+    if (!hc) return Array.from({ length: staedte.kachelzahl },
+                               () => "rgb(0,0,0)");
+    hc.drawImage(stadtkacheln, 0, 0);
     return kachelfarben(hc.getImageData(0, 0, h.width, h.height),
-      weltdaten.kachelPunkte, weltdaten.kacheln.length);
+      weltdaten.kachelPunkte, staedte.kachelzahl);
   })();
 
   // Die beiden Zeichensaetze animieren sich selbst (siehe zeichensatz.ts).
@@ -368,16 +370,6 @@ async function start(): Promise<void> {
   const sofort = new URLSearchParams(location.search).get("stadt");
   /** Das Testmenü, Taste C. Siehe admin.ts. */
   const admin = new Admin();
-  /**
-   * Den Hinweis in der Fusszeile mit dem Zugang ein- und ausblenden,
-   * und das Fenster nach innen mit ihm wegnehmen.
-   */
-  function cheatzugang(an: boolean): void {
-    const hinweis = document.getElementById("cheathinweis");
-    if (an) hinweis?.removeAttribute("hidden");
-    else hinweis?.setAttribute("hidden", "");
-    if (!an) delete (globalThis as Record<string, unknown>)["nippon"];
-  }
   // Wann diese Fassung gebaut wurde — `JJMMTT.HHMM`, oben rechts.
   // Auf dem Entwicklungsserver sagt die Zahl nichts ueber den Stand
   // des Quelltextes, sondern nur, wann der Server gestartet wurde;
@@ -1344,10 +1336,12 @@ async function start(): Promise<void> {
     void klang.starten();
     // Der versteckte Griff zum Testmenue geht allem voran, auch dem
     // Standfenster: Option-# auf dem Mac, Strg-# auf Windows (E-036).
+    // Er oeffnet und schliesst es; einen anderen Weg hinein gibt es
+    // nicht.
     if (istFreischalter(e)) {
       e.preventDefault();
       gedrueckt.clear();
-      cheatzugang(admin.freischalten());
+      admin.umschalten();
       return;
     }
     // Das Standfenster geht allem vor: Solange ein Name getippt wird,
@@ -2145,23 +2139,28 @@ async function start(): Promise<void> {
    * zurück (`WAITBUTTN / MAPONSCR`).
    */
   async function landkarteZeigen(): Promise<void> {
-    const wo = ort.art === "stadt" ? ort.stadt.name : undefined;
-    await rolle.text(fundzeilen({ art: "landkarte" }, undefined, wo));
-    // Die Landkarte zeigt die Welt, auch wenn man sie in einer Stadt
-    // findet: `ICON17CEX` liest `MAPRAM`, und das hält den Weltblock.
-    const platz = ort.art === "stadt" ? weltplatz
-      : { spalte: held.spalte, zeile: held.zeile };
-    const b = blockLage(platz.spalte, platz.zeile);
-    const felder = new Uint8Array(BLOCK_KANTE * BLOCK_KANTE);
-    for (let z = 0; z < BLOCK_KANTE; z++) {
-      for (let x = 0; x < BLOCK_KANTE; x++) {
-        felder[z * BLOCK_KANTE + x] =
-          weltkarte.kachelAn(b.spalte + x, b.zeile + z);
+    // Es gibt sie nur in der Stadt. Die Kachel `MAP` (25) gehört dem
+    // Stadtzeichensatz, und `MAPRAM` hält draußen keine Stadtkarte.
+    if (ort.art !== "stadt") {
+      rolle.melde("HIER IST KEINE LANDKARTE.");
+      return;
+    }
+    const stadt = ort.stadt;
+    const karte = ort.karte;
+    await rolle.text(fundzeilen({ art: "landkarte" }, undefined, stadt.name));
+    // Sie zeigt die Stadt, in der man sie findet: `ICON17C` nennt
+    // `CITYNAME`, `I17CEXLD` liest `MAPRAM` — und dort steht seit
+    // `CITYLDIN` die Stadtkarte, 16 Sektoren, 64 × 64 Felder.
+    const felder = new Uint8Array(STADT_KANTE * STADT_KANTE);
+    for (let z = 0; z < STADT_KANTE; z++) {
+      for (let x = 0; x < STADT_KANTE; x++) {
+        felder[z * STADT_KANTE + x] = karte.kachelAn(x, z);
       }
     }
     landkarte = {
-      kacheln: felder, farben: gelaendefarben,
-      helSpalte: b.helSpalte, helZeile: b.helZeile,
+      kacheln: felder, farben: stadtfarben,
+      // Der Standort kommt aus `CSCANPTR`, dem Zeiger in die Stadtkarte.
+      helSpalte: held.spalte, helZeile: held.zeile,
     };
     // `WAITBUTTN`: Die Karte steht, bis jemand drückt.
     await rolle.text([]);
@@ -3099,7 +3098,7 @@ async function start(): Promise<void> {
       };
     } else if (admin.offen) {
       szene.testfenster = {
-        titel: admin.eingabe ? "ADMIN" : "ADMIN — C ODER ESC SCHLIESST",
+        titel: admin.eingabe ? "ADMIN" : "ADMIN — ESC SCHLIESST",
         zeilen: admin.zeilen(hierJetzt(), startplatzLesen(),
           held.waren[SKLAVEN] ?? 0),
         fuss: stand(),
@@ -3125,10 +3124,10 @@ async function start(): Promise<void> {
       belebt.stadt.takt();
       geschosstakt();
     }
-    // Ein Fenster nach innen, nur bei freigeschaltetem Testmenue: Damit
-    // laesst sich im Browser nachmessen, was der Kampf gerade tut.
-    // Ohne den Tastengriff gibt es die Eigenschaft nicht.
-    if (admin.erlaubt) {
+    // Ein Fenster nach innen, sobald das Testmenue einmal offen war:
+    // Damit laesst sich im Browser nachmessen, was der Kampf gerade
+    // tut. Ohne den Tastengriff gibt es die Eigenschaft nicht.
+    if (admin.benutzt) {
       (globalThis as Record<string, unknown>)["nippon"] = {
         geschosse: () => geschosse.map((g) => ({
           waffe: kampfdaten.waffen[g.waffe]?.name ?? g.waffe,

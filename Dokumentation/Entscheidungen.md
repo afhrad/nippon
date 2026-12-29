@@ -1476,12 +1476,18 @@ stolpern, der Gold setzt und Sprüche verschenkt.
 | Mac | **Wahltaste (Option) + #** |
 | Windows, Linux | **Strg + #** |
 
-Der Griff ist ein Umschalter: Beim ersten Mal wird freigeschaltet und
-das Menü geht gleich auf — sonst wüßte niemand, ob es gesessen hat.
-Beim zweiten Mal ist wieder gesperrt, ein offenes Menü fällt zu, eine
-halbfertige Eingabe verfällt und das Fenster nach innen
-(`globalThis.nippon`) verschwindet. Danach ist **C** wieder stumm und
-der Hinweis in der Fußzeile weg.
+Der Griff macht das Menü auf und wieder zu, und er ist der **einzige**
+Weg hinein. Die Taste **C**, die es früher öffnete, tut nichts mehr:
+Ein bloßer Buchstabe ist kein Versteck, und wer ihn beim Tippen eines
+Namens trifft, hätte sonst unversehens das Menü vor sich. Geschlossen
+wird außerdem mit **Esc**; eine halbfertige Zahleneingabe verfällt
+dabei. In der Fußzeile steht **kein Hinweis** mehr darauf — ein
+Versteck, das sich selbst ankündigt, ist keines.
+
+Das Fenster nach innen (`globalThis.nippon`), mit dem sich im Browser
+nachmessen läßt, erscheint, sobald das Menü einmal offen war, und
+bleibt dann für die Sitzung. Wer mißt, soll das Menü dafür nicht offen
+halten müssen.
 
 **Geprüft wird `code`, nicht `key`.** Die Wahltaste verwandelt das
 Zeichen — auf deutschem Mac-Layout wird aus `#` ein `'` —, die *Lage*

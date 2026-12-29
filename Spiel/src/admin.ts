@@ -118,7 +118,7 @@ export interface Freischalttaste {
 }
 
 /**
- * Ob diese Taste den Zugang zum Testmenue umlegt.
+ * Ob diese Taste das Testmenue auf- oder zumacht.
  *
  *     Mac:     Wahltaste (Option) + #
  *     Windows: Strg + #
@@ -128,6 +128,10 @@ export interface Freischalttaste {
  * Adresse - nur steht eine Adresse in der Verlaufsliste, wird
  * weitergereicht und bleibt im Gedaechtnis, wer sie einmal gesehen
  * hat. Ein Tastengriff hinterlaesst nichts (E-036).
+ *
+ * Dieser Griff ist der einzige Weg hinein: Die Taste C, die das Menue
+ * frueher oeffnete, tut nichts mehr. Ein blosser Buchstabe ist kein
+ * Versteck.
  *
  * Geprueft wird `code`, nicht `key`: Die Wahltaste veraendert das
  * Zeichen - auf deutschem Mac-Layout wird aus `#` ein `'` -, die Lage
@@ -145,13 +149,15 @@ export function istFreischalter(e: Freischalttaste): boolean {
 }
 
 export class Admin {
-  /**
-   * Erst der Tastengriff aus `istFreischalter` macht das Menue
-   * zugaenglich; bis dahin ist die Taste C stumm.
-   */
-  constructor(public erlaubt: boolean = false) {}
-
+  /** Zu, bis `istFreischalter` kommt. */
   offen = false;
+  /**
+   * Ob das Menue in dieser Sitzung schon einmal offen war.
+   *
+   * Daran haengt nur das Fenster nach innen (`globalThis.nippon`):
+   * Wer messen will, soll das Menue dafuer nicht offen halten muessen.
+   */
+  benutzt = false;
   /** Aus: durch Wände, Personen und Gegner hindurch. */
   kollisionen = true;
   /** Aus: der Schattenwurf des Originals entfällt, alles ist sichtbar. */
@@ -176,17 +182,17 @@ export class Admin {
   }
 
   /**
-   * Den Zugang umlegen und den neuen Stand liefern.
+   * Das Menue auf- oder zumachen; liefert, ob es jetzt offen ist.
    *
-   * Freigeschaltet geht das Menue gleich auf - sonst wuesste niemand,
-   * ob der Griff gesessen hat. Gesperrt faellt es zu, samt einer
-   * halbfertigen Eingabe.
+   * Beim Zumachen verfaellt eine halbfertige Eingabe: Wer mitten in
+   * einer Zahl aufhoert, soll beim naechsten Mal nicht auf ihrem Rest
+   * weitertippen.
    */
-  freischalten(): boolean {
-    this.erlaubt = !this.erlaubt;
-    this.offen = this.erlaubt;
+  umschalten(): boolean {
+    this.offen = !this.offen;
     this.eingabe = null;
-    return this.erlaubt;
+    if (this.offen) this.benutzt = true;
+    return this.offen;
   }
 
   /**
@@ -196,14 +202,9 @@ export class Admin {
    * `main.ts` sie wie gewohnt behandeln.
    */
   taste(key: string): Wirkung | null {
-    if (!this.erlaubt) return null;
-    if (!this.offen) {
-      if (key === "c" || key === "C") {
-        this.offen = true;
-        return { art: "nichts" };
-      }
-      return null;
-    }
+    // Zu heisst zu: Solange das Menue nicht offen ist, geht es keine
+    // Taste etwas an - auch nicht C, das es frueher aufmachte.
+    if (!this.offen) return null;
     if (this.eingabe) return this.eingabetaste(key);
 
     switch (key) {
@@ -282,10 +283,9 @@ export class Admin {
         // ins Hauptmenü. Ohne diesen Punkt müßte man sich dafür jedesmal
         // erschlagen lassen.
         return { art: "sterben" };
-      case "c":
-      case "C":
       case "Escape":
         this.offen = false;
+        this.eingabe = null;
         return { art: "nichts" };
       default:
         return { art: "nichts" };   // im Menü schluckt alles andere

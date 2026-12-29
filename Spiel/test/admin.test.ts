@@ -9,21 +9,33 @@ import { Admin, istFreischalter } from "../src/admin";
 
 const HIER = { spalte: 10, zeile: 20, stadt: null };
 
-test("Taste C oeffnet und schliesst das Menue", () => {
-  const a = new Admin(true);
+test("Der Tastengriff oeffnet und schliesst das Menue", () => {
+  const a = new Admin();
   assert.equal(a.offen, false);
   assert.equal(a.taste("x"), null, "geschlossen laesst andere Tasten durch");
+  assert.equal(a.taste("c"), null, "auch C macht nichts mehr auf");
 
-  assert.deepEqual(a.taste("c"), { art: "nichts" });
+  assert.equal(a.umschalten(), true);
   assert.equal(a.offen, true);
+  assert.equal(a.benutzt, true);
 
-  assert.deepEqual(a.taste("c"), { art: "nichts" });
+  assert.equal(a.umschalten(), false);
+  assert.equal(a.offen, false);
+  assert.equal(a.benutzt, true, "einmal benutzt bleibt benutzt");
+});
+
+test("Esc schliesst, C nicht mehr", () => {
+  const a = new Admin();
+  a.umschalten();
+  assert.deepEqual(a.taste("c"), { art: "nichts" }, "wird nur geschluckt");
+  assert.equal(a.offen, true, "und schliesst nicht");
+  assert.deepEqual(a.taste("Escape"), { art: "nichts" });
   assert.equal(a.offen, false);
 });
 
 test("Das offene Menue zieht alle Tasten an sich", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   // Sonst wuerde "5" das fuenfte Symbol waehlen und "w" losmarschieren.
   assert.notEqual(a.taste("w"), null);
   assert.notEqual(a.taste("Enter"), null);
@@ -31,17 +43,17 @@ test("Das offene Menue zieht alle Tasten an sich", () => {
 });
 
 test("Escape schliesst ebenfalls", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   a.taste("Escape");
   assert.equal(a.offen, false);
 });
 
 test("Kollisionen und Schattierung schalten um", () => {
-  const a = new Admin(true);
+  const a = new Admin();
   assert.equal(a.kollisionen, true, "im Spiel sind sie an");
   assert.equal(a.schattierung, true);
-  a.taste("c");
+  a.umschalten();
   a.taste("1");
   assert.equal(a.kollisionen, false);
   a.taste("2");
@@ -51,8 +63,8 @@ test("Kollisionen und Schattierung schalten um", () => {
 });
 
 test("Tag und Nacht gehen im Kreis und melden sich", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   assert.equal(a.zeit, "uhr");
   assert.equal(a.nachtErzwungen(), null, "die Uhr entscheidet");
 
@@ -67,8 +79,8 @@ test("Tag und Nacht gehen im Kreis und melden sich", () => {
 });
 
 test("Position setzen nimmt zwei Zahlen und springt", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   a.taste("4");
   assert.equal(a.eingabe?.feld, "spalte");
 
@@ -85,8 +97,8 @@ test("Position setzen nimmt zwei Zahlen und springt", () => {
 });
 
 test("Backspace loescht, Escape bricht die Eingabe ab", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   a.taste("4");
   for (const z of "123") a.taste(z);
   a.taste("Backspace");
@@ -98,8 +110,8 @@ test("Backspace loescht, Escape bricht die Eingabe ab", () => {
 });
 
 test("Eine leere Eingabe springt nicht", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   a.taste("4");
   const w = a.taste("Enter");
   assert.deepEqual(w, { art: "meldung", text: "KEINE ZAHL." });
@@ -107,16 +119,16 @@ test("Eine leere Eingabe springt nicht", () => {
 });
 
 test("Die Eingabe nimmt hoechstens vier Ziffern", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   a.taste("4");
   for (const z of "1234567") a.taste(z);
   assert.equal(a.eingabe?.text, "1234");
 });
 
 test("Buchstaben stoeren die Zifferneingabe nicht", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   a.taste("4");
   a.taste("1");
   a.taste("w");
@@ -125,15 +137,15 @@ test("Buchstaben stoeren die Zifferneingabe nicht", () => {
 });
 
 test("Start merken und vergessen melden sich", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   assert.deepEqual(a.taste("5"), { art: "startMerken" });
   assert.deepEqual(a.taste("6"), { art: "startVergessen" });
 });
 
 test("Die Menuezeilen zeigen den Zustand", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   const aus = a.zeilen(HIER, null, 0).join("\n");
   assert.match(aus, /KOLLISIONEN\s+AN/);
   assert.match(aus, /NACH DER UHR/);
@@ -149,8 +161,8 @@ test("Die Menuezeilen zeigen den Zustand", () => {
 });
 
 test("Waehrend der Eingabe zeigen die Zeilen die Eingabe", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   a.taste("4");
   a.taste("9");
   const aus = a.zeilen(HIER, null, 0).join("\n");
@@ -159,8 +171,8 @@ test("Waehrend der Eingabe zeigen die Zeilen die Eingabe", () => {
 });
 
 test("Das Testmenü setzt die Zahl der Sklaven", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   a.taste("8");
   assert.match(a.zeilen(HIER, null, 0).join("\n"), /SKLAVEN/);
   a.taste("3");
@@ -170,29 +182,24 @@ test("Das Testmenü setzt die Zahl der Sklaven", () => {
 });
 
 test("Das Menü zeigt, wie viele Sklaven man hat", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   assert.match(a.zeilen(HIER, null, 2).join("\n"),
                /8 SKLAVEN \(2\)/);
 });
 
 test("Ohne den Tastengriff gibt es kein Testmenue", () => {
-  const zu = new Admin(false);
+  const zu = new Admin();
   assert.equal(zu.taste("c"), null, "C tut nichts");
   assert.equal(zu.taste("C"), null);
   assert.equal(zu.offen, false);
   // Auch sonst zieht es keine Taste an sich.
   assert.equal(zu.taste("1"), null);
   assert.equal(zu.faengtTasten, false);
+  assert.equal(zu.benutzt, false, "und das Fenster nach innen bleibt zu");
 });
 
-test("Freigeschaltet geht es auf", () => {
-  const auf = new Admin(true);
-  assert.notEqual(auf.taste("c"), null);
-  assert.equal(auf.offen, true);
-});
-
-test("Option-# und Strg-# schalten frei", () => {
+test("Option-# und Strg-# machen das Menue auf", () => {
   // Mac: die Wahltaste macht aus der Raute ein anderes Zeichen, die
   // Lage der Taste bleibt `Backslash`.
   assert.equal(istFreischalter({ code: "Backslash", key: "\u2018",
@@ -205,7 +212,7 @@ test("Option-# und Strg-# schalten frei", () => {
                                  ctrlKey: true }), true);
 });
 
-test("Ohne Beitaste oder mit der Befehlstaste schaltet nichts frei", () => {
+test("Ohne Beitaste oder mit der Befehlstaste tut sich nichts", () => {
   assert.equal(istFreischalter({ code: "Backslash", key: "#" }), false);
   assert.equal(istFreischalter({ code: "Backslash", key: "#",
                                  altKey: true, metaKey: true }), false);
@@ -216,21 +223,20 @@ test("Ohne Beitaste oder mit der Befehlstaste schaltet nichts frei", () => {
                false);
 });
 
-test("Der Griff legt den Zugang um und nimmt ein offenes Menue mit", () => {
-  const a = new Admin(false);
-  assert.equal(a.freischalten(), true, "erster Griff schaltet frei");
-  assert.equal(a.offen, true, "und oeffnet gleich");
-  a.taste("4");                       // eine Eingabe beginnen
+test("Beim Zumachen verfaellt eine halbfertige Eingabe", () => {
+  const a = new Admin();
+  a.umschalten();
+  a.taste("4");                       // eine Zahleneingabe beginnen
   assert.notEqual(a.eingabe, null);
-  assert.equal(a.freischalten(), false, "zweiter Griff sperrt wieder");
+  assert.equal(a.umschalten(), false);
   assert.equal(a.offen, false);
   assert.equal(a.eingabe, null, "die halbfertige Eingabe faellt mit");
-  assert.equal(a.taste("c"), null, "C ist wieder stumm");
+  assert.equal(a.taste("1"), null, "und zu heisst zu");
 });
 
 test("Der Schalter fuer die Angriffe", () => {
-  const a = new Admin(true);
-  a.taste("c");
+  const a = new Admin();
+  a.umschalten();
   assert.equal(a.angriffe, true, "zu Anfang greifen sie an");
   a.taste("a");
   assert.equal(a.angriffe, false);
