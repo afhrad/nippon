@@ -126,14 +126,30 @@ test("Genau sieben der zwanzig Waffen fliegen", () => {
 // ------------------------------------------------------------------- Flug
 
 test("Ein Geschoß entsteht auf dem Feld vor dem Schützen", () => {
-  const g = abfeuern(daten.waffen[SHURIKEN]!, 10, 10, 0);
+  const g = abfeuern(daten.waffen[SHURIKEN]!, halbfeld(10), halbfeld(10), 0);
   assert.deepEqual([g.spalte, g.zeile], [10, 9], "Richtung 0 ist oben");
-  const r = abfeuern(daten.waffen[SHURIKEN]!, 10, 10, 3);
+  const r = abfeuern(daten.waffen[SHURIKEN]!, halbfeld(10), halbfeld(10), 3);
   assert.deepEqual([r.spalte, r.zeile], [11, 10], "Richtung 3 ist rechts");
 });
 
+test("Das Sprite haengt am Schuetzen, nicht am Kachelraster", () => {
+  // `WEAPONON` übernimmt die Spritekoordinate des Schützen und zieht
+  // sechzehn Punkte ab — das sind zwei halbe Felder.
+  const gerade = abfeuern(daten.waffen[SHURIKEN]!, 20, 20, 3);
+  assert.deepEqual([gerade.halbSpalte, gerade.halbZeile], [22, 20]);
+  assert.deepEqual(geschosspunkt(gerade), [22 * 8, 20 * 8]);
+  // Wer zwischen zwei Feldern steht, wirft trotzdem von sich selbst aus:
+  // acht Punkte weiter als der Nachbar auf dem ganzen Feld.
+  const halb = abfeuern(daten.waffen[SHURIKEN]!, 21, 20, 3);
+  assert.deepEqual([halb.halbSpalte, halb.halbZeile], [23, 20]);
+  assert.equal(geschosspunkt(halb)[0] - geschosspunkt(gerade)[0], 8);
+  // Die Kachel für die Trefferprüfung bleibt davon unberührt: `PLRHITB`
+  // rechnet sie mit `LSR` herunter, und beide stehen auf Kachel 10.
+  assert.equal(halb.spalte, gerade.spalte);
+});
+
 test("Acht Takte bringen ein Geschoß ein Feld weiter", () => {
-  let g = [abfeuern(daten.waffen[SHURIKEN]!, 10, 10, 3)];
+  let g = [abfeuern(daten.waffen[SHURIKEN]!, halbfeld(10), halbfeld(10), 3)];
   assert.deepEqual(geschossfeld(g[0]!), [11, 10]);
   for (let i = 0; i < KACHEL; i++) g = geschosseTakten(g, ueberall);
   assert.deepEqual(geschossfeld(g[0]!), [12, 10],
@@ -141,7 +157,7 @@ test("Acht Takte bringen ein Geschoß ein Feld weiter", () => {
 });
 
 test("Ein stehender Hieb rührt sich nicht und vergeht nach PLRHITCTR", () => {
-  let g = [abfeuern(daten.waffen[KATANA]!, 10, 10, 1)];
+  let g = [abfeuern(daten.waffen[KATANA]!, halbfeld(10), halbfeld(10), 1)];
   for (let i = 0; i < HIEB_TAKTE - 1; i++) {
     g = geschosseTakten(g, ueberall);
     assert.equal(g.length, 1, `nach ${i + 1} Takten noch da`);
@@ -152,7 +168,7 @@ test("Ein stehender Hieb rührt sich nicht und vergeht nach PLRHITCTR", () => {
 });
 
 test("Ein fliegendes Geschoß vergeht erst am Rand, nicht nach der Zeit", () => {
-  let g = [abfeuern(daten.waffen[FEUERBALL]!, 10, 10, 3)];
+  let g = [abfeuern(daten.waffen[FEUERBALL]!, halbfeld(10), halbfeld(10), 3)];
   for (let i = 0; i < HIEB_TAKTE * 3; i++) g = geschosseTakten(g, ueberall);
   assert.equal(g.length, 1, "PLRHITCHD läßt die Fernwaffe weiterfliegen");
   // Jetzt das Fenster zumachen: SPRMOVE setzt am Rand das Übertragsbit,
@@ -162,7 +178,7 @@ test("Ein fliegendes Geschoß vergeht erst am Rand, nicht nach der Zeit", () => 
 });
 
 test("Der gezeichnete Ort wandert in Bildpunkten, nicht in Feldern", () => {
-  let g = [abfeuern(daten.waffen[SHURIKEN]!, 10, 10, 2)];
+  let g = [abfeuern(daten.waffen[SHURIKEN]!, halbfeld(10), halbfeld(10), 2)];
   const [x0] = geschosspunkt(g[0]!);
   g = geschosseTakten(g, ueberall);
   const [x1] = geschosspunkt(g[0]!);

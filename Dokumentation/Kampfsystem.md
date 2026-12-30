@@ -996,6 +996,71 @@ SETPLRSPR LDA #0
 Achtzehn halbe Spalten sind neun ganze, sechs halbe Zeilen sind drei —
 genau der Platz, auf dem die Figur auch außerhalb des Kampfes steht.
 
+### Warum die Figur drei Punkte neben allen anderen sitzt ✅
+
+`SETPLRSPR` setzt nicht nur die Ruhelage, sondern auch die Spritestelle
+selbst — als feste Zahl:
+
+```asm
+SETPLRSPR LDA #175
+          STA V1+3
+          LDA #102
+          STA V1+4
+```
+
+Alle anderen Sprites holen ihre Stelle dagegen aus zwei Tabellen:
+
+```asm
+SEPOSDTY  DAT 19,35,51,67,83,99,115,131,147,163,179
+SEPOSDTXL DAT 12,28,44,60,76,92,108,124,140,156,172,188,...
+```
+
+`SPRORIGIN` setzt den Ursprung eine Kachel links und zwei über die linke
+obere Fensterecke; ein Gegner auf der Kachel der Figur bekommt damit den
+Tabelleneintrag 10 beziehungsweise 5, also **(172, 99)**. Die Figur
+bekommt **(175, 102)**: drei Punkte weiter rechts und drei tiefer.
+
+Das ist keine Schlamperei, sondern eine Berichtigung. Das Bild der Figur
+füllt nur die Spalten 0 bis 17 ihres 24 Punkte breiten Sprites — es
+liegt um drei Punkte links aus der Mitte. Die drei Punkte holen das
+zurück, und erst damit steht sie mittig auf ihrer Kachel. Die
+Gegnerbilder füllen ihr Sprite mittig aus und brauchen nichts.
+
+Man sieht es der Figur **von vorn und von hinten** an, weil diese beiden
+Bilder in sich seitengleich sind: Ohne die Berichtigung stehen sie
+sichtbar zu weit links. Von der Seite fällt es kaum auf, weil ein
+Seitenbild ohnehin unsymmetrisch ist.
+
+⚠️ Waagerecht bleibt eine Unstimmigkeit: Dieselbe Rechnung setzt die
+Gegner acht Punkte weiter rechts, als wir sie zeichnen — siehe
+[A42](Offene-Fragen.md). Senkrecht trifft sie auf den Punkt.
+
+### Die Waffe hängt am Schützen, nicht am Raster ✅
+
+`WEAPONON` legt das Geschoß an, und es nimmt dafür nicht die Kachel des
+Schützen, sondern dessen **Spritekoordinate**:
+
+```asm
+WEAPONON0 LDA V1+3,Y
+          STA V1+11,Y      ; dieselbe Spalte
+          LDA V1+4,Y
+          SEC
+          SBC #16
+          STA V1+12,Y      ; genau sechzehn Punkte darüber
+          LDA SMXPOS,X
+          STA SMXPOS+4,X
+          LDA SMYPOS,X
+          SEC
+          SBC #1
+          AND #63
+          STA SMYPOS+4,X   ; und eine Kachel für die Trefferprüfung
+```
+
+Das Original führt also **zwei** Stellen nebeneinander: das Sprite, das
+punktgenau am Schützen hängt, und `SMXPOS+4`/`SMYPOS+4`, die gerundete
+Kachel, mit der getroffen wird. Wer zwischen zwei Feldern steht, wirft
+trotzdem von sich selbst aus — das Sprite weiß nichts vom Kachelraster.
+
 ### Wie weit sie kommt
 
 ```asm

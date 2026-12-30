@@ -9811,3 +9811,67 @@ Spielstände der Fassung 1 weiterhin gilt.
 
 Nach dem Spieltest des Autors ging `halbfelder` ohne Merge-Commit nach
 `main` — die Entwicklung lief linear, `main` war nicht weitergerückt.
+
+### Teil 136 — Drei Punkte, die man nur von vorn sieht
+
+Thorsten hatte nach dem Umbau zwei Dinge gesehen: „Die Position des
+Spielers vorne/hinten ist etwas nach links verschoben. Die Angriffswaffen
+sind auch versetzt vom Spieler Sprite."
+
+Beides stimmte, und beides hatte einen eigenen Grund.
+
+#### Warum ausgerechnet vorne und hinten
+
+Wir zeichnen jedes Sprite mittig auf seine Kachel: vier Punkte nach
+links, drei nach oben, denn ein Sprite ist 24 × 21 groß und eine Kachel
+16 × 16. Das ist für die Gegner richtig — ihre Bilder füllen das Sprite
+mittig aus.
+
+Das Bild der Figur tut das nicht. Es belegt nur die Spalten 0 bis 17
+ihres 24 Punkte breiten Sprites und liegt damit drei Punkte links aus
+der Mitte. Wer es mittig auf die Kachel setzt, setzt die Figur drei
+Punkte zu weit links.
+
+Das Original weiß das. `SETPLRSPR` holt die Stelle der Figur nicht aus
+der Spritetabelle, sondern schreibt sie als feste Zahl hin: 175 und 102.
+Ein Gegner auf derselben Kachel bekäme aus `SEPOSDTXL`/`SEPOSDTY` die
+Werte 172 und 99. **Drei Punkte weiter rechts und drei tiefer** — genau
+die Berichtigung, die das linkslastige Bild braucht.
+
+Daß Thorsten es an den Bildern von vorn und von hinten gesehen hat und
+nicht an denen von der Seite, ist der schönste Teil des Befundes: Diese
+beiden Bilder sind in sich seitengleich, also verrät jede Unwucht sich
+sofort. Ein Seitenbild ist ohnehin unsymmetrisch, da fällt nichts auf.
+
+Eine Unstimmigkeit bleibt und steht jetzt als [A42] in den offenen
+Fragen: Dieselbe Rechnung setzt die Gegner acht Punkte weiter rechts,
+als wir sie zeichnen. Senkrecht trifft sie auf den Punkt, waagerecht
+nicht. Ich habe die Gegner darum gelassen, wo sie sind — ihre Bilder
+sitzen mittig im Sprite, und mittig auf der Kachel sehen sie richtig
+aus. Nur das Verhältnis der Figur zu ihnen, und das ist belegt, habe ich
+hergestellt.
+
+#### Die Waffe hing am Raster statt am Werfer
+
+Der zweite Befund war eine Folge des Umbaus auf halbe Felder. Wir haben
+das Geschoß an die Kachel gehängt, von der aus geworfen wurde. Steht die
+Figur zwischen zwei Feldern, liegt die Kachel acht Punkte neben ihr —
+und die Waffe entsprechend auch.
+
+Im Original ist das anders gelöst, und zwar sauberer, als ich es gebaut
+hatte. `WEAPONON` führt **zwei** Stellen nebeneinander: Das Sprite
+übernimmt die Koordinate des Schützen und zieht genau sechzehn Punkte
+ab, die Trefferprüfung bekommt davon getrennt eine gerundete Kachel
+(`SMXPOS+4`). Punktgenaue Anzeige, gerasterte Rechnung — und beides darf
+auseinanderliegen.
+
+Das heißt auch: Eine Waffe sitzt so wie der, der sie geworfen hat. Die
+eigene bekommt darum den Versatz der Figur, die fremde den der Gegner.
+
+Beim Nachrechnen fiel noch auf, daß `kampfstelleVon` die halbe Stelle
+zweimal rundete und dabei die ungerade Hälfte verlor. Jetzt rechnet es
+wie das Original: `MAPCX128 + ATTACKSPA`, und erst ganz am Ende wird
+halbiert.
+
+680 Prüfungen, alle grün; vier neue, darunter drei in einer eigenen
+Datei für die Frage, wo ein Sprite auf seiner Kachel sitzt.

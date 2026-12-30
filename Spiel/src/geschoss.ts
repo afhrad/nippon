@@ -69,9 +69,32 @@ const VERSATZ: readonly (readonly [number, number])[] = [
 export interface Geschoss {
   /** Die Waffennummer: sie bestimmt Form, Farbe und Schaden. */
   waffe: number;
-  /** Das Feld, von dem aus geschossen wurde. */
+  /**
+   * Das **Feld** für die Trefferprüfung — `SMXPOS+4` und `SMYPOS+4`.
+   * Ganze Kacheln: `PLRHITB` rechnet die Stelle des Schützen mit `LSR`
+   * herunter, und `WEAPONON0` zählt davon eine Kachel weiter.
+   */
   spalte: number;
   zeile: number;
+  /**
+   * Die **Sprite-Stelle** in halben Feldern — davon unabhängig.
+   *
+   * ```asm
+   * WEAPONON0       LDA V1+3,Y
+   *                 STA V1+11,Y
+   *                 LDA V1+4,Y
+   *                 SEC
+   *                 SBC #16
+   *                 STA V1+12,Y
+   * ```
+   *
+   * `WEAPONON` übernimmt die Spritekoordinate des **Schützen** und zieht
+   * genau sechzehn Punkte ab. Das Geschoß hängt damit punktgenau an dem,
+   * der es geworfen hat, und nicht am Kachelraster — wer zwischen zwei
+   * Feldern steht, wirft trotzdem von sich selbst aus.
+   */
+  halbSpalte: number;
+  halbZeile: number;
   /** 0 oben, 1 unten, 2 links, 3 rechts — wie `PLRDIR`. */
   richtung: number;
   /** `SMJOBPTR`: 0 bis 3 fliegt, 6 steht. */
@@ -141,19 +164,27 @@ export function geschossForm(waffe: Waffe, richtung: number): number {
 /**
  * Ein Geschoß anlegen — `WEAPONON`.
  *
- * Es entsteht auf dem Feld **vor** dem Schützen, nicht auf seinem
- * eigenen: `PLRHIT` rechnet `MAPCX128 + ATTACKSPA`, und `ATTACKSPA`
- * zeigt schon in die Blickrichtung.
+ * Es entsteht **vor** dem Schützen, nicht auf dessen eigener Stelle. Die
+ * Stelle des Schützen kommt in halben Feldern herein, denn so führt das
+ * Original sie: `PLRHIT` rechnet `MAPCX128 + ATTACKSPA`. Daraus werden
+ * zwei verschiedene Dinge, wie im Original auch:
+ *
+ * * die **Kachel** für die Trefferprüfung — `LSR`, dann eine Kachel
+ *   weiter (`PLRHITB` und `WEAPONON0`);
+ * * die **Sprite-Stelle** — zwei halbe Felder weiter, also die sechzehn
+ *   Punkte, die `WEAPONON` von der Koordinate des Schützen abzieht.
  */
 export function abfeuern(
-  waffe: Waffe, spalte: number, zeile: number, richtung: number,
+  waffe: Waffe, halbSpalte: number, halbZeile: number, richtung: number,
   schuetze: number | null = null,
 ): Geschoss {
   const [dx, dy] = VERSATZ[richtung] ?? VERSATZ[0]!;
   return {
     waffe: waffe.nr,
-    spalte: spalte + dx,
-    zeile: zeile + dy,
+    spalte: (halbSpalte >> 1) + dx,
+    zeile: (halbZeile >> 1) + dy,
+    halbSpalte: halbSpalte + 2 * dx,
+    halbZeile: halbZeile + 2 * dy,
     richtung,
     job: geschossJob(waffe, richtung),
     punkte: 0,
@@ -170,12 +201,18 @@ export function geschossfeld(g: Geschoss): [number, number] {
   return [g.spalte + dx * felder, g.zeile + dy * felder];
 }
 
-/** Wo es zu zeichnen ist, in Bildpunkten vom Startfeld aus. */
+/**
+ * Wo es zu zeichnen ist, in Bildpunkten der Weltstelle.
+ *
+ * Ein halbes Feld ist ein halbe Kachel, also acht Punkte — darum wird
+ * die Sprite-Stelle mit acht genommen und nicht mit sechzehn.
+ */
 export function geschosspunkt(g: Geschoss): [number, number] {
-  if (g.job === JOB_STEHT) return [g.spalte * KACHEL, g.zeile * KACHEL];
+  const px = g.halbSpalte * (KACHEL / 2);
+  const py = g.halbZeile * (KACHEL / 2);
+  if (g.job === JOB_STEHT) return [px, py];
   const [dx, dy] = VERSATZ[g.richtung] ?? VERSATZ[0]!;
-  return [g.spalte * KACHEL + dx * g.punkte,
-          g.zeile * KACHEL + dy * g.punkte];
+  return [px + dx * g.punkte, py + dy * g.punkte];
 }
 
 /**

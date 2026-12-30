@@ -25,6 +25,53 @@ import type { Gegner, Kampfdaten } from "./kampf";
 
 const SPRITE_BREITE = 24;
 const SPRITE_HOEHE = 21;
+
+/**
+ * Wo ein Sprite gegenüber seiner Kachel sitzt — und warum die Figur
+ * anders sitzt als alle anderen.
+ *
+ * Ein Sprite ist 24 × 21 Punkte groß, eine Kachel 16 × 16. Für die
+ * Gegner, die Stadtleute und die Geschosse rechnet das Original die
+ * Spritestelle aus zwei Tabellen:
+ *
+ * ```asm
+ * SEPOSDTY        DAT 19,35,51,67,83,99,115,131,147,163,179
+ * SEPOSDTXL       DAT 12,28,44,60,76,92,108,124,140,156,172,188,...
+ * ```
+ *
+ * Beide gehen in Sechzehnerschritten, und `SPRORIGIN` setzt den Ursprung
+ * zwei halbe Felder links und vier über die linke obere Fensterecke.
+ * Daraus steht ein Gegner auf Fensterkachel (s, z) bei der
+ * Spritekoordinate (28 + 16s, 51 + 16z). Die Bildkante liegt waagerecht
+ * auf 24 und senkrecht auf 54 (E-019, `spritesatz()` im Werkzeug), also
+ * sitzt sein Bild bei (16s + 4, 16z − 3).
+ *
+ * Die Figur steht nicht in dieser Tabelle. `SETPLRSPR` schreibt ihre
+ * Spritestelle als feste Zahl:
+ *
+ * ```asm
+ * SETPLRSPR       LDA #175
+ *                 STA V1+3
+ *                 LDA #102
+ *                 STA V1+4
+ * ```
+ *
+ * Sie steht auf Fensterkachel (9, 3) — `ATTACKSPA` 18 und `ATTACKZEI` 6,
+ * in halben Feldern. Ein Gegner dort bekäme (172, 99); die Figur bekommt
+ * (175, 102). **Sie sitzt drei Punkte weiter rechts und drei tiefer als
+ * jedes andere Sprite auf derselben Kachel.**
+ *
+ * Das ist kein Schönheitsfehler des Originals, sondern seine Berichtigung:
+ * Das Bild der Figur füllt nur die Spalten 0 bis 17 ihres 24 Punkte
+ * breiten Sprites, liegt also um drei Punkte links aus der Mitte. Die drei
+ * Punkte holen das zurück — mit ihnen steht die Figur mittig auf ihrer
+ * Kachel. Die Gegnerbilder füllen ihr Sprite dagegen mittig aus und
+ * brauchen die Berichtigung nicht.
+ */
+export const SPRITE_VERSATZ_X = -4;
+export const SPRITE_VERSATZ_Y = -3;
+export const FIGUR_VERSATZ_X = SPRITE_VERSATZ_X + 3;
+export const FIGUR_VERSATZ_Y = SPRITE_VERSATZ_Y + 3;
 /** Abstand zweier Drehphasen der Schriftrolle — das `LTIMER 1` des Originals. */
 const ROLLE_MS = 70;
 /**
@@ -488,10 +535,12 @@ export class Anzeige {
         lageNr(p.gestalt, p.richtung ?? 1, p.bild ?? 0, true),
         this.staedte.farbeFuer(p.art),
       );
-      this.ctx.drawImage(bild, x * KACHEL - 4 + vx, y * KACHEL - 3 + vy);
+      this.ctx.drawImage(bild, x * KACHEL + SPRITE_VERSATZ_X + vx,
+        y * KACHEL + SPRITE_VERSATZ_Y + vy);
       if (p.verschlossen) {
         this.ctx.fillStyle = "rgba(0,0,0,.45)";
-        this.ctx.fillRect(x * KACHEL - 4 + vx, y * KACHEL - 3 + vy,
+        this.ctx.fillRect(x * KACHEL + SPRITE_VERSATZ_X + vx,
+        y * KACHEL + SPRITE_VERSATZ_Y + vy,
           SPRITE_BREITE, SPRITE_HOEHE);
       }
     }
@@ -518,7 +567,8 @@ export class Anzeige {
         blitz === null || blitz === undefined
           ? `rgb(${f[0]},${f[1]},${f[2]})` : this.paletteFarbe(blitz),
       );
-      this.ctx.drawImage(bild, x * KACHEL - 4 + vx, y * KACHEL - 3 + vy);
+      this.ctx.drawImage(bild, x * KACHEL + SPRITE_VERSATZ_X + vx,
+        y * KACHEL + SPRITE_VERSATZ_Y + vy);
       if (g.feindlich) {
         this.ctx.fillStyle = "#e05050";
         this.ctx.fillRect(x * KACHEL + 6 + vx, y * KACHEL - 6 + vy, 4, 3);
@@ -536,9 +586,12 @@ export class Anzeige {
    */
   private zeichneGeschosse(s: Szene): void {
     if (!s.geschosse?.length) return;
-    const f = this.fenster(s.held);
-    const links = f.links * KACHEL - f.vx;
-    const oben = f.oben * KACHEL - f.vy;
+    // Der Nullpunkt in Bildpunkten. Die Figur steht fest auf
+    // `FIGUR_SPALTE`/`FIGUR_ZEILE`, und jedes halbe Feld daneben sind
+    // acht Punkte — das gilt auch dann, wenn sie selbst zwischen zwei
+    // Feldern steht und die Karte darum acht Punkte verschoben liegt.
+    const links = s.held.halbSpalte * (KACHEL / 2) - FIGUR_SPALTE * KACHEL;
+    const oben = s.held.halbZeile * (KACHEL / 2) - FIGUR_ZEILE * KACHEL;
     for (const g of s.geschosse) {
       const waffe = this.kampf.waffen[g.waffe];
       if (!waffe) continue;
@@ -554,7 +607,13 @@ export class Anzeige {
         this.geschossbild, this.geschossbildEigen,
         geschossForm(waffe, g.richtung) - GESCHOSS_ERSTES,
         `rgb(${f[0]},${f[1]},${f[2]})`);
-      this.ctx.drawImage(bild, x - 4, y - 3);
+      // `WEAPONON` übernimmt die Spritekoordinate des Schützen. Die
+      // eigene Waffe sitzt darum so wie die Figur, die fremde so wie der
+      // Gegner, der sie geworfen hat.
+      const eigen = g.schuetze === null;
+      this.ctx.drawImage(bild,
+        x + (eigen ? FIGUR_VERSATZ_X : SPRITE_VERSATZ_X),
+        y + (eigen ? FIGUR_VERSATZ_Y : SPRITE_VERSATZ_Y));
     }
   }
 
@@ -615,8 +674,8 @@ export class Anzeige {
     // geht in halben Feldern, ein halbes Feld sind also acht Punkte.
     const versatzX = platz ? (platz.spalte - RUHE_SPALTE) * (KACHEL / 2) : 0;
     const versatzY = platz ? (platz.zeile - RUHE_ZEILE) * (KACHEL / 2) : 0;
-    const x = FIGUR_SPALTE * KACHEL - 4 + versatzX + spiegelX;
-    const y = FIGUR_ZEILE * KACHEL - 3 + versatzY + spiegelY;
+    const x = FIGUR_SPALTE * KACHEL + FIGUR_VERSATZ_X + versatzX + spiegelX;
+    const y = FIGUR_ZEILE * KACHEL + FIGUR_VERSATZ_Y + versatzY + spiegelY;
     // Die vier Sondersprites gehen allem vor — auch dem Schiff: `ASLEEP`
     // und `ICON6` setzen den Spritezeiger, ohne nach der Gestalt zu
     // fragen. Wer an Bord schläft, hat dafür sein eigenes Bild.

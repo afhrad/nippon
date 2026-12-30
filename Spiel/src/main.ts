@@ -83,6 +83,7 @@ import {
 import { Einleitungsbild } from "./einleitungsbild";
 import {
   inRuhe, kampfschritt, rueckweg, ruhelage,
+  RUHE_SPALTE, RUHE_ZEILE,
 } from "./kampfplatz";
 import { Klang } from "./klang";
 import {
@@ -529,12 +530,28 @@ async function start(): Promise<void> {
    * Feldern ganze. In der Ruhelage kommt dabei wieder genau die
    * Heldenposition heraus: Ecke plus neun ist die Mitte.
    */
+  /**
+   * Wo die Figur im Kampf wirklich steht, in **halben** Feldern.
+   *
+   * `ATTACKSPA`/`ATTACKZEI` sind ihre Stelle im Fenster, gezählt in
+   * halben Feldern; im Stand sind das 18 und 6. Die Weltstelle ist
+   * `MAPCX128 + ATTACKSPA`, und weil `MAPCX128` während des Kampfes
+   * stillsteht, ist die Abweichung vom Ruheplatz genau der Weg, den die
+   * Figur gegangen ist.
+   */
+  function kampfhalbstelle(
+    platz: { spalte: number; zeile: number } = kampfplatz,
+  ): { spalte: number; zeile: number } {
+    return {
+      spalte: held.halbSpalte + (platz.spalte - RUHE_SPALTE),
+      zeile: held.halbZeile + (platz.zeile - RUHE_ZEILE),
+    };
+  }
+
   function kampfstelleVon(platz: { spalte: number; zeile: number }):
       { spalte: number; zeile: number } {
-    return {
-      spalte: feld(held.halbSpalte) - FIGUR_SPALTE + (platz.spalte >> 1),
-      zeile: feld(held.halbZeile) - FIGUR_ZEILE + (platz.zeile >> 1),
-    };
+    const halb = kampfhalbstelle(platz);
+    return { spalte: feld(halb.spalte), zeile: feld(halb.zeile) };
   }
 
   function kampfstelle(): { spalte: number; zeile: number } {
@@ -2795,8 +2812,10 @@ async function start(): Promise<void> {
     const waffe = kampfdaten.waffen[nr];
     if (!waffe) return;
     const richtung = RICHTUNGSNR[figur.blick];
-    // `PLRHITB` rechnet die Abschußstelle mit `LSR` in ganze Kacheln.
-    const wo = kampfstelle();
+    // `PLRHIT` rechnet `MAPCX128 + ATTACKSPA`: die halbe Stelle. Erst
+    // `abfeuern` macht daraus die Kachel für die Trefferprüfung — das
+    // Sprite selbst bleibt an der halben Stelle hängen.
+    const wo = kampfhalbstelle();
     geschosse.push(abfeuern(waffe, wo.spalte, wo.zeile, richtung));
     klang.melde(waffe.klang);
   }
@@ -2996,7 +3015,10 @@ async function start(): Promise<void> {
         const art = kampfdaten.gegner[gegner.art];
         const waffe = art && kampfdaten.waffen[art.waffe];
         if (!waffe) continue;
-        geschosse.push(abfeuern(waffe, gegner.spalte, gegner.zeile, richtung,
+        // Gegner stehen im ganzen Kachelraster (`SPRORIGIN AND #254`);
+        // `abfeuern` rechnet in halben Feldern.
+        geschosse.push(abfeuern(waffe, halbfeld(gegner.spalte),
+                                halbfeld(gegner.zeile), richtung,
                                 gegnerwelt.gegner.indexOf(gegner)));
         klang.melde(waffe.klang, true);
       }
