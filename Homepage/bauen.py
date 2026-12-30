@@ -23,6 +23,7 @@ der Markdown-Wandler kann genau so viel, wie die Texte verlangen.
 """
 
 import html
+import functools
 import json
 import os
 import re
@@ -1777,6 +1778,64 @@ def kachelflaeche(spalte, zeile):
             f'width:{schritt:.4f}%;height:{schritt:.4f}%;')
 
 
+@functools.lru_cache(maxsize=1)
+def durchgangsliste():
+    """Wo in welcher Stadt eine Mauer durchlässig ist.
+
+    Geschrieben von `werkzeuge/stadtplan.py`, das die Pläne zeichnet.
+    Fehlt die Datei, bleibt der Umschalter einfach weg.
+    """
+    pfad = os.path.join(QUELLE, "bilder", "towns", "durchgaenge.json")
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def begehbarlage(kennung):
+    """Die zweite Bildlage: wo man gehen kann."""
+    if not bild_da("towns", f"townpass-{kennung}.png"):
+        return ""
+    return (f'<img class="begehbarlage" loading="lazy" alt="" '
+            f'src="../bilder/towns/townpass-{kennung}.png">')
+
+
+def begehbarhaken(kennung):
+    """Das Kästchen selbst — es muß **vor** dem Bild stehen.
+
+    Der CSS-Geschwisterwähler `~` sieht nur nach vorn, und eingeblendet
+    wird die Lage mit `:checked ~ .stadtkarte .begehbarlage`. Das
+    Kästchen ist unsichtbar; bedient wird es über das `<label>` unter
+    dem Bild. Ganz ohne Skript, damit es auch ohne JavaScript geht.
+    """
+    if not bild_da("towns", f"townpass-{kennung}.png"):
+        return ""
+    return (f'<input type="checkbox" id="pass-{kennung}" '
+            f'class="begehbarhaken">')
+
+
+def begehbarschalter(kennung):
+    """Der Umschalter unter dem Plan, dazu die Legende."""
+    if not bild_da("towns", f"townpass-{kennung}.png"):
+        return ""
+    tueren = len(durchgangsliste().get(kennung, []))
+    hinweis = ("" if not tueren else
+               f' In dieser Stadt gibt es '
+               + (f'<b>{tueren} Stellen</b>, an denen eine Mauer '
+                  f'durchlässig ist' if tueren > 1 else
+                  '<b>eine Stelle</b>, an der eine Mauer durchlässig ist')
+               + '.')
+    return (
+        f'<span class="begehbarwahl">'
+        f'<label for="pass-{kennung}">Zeigen, wo man gehen kann</label>'
+        f'<span class="begehbarlegende">'
+        f'<i class="sperrt"></i> gesperrt'
+        f'<i class="verdeckt"></i> verdeckt, aber begehbar'
+        f'<i class="durchgang"></i> Durchgang'
+        f'<br>{hinweis}</span></span>')
+
+
 def einzelne_stadt(ziel, e, orte):
     k = e["kopf"]
     ort = orte.get(e["kennung"])
@@ -1797,15 +1856,23 @@ def einzelne_stadt(ziel, e, orte):
             in ''.join(marken) else '')
         bilder.append(
             f'<figure class="stadtplan">'
+            f'{begehbarhaken(e["kennung"])}'
             f'<span class="stadtkarte">'
             f'<img src="../bilder/towns/{k["map"]}" alt="">'
+            f'{begehbarlage(e["kennung"])}'
             f'{"".join(marken)}</span>'
             f'<figcaption>Der Stadtplan — auf eine Figur zeigen, '
             f'um zu sehen, wer dort steht{statuenhinweis}'
+            f'{begehbarschalter(e["kennung"])}'
             f'</figcaption></figure>'
             if marken else
-            f'<figure><img src="../bilder/towns/{k["map"]}" alt="">'
-            f'<figcaption>Der Stadtplan</figcaption></figure>')
+            f'<figure class="stadtplan">'
+            f'{begehbarhaken(e["kennung"])}'
+            f'<span class="stadtkarte">'
+            f'<img src="../bilder/towns/{k["map"]}" alt="">'
+            f'{begehbarlage(e["kennung"])}</span>'
+            f'<figcaption>Der Stadtplan'
+            f'{begehbarschalter(e["kennung"])}</figcaption></figure>')
     personen = k.get("persons") or []
     if isinstance(personen, dict):          # ältere Köpfe
         personen = list(personen.values())

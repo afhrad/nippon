@@ -201,7 +201,8 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 | # | Frage | Entscheidung durch |
 |---|---|---|
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
-| ~~D12~~ | ~~Der Stadtplan von **Tokoro Chian** ist neu zu erzeugen — im Bild des Museums fehlen die Figuren.~~ ✅ **erledigt (Sitzung 23):** `Homepage/werkzeuge/stadtplan.py` lernt die sechzehn Gestalten aus den übrigen Plänen und zeichnet damit die zwölf Bewohner ein. Die Beschriftungen blieben unberührt, weil das vorhandene Bild als Untergrund dient — damit entfällt auch die Frage, woher sie kommen. | ✅ |
+| ~~D12~~ | ~~Der Stadtplan von **Tokoro Chian** ist neu zu erzeugen — im Bild des Museums fehlen die Figuren.~~ ✅ **erledigt (Sitzung 23):** `Homepage/werkzeuge/stadtplan.py` zeichnet jetzt **alle vierzig** Pläne aus den Spieldaten neu, dazu je eine zuschaltbare Lage mit der Begehbarkeit. | ✅ |
+| D13 | Die **Weltkarte** und die Kachelbilder der Homepage stehen noch in der groben Farbnäherung von 1991 (eine Farbe je Kachel). Sollen sie wie die Stadtpläne auf die echten Farben umgestellt werden? | TS |
 
 ## E — Projektumfeld
 
@@ -223,47 +224,53 @@ nippon-museum.de), Identität von R. Hoppe (Rüdiger Hoppe, Mitautor), Rechtelag
 (von Markt & Technik an die Autoren zurückgegeben). Siehe
 [Originalanalyse.md](Originalanalyse.md) und [Projektziele.md](Projektziele.md).
 
-## D12 — Der Stadtplan von Tokoro Chian hat keine Figuren ✅ erledigt
+## D12 — Die Stadtpläne der Homepage ✅ erledigt
 
-**Geschlossen in Sitzung 23** mit `Homepage/werkzeuge/stadtplan.py`.
+**Geschlossen in Sitzung 23.** `Homepage/werkzeuge/stadtplan.py` zeichnet
+die vierzig Pläne aus den Spieldaten neu — aus denselben Dateien, aus
+denen das Spiel sein Bild aufbaut, und mit derselben Rechnung.
 
-Der Weg war nicht der hier unten vorgezeichnete. Statt den Plan von
-Grund auf neu zu zeichnen — wofür die Herkunft der Beschriftungen
-hätte geklärt werden müssen — dient das vorhandene Bild als
-**Untergrund**, und nur die zwölf Figuren kommen hinzu. Damit bleibt
-alles andere Zeichen für Zeichen, wie es war.
+Angefangen hatte es mit der einen fehlenden Stadt. Der erste Versuch
+nahm das vorhandene Bild als Untergrund und lernte die Figuren aus den
+übrigen Plänen. Das funktionierte, förderte aber zutage, daß die
+Museumsbilder selbst an mehreren Stellen ungenau sind — und damit war
+Nachzeichnen die ehrlichere Lösung als Nachbessern.
 
-Die Figuren selbst sind aus den **übrigen 38 Plänen gelernt**: Für jede
-Gestalt sucht das Werkzeug alle Stellen, an denen das Museum sie
-gezeichnet hat, nimmt die häufigste Fassung und erkennt am Vergleich
-mehrerer Untergründe, welche Punkte durchsichtig sind. Der Umweg über
-`Referenzen/townsprites/` entfällt damit: Jene Vorlagen sind 22 bis 24
-Punkte breit, die Pläne aber 16, und wie das Museum verkleinert hat,
-ist nicht überliefert.
+**Was jetzt anders ist:**
 
-**Drei Dinge kamen dabei heraus.**
+**Eine Kachel trägt vier Farben, nicht eine.** Sie besteht aus 2 × 2
+Zeichen, und `ZS1FARBDT` gibt jedem seine eigene. Die alten Pläne gehen
+auf die grobe Tabelle aus `SHOWMAP.C` von 1991 zurück: eine Farbe je
+Kachel, und dazu eine Näherungspalette, in der reines `#00ff00` sowohl
+für Grün als auch für Hellgrün steht. Von den 64 Stadtkacheln ließen
+sich so nur **13 verschiedene Farbbilder** unterscheiden statt **21**.
 
-**Es gibt sechzehn Gestalten, nicht zweiunddreißig.** Maßgeblich ist
-`FIXPTYP AND 15`, genau wie im Original, das die Spritenummer in
-`MESETJOBK` mit `LDA MOMTYP / AND #15` bildet. Ein Pilger (28) sieht
-aus wie ein Bushi (12), ein Mönch (30) wie ein Priester (14), ein Bauer
-(31) wie ein Händler (15). Mit dieser Lesart ordnet das Verfahren
-**535 von 539** Figuren der richtigen Gestalt zu; mit `AND 31` waren es
-316.
+**Eine Figur trägt die Farbe ihrer Art, nicht ihrer Gestalt.** Es gibt
+sechzehn Gestalten, aber zweiunddreißig Arten; `ECOL` färbt jede
+einzeln. Ein Bushi (12) ist grau, ein Pilger (28) weiß.
 
-**In Fujokawa steht überall die falsche Gestalt.** HAKUBUTSUKAN ist
-nach den Daten ein Philosoph und im Bild ein Mönch, URITE ein Händler
-und im Bild ein Philosoph, BUDDHA ein Buddha und im Bild eine Wache.
-Jede dieser Figuren paßt **punktgenau** zu einer anderen Gestalt, ein
-fester Versatz ist aber nicht zu erkennen — die zwölf Bilder wurden
-dort offenbar in anderer Reihenfolge auf die Plätze gesetzt. Ein Fehler
-des Museumsbildes, nicht unserer Daten; das Werkzeug läßt Fujokawa beim
-Lernen darum aus.
+**Tokoro Chian hat seine zwölf Bewohner**, und in **Fujokawa** steht
+nicht mehr an jeder Stelle die falsche Gestalt.
 
-**Die vier letzten Ausreißer sind gar keine Figuren.** An drei Stellen
-in Hayashi-Tori und einer in Taiyo-Hoka weicht das Bild zwar von der
-Kachel ab, zeigt aber einen Baum oder eine Statue. Das sind genau die
-Stellen, die unten als „35 von 565" offenbleiben.
+**Die Aufschriften kommen von selbst mit.** Das war die Frage, die den
+ersten Versuch zum Umweg gemacht hatte: Woher stammen HOTEL, ALCHEMIST,
+WEIHER? Antwort: Die **Kacheln 37 bis 60 sind Buchstaben**. Die
+Aufschriften stehen Zeichen für Zeichen in den Kartendaten (siehe
+[Datenformate.md](Datenformate.md)).
+
+**Dazu eine zweite Lage je Stadt.** `townpass-<kennung>.png` zeigt, wo
+man gehen kann, und hebt die 53 Stellen hervor, an denen eine Mauer
+durchlässig ist. Auf der Stadtseite läßt sie sich zuschalten.
+
+**Was dabei nebenbei herauskam:** Es gibt sechzehn Gestalten, nicht
+zweiunddreißig — maßgeblich ist `FIXPTYP AND 15`, genau wie im
+Original, das die Spritenummer in `MESETJOBK` mit `LDA MOMTYP / AND #15`
+bildet. Und die vier Marken, die auf keine Figur zeigen (drei in
+Hayashi-Tori, eine in Taiyo-Hoka), sitzen auf einem Baum oder einer
+Statue — genau die Stellen, die unten als „35 von 565" offenblieben.
+
+Offen bleibt davon nur noch **D13**: Die Weltkarte und die Kachelbilder
+der Homepage stehen weiterhin in der Näherung von 1991.
 
 ---
 

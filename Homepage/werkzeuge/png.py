@@ -47,8 +47,14 @@ def _entfiltern(roh, breite, hoehe, kanaele):
     return aus
 
 
-def lies(pfad):
-    """(breite, hoehe, pixel) — pixel ist ein bytearray aus RGB-Tripeln."""
+def lies(pfad, mit_alpha=False):
+    """(breite, hoehe, pixel) — pixel ist ein bytearray aus RGB-Tripeln.
+
+    Mit `mit_alpha` kommt ein viertes Stück dazu: ein Byte Deckkraft je
+    Punkt. Gebraucht wird es für die Sprites, deren durchsichtige Punkte
+    sonst als Schwarz zurückkämen — und Schwarz ist bei einem
+    Multicolor-Sprite eine echte Farbe.
+    """
     d = open(pfad, "rb").read()
     if d[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError(f"{pfad} ist kein PNG")
@@ -75,6 +81,7 @@ def lies(pfad):
     flach = _entfiltern(zlib.decompress(roh), breite, hoehe, kanaele)
 
     pixel = bytearray(breite * hoehe * 3)
+    deckkraft = bytearray(b"\xff") * (breite * hoehe) if mit_alpha else None
     for i in range(breite * hoehe):
         if farbart == 3:
             r, g, b = palette[flach[i]]
@@ -82,11 +89,17 @@ def lies(pfad):
             r, g, b = flach[i * 3:i * 3 + 3]
         elif farbart == 6:
             r, g, b = flach[i * 4:i * 4 + 3]
+            if deckkraft is not None:
+                deckkraft[i] = flach[i * 4 + 3]
         elif farbart == 4:
             r = g = b = flach[i * 2]
         else:
             r = g = b = flach[i]
+        if farbart == 3 and deckkraft is not None and flach[i] in durchsichtig:
+            deckkraft[i] = 0
         pixel[i * 3:i * 3 + 3] = bytes((r, g, b))
+    if mit_alpha:
+        return breite, hoehe, pixel, deckkraft
     return breite, hoehe, pixel
 
 

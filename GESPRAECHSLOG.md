@@ -10267,3 +10267,73 @@ unserer Daten. Das Werkzeug läßt Fujokawa beim Lernen aus.
 
 Vorher wichen in Tokoro Chian null von zwölf Stellen vom Untergrund ab,
 jetzt zwölf von zwölf. Die Leute sind da.
+
+### Teil 142 — Die Pläne noch einmal, und diesmal richtig
+
+> „Kannst Du die Städte für die Homepage neu erzeugen? Und zwar so, dass
+> sie richtig sind? Ich denke auch an ein Layer für ‚Betretbar', welches
+> in einigen Städten Geheimtüre anzeigt (wo man durchgehen konnte)"
+
+Zwei Fragen standen vor der Arbeit, und beide waren im Quelltext zu
+klären: Woher kommen die Aufschriften, und was macht eine Kachel
+durchlässig.
+
+#### Die Aufschriften sind Kacheln
+
+Das hatte den ersten Versuch zum Umweg gemacht — ich hatte das alte Bild
+als Untergrund genommen, nur um HOTEL und ALCHEMIST nicht nachbauen zu
+müssen. Die Kachelliste beantwortet es in einer Zeile: **37 bis 60 sind
+Buchstaben**, A bis Z ohne Q und X. Die Aufschriften stehen Zeichen für
+Zeichen in den Kartendaten wie jede andere Kachel. Beim Neuzeichnen
+kommen sie von selbst mit, und in Takedo steht dann wieder NIMM ES ALLES
+quer über dem Platz.
+
+Das ist dieselbe Lehre wie bei `CFIXTYP` vorgestern: Ich hatte eine Frage
+umgangen statt sie zu stellen, und die Antwort war billiger als der
+Umweg.
+
+#### Die Sperre steht im Feld, nicht in der Kachel
+
+Bits 6 und 7 gehören zum **Kartenbyte**. Daß eine Mauer sperrt, ist die
+Regel, nicht das Gesetz. Zählt man alle vierzig Karten durch, trägt fast
+jede Kachel mehrere Bitkombinationen — ein Baum sperrt mal, verdeckt mal,
+tut mal beides nicht.
+
+Bei Mauerwerk ist das etwas anderes. Liegt ein offenes Mauerfeld zwischen
+zwei sperrenden desselben Bauwerks, sieht man eine Wand und kommt
+trotzdem hindurch. **53 solcher Durchgänge in 19 der 40 Städte**, die
+meisten in Takedo (15). Genau das, was Thorsten meinte.
+
+Ob alle Absicht waren, sagen die Daten nicht. Die Lage zeigt sie
+unkommentiert; wer sie deutet, deutet selbst.
+
+#### Und dann der eigentliche Fund
+
+Beim ersten Probebild stimmte jede Form, aber die Farben waren fahl:
+Gras grau statt grün, Wasser violett statt blau. Mein erster Gedanke war,
+ich hätte etwas falsch gerechnet.
+
+Es war umgekehrt. Die Museumsbilder gehen auf die Farbtabelle aus
+`SHOWMAP.C` von 1991 zurück — **eine** Farbe je Kachel, aus einer
+Näherungspalette, in der reines `#00ff00` sowohl für Grün als auch für
+Hellgrün steht. Eine Kachel hat aber **vier** Farben, eine je Zeichen,
+und zwei Grüntöne sind zwei Grüntöne. Von den 64 Stadtkacheln ließen sich
+in der Näherung nur 13 verschiedene Farbbilder unterscheiden statt 21.
+
+Dasselbe bei den Figuren: Es gibt sechzehn Gestalten, aber
+zweiunddreißig Arten, und `ECOL` färbt jede einzeln. Ein Bushi ist grau,
+ein Pilger weiß — in den alten Plänen sahen beide gleich aus.
+
+Damit war Nachzeichnen die ehrlichere Lösung als Nachbessern. Alle
+vierzig Pläne kommen jetzt aus denselben Dateien, aus denen das Spiel
+sein Bild aufbaut, mit derselben Rechnung. Tokoro Chian hat seine zwölf
+Bewohner, Fujokawa nicht mehr überall die falsche Gestalt.
+
+#### Was offen bleibt
+
+Die Weltkarte und die 64 Kachelbilder der Homepage stehen weiterhin in
+der Näherung von 1991 — `karte.py` liest aus `Referenzen/Zeichensatz/`,
+und das sind dieselben groben PNGs. Die Stadtpläne fallen damit jetzt
+aus dem Rahmen: Sie sind richtig, der Rest der Seite ist es nicht. Das
+ist D13, und es ist Thorstens Entscheidung, denn es ändert das Aussehen
+der ganzen Seite.

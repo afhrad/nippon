@@ -80,6 +80,40 @@ und benannt).
 
 ---
 
+## Die Sperre steht im Feld, nicht in der Kachel ✅
+
+**Gefunden in Sitzung 23**, beim Neuzeichnen der Stadtpläne.
+
+Die Bits 6 und 7 sind Teil des **Kartenbytes**, also eine Eigenschaft des
+einzelnen Feldes. Daß eine Kachel „unpassierbar ist", ist nur die Regel,
+nicht das Gesetz: Dieselbe Mauer kann an einer Stelle sperren und an der
+nächsten nicht.
+
+Zählt man alle 40 Stadtkarten durch, trägt fast jede Kachel mehr als eine
+Bitkombination. Bei den meisten ist das harmlos — ein Baum sperrt mal
+(1.344 Felder), verdeckt mal (3.005) oder tut beides nicht (4.744), je
+nachdem, ob er als Hindernis, als Dickicht oder als Zierde gedacht war.
+
+Bei **Mauerwerk** ist es etwas anderes. Liegt ein offenes Mauerfeld
+zwischen zwei sperrenden desselben Bauwerks, dann sieht man dort eine
+Wand und kommt trotzdem hindurch:
+
+| | |
+|---|---|
+| **53 solcher Durchgänge** | in 19 der 40 Städte |
+| die meisten | Takedo (15), Mawari-Michi (5) |
+| betroffene Kacheln | Wand (8), Mauer (9), Säule (10), Shoji-Wand (11, 12) |
+
+`Homepage/werkzeuge/stadtplan.py` zeichnet sie als zweite Bildlage in die
+Stadtpläne ein; auf der Stadtseite läßt sich die Lage zuschalten.
+
+⚠️ Ob die Autoren jeden dieser Durchgänge als Geheimnis gemeint haben
+oder einige davon ein Versehen im Karteneditor sind, sagen die Daten
+nicht. Die Pläne zeigen sie unkommentiert — wer sie deutet, deutet
+selbst.
+
+---
+
 ## Farben und Status je Kachel ✅
 
 `Technische Doku/Land Zeichensatz.TIF` und `Stadt Zeichensatz.TIF` geben für
@@ -116,6 +150,13 @@ ein nahezu einfarbiges Bild, aus dem nur die wichtigen Orte herausstechen.
 ## Kacheln der Stadtkarte (0–63) ✅
 
 Aus `Technische Doku/Stadt Zeichensatz.TIF`.
+
+**Die Kacheln 37 bis 60 sind Buchstaben** — A bis Z, ohne Q und X. Damit
+sind die Aufschriften auf den Stadtplänen erklärt (HOTEL, ALCHEMIST,
+WAFFEN, und in Takedo quer über den Platz NIMM ES ALLES): Sie stehen
+Zeichen für Zeichen in den Kartendaten, wie jede andere Kachel auch, und
+tragen in aller Regel Bit 6 — man kann nicht durch sie hindurchgehen.
+Eine eigene Textschicht gibt es nicht.
 
 | Nr. | Kachel | Nr. | Kachel | Nr. | Kachel | Nr. | Kachel |
 |---|---|---|---|---|---|---|---|

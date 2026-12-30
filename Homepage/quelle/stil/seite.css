@@ -371,6 +371,59 @@ td.zahl { text-align: right; font-variant-numeric: tabular-nums; }
 .stadtkarte img { display: block; width: 100%; height: auto;
                   image-rendering: pixelated; }
 
+/* Die zweite Lage zeigt, wo man gehen kann. Sie liegt deckungsgleich
+ * über dem Plan und ist unsichtbar, bis das Kästchen gesetzt wird.
+ * Das Kästchen selbst steht vor dem Bild — der Geschwisterwähler `~`
+ * sieht nur nach vorn — und wird über sein `<label>` bedient. */
+.begehbarhaken { position: absolute; opacity: 0; pointer-events: none; }
+.stadtkarte .begehbarlage {
+  position: absolute; inset: 0;
+  opacity: 0; transition: opacity .15s;
+  pointer-events: none;            /* die Marken bleiben anklickbar */
+}
+.begehbarhaken:checked ~ .stadtkarte .begehbarlage { opacity: 1; }
+
+.begehbarwahl { display: block; margin-top: 6px; }
+.begehbarwahl label {
+  display: inline-block;
+  cursor: pointer;
+  border: 1px solid var(--rand, #ccc);
+  border-radius: 3px;
+  padding: 3px 9px;
+  font: 13px/1.4 Roboto, sans-serif;
+  user-select: none;
+}
+.begehbarwahl label:hover { border-color: var(--rot); color: var(--rot); }
+/* Das Kästchen ist unsichtbar, bleibt aber mit der Tastatur erreichbar —
+ * sein Fokus muß darum am Schriftzug zu sehen sein. */
+.begehbarhaken:focus-visible ~ * .begehbarwahl label {
+  outline: 2px solid var(--rot); outline-offset: 2px;
+}
+.begehbarhaken:checked ~ figcaption .begehbarwahl label,
+.begehbarhaken:checked ~ * .begehbarwahl label {
+  background: var(--rot); border-color: var(--rot); color: #fff;
+}
+
+/* Die Legende erscheint erst mit der Lage — vorher erklärt sie nichts. */
+.begehbarlegende {
+  display: none;
+  margin-top: 5px;
+  font: 13px/1.5 Roboto, sans-serif;
+}
+.begehbarhaken:checked ~ * .begehbarlegende { display: block; }
+.begehbarlegende i {
+  display: inline-block;
+  width: 11px; height: 11px;
+  margin: 0 4px 0 12px;
+  vertical-align: -1px;
+  border-radius: 2px;
+}
+.begehbarlegende i:first-child { margin-left: 0; }
+.begehbarlegende i.sperrt    { background: rgba(200,40,40,.55); }
+.begehbarlegende i.verdeckt  { background: rgba(230,200,60,.5); }
+.begehbarlegende i.durchgang { background: none;
+                               border: 2px solid rgb(60,230,90); }
+
 /* Eine Marke deckt genau die Kachel, auf der die Figur steht; Breite
  * und Höhe stehen im HTML, in Prozent des Bildes. Zu sehen ist nichts
  * — die Figur ist im Bild ja schon gezeichnet —, nur beim Zeigen
