@@ -201,7 +201,7 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 | # | Frage | Entscheidung durch |
 |---|---|---|
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
-| D12 | Der Stadtplan von **Tokoro Chian** ist neu zu erzeugen — im Bild des Museums fehlen die Figuren (siehe unten). | offen |
+| ~~D12~~ | ~~Der Stadtplan von **Tokoro Chian** ist neu zu erzeugen — im Bild des Museums fehlen die Figuren.~~ ✅ **erledigt (Sitzung 23):** `Homepage/werkzeuge/stadtplan.py` lernt die sechzehn Gestalten aus den übrigen Plänen und zeichnet damit die zwölf Bewohner ein. Die Beschriftungen blieben unberührt, weil das vorhandene Bild als Untergrund dient — damit entfällt auch die Frage, woher sie kommen. | ✅ |
 
 ## E — Projektumfeld
 
@@ -223,7 +223,51 @@ nippon-museum.de), Identität von R. Hoppe (Rüdiger Hoppe, Mitautor), Rechtelag
 (von Markt & Technik an die Autoren zurückgegeben). Siehe
 [Originalanalyse.md](Originalanalyse.md) und [Projektziele.md](Projektziele.md).
 
-## D12 — Der Stadtplan von Tokoro Chian hat keine Figuren 🔜 vorgemerkt
+## D12 — Der Stadtplan von Tokoro Chian hat keine Figuren ✅ erledigt
+
+**Geschlossen in Sitzung 23** mit `Homepage/werkzeuge/stadtplan.py`.
+
+Der Weg war nicht der hier unten vorgezeichnete. Statt den Plan von
+Grund auf neu zu zeichnen — wofür die Herkunft der Beschriftungen
+hätte geklärt werden müssen — dient das vorhandene Bild als
+**Untergrund**, und nur die zwölf Figuren kommen hinzu. Damit bleibt
+alles andere Zeichen für Zeichen, wie es war.
+
+Die Figuren selbst sind aus den **übrigen 38 Plänen gelernt**: Für jede
+Gestalt sucht das Werkzeug alle Stellen, an denen das Museum sie
+gezeichnet hat, nimmt die häufigste Fassung und erkennt am Vergleich
+mehrerer Untergründe, welche Punkte durchsichtig sind. Der Umweg über
+`Referenzen/townsprites/` entfällt damit: Jene Vorlagen sind 22 bis 24
+Punkte breit, die Pläne aber 16, und wie das Museum verkleinert hat,
+ist nicht überliefert.
+
+**Drei Dinge kamen dabei heraus.**
+
+**Es gibt sechzehn Gestalten, nicht zweiunddreißig.** Maßgeblich ist
+`FIXPTYP AND 15`, genau wie im Original, das die Spritenummer in
+`MESETJOBK` mit `LDA MOMTYP / AND #15` bildet. Ein Pilger (28) sieht
+aus wie ein Bushi (12), ein Mönch (30) wie ein Priester (14), ein Bauer
+(31) wie ein Händler (15). Mit dieser Lesart ordnet das Verfahren
+**535 von 539** Figuren der richtigen Gestalt zu; mit `AND 31` waren es
+316.
+
+**In Fujokawa steht überall die falsche Gestalt.** HAKUBUTSUKAN ist
+nach den Daten ein Philosoph und im Bild ein Mönch, URITE ein Händler
+und im Bild ein Philosoph, BUDDHA ein Buddha und im Bild eine Wache.
+Jede dieser Figuren paßt **punktgenau** zu einer anderen Gestalt, ein
+fester Versatz ist aber nicht zu erkennen — die zwölf Bilder wurden
+dort offenbar in anderer Reihenfolge auf die Plätze gesetzt. Ein Fehler
+des Museumsbildes, nicht unserer Daten; das Werkzeug läßt Fujokawa beim
+Lernen darum aus.
+
+**Die vier letzten Ausreißer sind gar keine Figuren.** An drei Stellen
+in Hayashi-Tori und einer in Taiyo-Hoka weicht das Bild zwar von der
+Kachel ab, zeigt aber einen Baum oder eine Statue. Das sind genau die
+Stellen, die unten als „35 von 565" offenbleiben.
+
+---
+
+### Der ursprüngliche Befund
 
 Beim Eintragen der Bewohner auf die Stadtpläne der Webseite sitzen 530
 der 565 Marken nachweislich auf einer Figur. Geprüft wurde gegen das

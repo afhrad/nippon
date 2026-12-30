@@ -87,6 +87,7 @@ Einzelheiten und die vollständige Übersicht:
 | `werkzeuge/loesung.py` | holt den Lösungsweg der Autoren aus `Referenzen/Daten/loesung.xml` |
 | `werkzeuge/favicon.py` | erzeugt den Satz Symbole für Browser und Systeme aus `Logo.svg` (braucht ImageMagick) |
 | `werkzeuge/ausruestung.py` | Waffen und Rüstungen, schneidet die Waffenbilder aus |
+| `werkzeuge/stadtplan.py` | zeichnet die Bewohner in einen Stadtplan (D12) |
 | `werkzeuge/png.py` | liest und schreibt PNG (ohne PIL) |
 | `werkzeuge/pruefen.py` | sucht tote Verweise in der gebauten Seite |
 

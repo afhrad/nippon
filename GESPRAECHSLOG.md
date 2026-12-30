@@ -10191,3 +10191,79 @@ Gestalten". Von denen kämpfen die Arten 8–11 und 24–27 gar nicht
 (genullte Werte, Abschnitt 8a in Kampfsystem.md). Es bleiben Bushi,
 Ninja, Priester, Händler, Pilger, Mörder, Mönch und Bauern — wer in
 einer Stadt angegriffen wird, wird von einem Menschen angegriffen.
+
+### Teil 141 — Gegner in der Stadt, und ein Dorf bekommt seine Leute
+
+> „ja, sichere aber alles erstmal in einem branch. ich werde das
+> überprüfen. kannst du auch die fehlende Stadt mit NPCs befüllen und ein
+> image genauso wie die anderen Städte erzeugen? Dann wäre diese Lücke
+> auch geschlossen"
+
+Alles liegt im Branch `stadtgegner`. Zwei Aufträge, beide erledigt.
+
+#### A44 — die Städte bevölkern sich
+
+Nach dem Nachtrag aus Teil 140 war die Arbeit geradlinig: zwei Bytes
+exportieren, die Ortsregeln als eigene Größe einführen, und `gegnerzug`
+auch in der Stadt laufen lassen. Dazu `kampfwerte()`, das nachbildet, was
+`WSPRLOAD` tut — in der Stadt gelten die Werte der Stadtdiskette, auch im
+Kampf und beim Geschoß.
+
+Gemessen, je 500 Läufe: In einer gewöhnlichen Stadt steht nach einer
+Zehntelsekunde etwas im Bild, in Teijnashi nach sechs Sekunden, in
+Maho-Tori, Yogan-Haikyo und Mokuteki nie. Eine Stadt ist also **belebt,
+nicht gefährlich**: Nur ein Viertel erscheint feindselig, und von den
+menschlichen Gestalten sind acht in der Stadttabelle genullt. Wache,
+Geisha, Buddha und Philosoph laufen umher und sind Staffage.
+
+#### D12 — der Plan von Tokoro Chian
+
+Hier bin ich einen anderen Weg gegangen als den, der in der Frage
+vorgezeichnet war. Dort stand, der Plan sei **neu zu erzeugen**, und
+dafür müsse erst geklärt werden, woher die Beschriftungen kommen (HOTEL,
+ALCHEMIST, WEIHER). Das war ein Umweg um ein Hindernis, das sich auch
+umgehen läßt: Das vorhandene Bild ist ja richtig, es fehlen nur die
+Figuren. Also dient es als **Untergrund**, und nur die zwölf Bewohner
+kommen hinzu. Alles andere bleibt Zeichen für Zeichen, wie es war — die
+Beschriftungsfrage stellt sich gar nicht.
+
+Blieb, woher die Figuren nehmen. `Referenzen/townsprites/` schied aus:
+Die Vorlagen dort sind 22 bis 24 Punkte breit, die Pläne aber 16, und wie
+das Museum verkleinert hat, ist nirgends überliefert. Also habe ich die
+Figuren **aus den anderen Plänen gelernt** — was dort steht, *ist* ja das
+Ergebnis jener Verkleinerung.
+
+Das brauchte drei Anläufe. Der erste nahm für jede Gestalt die Punkte,
+die in allen Fundstellen gleich sind; bei häufigen Gestalten blieben
+davon neun von 256 übrig. Der zweite stimmte punktweise ab und lieferte
+Figuren, die aussahen wie durchlöchert. Erst der dritte traf: die
+**häufigste Fassung** nehmen (das überstimmt Figuren, die auf einer
+Beschriftung stehen), die durchsichtigen Punkte daran erkennen, daß sie
+über mehrere Untergründe hinweg immer die Kachel zeigen, und zuletzt auf
+die vier Farben kürzen, die ein C64-Sprite überhaupt haben kann.
+
+#### Die Probe brachte den eigentlichen Fund
+
+Als Probe läuft dasselbe Verfahren über die Pläne, die ihre Figuren schon
+haben: Zu welcher Gestalt paßt ein Feld am besten, und ist das die, die
+in den Daten steht? Beim ersten Durchgang: 316 von 539. Die Fehlzuordnungen
+hatten ein Muster — 12 gegen 28, 14 gegen 30, 31 gegen 15, 25 gegen 9.
+Lauter Paare mit Abstand sechzehn.
+
+**Es gibt sechzehn Gestalten, nicht zweiunddreißig.** Maßgeblich sind die
+unteren vier Bits, genau wie im Original, das die Spritenummer in
+`MESETJOBK` mit `LDA MOMTYP / AND #15` bildet. Ein Pilger sieht aus wie
+ein Bushi, ein Mönch wie ein Priester, ein Bauer wie ein Händler. Mit
+dieser Lesart: **535 von 539**.
+
+Die vier, die blieben, sind gar keine Figuren — an drei Stellen in
+Hayashi-Tori und einer in Taiyo-Hoka steht ein Baum oder eine Statue.
+
+Und Fujokawa fiel ganz heraus: Dort steht an **jeder** Stelle die falsche
+Gestalt. Jede Figur paßt punktgenau zu einer anderen, aber einen festen
+Versatz gibt es nicht — die zwölf Bilder wurden dort offenbar in anderer
+Reihenfolge auf die Plätze gesetzt. Ein Fehler des Museumsbildes, nicht
+unserer Daten. Das Werkzeug läßt Fujokawa beim Lernen aus.
+
+Vorher wichen in Tokoro Chian null von zwölf Stellen vom Untergrund ab,
+jetzt zwölf von zwölf. Die Leute sind da.
