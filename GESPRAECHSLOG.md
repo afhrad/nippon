@@ -9792,3 +9792,22 @@ beim Einlesen, die Weltkarte dort ist in Kacheln gerastert.
 
 Was ich **nicht** geprüft habe: wie es sich spielt. Das übernimmt der
 Autor.
+
+#### Nachtrag: der Weg zurück blieb offen
+
+Der Autor hatte gefragt, ob wir immer noch zurückkönnen. Deshalb lief
+der Umbau nicht auf `main`, sondern im Branch `halbfelder`: Der Befund
+aus Teil 134 ging sofort auf `main`, der Umbau daneben. So blieb ein
+`git checkout main` die ganze Zeit ein vollständiger Rückweg, ohne daß
+etwas verworfen werden mußte.
+
+Beim Pushen fiel noch ein Rest auf. In `Datenformate.md` stand der
+Warnabsatz „Unsere Neuimplementierung weicht hier ab — `held.spalte`
+zählt in ganzen Kacheln" unverändert da, obwohl ihn derselbe Umbau
+gerade erledigt hatte. Das ist die typische Lücke zwischen Analyse und
+Arbeit: Der Absatz war richtig, als ich ihn schrieb, und drei Stunden
+später falsch. Er steht jetzt in der Vergangenheitsform, weil er für
+Spielstände der Fassung 1 weiterhin gilt.
+
+Nach dem Spieltest des Autors ging `halbfelder` ohne Merge-Commit nach
+`main` — die Entwicklung lief linear, `main` war nicht weitergerückt.
