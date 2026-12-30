@@ -75,7 +75,7 @@ test("Ein feindseliger Gegner greift an, wenn er daneben steht", () => {
   const h = held();
   w.gegner.push({
     art: 2, spalte: feld(h.halbSpalte) + 1, zeile: feld(h.halbZeile),
-    trefferpunkte: 18, feindlich: true, richtung: 1, bild: 0, wartet: 1,
+    trefferpunkte: 18, feindlich: true, richtung: 1, bild: 0, wartet: 1, schritte: 0,
   });
   const zug = w.ziehen(wiese(), h, false);
   assert.equal(zug.nah.length, 1);
@@ -86,7 +86,7 @@ test("Verstecken verhindert jeden Angriff", () => {
   const h = held();
   w.gegner.push({
     art: 27, spalte: feld(h.halbSpalte) + 1, zeile: feld(h.halbZeile),
-    trefferpunkte: 60, feindlich: true, richtung: 1, bild: 0, wartet: 1,
+    trefferpunkte: 60, feindlich: true, richtung: 1, bild: 0, wartet: 1, schritte: 0,
   });
   assert.equal(w.ziehen(wiese(), h, true).nah.length, 0,
     "versteckt darf niemand angreifen");
@@ -97,7 +97,7 @@ test("Friedliche Gegner greifen nicht an", () => {
   const h = held();
   w.gegner.push({
     art: 15, spalte: feld(h.halbSpalte) + 1, zeile: feld(h.halbZeile),
-    trefferpunkte: 5, feindlich: false, richtung: 1, bild: 0, wartet: 1,
+    trefferpunkte: 5, feindlich: false, richtung: 1, bild: 0, wartet: 1, schritte: 0,
   });
   assert.equal(w.ziehen(wiese(), h, false).nah.length, 0);
 });
@@ -106,8 +106,8 @@ test("Gegner laufen nicht ineinander oder in die Figur", () => {
   const w = new Gegnerwelt(daten, folge(1, 0));
   const h = held();
   w.gegner.push(
-    { art: 0, spalte: feld(h.halbSpalte) + 3, zeile: feld(h.halbZeile), trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1 },
-    { art: 0, spalte: feld(h.halbSpalte) + 4, zeile: feld(h.halbZeile), trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1 },
+    { art: 0, spalte: feld(h.halbSpalte) + 3, zeile: feld(h.halbZeile), trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1, schritte: 0 },
+    { art: 0, spalte: feld(h.halbSpalte) + 4, zeile: feld(h.halbZeile), trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1, schritte: 0 },
   );
   for (let i = 0; i < 10; i++) w.ziehen(wiese(), h, false);
   const plaetze = new Set(w.gegner.map((g) => `${g.spalte},${g.zeile}`));
@@ -120,7 +120,7 @@ test("Gegner außerhalb des Fensters verschwinden", () => {
   const h = held();
   w.gegner.push({
     art: 0, spalte: feld(h.halbSpalte) + 80, zeile: feld(h.halbZeile), trefferpunkte: 6,
-    feindlich: false, richtung: 1, bild: 0, wartet: 9,
+    feindlich: false, richtung: 1, bild: 0, wartet: 9, schritte: 0,
   });
   w.aufraeumen(h);
   assert.equal(w.gegner.length, 0);
@@ -205,9 +205,9 @@ test("ausStand stellt Stellung und Trefferpunkte wieder her", () => {
   const w = new Gegnerwelt(daten, folge(5));
   w.ausStand([
     { art: 3, spalte: 120, zeile: 150, trefferpunkte: 7, feindlich: true,
-      richtung: 2, bild: 0, wartet: 4 },
+      richtung: 2, bild: 0, wartet: 4, schritte: 0 },
     { art: 11, spalte: 118, zeile: 152, trefferpunkte: 2, feindlich: false,
-      richtung: 0, bild: 1, wartet: 1 },
+      richtung: 0, bild: 1, wartet: 1, schritte: 0 },
   ]);
   assert.equal(w.gegner.length, 2);
   assert.equal(w.gegner[0]?.art, 3);
@@ -220,7 +220,7 @@ test("ausStand stellt Stellung und Trefferpunkte wieder her", () => {
 test("ausStand nimmt nicht mehr Wesen an, als es Plaetze gibt", () => {
   const w = new Gegnerwelt(daten, folge(5));
   const einer = { art: 1, spalte: 10, zeile: 10, trefferpunkte: 3,
-                  feindlich: true, richtung: 0, bild: 0 as const, wartet: 1 };
+                  feindlich: true, richtung: 0, bild: 0 as const, wartet: 1, schritte: 0 };
   w.ausStand(Array.from({ length: 9 }, () => ({ ...einer })));
   assert.equal(w.gegner.length, GEGNER_PLAETZE);
   // Zahl der Wartezaehler plus Zahl der Wesen ist stets GEGNER_PLAETZE:
@@ -237,4 +237,103 @@ test("ausStand raeumt ab, was vorher dastand", () => {
   assert.ok(w.gegner.length > 0);
   w.ausStand([]);
   assert.equal(w.gegner.length, 0);
+});
+
+
+// -------------------------------------------------- Der Takt der Wesen
+
+/** Die Arten, die in den Takttests vorkommen. */
+const NR = (name: string) => daten.gegner.findIndex((g) => g.name === name);
+
+/** Ein friedliches Wesen irgendwo auf der Wiese. */
+function einWesen(art: number, zufall: Zufall, feindlich = false) {
+  const w = new Gegnerwelt(daten, zufall);
+  w.gegner.push({
+    art, spalte: 50, zeile: 50, trefferpunkte: 10, feindlich,
+    richtung: 0, bild: 0, wartet: 1, schritte: 4,
+  });
+  return w;
+}
+
+test("ESPD traegt zwei Zahlen: Tempo unten, Hiebdauer oben", () => {
+  // `MOVENEMY` nimmt `AND #7`, `SETHIT` nimmt `LSR` viermal. Die Werte
+  // der Kartendiskette, mit denen diese Rechnung steht und faellt.
+  const fledermaus = daten.gegner[NR("Fledermaus")]!;
+  assert.equal(fledermaus.tempo, 4, "ESPD 100 = $64, untere drei Bits");
+  assert.equal(fledermaus.angriffsdauer, 6, "ESPD 100 = $64, obere vier Bits");
+  const drache = daten.gegner[NR("Drachen")]!;
+  assert.equal(drache.tempo, 5, "ESPD 229 = $E5");
+  assert.equal(drache.angriffsdauer, 14);
+  // Der Ninja ist der schnellste Angreifer des Spiels, der Riese der
+  // langsamste. Beide stehen so in der Tabelle.
+  assert.equal(daten.gegner[NR("Ninja")]!.angriffsdauer, 3);
+  assert.equal(daten.gegner[NR("Riesen")]!.angriffsdauer, 12);
+});
+
+test("Ein Feldwechsel kostet acht Jobtakte, einen je Tempo", () => {
+  const art = NR("Fledermaus");             // Tempo 4
+  const w = einWesen(art, folge(0));
+  const g = w.gegner[0]!;
+  const h = held();
+  // Der erste Zug nach einem Durchlauf: Das Wesen rueckt ein Feld vor
+  // und wartet dann 8 mal 4 Rasterdurchlaeufe.
+  w.ziehen(wiese(), h, false, {}, 1);
+  assert.equal(g.wartet, 8 * 4, "SCHRITTE_JE_FELD mal tempo");
+  // Einunddreissig Durchlaeufe sind zu wenig, der zweiunddreissigste reicht.
+  const vorher = { spalte: g.spalte, zeile: g.zeile };
+  w.ziehen(wiese(), h, false, {}, 31);
+  assert.deepEqual({ spalte: g.spalte, zeile: g.zeile }, vorher, "noch nicht");
+  w.ziehen(wiese(), h, false, {}, 1);
+  assert.notDeepEqual({ spalte: g.spalte, zeile: g.zeile }, vorher, "jetzt");
+});
+
+test("Ein Hieb bindet den Gegner doppelt so lange wie ein Schuss", () => {
+  const h = held();
+  // Der Drache fuehrt den Feuerball und steht fuenf Felder weit weg:
+  // `SETSHOT`, also `SMBITCTR = ESPD >> 4` ohne das `ORA #128`.
+  const fern = einWesen(NR("Drachen"), folge(0), true);
+  fern.gegner[0]!.spalte = feld(h.halbSpalte) + 5;
+  fern.gegner[0]!.zeile = feld(h.halbZeile);
+  const schuss = fern.ziehen(wiese(), h, false, {}, 1);
+  assert.equal(schuss.fern.length, 1, "er schiesst");
+  assert.equal(fern.gegner[0]!.wartet, 14 * 5, "angriffsdauer mal tempo");
+
+  // Derselbe Drache eine Kachel daneben: `SETHIT` mit `ORA #128`.
+  const nah = einWesen(NR("Drachen"), folge(0), true);
+  nah.gegner[0]!.spalte = feld(h.halbSpalte) + 1;
+  nah.gegner[0]!.zeile = feld(h.halbZeile);
+  const hieb = nah.ziehen(wiese(), h, false, {}, 1);
+  assert.equal(hieb.nah.length, 1, "er schlaegt zu");
+  assert.equal(nah.gegner[0]!.wartet, (2 * 14 + 1) * 5,
+    "einmal von 128+n auf 127, dann noch einmal von n auf null");
+});
+
+test("Wer Schritte vor sich hat, behaelt die Richtung", () => {
+  // `DEC SMSTPCTR / BPL MESJOBA`: Solange der Zaehler nicht unter null
+  // geht, wird nicht neu gewuerfelt. Die Zufallsquelle liefert hier
+  // immer 3 (nach rechts) - wuerde jeder Zug neu wuerfeln, bliebe die
+  // Richtung trotzdem gleich, darum zaehlen wir die Schritte.
+  const w = einWesen(NR("Fledermaus"), folge(0));
+  const g = w.gegner[0]!;
+  g.richtung = 3;                 // nach rechts
+  g.schritte = 4;
+  const h = held();
+  const spalte0 = g.spalte;
+  for (let i = 0; i < 4; i++) w.ziehen(wiese(), h, false, {}, 32);
+  assert.equal(g.spalte, spalte0 + 4, "vier Felder geradeaus nach rechts");
+  assert.equal(g.zeile, 50, "und keinen Schritt zur Seite");
+  assert.equal(g.schritte, 0, "der Vorrat ist aufgebraucht");
+});
+
+test("Ein eingeschlossenes Wesen ruht, statt es weiter zu versuchen", () => {
+  // `MESETJOBE` zaehlt `JOBDIRCTR` von vier herunter; sind alle vier
+  // Richtungen versperrt, setzt `MESETJOBF` den langen Ruhejob.
+  const nurWasser = new Bytekarte(
+    new Uint8Array(200 * 200).fill(0 | 64), 200, 200, ["Wasser"],
+  );
+  const w = einWesen(NR("Fledermaus"), folge(0));
+  const g = w.gegner[0]!;
+  w.ziehen(nurWasser, held(), false, {}, 1);
+  assert.equal(g.spalte, 50, "nirgends hin");
+  assert.equal(g.wartet, (7 + 4 * 20) * 4, "RUHE_TAKTE mal tempo");
 });

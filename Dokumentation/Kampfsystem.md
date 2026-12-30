@@ -532,7 +532,7 @@ zu je 32 Byte:
 | 3 | `$7C60` | `EEXP` | Erfahrung beim Erlegen |
 | 4 | `$7C80` | `EDAM` | Schaden |
 | 5 | `$7CA0` | `ECOL` | Farbe (Bits 0–3) und Flaggen |
-| 6 | `$7CC0` | `ESPD` | Tempo (Bits 0–2) |
+| 6 | `$7CC0` | `ESPD` | Tempo (Bits 0–2) **und** Hiebdauer (Bits 4–7) |
 | 7 | `$7CE0` | `EMART` | Geländebindung |
 
 Unsere Spaltenbenennung war also von Anfang an richtig. Falsch war die
@@ -1139,6 +1139,35 @@ Der Tanto ist damit genau das, was er sein soll: Er reicht für
 Fledermäuse und Spinnen und für nichts darüber. Wer eine Viper angeht,
 braucht eine halbe Minute und steckt in dieser Zeit mehr ein, als er
 aushält.
+
+#### Der Zweikampf, beide Uhren zugleich ✅
+
+Die beiden Tabellen oben zählen jede Seite für sich. Erst zusammen mit
+dem Takt der Gegner wird daraus ein Ausgang. Der Spieler schlägt alle
+0,835 Sekunden, jeder Gegner in seinem eigenen Rhythmus aus `ESPD`
+(siehe [Gegnerverhalten.md](Gegnerverhalten.md), Abschnitt 4c);
+je 5000 Zweikämpfe bis zum Tod einer Seite:
+
+| Gegner | TP | Hieb des Gegners | Sieg mit Tanto | Sieg mit Katana |
+|---|---|---|---|---|
+| Fledermaus | 6 | 1,04 s | 100 % | 100 % |
+| Spinne | 8 | 1,04 s | 100 % | 100 % |
+| Viper | 10 | 1,50 s | 61 % | 99,9 % |
+| Ninja | 15 | **0,56 s** | 8 % | 67 % |
+| Bushi | 15 | 1,50 s | 12 % | 91 % |
+| Oger | 18 | 2,52 s | 9 % | 82 % |
+| Behemoth | 25 | 1,52 s | 9 % | 51 % |
+| Magman | 35 | 1,68 s | 4 % | 8 % |
+| Drachen | 50 | 2,90 s | 4 % | 7 % |
+
+Die wenigen Siege gegen Magman und Drachen sind keine Kämpfe, sondern
+Glücksfälle: Sie fallen nach wenigen Sekunden, und das kann nur der
+kritische Treffer aus `GETDAMAGE` gewesen sein (`CMP #245`, rund 4 % je
+Hieb). Wer sich auf ihn verlässt, verliert in 96 von 100 Fällen.
+
+Bemerkenswert ist der **Ninja**: Er hat weniger Trefferpunkte als ein
+Oger und einen viel schlechteren Abwehrwert, ist aber der gefährlichere
+Gegner — weil er schneller zuschlägt, als der Spieler es kann.
 
 ### Wie weit sie kommt
 

@@ -9953,3 +9953,116 @@ getragenen. Bei uns las `angriffswert` die Kenntnis immer an der
 getragenen ab. Das fällt nur an einer Stelle auf, dort aber deutlich:
 Wer zu Pferd oder an Bord kämpft, führt die Kanone, und die zählt
 vierfach — bei uns bisher einfach.
+
+### Teil 138 — Ein Byte, das zweimal gelesen wird
+
+> „prüf auch die Gegnerzüge und die Begegnungsrate"
+
+Zwei Aufträge in einem Satz. Die Begegnungsrate war schnell abgehakt:
+Sie stimmt. `SETETIMER` würfelt auf der Weltkarte zwei Zähler, die
+`SETENEMY` ineinander abzählt — ein bis vier Runden zu je bis zu 256
+Durchläufen, im Mittel gut fünfhundert. Da `ENEMY` die Arbeit reihum an
+die drei Gegnerplätze weiterreicht, kommt jeder nur jeden dritten
+Rasterdurchlauf an die Reihe, also alle sechzig Millisekunden. Rund eine
+halbe Minute bleibt ein frei gewordener Platz leer, und genau das rechnet
+unsere `wartezeit` seit Sitzung 22 nach. Nichts zu tun.
+
+Die Gegnerzüge waren eine andere Geschichte.
+
+#### Wo die Taktung wirklich steht
+
+Ich hatte nach einer Routine gesucht, die entscheidet, *wann* ein Gegner
+zieht — und keine gefunden, weil es keine gibt. `MESETJOB` fragt nur, ob
+der laufende Job fertig ist (`LDA SMJOBPTR,X / BMI MESETJOBB`), und setzt
+dann sofort den nächsten. Es gibt keine Pause zwischen zwei Zügen. Die
+ganze Taktung steckt in `MOVENEMY`, und zwar in einem einzigen
+Tabellenbyte: `ESPD`.
+
+Dieses Byte trägt **zwei** Zahlen, und das Programm liest es an zwei
+Stellen verschieden aus. `MOVENEMY` nimmt `AND #7` — das ist das Tempo,
+also wie viele Rasterdurchläufe auf einen Jobtakt gehen. `SETHIT` nimmt
+viermal `LSR` — das sind die oberen vier Bits, und die sind die Dauer
+eines Hiebs.
+
+Unser Export warf diese Hälfte weg. In `export.py` stand
+`"tempo": f["tempo"][i] & 7`, und die oberen vier Bits gingen über Bord,
+bevor sie je jemand gesehen hatte. Sie standen in keiner Tabelle, in
+keinem Autorenzettel und in keiner Dokumentationszeile.
+
+#### Was ein Job ist
+
+Dazu brauchte es noch das Stück, das ich bis dahin nicht gelesen hatte.
+`MESETJOBH` setzt `SMBITCTR` auf sieben, und die vier Bewegungsjobs
+schieben das Sprite je Takt um zwei Punkte weiter. Acht Takte, sechzehn
+Punkte — **ein Job ist genau ein Feld**. Ein Feldwechsel kostet also
+`8 × tempo` Rasterdurchläufe, das sind je nach Art 320 bis 960
+Millisekunden.
+
+Bei uns wartete ein Gegner statt dessen `(zufall & 15) + 1` Züge zu je
+220 Millisekunden, im Mittel also fast zwei Sekunden. Das war ein
+Lesefehler mit Ansage: Der Kommentar im Typ sagte schon „Schritte bis zur
+nächsten Entscheidung (SMSTPCTR)" — die Absicht war richtig, die
+Umsetzung hatte aus den Schritten eine Wartezeit gemacht. `SMSTPCTR` ist
+nämlich kein Wartezähler, sondern ein **Wegvorrat**: ein bis sechzehn
+Felder geradeaus, dann würfelt das Wesen eine neue Richtung. Bei
+feindlichen spielt er keine Rolle, weil `SETATTACK` die Richtung ohnehin
+überschreibt.
+
+#### Der heimliche Ausgleich
+
+Und dann wurde es interessant. Das `ORA #128` in `SETHIT` verdoppelt die
+Hiebdauer, weil `MEJOB5` den Zähler erst von 128+n auf 127 laufen läßt
+und ihn danach noch einmal von n auf null setzt. `SETSHOT` läßt das
+`ORA #128` weg, und bei einer Fernwaffe biegt `MEJOB5` über das Bit 7 in
+`SMCOL+4` gleich ab — ein Schuß bindet den Schützen nur halb so lange.
+
+Daraus ergeben sich Zahlen, die das Spiel in einem neuen Licht zeigen:
+
+- Der Drache braucht für einen Hieb **2,90 Sekunden**.
+- Der Riese sogar **3,00 Sekunden**.
+- Der Ninja schlägt alle **0,56 Sekunden** zu und wirft alle **0,24
+  Sekunden** ein Shuriken.
+
+Der Spieler kommt seit Teil 137 auf 0,835 Sekunden je Hieb. Das heißt:
+Nicht der stärkste Gegner ist der gefährlichste, sondern der schnellste.
+Ein Ninja hat weniger Trefferpunkte als ein Oger und einen viel
+schlechteren Abwehrwert — und ist trotzdem der schlimmere Gegner, weil er
+doppelt so oft zuschlägt, wie man zurückschlagen kann. Dieser Ausgleich
+war bei uns vollständig verschwunden, weil alle Gegner mit demselben
+festen Takt liefen.
+
+#### Nachgemessen, diesmal mit beiden Uhren
+
+Die Tabellen aus Teil 137 zählten jede Seite für sich. Jetzt ließ sich
+der Zweikampf wirklich durchrechnen, mit beiden Rhythmen zugleich. Je
+5000 Kämpfe, Startcharakter mit Tanto gegen Katana:
+
+Die Fledermaus und die Spinne verliert man nicht, mit keiner Waffe. Die
+Viper schafft der Tanto in drei von fünf Fällen, das Katana immer. Beim
+Ninja kippt es: acht Prozent mit dem Tanto, siebenundsechzig mit dem
+Katana. Oger und Bushi sind mit dem Katana gut zu schaffen (82 und 91
+Prozent), der Behemoth gerade noch (51). Gegen Magman und Drachen hilft
+auch das Katana nichts mehr — die vier bis sieben Prozent Siege dort sind
+keine Kämpfe, sondern Glücksfälle: Sie fallen nach wenigen Sekunden, und
+das kann nur der kritische Treffer aus `GETDAMAGE` gewesen sein.
+
+Das ist eine stimmige Kurve. Man flieht vor dem Drachen, und das soll man
+auch.
+
+#### Noch zwei Kleinigkeiten aus demselben Stück Quelltext
+
+`MESETJOBE` probiert bei einem versperrten Zielfeld die nächste Richtung,
+zyklisch, bis zu viermal — so weit reicht `JOBDIRCTR`. Erst wenn alle
+vier zu sind, setzt `MESETJOBF` den Ruhejob, und der dauert 87 Takte.
+Eine eingeschlossene Fledermaus steht damit fast sieben Sekunden still.
+Bei uns gab ein Gegner nach einem einzigen Versuch auf und probierte beim
+nächsten Zug dieselbe Richtung noch einmal.
+
+Und der Takt selbst: Unsere Hauptschleife hatte für die Wesen einen
+eigenen Zugtakt von 220 Millisekunden. Der ist zu grob, um fünf
+verschiedene Tempi und vierzehn verschiedene Hiebdauern auseinanderzu-
+halten. Er ist jetzt durch den Rasterdurchlauf ersetzt, zwanzig
+Millisekunden, so wie `IRQA` ihn liefert — und die Zahl der verstrichenen
+Durchläufe wird gerechnet, nicht von der Bildwiederholrate übernommen.
+Die Stadtleute behalten ihren alten Takt; wie das Original sie taktet,
+ist eine andere Frage.

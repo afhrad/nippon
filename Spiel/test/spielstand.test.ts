@@ -451,9 +451,9 @@ test("Vor dem neuen Spiel wird zurueckgefragt", () => {
 function probegegner() {
   return [
     { art: 3, spalte: 120, zeile: 150, trefferpunkte: 7, feindlich: true,
-      richtung: 2, bild: 0 as const, wartet: 4 },
+      richtung: 2, bild: 0 as const, wartet: 4, schritte: 0 },
     { art: 11, spalte: 118, zeile: 152, trefferpunkte: 2, feindlich: false,
-      richtung: 0, bild: 1 as const, wartet: 1 },
+      richtung: 0, bild: 1 as const, wartet: 1, schritte: 0 },
   ];
 }
 

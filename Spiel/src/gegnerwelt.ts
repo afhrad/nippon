@@ -39,6 +39,73 @@ const RICHTUNGEN: readonly (readonly [number, number])[] = [
 ];
 
 /**
+ * Wie viele Jobtakte ein Schritt um ein ganzes Feld kostet.
+ *
+ * `MESETJOBH` setzt `SMBITCTR` auf 7, und `MEJOB0` bis `MEJOB3` rücken
+ * das Sprite je Takt um zwei Punkte weiter:
+ *
+ * ```asm
+ * MEJOB0          LDY #0
+ *                 DAT $2C       ; BIT ueberspringt das naechste LDY
+ * MEJOB1          LDY #1
+ *                 DAT $2C
+ * MEJOB2          LDY #2
+ *                 DAT $2C
+ * MEJOB3          LDY #3
+ *                 LDA #2        ; zwei Punkte
+ *                 JSR SPRMOVE
+ *                 BCC MEJOB3A
+ * ...
+ * MEJOB3A         DEC SMBITCTR,X
+ *                 BMI MEJOB4B   ; durch: Job zu Ende
+ * ```
+ *
+ * Von 7 herunter bis unter null sind das acht Takte zu zwei Punkten,
+ * also sechzehn Punkte — **ein ganzes Feld je Job**.
+ */
+export const SCHRITTE_JE_FELD = 8;
+
+/**
+ * Wie viele Jobtakte ein Wesen ruht, das nirgends hin kann.
+ *
+ * `MESETJOBF` setzt `SMSTPCTR` auf 4, `MESETJOBH` setzt `SMBITCTR` auf
+ * 7, und `MEJOB4` zählt beides ineinander ab: sieben Takte, dann
+ * viermal zwanzig, mit einem Bildwechsel dazwischen.
+ *
+ * ```asm
+ * MEJOB4          DEC SMBITCTR,X
+ *                 BNE MEJOB4X
+ *                 ...
+ * MEJOB4A         DEC SMSTPCTR,X
+ * MEJOB4B         BMI STOPJOB
+ *                 LDA #20
+ *                 STA SMBITCTR,X
+ * ```
+ */
+export const RUHE_TAKTE = 7 + 4 * 20;
+
+/**
+ * Wie viele Richtungen ein Wesen je Job durchprobiert — `JOBDIRCTR`.
+ *
+ * ```asm
+ * MESJEXEA        LDA #4
+ *                 STA JOBDIRCTR
+ * ...
+ * MESETJOBE       ...
+ *                 INC MOMJOB
+ *                 LDA MOMJOB
+ *                 AND #3
+ *                 STA MOMJOB
+ *                 DEC JOBDIRCTR
+ *                 BNE MESETJOBC   ; noch einmal, eine Richtung weiter
+ * ;
+ *                 LDA #4
+ *                 STA MOMJOB      ; alle vier versperrt: ruhen
+ * ```
+ */
+export const RICHTUNGSVERSUCHE = 4;
+
+/**
  * Verwaltet die höchstens drei Gegner auf dem Bildschirm:
  * Erscheinen, Umherziehen und Angreifen.
  */
@@ -193,7 +260,14 @@ export class Gegnerwelt {
   ausStand(gegner: readonly Gegner[]): void {
     this.leeren();
     for (const g of gegner.slice(0, GEGNER_PLAETZE)) {
-      this.gegner.push({ ...g, bild: g.bild === 1 ? 1 : 0 });
+      // Stände der Fassung 1 kennen `schritte` nicht, und `wartet` hatte
+      // dort eine andere Bedeutung (1 bis 16 Züge statt Rasterdurchläufe).
+      // Beides ist harmlos: Das Wesen zieht dann einmal zu früh los.
+      this.gegner.push({
+        ...g, bild: g.bild === 1 ? 1 : 0,
+        wartet: Number.isFinite(g.wartet) ? g.wartet : 1,
+        schritte: Number.isFinite(g.schritte) ? g.schritte : 0,
+      });
       this.wartet.pop();
     }
   }
@@ -257,7 +331,10 @@ export class Gegnerwelt {
       // Nur ein Viertel erscheint feindselig, sofern die Art es nicht immer ist.
       feindlich: art.immerFeindlich || (this.zufall() & 3) === 0,
       richtung: this.zufall() & 3, bild: 0,
-      wartet: (this.zufall() & 15) + 1,
+      // `SETENEMYF`: `LDA #4 / STA SMSTPCTR,X`, und `SETEPOS` würfelt
+      // den ersten Job. Bis er läuft, vergeht ein Bewegungsjob.
+      wartet: SCHRITTE_JE_FELD * Math.max(1, art.tempo),
+      schritte: 4,
     };
     this.gegner.push(gegner);
     return gegner;
@@ -340,7 +417,7 @@ export class Gegnerwelt {
    * schlägt nicht zu, er läuft fort.
    */
   ziehen(karte: Karte, held: Charakter, versteckt: boolean,
-         lage: Kampflage = {}): Zugfolge {
+         lage: Kampflage = {}, interrupts = 1): Zugfolge {
     const nah: Gegner[] = [];
     const fern: Schuss[] = [];
     // `MIRRORFLG`: worauf die Gegner zulaufen. Die Gegner rechnen in ganzen
@@ -348,41 +425,78 @@ export class Gegnerwelt {
     const [hs, hz] = heldenfeld(held);
     const ziel_ = lage.spiegel ?? { spalte: hs, zeile: hz };
     for (const g of this.gegner) {
-      if (--g.wartet > 0) continue;
-      g.wartet = (this.zufall() & 15) + 1;
+      g.wartet -= interrupts;
+      if (g.wartet > 0) continue;
+      const art_ = this.daten.gegner[g.art];
+      // `MOVENEMY`: `LDA SMSPD,X / AND #7 / STA SMSPDCTR,X`. Eine Null
+      // wäre ein Zähler, der nie durch null geht - sie kommt in keiner
+      // der beiden Tabellen vor, aber verlassen wollen wir uns nicht darauf.
+      const tempo = Math.max(1, art_?.tempo ?? 4);
+      const dauer = art_?.angriffsdauer ?? 0;
 
       const jagt = g.feindlich && !versteckt && !lage.furcht;
       if (jagt) {
         const art = this.angriffsart(g, ziel_);
         if (art === "nah") {
+          // `SETHIT` mit `ORA #128`: erst läuft der Zähler von 128+n
+          // auf 127, dann noch einmal von n auf null.
+          g.wartet = (2 * dauer + 1) * tempo;
+          g.schritte = 0;
           // Ein Spiegelbild fängt den Hieb ab: Der Gegner schlägt zu,
           // aber nicht nach dem Spieler.
           if (!lage.spiegel) nah.push(g);
           continue;
         }
         if (art === "fern") {
+          // `SETSHOT` lässt das `ORA #128` weg, und `MEJOB5` biegt bei
+          // gesetztem Bit 7 in `SMCOL+4` gleich nach `MEJOB5B` ab: Das
+          // Geschoss fliegt weiter, der Schütze ist nur halb so lange
+          // gebunden.
+          g.wartet = Math.max(1, dauer * tempo);
+          g.schritte = 0;
           const richtung = dreheZu(g, ziel_);
           g.richtung = richtung;
           if (!lage.spiegel) fern.push({ gegner: g, richtung });
           continue;
         }
       }
-      const ziel = jagt
-        ? this.zumSpieler(g, ziel_)
-        : lage.furcht && g.feindlich
-          ? this.vomSpieler(g, held)
-          : RICHTUNGEN[this.zufall() & 3]!;
-      const x = g.spalte + ziel[0];
-      const y = g.zeile + ziel[1];
-      g.richtung = richtungAus(ziel);
-      // `MESETJOBD`: `JSR SECHRCHK / BEQ MESETJOBG` - und auch nicht
-      // hineinlaufen; wer es versucht, bleibt stehen (`MESETJOBE`).
-      if (!gegnerfeld(karte, x, y)) continue;
-      if (x === feld(held.halbSpalte) && y === feld(held.halbZeile)) continue;
-      if (this.gegner.some((a) => a !== g && a.spalte === x && a.zeile === y)) continue;
-      g.spalte = x;
-      g.zeile = y;
-      schrittAnimieren(g);
+      // Ein Bewegungsjob kostet acht Takte, einen je `tempo` Durchläufe.
+      g.wartet = SCHRITTE_JE_FELD * tempo;
+      if (jagt) {
+        g.richtung = richtungAus(this.zumSpieler(g, ziel_));
+      } else if (lage.furcht && g.feindlich) {
+        g.richtung = richtungAus(this.vomSpieler(g, held));
+      } else if (--g.schritte < 0) {
+        // `DEC SMSTPCTR / BPL MESJOBA`: Wer noch Schritte vor sich hat,
+        // behält die Richtung. Erst danach wird neu gewürfelt - und
+        // zwar eine Strecke von einem bis sechzehn Feldern.
+        g.schritte = (this.zufall() & 15) + 1;
+        g.richtung = this.zufall() & 3;
+      }
+      // `MESETJOBE`: Ist das Feld versperrt, wird die nächste Richtung
+      // probiert, bis zu viermal. Danach ruht das Wesen eine ganze Weile.
+      let gegangen = false;
+      for (let versuch = 0; versuch < RICHTUNGSVERSUCHE; versuch++) {
+        const [dx, dy] = RICHTUNGEN[g.richtung & 3] ?? RICHTUNGEN[0]!;
+        const x = g.spalte + dx;
+        const y = g.zeile + dy;
+        // `MESETJOBD`: `JSR SECHRCHK / BEQ MESETJOBG` - und auch nicht
+        // hineinlaufen; wer es versucht, bleibt stehen (`MESETJOBE`).
+        if (gegnerfeld(karte, x, y)
+            && !(x === feld(held.halbSpalte) && y === feld(held.halbZeile))
+            && !this.gegner.some((a) => a !== g && a.spalte === x && a.zeile === y)) {
+          g.spalte = x;
+          g.zeile = y;
+          schrittAnimieren(g);
+          gegangen = true;
+          break;
+        }
+        g.richtung = (g.richtung + 1) & 3;
+      }
+      if (!gegangen) {
+        g.wartet = RUHE_TAKTE * tempo;
+        g.schritte = 0;
+      }
     }
     return { nah, fern };
   }

@@ -259,7 +259,7 @@ Zettels und die Namen in `LABEL.asm` decken sich bis auf die zweite Hälfte:
 | `$10` | `SMXPOS` | Xpos | |
 | `$18` | `SMYPOS` | Ypos | |
 | `$20` | `SMART` | Moveart | 0–5 Zeichen, **6 „auf Zeichen“**, 7 beweglich |
-| `$28` | `SMSPD` | Speed | |
+| `$28` | `SMSPD` | Speed | Bits 0–2 **Tempo**, Bits 4–7 **Hiebdauer** |
 | `$30` | `SMFIXPERS` | Fixpers | 0–5 Personen- oder Waffennummer, 6 Schuß aktiv, 7 Waffe |
 | `$38` | `SMCOL` | color | 0–3 Farbe, 5 Angriff, 6 **nachts**, 7 **fliegt** |
 | `$40` | `SMWEAPON` | *(Strength)* | Waffe |
@@ -311,6 +311,172 @@ oberen vier der acht Plätze.
 
 Damit ist ein Teil von Frage A35 beantwortet: `SETATTACK` ist kein Zufall,
 sondern hängt am Typ-Bit, am Versteck und an einem Zähler.
+
+---
+
+## 4c. Der Takt der Wesen — ein Byte für zwei Zahlen ✅
+
+**Gefunden in Sitzung 23**, beim Nachprüfen des Schwierigkeitsgrades.
+
+Alles, was ein Wesen tut, hängt an einem einzigen Tabellenbyte: `ESPD`,
+dem siebten Feld von `EDATRAM`. Es trägt **zwei** voneinander unabhängige
+Zahlen, und beide werden an verschiedenen Stellen anders ausgelesen.
+
+### Die unteren drei Bits: das Tempo
+
+`MOVENEMY` hängt im Rasterinterrupt (`IRQA` ruft `JSR ENEMY`, und den
+Scrollfeld-Interrupt gibt es genau einmal je Bildrahmen — bei PAL also
+**fünfzigmal je Sekunde**). Es geht reihum über alle acht Sprites und
+teilt den Interrupt auf das Tempo des einzelnen Wesens herunter:
+
+```asm
+MOVENEMY        DEC SLOWCTR
+                BNE MOVENEMYX     ; der Zauber Slow setzt SLOWSPEED hoch
+                LDA SLOWSPEED
+                STA SLOWCTR
+                LDA #7
+                STA IA
+MOVENEMYA       LDX IA
+                ...
+                DEC SMSPDCTR,X
+                BNE MOVENEMYB     ; noch nicht dran
+                JSR MOVENEMYC
+...
+MOVENEMYC       LDA SMSPD,X
+                AND #7            ; die unteren drei Bits
+                STA SMSPDCTR,X
+```
+
+`SLOWSPEED` steht gewöhnlich auf 1 — nur der Zauber *Slow* schiebt
+etwas dazwischen, und `SPELLSOFF` setzt es wieder zurück. Ein Jobtakt
+kostet also **`tempo` Rasterdurchläufe**, das sind `tempo` mal 20
+Millisekunden.
+
+### Ein Job ist genau ein Feld
+
+`MESETJOBH` setzt `SMBITCTR` auf 7, und die vier Bewegungsjobs rücken das
+Sprite je Takt um zwei Punkte:
+
+```asm
+MEJOB0          LDY #0
+                DAT $2C      ; BIT frisst das naechste LDY
+MEJOB1          LDY #1
+                DAT $2C
+MEJOB2          LDY #2
+                DAT $2C
+MEJOB3          LDY #3
+                LDA #2       ; zwei Punkte
+                JSR SPRMOVE
+```
+
+Von 7 herunter bis unter null sind das acht Takte zu zwei Punkten —
+**sechzehn Punkte, also ein ganzes Feld je Job**. Ein Feldwechsel kostet
+damit `8 × tempo` Durchläufe: 320 Millisekunden beim Mönch (Tempo 2) bis
+960 beim Oger (Tempo 6).
+
+### Die oberen vier Bits: die Hiebdauer
+
+Dasselbe Byte, viermal nach rechts geschoben, ist die Dauer eines
+Angriffs:
+
+```asm
+SETHIT          JSR TURNENEMY
+                JSR WEAPONON
+                BCC ATTCKCHKX
+                LDA SMSPD,X
+                LSR
+                LSR
+                LSR
+                LSR          ; die oberen vier Bits
+                ORA #128     ; nur im Nahkampf
+SETHITX         PHA
+```
+
+Der Wert landet in `SMBITCTR`, und `MEJOB5` zählt ihn ab. Das `ORA #128`
+macht aus einem Hieb **das Doppelte**: Erst läuft der Zähler von 128+n
+auf 127 herunter — `BMI MEJOB5X` hält ihn solange fest, und das Sprite
+der Waffe bleibt stehen —, dann wird sie abgeräumt und der Zähler auf n
+zurückgesetzt:
+
+```asm
+MEJOB5          DEC SMBITCTR,X
+                BMI MEJOB5X       ; Bit 7 noch gesetzt: warten
+                BEQ MEJOB5A       ; durch: Job zu Ende
+                LDA SMFIXPERS+4,X
+                BMI MEJOB5B       ; Waffe schon weg
+                LDA SMCOL+4,X
+                BMI MEJOB5B       ; Fernwaffe: das Geschoss fliegt weiter
+                ...               ; Nahwaffe abraeumen
+                LDA SMSPD,X
+                LSR
+                LSR
+                LSR
+                LSR
+                STA SMBITCTR,X    ; und noch einmal von vorn
+```
+
+`SETSHOT` lässt das `ORA #128` weg, und `SMCOL+4` mit Bit 7 (die
+Fernwaffenkennung aus `SHOTCOL`) biegt gleich nach `MEJOB5B` ab. Ein
+Schuss bindet den Schützen darum **nur halb so lange** wie ein Hieb:
+
+| | Nahkampf | Fernkampf |
+|---|---|---|
+| Takte | `2 × dauer + 1` | `dauer` |
+
+### Was dabei herauskommt
+
+Mit 20 Millisekunden je Rasterdurchlauf:
+
+| Gegner | Tempo | Dauer | ein Feld | ein Hieb | ein Schuss |
+|---|---|---|---|---|---|
+| Mönch | 2 | 1 | 0,32 s | 0,12 s | — |
+| See Spinne | 3 | 6 | 0,48 s | 0,78 s | — |
+| Ninja | 4 | 3 | 0,64 s | **0,56 s** | **0,24 s** |
+| Fledermaus | 4 | 6 | 0,64 s | 1,04 s | — |
+| Spinne | 4 | 6 | 0,64 s | 1,04 s | — |
+| Viper | 5 | 7 | 0,80 s | 1,50 s | — |
+| Bushi | 5 | 7 | 0,80 s | 1,50 s | — |
+| Behemoth | 4 | 9 | 0,64 s | 1,52 s | — |
+| Magman | 4 | 10 | 0,64 s | 1,68 s | 0,80 s |
+| Tengu | 5 | 11 | 0,80 s | 2,30 s | 1,10 s |
+| Oger | 6 | 10 | 0,96 s | 2,52 s | — |
+| Drachen | 5 | 14 | 0,80 s | **2,90 s** | 1,40 s |
+| Riesen | 6 | 12 | 0,96 s | **3,00 s** | — |
+
+**Das ist der heimliche Ausgleich des Spiels.** Der Drache trifft fast
+immer und nimmt je Treffer das Zehnfache eines Fledermausbisses — aber er
+braucht für jeden Hieb fast drei Sekunden. Der Ninja dagegen schlägt alle
+0,56 Sekunden zu und wirft alle 0,24 Sekunden ein Shuriken; der Spieler
+kommt mit seinen 0,835 Sekunden je Hieb nicht dagegen an. Nicht der
+stärkste Gegner ist der gefährlichste, sondern der schnellste.
+
+### Wer geradeaus läuft
+
+`SMSTPCTR` ist **kein** Wartezähler, sondern ein Wegvorrat:
+
+```asm
+                DEC SMSTPCTR,X
+                BPL MESJOBA       ; noch Schritte uebrig: Richtung behalten
+                ...
+                LDA RANDOM
+                AND #15
+                ADC #1
+                STA SMSTPCTR,X    ; sonst: 1 bis 16 neue Schritte
+```
+
+Ein friedliches Wesen läuft also ein bis sechzehn Felder geradeaus und
+würfelt erst dann eine neue Richtung. Bei feindlichen spielt das keine
+Rolle — `SETATTACK` überschreibt `MOMJOB` ohnehin mit der Richtung zum
+Spieler.
+
+### Wer nirgends hin kann
+
+Ist das Zielfeld versperrt, probiert `MESETJOBE` die nächste Richtung,
+zyklisch (`INC MOMJOB / AND #3`), bis zu viermal — so weit reicht
+`JOBDIRCTR`. Erst wenn alle vier versperrt sind, setzt `MESETJOBF` den
+Ruhejob, und der ist lang: sieben Takte, dann viermal zwanzig, zusammen
+**87 Takte**. Eine eingeschlossene Fledermaus steht damit fast sieben
+Sekunden still.
 
 ---
 

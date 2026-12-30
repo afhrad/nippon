@@ -384,6 +384,7 @@
     120
    ],
    "tempo": 4,
+   "angriffsdauer": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -406,6 +407,7 @@
     80
    ],
    "tempo": 4,
+   "angriffsdauer": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -428,6 +430,7 @@
     0
    ],
    "tempo": 6,
+   "angriffsdauer": 10,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -450,6 +453,7 @@
     73
    ],
    "tempo": 5,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -472,6 +476,7 @@
     41
    ],
    "tempo": 5,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -494,6 +499,7 @@
     196
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 4,
@@ -516,6 +522,7 @@
     80
    ],
    "tempo": 4,
+   "angriffsdauer": 9,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -538,6 +545,7 @@
     50
    ],
    "tempo": 4,
+   "angriffsdauer": 10,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": 18,
@@ -560,6 +568,7 @@
     159
    ],
    "tempo": 5,
+   "angriffsdauer": 11,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -582,6 +591,7 @@
     196
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": 0,
@@ -604,6 +614,7 @@
     0
    ],
    "tempo": 4,
+   "angriffsdauer": 8,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -626,6 +637,7 @@
     50
    ],
    "tempo": 5,
+   "angriffsdauer": 14,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -648,6 +660,7 @@
     80
    ],
    "tempo": 5,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -670,6 +683,7 @@
     141
    ],
    "tempo": 4,
+   "angriffsdauer": 3,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -692,6 +706,7 @@
     0
    ],
    "tempo": 4,
+   "angriffsdauer": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -714,6 +729,7 @@
     189
    ],
    "tempo": 4,
+   "angriffsdauer": 12,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -736,6 +752,7 @@
     159
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -758,6 +775,7 @@
     141
    ],
    "tempo": 3,
+   "angriffsdauer": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 0,
@@ -780,6 +798,7 @@
     41
    ],
    "tempo": 6,
+   "angriffsdauer": 12,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -802,6 +821,7 @@
     50
    ],
    "tempo": 5,
+   "angriffsdauer": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -824,6 +844,7 @@
     41
    ],
    "tempo": 5,
+   "angriffsdauer": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -846,6 +867,7 @@
     73
    ],
    "tempo": 4,
+   "angriffsdauer": 8,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 35,
@@ -868,6 +890,7 @@
     80
    ],
    "tempo": 5,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -890,6 +913,7 @@
     0
    ],
    "tempo": 4,
+   "angriffsdauer": 5,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -912,6 +936,7 @@
     98
    ],
    "tempo": 4,
+   "angriffsdauer": 10,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -934,6 +959,7 @@
     73
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 0,
@@ -956,6 +982,7 @@
     0
    ],
    "tempo": 4,
+   "angriffsdauer": 8,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -978,6 +1005,7 @@
     50
    ],
    "tempo": 5,
+   "angriffsdauer": 10,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1000,6 +1028,7 @@
     255
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1022,6 +1051,7 @@
     80
    ],
    "tempo": 4,
+   "angriffsdauer": 6,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -1044,6 +1074,7 @@
     0
    ],
    "tempo": 2,
+   "angriffsdauer": 1,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1066,6 +1097,7 @@
     114
    ],
    "tempo": 4,
+   "angriffsdauer": 10,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1090,6 +1122,7 @@
     120
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1112,6 +1145,7 @@
     80
    ],
    "tempo": 3,
+   "angriffsdauer": 8,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1134,6 +1168,7 @@
     0
    ],
    "tempo": 6,
+   "angriffsdauer": 12,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1156,6 +1191,7 @@
     73
    ],
    "tempo": 5,
+   "angriffsdauer": 8,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1178,6 +1214,7 @@
     41
    ],
    "tempo": 5,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -1200,6 +1237,7 @@
     196
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 4,
@@ -1222,6 +1260,7 @@
     80
    ],
    "tempo": 3,
+   "angriffsdauer": 8,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -1244,6 +1283,7 @@
     50
    ],
    "tempo": 4,
+   "angriffsdauer": 10,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": 18,
@@ -1266,6 +1306,7 @@
     0
    ],
    "tempo": 1,
+   "angriffsdauer": 0,
    "nurNachts": true,
    "immerFeindlich": false,
    "geländeKachel": 62,
@@ -1288,6 +1329,7 @@
     0
    ],
    "tempo": 4,
+   "angriffsdauer": 0,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1310,6 +1352,7 @@
     255
    ],
    "tempo": 4,
+   "angriffsdauer": 0,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1332,6 +1375,7 @@
     150
    ],
    "tempo": 5,
+   "angriffsdauer": 0,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1354,6 +1398,7 @@
     80
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1376,6 +1421,7 @@
     141
    ],
    "tempo": 4,
+   "angriffsdauer": 4,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -1398,6 +1444,7 @@
     0
    ],
    "tempo": 4,
+   "angriffsdauer": 8,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1420,6 +1467,7 @@
     189
    ],
    "tempo": 4,
+   "angriffsdauer": 12,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1442,6 +1490,7 @@
     159
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -1464,6 +1513,7 @@
     141
    ],
    "tempo": 3,
+   "angriffsdauer": 8,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 0,
@@ -1486,6 +1536,7 @@
     41
    ],
    "tempo": 6,
+   "angriffsdauer": 15,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1508,6 +1559,7 @@
     50
    ],
    "tempo": 5,
+   "angriffsdauer": 6,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1530,6 +1582,7 @@
     41
    ],
    "tempo": 5,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1552,6 +1605,7 @@
     73
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": 35,
@@ -1574,6 +1628,7 @@
     80
    ],
    "tempo": 5,
+   "angriffsdauer": 9,
    "nurNachts": false,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -1596,6 +1651,7 @@
     0
    ],
    "tempo": 4,
+   "angriffsdauer": 10,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -1618,6 +1674,7 @@
     0
    ],
    "tempo": 1,
+   "angriffsdauer": 0,
    "nurNachts": true,
    "immerFeindlich": false,
    "geländeKachel": 62,
@@ -1640,6 +1697,7 @@
     0
    ],
    "tempo": 4,
+   "angriffsdauer": 0,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1662,6 +1720,7 @@
     80
    ],
    "tempo": 4,
+   "angriffsdauer": 0,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1684,6 +1743,7 @@
     189
    ],
    "tempo": 4,
+   "angriffsdauer": 0,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1706,6 +1766,7 @@
     255
    ],
    "tempo": 4,
+   "angriffsdauer": 7,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1728,6 +1789,7 @@
     80
    ],
    "tempo": 4,
+   "angriffsdauer": 6,
    "nurNachts": true,
    "immerFeindlich": true,
    "geländeKachel": null,
@@ -1750,6 +1812,7 @@
     0
    ],
    "tempo": 2,
+   "angriffsdauer": 4,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,
@@ -1772,6 +1835,7 @@
     114
    ],
    "tempo": 4,
+   "angriffsdauer": 10,
    "nurNachts": false,
    "immerFeindlich": false,
    "geländeKachel": null,

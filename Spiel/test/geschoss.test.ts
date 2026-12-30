@@ -194,7 +194,7 @@ function mitGegner(art: number, spalte: number, zeile: number,
   const w = new Gegnerwelt(daten, zufall);
   w.gegner.push({
     art, spalte, zeile, trefferpunkte: 50, feindlich: true,
-    richtung: 0, bild: 0, wartet: 1,
+    richtung: 0, bild: 0, wartet: 1, schritte: 0,
   });
   return w;
 }
@@ -232,8 +232,9 @@ test("Wer nur ein Katana hat, schießt nicht", () => {
 
 test("Ein Drache schießt über die ganze Zeile", () => {
   const h = held();
-  // Die erste Zahl geht an `wartet`, dann fragt `darfSchiessen`.
-  const w = mitGegner(DRACHE, feld(h.halbSpalte) + 5, feld(h.halbZeile), folge(1, 0));
+  // Seit Sitzung 23 wird `wartet` nicht mehr gewürfelt, sondern aus dem
+  // Tempo gerechnet: Die erste Zahl fragt gleich `darfSchiessen`.
+  const w = mitGegner(DRACHE, feld(h.halbSpalte) + 5, feld(h.halbZeile), folge(0));
   const zug = w.ziehen(wiese(), h, false);
   assert.equal(zug.fern.length, 1);
   assert.equal(zug.fern[0]!.richtung, 2, "der Spieler steht links von ihm");
@@ -242,7 +243,7 @@ test("Ein Drache schießt über die ganze Zeile", () => {
 test("Auch mit Fernwaffe entscheidet ein Münzwurf", () => {
   const h = held();
   // Bit 7 gesetzt: `LDA RANDOM / BMI ATTCKCHKX` bricht ab.
-  const w = mitGegner(DRACHE, feld(h.halbSpalte), feld(h.halbZeile) + 6, folge(1, 128));
+  const w = mitGegner(DRACHE, feld(h.halbSpalte), feld(h.halbZeile) + 6, folge(128));
   assert.equal(w.ziehen(wiese(), h, false).fern.length, 0);
 });
 

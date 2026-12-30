@@ -550,6 +550,7 @@ def kampfdaten():
             "schaden": f["schaden"][i],
             "farbe": list(C64[f["farbe"][i] & 15]),
             "tempo": f["tempo"][i] & 7,
+            "angriffsdauer": f["tempo"][i] >> 4,
             "nurNachts": bool(f["farbe"][i] & 64),
             "immerFeindlich": bool(f["farbe"][i] & 32),
             "geländeKachel": f["wesen"][i] & 63 if f["wesen"][i] & 64 else None,

@@ -36,7 +36,7 @@ function gegner(art: number): Gegner {
   const a = daten.gegner[art]!;
   return {
     art, spalte: 1, zeile: 0, trefferpunkte: a.trefferpunkte,
-    feindlich: true, richtung: 1, bild: 0, wartet: 1,
+    feindlich: true, richtung: 1, bild: 0, wartet: 1, schritte: 0,
   };
 }
 
@@ -315,7 +315,7 @@ import { todeszeilen } from "../src/gelaende";
 test("Jeder Hieb traegt einen Klang und keine Meldung", () => {
   const h = held({ waffe: 5, str: 60, ges: 40 });     // Katana
   const g = { art: 0, spalte: 1, zeile: 0, trefferpunkte: 99,
-    feindlich: true, bild: 0 as 0 | 1, richtung: 0, wartet: 0 };
+    feindlich: true, bild: 0 as 0 | 1, richtung: 0, wartet: 0, schritte: 0 };
   const hieb = spielerSchlaegt(h, g, daten, () => 100);
   assert.equal(typeof hieb.klang, "number", "SHOTSND");
   assert.ok(!("meldung" in hieb), "das Original schreibt beim Kaempfen nichts");
@@ -364,7 +364,7 @@ test("Der Tod im Kampf ist GAMEEND 2", () => {
 test("Der Schild faengt den Hieb ab, ehe er gerechnet wird", () => {
   const h = held({ tre: 20 });
   const g = { art: 0, spalte: 1, zeile: 0, trefferpunkte: 99,
-    feindlich: true, bild: 0 as 0 | 1, richtung: 0, wartet: 0 };
+    feindlich: true, bild: 0 as 0 | 1, richtung: 0, wartet: 0, schritte: 0 };
   const hieb = gegnerSchlaegt(g, h, daten, () => 255, true);
   assert.equal(hieb.getroffen, false);
   assert.equal(hieb.klang, null, "und er ist nicht zu hoeren");
@@ -380,7 +380,7 @@ function welt(orte: [number, number][], wuerfel: Zufall = () => 0): Gegnerwelt {
   const w = new Gegnerwelt(daten, wuerfel);
   for (const [spalte, zeile] of orte) {
     w.gegner.push({ art: 0, spalte, zeile, trefferpunkte: 20,
-      feindlich: true, bild: 0, richtung: 0, wartet: 1 });
+      feindlich: true, bild: 0, richtung: 0, wartet: 1, schritte: 0 });
   }
   return w;
 }
@@ -499,7 +499,7 @@ test("Mit dem Tanto braucht der Startcharakter viele Hiebe", () => {
   for (const [nr, hoechstens] of [[0, 20], [11, 2000]] as const) {
     const art = daten.gegner[nr]!;
     const g: Gegner = { art: nr, trefferpunkte: art.trefferpunkte,
-      spalte: 0, zeile: 0, richtung: 0, bild: 0, feindlich: true, wartet: 0 };
+      spalte: 0, zeile: 0, richtung: 0, bild: 0, feindlich: true, wartet: 0, schritte: 0 };
     let hiebe = 0;
     while (g.trefferpunkte > 0 && hiebe < 100000) {
       hiebe += 1;

@@ -39,7 +39,42 @@ export interface Ruestung { nr: number; name: string; abwehr: number }
 export interface Gegnerart {
   nr: number; name: string; trefferpunkte: number; waffe: number;
   treffer: number; abwehr: number; erfahrung: number; schaden: number;
-  farbe: [number, number, number]; tempo: number;
+  farbe: [number, number, number];
+  /**
+   * `ESPD AND 7` — wie viele Rasterdurchläufe auf einen Schritt des
+   * Wesens gehen. `MOVENEMY` zählt `SMSPDCTR` je Interrupt herunter und
+   * rührt den Job erst an, wenn er durch null geht.
+   */
+  tempo: number;
+  /**
+   * `ESPD >> 4` — wie lange ein Hieb dauert, gezählt in Jobtakten.
+   *
+   * Dieselbe Tabelle trägt **zwei** Zahlen. Die unteren drei Bits sind
+   * das Tempo, die oberen vier die Dauer des Angriffs:
+   *
+   * ```asm
+   * SETHIT          JSR TURNENEMY
+   *                 JSR WEAPONON
+   *                 BCC ATTCKCHKX
+   *                 LDA SMSPD,X
+   *                 LSR
+   *                 LSR
+   *                 LSR
+   *                 LSR          ; die oberen vier Bits
+   *                 ORA #128     ; nur im Nahkampf
+   * SETHITX         PHA
+   * ```
+   *
+   * Der Wert landet in `SMBITCTR`, und `MEJOB5` zählt ihn ab. Das
+   * `ORA #128` im Nahkampf verdoppelt die Wartezeit: Erst läuft der
+   * Zähler von 128+n auf 127 herunter (`BMI` hält ihn solange fest),
+   * dann wird die Waffe abgeräumt und der Zähler auf n zurückgesetzt.
+   * Eine Fernwaffe spart diesen ersten Teil, weil `SMCOL+4` mit Bit 7
+   * nach `MEJOB5B` abbiegt und das Geschoss weiterfliegen lässt.
+   *
+   * Darum schlägt der Drache (14) viel langsamer zu als der Ninja (3).
+   */
+  angriffsdauer: number;
   nurNachts: boolean; immerFeindlich: boolean;
   /** An welches Gelände die Art gebunden ist, oder `null` für überall. */
   geländeKachel: number | null;
@@ -68,8 +103,34 @@ export interface Gegner {
   /** Blickrichtung 0–3 und Laufbild 0/1. */
   richtung: number;
   bild: 0 | 1;
-  /** Schritte bis zur nächsten Entscheidung (SMSTPCTR). */
+  /**
+   * Wie viele Rasterdurchläufe bis zum nächsten Job — `SMBITCTR` mal
+   * `SMSPDCTR`, zusammengefasst.
+   *
+   * Im Original zählt `MOVENEMY` zwei Zähler ineinander: `SMSPDCTR`
+   * teilt den Interrupt auf das Tempo des Wesens herunter, und
+   * `SMBITCTR` zählt die Takte des laufenden Jobs. Wir führen nur das
+   * Produkt, weil ein Zug bei uns in einem Stück geschieht.
+   */
   wartet: number;
+  /**
+   * `SMSTPCTR` — wie viele Schritte das Wesen noch geradeaus geht,
+   * bevor es eine neue Richtung würfelt.
+   *
+   * ```asm
+   *                 DEC SMSTPCTR,X
+   *                 BPL MESJOBA       ; noch Schritte uebrig: Richtung behalten
+   *                 ...
+   *                 LDA RANDOM
+   *                 AND #15
+   *                 ADC #1
+   *                 STA SMSTPCTR,X    ; sonst: 1 bis 16 neue Schritte
+   * ```
+   *
+   * Betrifft nur friedliche Wesen — bei feindlichen überschreibt
+   * `SETATTACK` die gewürfelte Richtung ohnehin.
+   */
+  schritte: number;
 }
 
 export const GEGNER_PLAETZE = 3;

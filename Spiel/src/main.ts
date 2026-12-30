@@ -133,24 +133,37 @@ const KAMPF_AKTIV = true;
 const BALKEN_WEISHEIT = 48;
 
 const SCHRITT_MS = 140;
-/** Takt der Gegner, etwas langsamer als der Spieler. */
+/**
+ * Ein Rasterdurchlauf, der Takt aller Wesen.
+ *
+ * `ENEMY` hängt im Scrollfeld-Interrupt (`IRQA` ruft `JSR ENEMY`), und
+ * den gibt es genau einmal je Bildrahmen — bei PAL also fünfzigmal je
+ * Sekunde. Alles, was ein Wesen tut, zählt in dieser Einheit: das Tempo
+ * aus `ESPD`, die Dauer eines Hiebs, die Wartezeit eines leeren Platzes.
+ *
+ * Bis Sitzung 23 lief statt dessen ein eigener Zugtakt von 220
+ * Millisekunden. Der war zu grob, um die Tempi der 32 Arten
+ * auseinanderzuhalten, und zu langsam: Ein Gegner wartete im Mittel
+ * achteinhalb Züge, also fast zwei Sekunden, während das Original ihn
+ * alle 0,3 bis 1,0 Sekunden ein Feld weiterrücken lässt.
+ */
+const INTERRUPT_MS = 20;
+/** Takt der Stadtleute — bislang auch der der Gegner. */
 const ZUG_MS = 220;
 
 /**
- * Wie viele Zähldurchläufe des Originals auf einen unserer Züge gehen.
+ * Wie viele Zähldurchläufe eines leeren Gegnerplatzes auf einen
+ * Rasterdurchlauf gehen.
  *
- * `ENEMY` hängt im Rasterinterrupt und läuft darum fünfzig Mal je
- * Sekunde. Es reicht die Arbeit reihum an die drei Gegnerplätze weiter
- * (`SETSPRPTR` zählt 3 → 2 → 1 → 3), also kommt jeder Platz gut
- * sechzehn Mal je Sekunde an die Reihe und wird dann einmal
- * heruntergezählt.
+ * `ENEMY` reicht die Arbeit reihum an die drei Gegnerplätze weiter
+ * (`SETSPRPTR` zählt 3 → 2 → 1 → 3), also kommt jeder Platz nur jeden
+ * dritten Durchlauf an die Reihe und wird dann einmal heruntergezählt.
  *
- * Bei 220 Millisekunden je Zug sind das rund 3,7 Durchläufe. Eine
- * mittlere Wartezeit von etwa 512 Durchläufen entspricht damit gut
+ * Eine mittlere Wartezeit von etwa 512 Durchläufen entspricht damit gut
  * einer halben Minute — so lange bleibt ein frei gewordener Platz im
  * Original leer.
  */
-const DEKREMENTE_JE_ZUG = (ZUG_MS / 1000) * 50 / 3;
+const DEKREMENTE_JE_INTERRUPT = 1 / 3;
 /**
  * Abstand zwischen zwei Zuegen der Zeichensatzanimation.
  *
@@ -461,6 +474,8 @@ async function start(): Promise<void> {
    */
   let knopfSeit: number | null = null;
   let seitLetztemZug = 0;
+  /** Stand der Rasteruhr, in Millisekunden (siehe `INTERRUPT_MS`). */
+  let seitLetztemInterrupt = 0;
   // Beide Zähler werden beim ersten Bild auf die Uhr gesetzt. Stünden sie
   // auf null, holte die Schleife die ganze Zeit seit dem Laden der Seite in
   // einem Zug nach — bei der Spieluhr wären das Dutzende Minuten auf
@@ -3028,13 +3043,13 @@ async function start(): Promise<void> {
   }
 
   /** Ein Zug der Gegner, samt ihrer Angriffe. */
-  function gegnerzug(): void {
+  function gegnerzug(interrupts: number): void {
     if (!KAMPF_AKTIV || ort.art !== "welt") return;
     const zug = gegnerwelt.ziehen(weltkarte, imKampfStehend(),
       held.versteckt, {
       furcht: (held.spruchWirkt[KYOFU] ?? 0) > 0,
       spiegel: spiegelbild,
-    });
+    }, interrupts);
     // **Wer fliegt, ist außer Reichweite.** Eine bewußte Abweichung vom
     // Original (E-025): Dort ruft `PLAYER` die Routine `KOLLISION` ohne
     // jede Rücksicht auf `SHAPE`, und `KOLL1EXE` schlägt zu, sobald die
@@ -3073,7 +3088,7 @@ async function start(): Promise<void> {
       }
     }
     gegnerwelt.aufraeumen(held);
-    gegnerwelt.takt(DEKREMENTE_JE_ZUG);
+    gegnerwelt.takt(DEKREMENTE_JE_INTERRUPT * interrupts);
     if (!imKampf && gegnerwelt.gegner.length < 3) {
       gegnerwelt.erscheinenLassen(weltkarte, held);
     }
@@ -3251,9 +3266,17 @@ async function start(): Promise<void> {
       letzterSchritt = jetzt;
       gehen(richtung);
     }
+    // Die Wesen zählen in Rasterdurchläufen, nicht in Rahmen: Wie viele
+    // seit dem letzten Mal vergangen sind, rechnen wir aus, statt uns auf
+    // die Bildwiederholrate zu verlassen.
+    const interrupts = ruht
+      ? 0 : Math.floor((jetzt - seitLetztemInterrupt) / INTERRUPT_MS);
+    if (interrupts > 0) {
+      seitLetztemInterrupt += interrupts * INTERRUPT_MS;
+      gegnerzug(interrupts);
+    }
     if (!ruht && jetzt - seitLetztemZug >= ZUG_MS) {
       seitLetztemZug = jetzt;
-      gegnerzug();
       personenzug();
     }
     if (!gewollt && held.gestalt !== AUF_PFERD) stehen(held);
