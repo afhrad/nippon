@@ -113,6 +113,14 @@ SLEEPCTR = 48      (mit Ausdauer)
 - **Es gibt zwei eigene Schlafsprites**, 253 und 254, und welches gilt,
   hängt an der Gestalt. Siehe
   [Datenformate.md](Datenformate.md#die-vier-sondersprites-251-bis-254-).
+- **Im Schlaf geht niemand.** `ASLEEP` ruft in seiner Schleife zwar
+  `JSR JOYSTICK`, wertet aber den Rückgabewert — die Stellung des
+  Knüppels — gar nicht aus. Der Aufruf steht dort nur wegen seiner
+  ersten beiden Zeilen, `JSR KOLLISION / JSR DISPLAY`. Es gibt im Schlaf
+  also weder einen Schritt noch einen Feuerknopf: `PLAYERC` wird nie
+  erreicht, damit auch kein Symbolmenü und kein Hieb. Und weil die
+  Strömung in `PLAYER` steht und `PLAYER` nicht läuft, treibt auch
+  niemand ab, der im Wasser einschläft.
 - **Wer auf dem Pferd einschläft, dessen Pferd lahmt.** `ASLEEP` ruft
   `LSTEEDIN` mit gesetztem Carry, und genau danach fragt die Routine, um
   `STEEDSTAT = 1` zu setzen. Es ist dieselbe Stelle, die auch die
@@ -151,9 +159,52 @@ ASLEEPA   LDA #1 / JSR LTIMER
 
 `KOLLISION` ruft über `KOLL1EXE` das `GETHIT` des Spielers. Wer neben
 einem Gegner einschläft, **wird im Schlaf getroffen**; der Hund kürzt die
-Gelegenheit dazu auf ein Zehntel. Bewegt werden die Gegner dabei nicht —
-`MEJOB` läuft nur aus der Hauptschleife —, es trifft also, wer schon
-danebensteht.
+Gelegenheit dazu auf ein Zehntel.
+
+**Sitzung 25: und die Gegner stehen dabei nicht still.** Hier stand bis
+jetzt, `MEJOB` laufe nur aus der Hauptschleife, es treffe also nur, wer
+schon danebenstehe. Das ist falsch. `JSR ENEMY` steht im
+**Rasterinterrupt** (`INTERRUPTS.asm`), gleich hinter der Schleife, die
+die acht Spriteregister umkopiert — unbedingt und ohne jede Prüfung auf
+den Schlaf:
+
+```asm
+IRQASLP         LDA V1+3,X        ; nur ein Schleifenlabel,
+                ...               ; kein Schlafbezug
+                DEX
+                BPL IRQASLP
+                ...
+                JSR ENEMY
+                JSR SPRSHADE
+```
+
+Und `ENEMY` ruft `MOVENEMY` als erstes, ebenfalls unbedingt:
+
+```asm
+ENEMY           JSR MOVENEMY
+                LDA ENEMYFLG
+                BEQ ENEMYX
+                JSR MESETJOB      ; neue Jobs, SETATTACK darunter
+                LDA ATTACKFLG
+                BNE ENEMYX
+                ...
+                JSR SETENEMY      ; und es rücken welche nach
+```
+
+`ENEMYFLG` steht im Schlaf auf 1: Gesetzt wird es beim Spielstart
+(`INC ENEMYFLG` in `OLDGAMED`), gelöscht nur kurz in `FIXPERS`, um den
+Wiedereintritt zu sperren, in `MAPSWITCH` unter Sicherung des alten
+Werts, und in `ESTOP` beim Ortswechsel. Mit dem Schlaf hat keine dieser
+Stellen zu tun.
+
+Bliebe die Frage, ob `LTIMER` die Interrupts sperrt. Tut es nicht: Die
+Routine ist eine reine Warteschleife über die beiden Timer von CIA 1,
+ohne `SEI`.
+
+**Im Schlaf läuft also alles weiter** — die Gestalten ziehen, bekommen
+neue Jobs und greifen an, und es rücken sogar neue nach. Nur der
+Schlafende tut nichts. Das ist der Grund, warum der Wachhund 700 Gold
+wert ist.
 
 Wie lange das dauert, läßt sich beziffern: `LTIMER` mit A = 1 lädt Timer
 A von CIA 1 mit `$FFFF` und läßt Timer B einen einzigen Unterlauf zählen

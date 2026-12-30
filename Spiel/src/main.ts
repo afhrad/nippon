@@ -1706,6 +1706,10 @@ async function start(): Promise<void> {
    * Schiff und Pferd.
    */
   function knopf(): void {
+    // Im Schlaf gibt es keine Eingabe: `ASLEEP` ist eine Unterroutine und
+    // ruft in seiner Schleife nur `JOYSTICK`, nie `PLAYERC`. Weder das
+    // Symbolmenü noch ein Hieb ist von dort aus erreichbar.
+    if (schlafbildAn !== null) return;
     const magiefeld = ort.art === "stadt" ? ort.stadt.magischesFeld : null;
     const aufFeld = magiefeld !== null
       && held.halbSpalte === magiefeld[0] && held.halbZeile === magiefeld[1];
@@ -2629,6 +2633,12 @@ async function start(): Promise<void> {
       let schritt = gang.next();
       while (!schritt.done) {
         await new Promise((f) => setTimeout(f, schlafstunde(mitHund)));
+        // Wer im Schlaf erschlagen wird, schläft nicht zu Ende. Im
+        // Original kommt `ASLEEP` gar nicht erst so weit: `GETHIT`
+        // führt über `CALCDAM` nach `GAMEEND`, und das kehrt nie
+        // zurück. Bei uns läuft die Schleife weiter, also prüfen wir
+        // es hier.
+        if (gestorben) return;
         schritt = gang.next();
       }
       if (schritt.value.tot) { await sterben("entkraeftung"); return; }
@@ -2891,6 +2901,8 @@ async function start(): Promise<void> {
    * ```
    */
   function schlagen(): void {
+    // Wer schläft, schlägt nicht zurück — er bekommt es nur ab.
+    if (schlafbildAn !== null) return;
     // `LDA PLRHITCTR / BNE` — der zweite Hieb kommt erst, wenn der erste
     // abgelaufen ist.
     if (hiebSperre > 0) return;
@@ -3360,7 +3372,31 @@ async function start(): Promise<void> {
     // Nach einem Hieb geht die Figur keinen Schritt, auch nicht mit der
     // Strömung.
     const gelaehmt = hiebSperre > 0;
-    const getrieben = sog !== null && !ruht && !gelaehmt
+    // **Wer schläft, geht nicht.** `ASLEEP` ruft in seiner Schleife nur
+    // `JSR JOYSTICK` und wertet den Rückgabewert — die Stellung des
+    // Knüppels — gar nicht aus:
+    //
+    // ```asm
+    // ASLEEPA         LDA #1
+    //                 JSR LTIMER
+    //                 JSR JOYSTICK   ; Richtung wird verworfen
+    //                 DEC FOUNDVAR
+    //                 BNE ASLEEPA
+    //                 INC STUNDE
+    // ```
+    //
+    // Der Aufruf steht dort nicht umsonst, nur eben nicht wegen des
+    // Joysticks: `JOYSTICK` beginnt mit `JSR KOLLISION / JSR DISPLAY`.
+    // Die Wesen ziehen also weiter und berühren den Schlafenden — und
+    // **draußen heißt das Schaden**, denn `KOLLISION` verzweigt nur bei
+    // `MAPFLG` ≠ 0 in den harmlosen Stadtzweig. Darum bleibt `ruht`
+    // hier unberührt und nur der Schritt fällt weg.
+    //
+    // Auch `COMPMOVE` entfällt: Die Strömung steht in `PLAYER`, und
+    // `PLAYER` läuft im Schlaf nicht. Wer im Wasser einschläft, treibt
+    // nicht ab.
+    const schlaeft = schlafbildAn !== null;
+    const getrieben = sog !== null && !ruht && !gelaehmt && !schlaeft
       && jetzt - letzterSchritt >= SCHRITT_MS;
     if (getrieben && sog) {
       letzterSchritt = jetzt;
@@ -3371,7 +3407,7 @@ async function start(): Promise<void> {
         gehen(sog.richtung);
         if (--sog.schritte <= 0) sog = null;
       }
-    } else if (richtung && !ruht && !gelaehmt
+    } else if (richtung && !ruht && !gelaehmt && !schlaeft
                && jetzt - letzterSchritt >= SCHRITT_MS) {
       letzterSchritt = jetzt;
       gehen(richtung);

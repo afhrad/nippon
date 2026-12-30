@@ -10947,3 +10947,68 @@ stehen in halben Feldern, 422 von 565 liegen damit außerhalb einer
 64×64-Karte. Das sah nach einem schweren Fehler aus, bis ich
 `personenVon` las — dort wird mit `>> 1` umgerechnet. Der Kommentar im
 Typ stimmte, meine Messung nicht.
+
+---
+
+### Teil 152 — Wer schläft, geht nicht, und wehrt sich auch nicht
+
+Zwei Sätze, zwei Befunde, und einer davon hat eine alte Behauptung in
+unserer eigenen Dokumentation umgeworfen.
+
+**Im Schlaf geht niemand.** `ASLEEP` ruft in seiner Stundenschleife
+`JSR JOYSTICK` — und wertet den Rückgabewert nicht aus. Der Aufruf steht
+dort nur wegen der ersten beiden Zeilen von `JOYSTICK`, nämlich
+`JSR KOLLISION / JSR DISPLAY`. Der Joystick wird zwar abgefragt, aber
+niemand liest das Ergebnis.
+
+Bei uns stand der Schlaf nur in der Uhr still. `ruht` kannte ihn nicht,
+und damit lief der Schritt weiter: Man konnte schlafend durch die Welt
+spazieren. Jetzt ist der Schritt gesperrt, der Feuerknopf auch — denn
+`PLAYERC` wird im Schlaf nie erreicht, also gibt es weder Symbolmenü
+noch Hieb —, und die Strömung entfällt gleich mit, weil `COMPMOVE` in
+`PLAYER` steht und `PLAYER` nicht läuft. Wer im Wasser einschläft,
+treibt nicht ab.
+
+Wichtig war dabei, `ruht` selbst **nicht** anzufassen: Sonst hätten auch
+die Wesen angehalten, und genau das sollen sie nicht.
+
+**Draußen wird im Schlaf zugeschlagen.** Das war schon umgesetzt und
+steht so auch im Kommentar bei `schlafVorfuehren`: `KOLLISION` verzweigt
+nur bei `MAPFLG` ≠ 0 in den harmlosen Stadtzweig. In der Stadt macht
+eine Berührung die Figur bloß unbeweglich, draußen kostet sie
+Trefferpunkte.
+
+Dazu habe ich einen Fall ergänzt, den es vorher nicht gab: Wer im Schlaf
+erschlagen wird, schläft jetzt nicht mehr die sechs Stunden zu Ende. Im
+Original stellt sich die Frage nicht, weil `GETHIT` über `CALCDAM` nach
+`GAMEEND` führt und nie zurückkehrt; bei uns läuft die Schleife weiter,
+also prüfen wir es.
+
+**Und die Berichtigung.** In `Zustaende.md` stand seit Sitzung 32:
+„Bewegt werden die Gegner dabei nicht — `MEJOB` läuft nur aus der
+Hauptschleife —, es trifft also, wer schon danebensteht." Das ist falsch.
+
+`JSR ENEMY` steht im **Rasterinterrupt**, gleich hinter der Schleife,
+die die acht Spriteregister umkopiert. Das Label dort heißt `IRQASLP`,
+was verführerisch nach „asleep" aussieht — es ist aber bloß „IRQ A
+sprite loop". Und `ENEMY` ruft `MOVENEMY` als erstes, unbedingt; danach
+`MESETJOB` samt `SETATTACK`, sobald `ENEMYFLG` steht, und danach rücken
+über `SETENEMY` sogar neue nach.
+
+`ENEMYFLG` steht im Schlaf auf 1. Ich habe alle sechs Stellen
+nachgesehen, die es anfassen: Spielstart setzt es, `FIXPERS` löscht es
+kurz gegen den Wiedereintritt, `MAPSWITCH` sichert und stellt es wieder
+her, `ESTOP` räumt beim Ortswechsel auf. Keine hat mit dem Schlaf zu
+tun.
+
+Blieb die Frage, ob `LTIMER` die Interrupts sperrt. Tut es nicht — eine
+reine Warteschleife über die beiden Timer von CIA 1, ohne `SEI`.
+
+Im Schlaf läuft also alles weiter, nur der Schlafende nicht. Das macht
+den Wachhund erst richtig teuer wert: Er kürzt nicht die Zeit, in der
+man danebenstehende Gegner aushält, sondern die Zeit, in der neue
+herankommen können.
+
+Erfreulich an dieser Berichtigung ist, daß sie unsere Umsetzung
+bestätigt statt sie zu ändern: Wir lassen die Wesen im Schlaf ziehen,
+und das war schon richtig — nur begründet war es falsch.
