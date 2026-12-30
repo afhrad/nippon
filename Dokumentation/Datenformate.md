@@ -1461,12 +1461,19 @@ rechts 58 „Stadt r".
 Daß der Autor sich daran erinnert, ist also kein Zufall: Es ist die
 Grundstellung des Spiels.
 
-⚠️ **Unsere Neuimplementierung weicht hier ab.** `held.spalte` und
-`held.zeile` zählen in **ganzen** Kacheln, und der Export halbiert alle
-Ortstabellen mit `>> 1`. Die ungeraden Stellen — 19 Orte, 13 Tore, 6
-Zeitberge, 7 Tavernenbetten, 13 Stadtstartplätze — liegen dadurch eine
-halbe Kachel weiter links als im Original, und `RIGHTPOS` hat bei uns
-keine Entsprechung, weil die Frage nie „nein" lauten kann.
+**Unsere Neuimplementierung folgt dem seit [E-042](Entscheidungen.md).**
+`held.halbSpalte` und `held.halbZeile` zählen in halben Feldern, der
+Export halbiert die Ortstabellen nicht mehr, `Spiel/src/halbfeld.ts`
+hält die Umrechnung samt `stehtGerade()` als Entsprechung zu `RIGHTPOS`,
+und die Figur prüft bei jedem Schritt beide Halbfelder vor sich
+(`PLPOSCMP` fragt `PLRRAM1` **und** `PLRRAM2`). Die Einheitentabelle —
+was in halben, was in ganzen Kacheln zählt — steht bei E-042.
+
+⚠️ Bis Sitzung 135 war das anders: `held.spalte` und `held.zeile`
+zählten in ganzen Kacheln, und der Export halbierte alle Ortstabellen
+mit `>> 1`. Die ungeraden Stellen lagen dadurch eine halbe Kachel weiter
+links als im Original. Spielstände aus jener Zeit tragen Fassung 1 und
+werden beim Laden verdoppelt.
 
 ### Was die Sektorzettel bedeuteten ✅
 
