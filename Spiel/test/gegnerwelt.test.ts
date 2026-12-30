@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { feld, halbfeld } from "../src/halbfeld";
 import test from "node:test";
 
-import { Gegnerwelt, istNacht, wartezeit, zielfeld }
+import { Gegnerwelt, istNacht, wandern, wartezeit, zielfeld }
   from "../src/gegnerwelt";
 import { GEGNER_PLAETZE, type Kampfdaten, type Zufall } from "../src/kampf";
 import { Bytekarte } from "../src/karte";
@@ -336,4 +336,45 @@ test("Ein eingeschlossenes Wesen ruht, statt es weiter zu versuchen", () => {
   w.ziehen(nurWasser, held(), false, {}, 1);
   assert.equal(g.spalte, 50, "nirgends hin");
   assert.equal(g.wartet, (7 + 4 * 20) * 4, "RUHE_TAKTE mal tempo");
+});
+
+test("Stadtfiguren takten nach derselben ESPD-Tabelle — A43", () => {
+  // `FIXPERS4C` ruft `JSR SETENEMYF`, und das holt `LDA ESPD,Y` mit
+  // `FIXPTYP AND 31` als Index. Die Tabelle ist die der Stadtdiskette,
+  // und die weicht an fuenfzehn Stellen von der Weltkartenfassung ab.
+  const stadt = daten.stadtgegner;
+  assert.equal(stadt[30]!.tempo, 2, "der Moench ist die flinkste Gestalt");
+  assert.equal(stadt[2]!.tempo, 6, "der Oger die traegste");
+  assert.equal(stadt[11]!.tempo, 5, "die Geisha dazwischen");
+  // Dieselbe Gestalt ist draussen anders unterwegs als drinnen.
+  assert.equal(daten.gegner[1]!.tempo, 4, "Spinne auf der Weltkarte");
+  assert.equal(stadt[1]!.tempo, 3, "Spinne in der Stadt");
+});
+
+test("wandern setzt die Wartezeit aus dem Tempo", () => {
+  // Dieselbe Rechnung wie beim Gegner, nur ohne Angriff: Ein Moench
+  // braucht acht Takte zu je zwei Durchlaeufen, ein Oger acht zu sechs.
+  const frei = () => true;
+  const moench = { spalte: 5, zeile: 5, richtung: 3, bild: 0 as const,
+                   wartet: 0, schritte: 2 };
+  assert.equal(wandern(moench, 2, folge(0), null, frei), true);
+  assert.equal(moench.wartet, 16, "8 mal Tempo 2");
+  assert.equal(moench.spalte, 6, "und einen Schritt nach rechts");
+
+  const oger = { spalte: 5, zeile: 5, richtung: 3, bild: 0 as const,
+                 wartet: 0, schritte: 2 };
+  assert.equal(wandern(oger, 6, folge(0), null, frei), true);
+  assert.equal(oger.wartet, 48, "8 mal Tempo 6");
+});
+
+test("wandern gehorcht einer Vorgabe und meldet, wenn nichts geht", () => {
+  const w = { spalte: 5, zeile: 5, richtung: 3, bild: 0 as const,
+              wartet: 0, schritte: 9 };
+  // `SETATTACK` ueberschreibt MOMJOB: die Vorgabe sticht den Wegvorrat.
+  assert.equal(wandern(w, 4, folge(0), [0, -1], () => true), true);
+  assert.equal(w.richtung, 0, "nach oben");
+  assert.equal(w.zeile, 4);
+  // Ringsum zu: vier Versuche, dann der lange Ruhejob.
+  assert.equal(wandern(w, 4, folge(0), null, () => false), false);
+  assert.equal(w.wartet, (7 + 4 * 20) * 4, "RUHE_TAKTE mal Tempo");
 });

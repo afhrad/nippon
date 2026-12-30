@@ -106,6 +106,94 @@ export const RUHE_TAKTE = 7 + 4 * 20;
 export const RICHTUNGSVERSUCHE = 4;
 
 /**
+ * Was ein wanderndes Wesen mitbringen muß — Gegner wie Stadtfigur.
+ *
+ * Das Original führt beide über **dieselbe** Struktur `SMDAT` und
+ * dieselbe Routine `MESETJOB`. Eine Stadtfigur bekommt ihre Felder in
+ * `FIXPERS4C`, und das ruft am Ende genau die Routine, die auch einen
+ * Gegner einrichtet:
+ *
+ * ```asm
+ * FIXPERS4C       ...
+ *                 TYA
+ *                 STA SMFIXPERS,X
+ *                 LDA FIXPMART,Y
+ *                 STA MOMMART
+ *                 ...
+ *                 LDA FIXPTYP,Y
+ *                 AND #31
+ *                 STA MOMTYP
+ *                 JSR SETEPOSIN
+ *                 JSR SETENEMYF     ; und hier kommt ESPD ins Spiel
+ *                 LDA #0
+ *                 STA SMSTPCTR,X    ; gleich beim ersten Job wuerfeln
+ * ```
+ *
+ * `SETENEMYF` holt `LDA ESPD,Y / STA SMSPD,X` — mit `MOMTYP`, also
+ * `FIXPTYP AND 31`, als Index. Eine Stadtfigur trägt damit das Tempo
+ * **ihrer Gestalt** aus derselben Tabelle wie die Gegner, nur aus der
+ * Fassung der Stadtdiskette (`WSPRLOAD` lädt sie bei jedem Ortswechsel
+ * neu). Das beantwortet Frage A43.
+ */
+export interface Wandernd {
+  spalte: number;
+  zeile: number;
+  /** Blickrichtung 0–3, zugleich die Jobnummer (`SMJOBPTR AND 7`). */
+  richtung: number;
+  bild: 0 | 1;
+  /** Rasterdurchläufe bis zum nächsten Job. */
+  wartet: number;
+  /** Wegvorrat in Feldern — `SMSTPCTR`. */
+  schritte: number;
+}
+
+/**
+ * Einen Bewegungsjob ausführen — `MESETJOBC` bis `MESETJOBF`.
+ *
+ * `vorgabe` ist die erzwungene Richtung (ein feindliches Wesen läuft zum
+ * Spieler, ein verängstigtes von ihm fort); `null` heißt: nach dem
+ * Wegvorrat gehen und sonst würfeln. `frei` sagt, ob ein Feld betreten
+ * werden darf.
+ *
+ * Setzt `wartet` auf die Dauer des gesetzten Jobs und liefert, ob ein
+ * Schritt zustande kam.
+ */
+export function wandern(
+  w: Wandernd, tempo: number, zufall: Zufall,
+  vorgabe: readonly [number, number] | null,
+  frei: (spalte: number, zeile: number) => boolean,
+): boolean {
+  // Ein Bewegungsjob kostet acht Takte, einen je `tempo` Durchläufe.
+  w.wartet = SCHRITTE_JE_FELD * tempo;
+  if (vorgabe) {
+    w.richtung = richtungAus(vorgabe);
+  } else if (--w.schritte < 0) {
+    // `DEC SMSTPCTR / BPL MESJOBA`: Wer noch Schritte vor sich hat,
+    // behält die Richtung. Erst danach wird neu gewürfelt — und zwar
+    // eine Strecke von einem bis sechzehn Feldern.
+    w.schritte = (zufall() & 15) + 1;
+    w.richtung = zufall() & 3;
+  }
+  // `MESETJOBE`: Ist das Feld versperrt, wird die nächste Richtung
+  // probiert, bis zu viermal. Danach ruht das Wesen eine ganze Weile.
+  for (let versuch = 0; versuch < RICHTUNGSVERSUCHE; versuch++) {
+    const [dx, dy] = RICHTUNGEN[w.richtung & 3] ?? RICHTUNGEN[0]!;
+    const x = w.spalte + dx;
+    const y = w.zeile + dy;
+    if (frei(x, y)) {
+      w.spalte = x;
+      w.zeile = y;
+      schrittAnimieren(w);
+      return true;
+    }
+    w.richtung = (w.richtung + 1) & 3;
+  }
+  w.wartet = RUHE_TAKTE * tempo;
+  w.schritte = 0;
+  return false;
+}
+
+/**
  * Verwaltet die höchstens drei Gegner auf dem Bildschirm:
  * Erscheinen, Umherziehen und Angreifen.
  */
@@ -460,43 +548,17 @@ export class Gegnerwelt {
           continue;
         }
       }
-      // Ein Bewegungsjob kostet acht Takte, einen je `tempo` Durchläufe.
-      g.wartet = SCHRITTE_JE_FELD * tempo;
-      if (jagt) {
-        g.richtung = richtungAus(this.zumSpieler(g, ziel_));
-      } else if (lage.furcht && g.feindlich) {
-        g.richtung = richtungAus(this.vomSpieler(g, held));
-      } else if (--g.schritte < 0) {
-        // `DEC SMSTPCTR / BPL MESJOBA`: Wer noch Schritte vor sich hat,
-        // behält die Richtung. Erst danach wird neu gewürfelt - und
-        // zwar eine Strecke von einem bis sechzehn Feldern.
-        g.schritte = (this.zufall() & 15) + 1;
-        g.richtung = this.zufall() & 3;
-      }
-      // `MESETJOBE`: Ist das Feld versperrt, wird die nächste Richtung
-      // probiert, bis zu viermal. Danach ruht das Wesen eine ganze Weile.
-      let gegangen = false;
-      for (let versuch = 0; versuch < RICHTUNGSVERSUCHE; versuch++) {
-        const [dx, dy] = RICHTUNGEN[g.richtung & 3] ?? RICHTUNGEN[0]!;
-        const x = g.spalte + dx;
-        const y = g.zeile + dy;
-        // `MESETJOBD`: `JSR SECHRCHK / BEQ MESETJOBG` - und auch nicht
-        // hineinlaufen; wer es versucht, bleibt stehen (`MESETJOBE`).
-        if (gegnerfeld(karte, x, y)
-            && !(x === feld(held.halbSpalte) && y === feld(held.halbZeile))
-            && !this.gegner.some((a) => a !== g && a.spalte === x && a.zeile === y)) {
-          g.spalte = x;
-          g.zeile = y;
-          schrittAnimieren(g);
-          gegangen = true;
-          break;
-        }
-        g.richtung = (g.richtung + 1) & 3;
-      }
-      if (!gegangen) {
-        g.wartet = RUHE_TAKTE * tempo;
-        g.schritte = 0;
-      }
+      const vorgabe = jagt
+        ? this.zumSpieler(g, ziel_)
+        : lage.furcht && g.feindlich
+          ? this.vomSpieler(g, held)
+          : null;
+      // `MESETJOBD`: `JSR SECHRCHK / BEQ MESETJOBG` - und auch nicht
+      // hineinlaufen; wer es versucht, bleibt stehen (`MESETJOBE`).
+      wandern(g, tempo, this.zufall, vorgabe, (x, y) =>
+        gegnerfeld(karte, x, y)
+        && !(x === feld(held.halbSpalte) && y === feld(held.halbZeile))
+        && !this.gegner.some((a) => a !== g && a.spalte === x && a.zeile === y));
     }
     return { nah, fern };
   }

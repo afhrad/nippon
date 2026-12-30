@@ -10066,3 +10066,77 @@ Millisekunden, so wie `IRQA` ihn liefert — und die Zahl der verstrichenen
 Durchläufe wird gerechnet, nicht von der Bildwiederholrate übernommen.
 Die Stadtleute behalten ihren alten Takt; wie das Original sie taktet,
 ist eine andere Frage.
+
+### Teil 139 — Dieselbe Tabelle, eine Diskette weiter
+
+> „ja"
+
+A43 war die Frage, die ich am Ende von Teil 138 selbst gestellt hatte:
+Woher nehmen die Stadtleute ihr Tempo? Meine Vermutung war, daß dieselbe
+Zwei-in-einem-Struktur dahintersteckt. Sie war richtig, nur noch einfacher
+als gedacht.
+
+#### Es ist buchstäblich dieselbe Routine
+
+`FIXPERS4C` blendet eine Person ein, wenn man am Fensterrand an ihr
+vorbeiläuft. Und am Ende steht:
+
+```asm
+                LDA FIXPTYP,Y
+                AND #31
+                STA MOMTYP
+                JSR SETEPOSIN
+                JSR SETENEMYF
+                LDA #0
+                STA SMSTPCTR,X
+```
+
+`SETENEMYF` ist die Routine, die auch einen Gegner aufstellt — mitsamt
+`LDA ESPD,Y / STA SMSPD,X`. Eine Stadtfigur ist kein eigener
+Mechanismus, sondern ein Gegner mit anderer Herkunft: dieselben acht
+Felder in `SMDAT`, dieselbe Tabelle, nur in der Fassung der
+Stadtdiskette, die `WSPRLOAD` bei jedem Ortswechsel nachlädt.
+
+Von 565 Personen in den vierzig Städten sind 199 beweglich. Die
+siebzehn Mönche laufen mit Tempo 2, also ein Feld in 0,32 Sekunden; die
+acht Oger und Riesen mit Tempo 6, also dreimal so langsam. Bei uns
+liefen bisher alle gleich, mit `2 + zufall × 14` Zügen zu 220
+Millisekunden.
+
+Weil die Regeln dieselben sind, habe ich die Bewegungslogik in eine
+gemeinsame Funktion `wandern` gezogen — Wegvorrat, vier
+Richtungsversuche, Ruhejob — und sie dient jetzt beiden. Das Original
+macht es genauso, und das ist kein Zufall: Es hatte den Speicher nicht,
+um zweimal dasselbe zu schreiben.
+
+#### Zwei Bytes, über die ich dabei gestolpert bin
+
+In `CDATRAM`, den zwei Blöcken Stadtdaten, stehen zwei Felder, die wir
+gar nicht exportieren — und beide steuern die Begegnungen in der Stadt.
+
+`CTYPSPD` wandert über `MAPLOADR1` nach `SETJOBSPD`, und dort holt
+`SETETIMER` es im Stadtzweig ab. Es ist die **Nachrückzeit der Stadt**,
+und einunddreißig der vierzig Städte tragen hier eine schlichte 1: Dort
+wird jeden dritten Rasterdurchlauf neu gewürfelt, und nur die
+Begegnungsschwelle hält die Gegner auf. Sechs Städte haben 3, Arfni-Do
+2, Hi-Do 4 — und Teijnashi hat **100**. Sechs Sekunden Ruhe, ehe ein
+Platz überhaupt wieder bedacht wird. Jemand hat sich etwas dabei gedacht.
+
+`CFIXTYP` ist der **feste Gegner einer Stadt**. Dasselbe Byte, das auf
+der Weltkarte der erste Fluch setzt, steht in sieben Städten schon in
+den Daten: Hayagake-Do bekommt den Mönch, Ubamachi und Samusa-Toshi die
+Uba, Yugure den Kopf, Hayashi-Tori den Wani, Teijnashi den See-Wurm.
+Wer dort einem Gegner begegnet, begegnet immer demselben.
+
+#### Was dabei ans Licht kam
+
+Beim Nachsehen, wo wir das einbauen müßten, fiel mir auf, daß es
+nirgends hinpaßt: `gegnerzug` kehrt bei `ort.art !== "welt"` gleich am
+Anfang zurück. **In unseren Städten erscheinen überhaupt keine Gegner.**
+Das Original läßt sie dort sehr wohl auftreten — `SETETIMER` hat einen
+eigenen Stadtzweig, `WSPRLOAD` lädt eigene Gegnerwerte, und acht der 32
+Plätze der Stadttabelle sind genullt, damit sie dort *nicht* kämpfen.
+Wir werten `stadtgegner` bisher nur für die Farbe der Sprites aus.
+
+Das ist kein Nachtrag zu A43, sondern ein eigener Auftrag, und es steht
+jetzt als A44 in den offenen Fragen. Angefaßt habe ich es nicht.

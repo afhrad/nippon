@@ -17,7 +17,7 @@ import {
 } from "./pferd";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
-import { Gegnerwelt, richtungAus } from "./gegnerwelt";
+import { Gegnerwelt, wandern, type Wandernd } from "./gegnerwelt";
 import {
   abfeuern, beruehrt, geschossfeld, geschosseTakten, HIEB_TAKTE, JOB_STEHT,
   KANONE, RICHTUNGSNR, type Geschoss,
@@ -148,9 +148,6 @@ const SCHRITT_MS = 140;
  * alle 0,3 bis 1,0 Sekunden ein Feld weiterrücken lässt.
  */
 const INTERRUPT_MS = 20;
-/** Takt der Stadtleute — bislang auch der der Gegner. */
-const ZUG_MS = 220;
-
 /**
  * Wie viele Zähldurchläufe eines leeren Gegnerplatzes auf einen
  * Rasterdurchlauf gehen.
@@ -473,7 +470,6 @@ async function start(): Promise<void> {
    * öffnet der Knopf wie gewohnt sofort die Symbole.
    */
   let knopfSeit: number | null = null;
-  let seitLetztemZug = 0;
   /** Stand der Rasteruhr, in Millisekunden (siehe `INTERRUPT_MS`). */
   let seitLetztemInterrupt = 0;
   // Beide Zähler werden beim ersten Bild auf die Uhr gesetzt. Stünden sie
@@ -3016,29 +3012,36 @@ async function start(): Promise<void> {
     kehrtZurueck = false;
   }
 
-  /** Die beweglichen Stadtleute ziehen umher (FIXPMART Bit 7). */
-  function personenzug(): void {
+  /**
+   * Die beweglichen Stadtleute ziehen umher (`FIXPMART` Bit 7).
+   *
+   * Sie laufen nach **denselben Regeln wie die Gegner** — das Original
+   * führt beide über `SMDAT` und `MESETJOB, und `FIXPERS4C` richtet eine
+   * Stadtfigur mit `JSR SETENEMYF` ein, also mit `LDA ESPD,Y / STA SMSPD,X`.
+   * Der Index ist `FIXPTYP AND 31`, bei uns `person.art`, und die Tabelle
+   * ist die der **Stadtdiskette**: `kampfdaten.stadtgegner`. Damit ist
+   * Frage A43 beantwortet.
+   *
+   * Dort steht der Mönch auf Tempo 2 (ein Feld in 0,32 Sekunden), die
+   * Geisha auf 5 (0,80 Sekunden) und „Etwas" auf 1 — das sind die
+   * schnellsten und langsamsten Gestalten des ganzen Spiels.
+   */
+  function personenzug(interrupts: number): void {
     if (ort.art !== "stadt") return;
     const karte = ort.karte;
-    for (const p of ort.personen) {
+    const leute = ort.personen;
+    for (const p of leute) {
       if (!p.beweglich) continue;
-      p.wartet = (p.wartet ?? 1) - 1;
+      p.wartet = (p.wartet ?? 1) - interrupts;
       if (p.wartet > 0) continue;
-      p.wartet = 2 + Math.floor(Math.random() * 14);
-      const versatz = ([[0, -1], [0, 1], [-1, 0], [1, 0]] as const)[
-        Math.floor(Math.random() * 4)
-      ]!;
-      const x = p.spalte + versatz[0];
-      const y = p.zeile + versatz[1];
-      p.richtung = richtungAus(versatz);
-      if (!karte.begehbar(x, y)) continue;
-      if (x === feld(held.halbSpalte) && y === feld(held.halbZeile)) {
-        continue;
-      }
-      if (ort.personen.some((a) => a !== p && a.spalte === x && a.zeile === y)) continue;
-      p.spalte = x;
-      p.zeile = y;
-      schrittAnimieren(p as { bild: 0 | 1 });
+      if (p.schritte === undefined) p.schritte = 0;
+      if (p.richtung === undefined) p.richtung = 1;
+      if (p.bild === undefined) p.bild = 0;
+      const tempo = Math.max(1, kampfdaten.stadtgegner[p.art]?.tempo ?? 4);
+      wandern(p as Wandernd, tempo, zufall, null, (x, y) =>
+        karte.begehbar(x, y)
+        && !(x === feld(held.halbSpalte) && y === feld(held.halbZeile))
+        && !leute.some((a) => a !== p && a.spalte === x && a.zeile === y));
     }
   }
 
@@ -3274,10 +3277,7 @@ async function start(): Promise<void> {
     if (interrupts > 0) {
       seitLetztemInterrupt += interrupts * INTERRUPT_MS;
       gegnerzug(interrupts);
-    }
-    if (!ruht && jetzt - seitLetztemZug >= ZUG_MS) {
-      seitLetztemZug = jetzt;
-      personenzug();
+      personenzug(interrupts);
     }
     if (!gewollt && held.gestalt !== AUF_PFERD) stehen(held);
     // `SHAPE` wandert zum Klangwerk: Es entscheidet über den Schrittlaut

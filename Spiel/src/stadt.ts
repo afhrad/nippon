@@ -24,10 +24,15 @@ export interface Person {
   art: number;
   /** Bewegt sich die Person? FIXPMART Bit 7. */
   beweglich: boolean;
-  /** Blickrichtung 0–3, Laufbild 0/1 und Wartezähler. */
+  /**
+   * Blickrichtung 0–3, Laufbild 0/1, Rasterdurchläufe bis zum nächsten
+   * Job und Wegvorrat — dieselben Felder wie bei einem Gegner, denn das
+   * Original führt beide über `SMDAT` und `MESETJOB` (siehe `wandern`).
+   */
   richtung?: number;
   bild?: 0 | 1;
   wartet?: number;
+  schritte?: number;
   text: string;
   /** FIXPMART Bit 6: an eine einzige Kachelart gebunden, sonst `null`. */
   kachel: number | null;
@@ -192,7 +197,12 @@ export class Staedte {
       ...p,
       spalte: p.spalte >> 1,    // die Daten stehen in halben Feldern
       zeile: p.zeile >> 1,
+      // `FIXPERS4C` setzt `SMSTPCTR` auf null: Die Figur würfelt gleich
+      // beim ersten Job eine Richtung. Das `wartet` staffelt nur den
+      // Aufbruch um höchstens acht Rasterdurchläufe, damit nicht alle
+      // im selben Augenblick losgehen.
       richtung: 1, bild: 0 as const, wartet: 1 + (p.spalte & 7),
+      schritte: 0,
     }));
   }
 }

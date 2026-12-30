@@ -478,6 +478,96 @@ Ruhejob, und der ist lang: sieben Takte, dann viermal zwanzig, zusammen
 **87 Takte**. Eine eingeschlossene Fledermaus steht damit fast sieben
 Sekunden still.
 
+### Die Stadtleute laufen nach derselben Tabelle ✅
+
+**Frage A43, beantwortet in derselben Sitzung, in der sie entstand.**
+
+Eine Stadtfigur ist kein eigener Mechanismus. `FIXPERS4C` — die Routine,
+die eine Person einblendet, wenn man am Fensterrand an ihr vorbeiläuft —
+richtet sie mit genau der Routine ein, die auch einen Gegner aufstellt:
+
+```asm
+FIXPERS4C       ...
+                TYA
+                STA SMFIXPERS,X    ; die Personennummer
+                LDA FIXPMART,Y
+                STA MOMMART        ; Bit 7 beweglich, Bit 6 kachelgebunden
+                ...
+                LDA FIXPTYP,Y
+                AND #31
+                STA MOMTYP         ; die Gestalt
+                JSR SETEPOSIN
+                JSR SETENEMYF      ; und hier kommt ESPD ins Spiel
+                LDA #0
+                STA SMSTPCTR,X     ; gleich beim ersten Job wuerfeln
+```
+
+`SETENEMYF` holt `LDA ESPD,Y / STA SMSPD,X`, und `Y` ist `MOMTYP`, also
+`FIXPTYP AND 31`. Eine Stadtfigur trägt damit das Tempo **ihrer
+Gestalt** — aus der Fassung der Tabelle, die auf der **Stadtdiskette**
+liegt und die `WSPRLOAD` bei jedem Ortswechsel nachlädt. Dieselben acht
+Felder, dieselben zwei Zahlen in einem Byte.
+
+Von 565 Personen in den 40 Städten sind 199 beweglich:
+
+| Gestalt | bewegliche | Tempo | ein Feld |
+|---|---|---|---|
+| Mönch | 17 | 2 | 0,32 s |
+| Spinne, Behemoth | 5 | 3 | 0,48 s |
+| Bushi, Händler, Philosoph, Mörder, Priester, Pilger, Ninja, Wache, Shugenja, Frau, Bauer, Uba, Magman, Shikome, Fledermaus, Paar Augen | 148 | 4 | 0,64 s |
+| Geisha, Kopf, Schlange, Rokuro Kubi | 13 | 5 | 0,80 s |
+| Oger, Riesen | 8 | 6 | 0,96 s |
+
+Die siebzehn Mönche sind damit die flinksten Gestalten des Spiels — sie
+laufen dreimal so schnell wie ein Oger. Bis Sitzung 23 liefen bei uns
+alle gleich.
+
+### Zwei Bytes der Stadt, die wir noch nicht lesen ✅
+
+Beim Nachgehen von A43 fielen zwei Felder aus `CDATRAM` auf, die wir
+nicht exportieren — und die beide die Begegnungen in der Stadt steuern.
+
+**`CTYPSPD` (`CDATRAM+$26`): die Nachrückzeit der Stadt.** `CITYLDIN`
+übergibt es an `MAPLOADR1`, und das legt es ganz am Ende nach
+`SETJOBSPD` — wo `SETETIMER` es im Stadtzweig abholt:
+
+```asm
+SETETIMER       LDA MAPFLG
+                BEQ SETETIMA      ; MAPFLG 0 = Weltkarte
+                LDA #1
+                STA SMBITCTR,X
+                LDA SETJOBSPD     ; in der Stadt: CTYPSPD
+                STA SMSTPCTR,X
+                RTS
+```
+
+Einunddreißig der vierzig Städte tragen hier eine **1**: Dort wird jeden
+dritten Rasterdurchlauf neu gewürfelt, und nur die Begegnungsschwelle
+entscheidet. Sechs Städte haben 3, Arfni-Do 2, Hi-Do 4 — und
+**Teijnashi 100**. Dort vergehen rund sechs Sekunden, ehe ein frei
+gewordener Platz überhaupt wieder bedacht wird.
+
+**`CFIXTYP` (`CDATRAM+$25`): der feste Gegner der Stadt.** `MAPLOADR1`
+legt es nach `FIXENEMY`, und `SETENEMY` prüft `LDA FIXENEMY / BPL
+SETENEMYA`: Ist Bit 7 **nicht** gesetzt, wird nicht mehr gewürfelt —
+jeder Gegner, der dort erscheint, ist *dieser*. Dasselbe Byte, das auf
+der Weltkarte der erste Fluch setzt (`CURSETYP`), steht in sieben
+Städten fest in den Stadtdaten:
+
+| Stadt | `CFIXTYP` | Gegner |
+|---|---|---|
+| Hayagake-Do | 30 | Mönch |
+| Ubamachi | 5 | Uba |
+| Samusa-Toshi | 5 | Uba |
+| Yugure | 4 | Kopf |
+| Hayashi-Tori | 9 | Wani |
+| Mawari-Michi | 192 | — (Bit 7 gesetzt) |
+| Teijnashi | 25 | See-Wurm |
+
+Beides ist noch nicht umgesetzt, weil in unserer Stadt überhaupt keine
+Gegner erscheinen — `gegnerzug` kehrt bei `ort.art !== "welt"` zurück.
+Das steht als **A44** in den [offenen Fragen](Offene-Fragen.md).
+
 ---
 
 ## 5. Was das für die Neuimplementierung bedeutet
