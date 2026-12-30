@@ -10337,3 +10337,82 @@ und das sind dieselben groben PNGs. Die Stadtpläne fallen damit jetzt
 aus dem Rahmen: Sie sind richtig, der Rest der Seite ist es nicht. Das
 ist D13, und es ist Thorstens Entscheidung, denn es ändert das Aussehen
 der ganzen Seite.
+
+### Teil 143 — Und der Rest der Karte
+
+**Thorsten:** „ja, stell die Weltkarte und die Kachelbilder auch um"
+
+Damit war D13 entschieden, und zwar für die Wahrheit.
+
+#### Was noch an der Näherung hing
+
+Zwei Stellen. Die **Kachelpyramide der Weltkarte** — 856 Bilder von Zoom
+0 bis 4 — und die **zehn Einzelkacheln der Opferstatuen**, die eine
+Stadtseite über die Felder legt, welche ein Opfer öffnet. Woher die zehn
+stammten, ließ sich nicht mehr feststellen; sie waren in keinem Werkzeug
+erzeugt. Neun von ihnen zeigen dieselbe Zeichnung wie der Stadtzeichensatz,
+die zehnte — der Baum — weicht an vier Punkten des Stammes ab.
+
+Der Vergleich Kachel für Kachel sagt, was die Näherung gekostet hat: alt
+14 unterscheidbare Farbsätze, neu 21. Bei 21 Kacheln ist sogar die
+Zeichnung eine andere, und bei 18 davon ist die neue feiner — der Baum
+bekommt seinen braunen Stamm, die Palme auch, die vier Burgkacheln
+ebenso. Die zwei übrigen Unterschiede sind pure Artefakte: Berg und
+Eisberg tragen in der alten Fassung je **einen** Punkt in einer Farbe,
+die sonst nirgends vorkommt. Ein Umrechnungsfehler von 1991, den
+dreiunddreißig Jahre niemand bemerkt hat.
+
+#### Der erste Versuch war zu dunkel
+
+Umgestellt, neu erzeugt, angesehen — und die Übersichtskarte war ein
+dunkler Brei. Meer graulila, Inseln fast schwarz, Lava kaum von Wald zu
+unterscheiden. Die alte Karte war viel lesbarer gewesen.
+
+Der Grund lag nicht an der Palette, sondern an einer Zeile, die vorher
+nie auffiel. Für die kleinen Zoomstufen rechnet `mischfarben()` je Kachel
+eine Farbe aus, und sie tat das als **Durchschnitt aller 256 Punkte**.
+Das war in der Näherung harmlos, denn dort füllte die Kachelfarbe die
+ganze Fläche. Im Original ist der Bildschirmhintergrund aber schwarz, und
+eine Kachel ist überwiegend Hintergrund: beim Baum sind 175 von 256
+Punkten die Luft um ihn herum. Mitteln heißt dann, zwei Drittel Schwarz
+hineinzurühren.
+
+Jetzt nimmt `mischfarben()` die **häufigste Farbe, die nicht der
+Hintergrund ist** — die Kennfarbe der Kachel. Das ist genau der Gedanke,
+dem auch `SHOWMAP.C` 1991 folgte, als es jeder Kachel eine Farbe gab; nur
+stammt sie diesmal aus `ZS1FARBDT` und nicht aus einer Schätzung. Die
+Übersicht ist damit lesbarer als je zuvor: Wiesen hellgrün, Wald
+dunkelgrün, Berge braun, das Eisgebirge im Norden endlich weiß statt
+grau, die Lava im Süden rot.
+
+Daß es die Näherung so lange gab, ist also kein Zufall. Sie löste ein
+echtes Problem — nur eben mit erfundenen Farben.
+
+#### Der Schädel leuchtet nur nachts
+
+Beim Durchzählen blieb eine Kachel übrig, die in der neuen Fassung ganz
+schwarz war: Nummer 44, der Schädel. Erst sah es nach einem Fehler aus.
+Der Zeichensatz der Diskette hat sie aber, und zwar vollständig — es ist
+die **Farbe**, die schwarz ist. Ihr Farbbyte lautet `$F0`: Tag 0, Nacht
+15.
+
+Das steht seit Sitzung 18 in `Datenformate.md`, in einem Nebensatz über
+die Nachtfarben: „der Schädel im Gelände ist tagsüber schwarz und wird
+nachts hellgrau. Er leuchtet erst im Dunkeln auf." Was mir erst jetzt
+auffiel: Er kommt **genau einmal** auf der ganzen Weltkarte vor, auf der
+Insel bei Feld 315/482, die erst nach dem Meditieren erscheint. Wer bei
+Tag dorthin fährt, sieht nichts als schwarzes Wasser.
+
+Für die Karte der Homepage habe ich diese eine Kachel in ihrer
+Nachtfarbe gezeichnet. Die Karte zeigt den Schädel ohnehin, lange bevor
+man ihn im Spiel erreichen kann — ein schwarzes Loch mitten auf der Insel
+sähe wie ein Fehler aus, nicht wie ein Befund.
+
+#### Was dabei sichtbar wurde
+
+Zwischen Zoom 2 und Zoom 3 springt die Karte jetzt deutlich. Dort
+wechselt sie von der flächigen Kennfarbe zur echten Zeichnung, und die
+hat viel schwarzen Grund. Vorher fiel das nicht auf, weil die Näherung
+ganze Flächen füllte. Es ist der Unterschied zwischen einer Übersicht und
+dem, was man im Spiel wirklich sieht — ob er so bleiben soll, ist
+Geschmack und gehört Thorsten.

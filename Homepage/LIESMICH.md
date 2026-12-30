@@ -81,13 +81,13 @@ Einzelheiten und die vollständige Übersicht:
 | `werkzeuge/sammeln.py` | holt die Inhalte aus dem alten Grav (einmalig) |
 | `werkzeuge/texte.py` | legt fehlende Textdateien unter `quelle/texte/` an |
 | `werkzeuge/livepruefen.py` | prüft die **hochgeladene** Seite auf fehlende Dateien |
-| `werkzeuge/karte.py` | erzeugt die Kachelpyramide für Leaflet |
+| `werkzeuge/karte.py` | erzeugt die Kachelpyramide für Leaflet, aus `Spiel/public/daten/kacheln.png` |
 | `werkzeuge/marker.py` | sammelt die Punkte für die Karte |
 | `werkzeuge/gegner.py` | sammelt die 32 Gegner samt Bildern |
 | `werkzeuge/loesung.py` | holt den Lösungsweg der Autoren aus `Referenzen/Daten/loesung.xml` |
 | `werkzeuge/favicon.py` | erzeugt den Satz Symbole für Browser und Systeme aus `Logo.svg` (braucht ImageMagick) |
 | `werkzeuge/ausruestung.py` | Waffen und Rüstungen, schneidet die Waffenbilder aus |
-| `werkzeuge/stadtplan.py` | zeichnet die Bewohner in einen Stadtplan (D12) |
+| `werkzeuge/stadtplan.py` | zeichnet alle vierzig Stadtpläne samt Begehbarkeit und die Kacheln der Opferstatuen (D12, D13) |
 | `werkzeuge/png.py` | liest und schreibt PNG (ohne PIL) |
 | `werkzeuge/pruefen.py` | sucht tote Verweise in der gebauten Seite |
 

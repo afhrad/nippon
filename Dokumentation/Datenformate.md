@@ -947,6 +947,23 @@ verwendet — eine grobe Näherung mit einer Farbe je Kachel und dunkelgrünem
 Hintergrund. Thorsten hat den Unterschied an einem Standbild aus einem Video
 bemerkt.
 
+**Die Homepage hing länger nach** (Frage D13, Sitzung 23). Das Spiel zeichnete
+längst aus `kacheln.png`, aber `Homepage/werkzeuge/karte.py` las weiter die
+PNGs unter `Referenzen/Zeichensatz/Land/`, und die gehen auf dieselbe Näherung
+von 1991 zurück. Der Vergleich Kachel für Kachel:
+
+| | |
+|---|---|
+| unterscheidbare Farbsätze | alt **14**, neu **21** |
+| Farben je Kachel | alt höchstens 3, neu bis 4 |
+| Kacheln mit anderer Zeichnung | 21, davon **18 feiner** (ein Baum bekommt seinen braunen Stamm) |
+| reine Artefakte der Näherung | 2 — Berg und Eisberg tragen alt je **einen** Punkt in einer Farbe, die sonst nirgends vorkommt |
+
+Dieselbe Näherung steckte in den zehn Einzelkacheln unter
+`Homepage/quelle/bilder/stadtkacheln/`, die eine Stadtseite über die Felder
+legt, welche ein Opfer an der Statue öffnet. Auch sie kommen jetzt aus
+`stadtkacheln.png`.
+
 ### Die Ausrüstungsansicht 🟡
 
 Im Statusfeld steht rechts eine stehende Figur, die die getragene Rüstung zeigt
@@ -1677,6 +1694,13 @@ auch der grüne Teil der Stadtmauern.
 
 Eine Kachel geht den umgekehrten Weg: der **Schädel** im Gelände ist tagsüber
 schwarz und wird nachts hellgrau. Er leuchtet erst im Dunkeln auf.
+
+Sein Farbbyte ist `$F0` — Tag 0, Nacht 15 —, und er steht genau **einmal** auf
+der Weltkarte, auf der Insel bei Feld 315/482, die erst nach dem Meditieren
+erscheint. Wer sie bei Tag ansteuert, sieht dort nichts als schwarzes Wasser.
+Die Nachschlagekarte der Homepage zeigt ohnehin, was am Ende dort steht, und
+zeichnet darum **diese eine Kachel in ihrer Nachtfarbe** — sonst klaffte mitten
+auf der Insel ein schwarzes Loch, das wie ein Fehler aussähe.
 
 ### Umgesetzt ✅
 

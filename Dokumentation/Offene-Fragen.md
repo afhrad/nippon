@@ -202,7 +202,7 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 |---|---|---|
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
 | ~~D12~~ | ~~Der Stadtplan von **Tokoro Chian** ist neu zu erzeugen — im Bild des Museums fehlen die Figuren.~~ ✅ **erledigt (Sitzung 23):** `Homepage/werkzeuge/stadtplan.py` zeichnet jetzt **alle vierzig** Pläne aus den Spieldaten neu, dazu je eine zuschaltbare Lage mit der Begehbarkeit. | ✅ |
-| D13 | Die **Weltkarte** und die Kachelbilder der Homepage stehen noch in der groben Farbnäherung von 1991 (eine Farbe je Kachel). Sollen sie wie die Stadtpläne auf die echten Farben umgestellt werden? | TS |
+| ~~D13~~ | ~~Die **Weltkarte** und die Kachelbilder der Homepage stehen noch in der groben Farbnäherung von 1991 (eine Farbe je Kachel).~~ ✅ **erledigt (Sitzung 23):** Thorsten hat die Umstellung beauftragt; `karte.py` und `stadtplan.py` zeichnen jetzt aus `Spiel/public/daten/`. Siehe unten. | ✅ |
 
 ## E — Projektumfeld
 
@@ -269,8 +269,49 @@ bildet. Und die vier Marken, die auf keine Figur zeigen (drei in
 Hayashi-Tori, eine in Taiyo-Hoka), sitzen auf einem Baum oder einer
 Statue — genau die Stellen, die unten als „35 von 565" offenblieben.
 
-Offen bleibt davon nur noch **D13**: Die Weltkarte und die Kachelbilder
-der Homepage stehen weiterhin in der Näherung von 1991.
+---
+
+## D13 — Weltkarte und Kachelbilder der Homepage ✅ erledigt
+
+**Sitzung 23.** Beim Neuzeichnen der Stadtpläne (D12) fiel auf, daß die
+Homepage an zwei weiteren Stellen noch die Farbnäherung von 1991 benutzte.
+Thorsten hat die Umstellung beauftragt.
+
+**Was umgestellt wurde**
+
+| Stelle | vorher | jetzt |
+|---|---|---|
+| Kachelpyramide der Weltkarte (856 Kacheln, Zoom 0–4) | `Referenzen/Zeichensatz/Land/` | `Spiel/public/daten/kacheln.png` |
+| die zehn Einzelkacheln der Opferstatuen | Herkunft nicht mehr feststellbar | `Spiel/public/daten/stadtkacheln.png` |
+
+Damit zeigt die Homepage überall dieselben Farben wie das Spiel. Die
+Zahlen zum Unterschied stehen in
+[Datenformate.md](Datenformate.md) unter „Die Farben der Karte".
+
+**Zwei Dinge waren dabei zu entscheiden**
+
+1. **Die Übersichtsstufen brauchen eine Kennfarbe, keinen Durchschnitt.**
+   Der Bildschirmhintergrund des C64 ist schwarz, und eine Kachel ist
+   überwiegend Hintergrund — beim Baum 175 von 256 Punkten. Mittelt man
+   für die kleinen Zoomstufen über alle Punkte, zieht das Schwarz jede
+   Farbe ins Graue, und die Karte wird ein dunkler Brei. `mischfarben()`
+   nimmt darum die **häufigste Farbe, die nicht der Hintergrund ist**.
+   Das ist derselbe Gedanke, dem `SHOWMAP.C` 1991 folgte — nur stammt die
+   Farbe jetzt aus `ZS1FARBDT`.
+
+2. **Der Schädel wird in seiner Nachtfarbe gezeichnet.** Kachel 44 trägt
+   das Farbbyte `$F0`: am Tag schwarz, nachts weiß. Im Spiel ist sie
+   tagsüber unsichtbar. Auf einer Nachschlagekarte, die den Schädel
+   ohnehin zeigt, bevor man ihn im Spiel erreichen kann, sähe ein
+   schwarzes Feld mitten auf der Insel wie ein Fehler aus.
+
+⚠️ **Was dabei sichtbar wurde:** Zwischen Zoom 2 und Zoom 3 springt die
+Karte jetzt deutlich — dort wechselt sie von der flächigen Kennfarbe zur
+echten Zeichnung, und die hat viel schwarzen Grund. Vorher fiel das nicht
+auf, weil die Näherung ganze Flächen füllte. Das ist der Unterschied
+zwischen Übersicht und Spielanblick; ob er so bleiben soll oder Zoom 3
+besser noch flächig wäre (`SCHARF_AB` in `karte.py`), ist eine
+Geschmacksfrage und wartet auf Thorsten.
 
 ---
 

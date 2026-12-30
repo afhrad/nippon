@@ -35,8 +35,13 @@ Bild aufbaut, und mit derselben Rechnung.
 wo man gehen kann und wo nicht — und hebt die **Durchgänge** hervor, also
 die Stellen, an denen eine Mauer durchlässig ist. Siehe `durchgaenge`.
 
-Liest nur `Spiel/public/daten/`; schreibt nur nach
-`Homepage/quelle/bilder/towns/`.
+**Und die zehn Einzelkacheln der Opferstatuen** — die Bilder, die die
+Stadtseite über die Felder legt, welche ein Opfer öffnet — kommen jetzt
+ebenfalls aus diesem Zeichensatz statt aus der Näherung (siehe
+`statuenkacheln`, Frage D13).
+
+Liest nur `Spiel/public/daten/`; schreibt nach
+`Homepage/quelle/bilder/towns/` und `.../stadtkacheln/`.
 """
 
 import json
@@ -51,6 +56,9 @@ import png                                                   # noqa: E402
 
 DATEN = os.path.join(WURZEL, "Spiel", "public", "daten")
 TOWNS = os.path.join(WURZEL, "Homepage", "quelle", "bilder", "towns")
+#: Dorthin kommen die Einzelkacheln, die ein Opfer erscheinen lässt.
+EINZELKACHELN = os.path.join(WURZEL, "Homepage", "quelle", "bilder",
+                             "stadtkacheln")
 
 #: Eine Stadtkarte ist 64 × 64 Felder, ein Feld 16 × 16 Punkte.
 KANTE, FELD = 64, 16
@@ -277,6 +285,33 @@ def begehbarkeit(karte, tueren):
     return pixel, deck
 
 
+def statuenkacheln(staedte, kacheln):
+    """Die Kacheln, die ein Opfer an der Opferstatue erscheinen lässt.
+
+    Die Stadtseite legt sie über die Felder, die das Opfer öffnet
+    (`bauen.py`, `stadtmarken`). Bisher lagen dort zehn Bilder, deren
+    Herkunft sich nicht mehr feststellen ließ; sie standen in derselben
+    groben Näherung von 1991 wie die alten Pläne — ein Baum einfarbig
+    grün statt grüne Krone auf braunem Stamm. Jetzt entstehen sie aus
+    demselben Zeichensatz wie die Pläne (D13).
+
+    Geschrieben wird nur, was wirklich gebraucht wird: die Kacheln, die
+    in den Spieldaten als Ziel einer Opferstatue stehen.
+    """
+    nummern = sorted({stadt["opferstatue"]["kachel"]
+                      for stadt in staedte["staedte"]
+                      if stadt.get("opferstatue")
+                      and stadt["opferstatue"].get("kachel") is not None})
+    os.makedirs(EINZELKACHELN, exist_ok=True)
+    for nr in nummern:
+        pixel = bytearray()
+        for punkt in kacheln[nr]:
+            pixel += bytes(punkt)
+        png.schreibe(os.path.join(EINZELKACHELN, f"{nr}.png"),
+                     FELD, FELD, bytes(pixel), stufe=9)
+    return nummern
+
+
 def main():
     schreiben = "--schreiben" in sys.argv
     nur = {a.lower() for a in sys.argv[1:] if not a.startswith("--")}
@@ -320,6 +355,9 @@ def main():
                   encoding="utf-8") as f:
             json.dump(verzeichnis, f, ensure_ascii=False, indent=1,
                       sort_keys=True)
+        nummern = statuenkacheln(staedte, stadtkacheln)
+        print(f"  {len(nummern)} Einzelkacheln fuer die Opferstatuen: "
+              + ", ".join(str(n) for n in nummern))
     print(f"\n{alle_tueren} Durchgaenge insgesamt"
           + ("" if schreiben else
              "\nNichts geschrieben — mit --schreiben werden die Bilder erzeugt."))

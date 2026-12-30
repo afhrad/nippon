@@ -20,7 +20,13 @@ Gezählt wird hier in **Feldern**, nicht in Punkten: Dann sind die
 Koordinaten der Marker genau die Spalten und Zeilen, die auch im
 Spielstand stehen, und es gibt nichts umzurechnen.
 
-Nur Lesezugriff auf `Referenzen/` und `Spiel/public/daten/`.
+**Die Kacheln kommen aus `Spiel/public/daten/kacheln.png`** — aus
+demselben Bild, aus dem auch das Spiel zeichnet, mit vier Farben je
+Kachel. Bis zur Frage D13 kamen sie aus `Referenzen/Zeichensatz/Land/`,
+einer Näherung von 1991 mit einer Farbe je Kachel; die Karte fiel damit
+neben den neu gezeichneten Stadtplänen aus dem Rahmen.
+
+Nur Lesezugriff auf `Spiel/public/daten/`.
 """
 
 import json
@@ -37,6 +43,15 @@ import png                                                 # noqa: E402
 SPALTEN, ZEILEN = 320, 512
 #: Ein Feld in Punkten — so groß sind die Kacheln des Zeichensatzes.
 FELD = 16
+#: Die Geländekacheln, wie `Werkzeuge/export.py` sie aus der Diskette
+#: `NIPPON1B` erzeugt: 1024 × 32 Punkte, 64 Kacheln nebeneinander, oben
+#: in den Tagfarben, unten in den Nachtfarben (siehe Datenformate.md).
+KACHELBILD = os.path.join("Spiel", "public", "daten", "kacheln.png")
+#: Die Zeile des Kachelbildes, die hier gilt: 0 Tag, 1 Nacht.
+TAG, NACHT = 0, 1
+#: Der Schädel — die einzige Kachel, die am Tag schwarz ist. Siehe
+#: `gelaendekacheln`.
+SCHAEDELKACHEL = 44
 #: Kantenlänge einer Leaflet-Kachel.
 KACHEL = 256
 #: Die volle Auflösung: ein Spielpunkt ist ein Bildpunkt.
@@ -48,22 +63,40 @@ KACHEL = 256
 HOECHSTER_ZOOM = 4
 
 
+def ausschnitt(pixel, breite, nr, lage):
+    """Eine Kachel aus dem Kachelbild, als flacher RGB-Puffer."""
+    aus = bytearray(FELD * FELD * 3)
+    for y in range(FELD):
+        a = ((lage * FELD + y) * breite + nr * FELD) * 3
+        aus[y * FELD * 3:(y + 1) * FELD * 3] = pixel[a:a + FELD * 3]
+    return bytes(aus)
+
+
 def gelaendekacheln():
-    """Die 64 Geländekacheln als flache RGB-Puffer, nach Nummer."""
-    ordner = os.path.join(WURZEL, "Referenzen", "Zeichensatz", "Land")
-    nach_nr = {}
-    for name in os.listdir(ordner):
-        if not name.endswith(".png"):
-            continue
-        nr = int(name[:2])
-        b, h, p = png.lies(os.path.join(ordner, name))
-        if (b, h) != (FELD, FELD):
-            sys.exit(f"{name}: {b}×{h} statt {FELD}×{FELD}")
-        nach_nr[nr] = p
-    fehlend = [n for n in range(64) if n not in nach_nr]
-    if fehlend:
-        sys.exit(f"Es fehlen die Kacheln {fehlend}")
-    return [nach_nr[n] for n in range(64)]
+    """Die 64 Geländekacheln als flache RGB-Puffer, nach Nummer.
+
+    Aus `Spiel/public/daten/kacheln.png`, also aus demselben Bild, aus
+    dem auch das Spiel zeichnet. Bis dahin kamen sie aus den PNGs unter
+    `Referenzen/Zeichensatz/Land/`, die auf die Farbtabelle aus
+    `SHOWMAP.C` von 1991 zurückgehen: **eine** Farbe je Kachel. Eine
+    Kachel besteht aber aus 2 × 2 Zeichen, und `ZS1FARBDT` gibt jedem
+    seine eigene Farbe — ein Baum ist oben grün und unten braun (D13).
+
+    **Eine Ausnahme: der Schädel.** Kachel 44 trägt auf der Landdiskette
+    das Farbbyte `$F0` — am Tag Schwarz, nachts Weiß. Im Spiel ist sie
+    also tagsüber unsichtbar; sie kommt genau einmal vor, auf der Insel,
+    die erst nach dem Meditieren erscheint. Diese Karte zeigt ohnehin,
+    was dort am Ende steht, und ein schwarzes Loch mitten auf der Insel
+    sähe nach einem Fehler aus. Darum wird allein diese eine Kachel in
+    ihrer Nachtfarbe gezeichnet.
+    """
+    breite, hoehe, pixel = png.lies(os.path.join(WURZEL, KACHELBILD))
+    if (breite, hoehe) != (64 * FELD, 2 * FELD):
+        sys.exit(f"{KACHELBILD}: {breite}×{hoehe} statt "
+                 f"{64 * FELD}×{2 * FELD}")
+    return [ausschnitt(pixel, breite, nr,
+                       NACHT if nr == SCHAEDELKACHEL else TAG)
+            for nr in range(64)]
 
 
 def weltkarte():
@@ -105,6 +138,8 @@ def weltkarte():
     return bytes(d)
 
 
+#: Der Bildschirmhintergrund des C64 — schwarz, `$D021` = 0 in `INIT`.
+HINTERGRUND = b"\x00\x00\x00"
 #: Ab wie vielen Punkten je Feld scharf verkleinert wird.
 #:
 #: Bei acht und sechzehn Punkten bleibt von der Kachel genug übrig, dass
@@ -116,14 +151,31 @@ SCHARF_AB = 8
 
 
 def mischfarben(kacheln):
-    """Je Kachel ihre Durchschnittsfarbe, für die kleinen Zoomstufen."""
+    """Je Kachel ihre Kennfarbe, für die kleinen Zoomstufen.
+
+    **Nicht** der Durchschnitt aller Punkte. Der Bildschirmhintergrund
+    des C64 ist schwarz (`$D021` = 0 in `INIT`), und eine Kachel ist
+    überwiegend Hintergrund: beim Wasser sind 54 von 256 Punkten die
+    schwarzen Wellenlinien, beim Baum 175 die Luft um ihn herum. Mittelt
+    man darüber, zieht das Schwarz jede Farbe ins Graue, und die
+    Übersichtsstufen werden ein dunkler Brei, in dem Wald, Wiese und
+    Lava nicht mehr auseinanderzuhalten sind.
+
+    Genommen wird darum die **häufigste Farbe, die nicht der Hintergrund
+    ist** — das, was die Kachel kennzeichnet. Es ist derselbe Gedanke,
+    dem `SHOWMAP.C` 1991 folgte, als es jeder Kachel eine Farbe gab; nur
+    stammt sie hier aus `ZS1FARBDT` und nicht aus einer Näherung. Ab
+    `SCHARF_AB` Punkten je Feld wird die Kachel ohnehin gezeichnet, und
+    dort sind dann alle vier Farben zu sehen.
+    """
     aus = []
     for p in kacheln:
-        n = len(p) // 3
-        r = sum(p[0::3]) // n
-        g = sum(p[1::3]) // n
-        b = sum(p[2::3]) // n
-        aus.append(bytes((r, g, b)))
+        zaehler = {}
+        for i in range(0, len(p), 3):
+            farbe = bytes(p[i:i + 3])
+            if farbe != HINTERGRUND:
+                zaehler[farbe] = zaehler.get(farbe, 0) + 1
+        aus.append(max(zaehler, key=zaehler.get) if zaehler else HINTERGRUND)
     return aus
 
 
