@@ -54,12 +54,32 @@ export const GESCHOSS_ERSTES = 216;
 export const PUNKTE_JE_TAKT = 1;
 
 /**
- * Wie lange ein stehender Hieb liegenbleibt — `PLRHIT LDA #25`.
+ * Wie lange ein Hieb dauert — `PLRHIT LDA #25 / STA PLRHITCTR`.
  *
- * Fünfundzwanzig Durchläufe zu zwanzig Millisekunden, also eine halbe
- * Sekunde. Bei unserem feineren Takt sind das fünfzig Schritte.
+ * Fünfundzwanzig Durchläufe der Hauptschleife, und jeder davon wartet
+ * eine volle Zeitgeberrunde:
+ *
+ * ```asm
+ * PLRHITCHD       LDA PLRHITCTR
+ *                 BEQ PLRHITCHX
+ *                 LDA #128
+ *                 SEC
+ *                 JSR MAINTIMER     ; CIA1-Timer auf $8080 setzen
+ *                 CLC
+ *                 JSR MAINTIMER     ; und auf den Unterlauf warten
+ *                 DEC PLRHITCTR
+ * ```
+ *
+ * `MAINTIMER` schreibt den Wert in **beide** Timerbytes, der Zähler
+ * steht also auf $8080 = 32896 Takten. Bei 985248 Hz sind das 33,4
+ * Millisekunden je Durchlauf und **835 Millisekunden** für den ganzen
+ * Hieb — nicht die halbe Sekunde, die hier bis Sitzung 136 stand.
+ *
+ * Diese Zahl ist mehr als die Lebensdauer eines Sprites: Solange
+ * `PLRHITCTR` läuft, kommt `PLAYER` gar nicht erst bis zum Joystick
+ * (siehe `HIEB_SPERRE` in main.ts).
  */
-export const HIEB_TAKTE = 50;
+export const HIEB_TAKTE = 83;
 
 /** Die vier Richtungen als Versatz — `MENPDATA`/`MENPDATB`. */
 const VERSATZ: readonly (readonly [number, number])[] = [
@@ -103,6 +123,26 @@ export interface Geschoss {
   punkte: number;
   /** Takte, bis ein stehender Hieb vergeht (`PLRHITCTR`). */
   lebt: number;
+  /**
+   * Ob die Waffe schon jemanden berührt hat — `SMFIXPERS+4`, Bit 6.
+   *
+   * ```asm
+   * PLRHITCHK       BIT SMFIXPERS+4
+   *                 BMI PLRHITCHD     ; Bit 7: gar keine Waffe da
+   *                 BVS PLRHITCHD     ; Bit 6: hat schon berührt
+   * ...
+   * PLRHITCHC       LDY AKTSPRITE
+   *                 LDA SMFIXPERS+4
+   *                 ORA #64           ; und ab jetzt nie wieder
+   *                 STA SMFIXPERS+4
+   * ```
+   *
+   * **Ein Hieb wird genau einmal gerechnet.** Das Bit wird bei der
+   * Berührung gesetzt, nicht erst beim Treffer: Auch der Fehlschlag ist
+   * verbraucht. Der stehende Hieb bleibt danach noch liegen, aber er
+   * richtet nichts mehr aus.
+   */
+  hatBeruehrt: boolean;
   /** Wer geschossen hat. `null` ist der Spieler. */
   schuetze: number | null;
 }
@@ -189,8 +229,25 @@ export function abfeuern(
     job: geschossJob(waffe, richtung),
     punkte: 0,
     lebt: HIEB_TAKTE,
+    hatBeruehrt: false,
     schuetze,
   };
+}
+
+/**
+ * Die Waffe hat jemanden berührt — `PLRHITCHC` und `KOLL1EXE`.
+ *
+ * Beide Routinen tun dasselbe: Sie setzen Bit 6 und schalten danach die
+ * **Fernwaffe** vom Platz, die Nahkampfwaffe aber nicht.
+ *
+ * ```asm
+ *                 LDA SMCOL+4
+ *                 BMI PLRHITCHE     ; Bit 7 von SHOTCOL: Fernwaffe → weg
+ * ```
+ */
+export function beruehrt(g: Geschoss, fernwaffe: boolean): void {
+  g.hatBeruehrt = true;
+  if (fernwaffe) g.lebt = 0;
 }
 
 /** Das Feld, auf dem ein Geschoß gerade liegt. */

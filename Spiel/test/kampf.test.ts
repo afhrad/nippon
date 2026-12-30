@@ -460,3 +460,52 @@ test("Kamban haelt bis zur vollen Stunde", () => {
   assert.equal(h.spruchWirkt[KAMBAN], 1);
   assert.equal(h.minute, 0, "SPELL3X setzt die Minute zurueck");
 });
+
+
+// ------------------------------------------- Waffen ohne Kenntnis
+
+test("Waffen ab Nummer 16 zaehlen vierfach, ohne jede Kenntnis", () => {
+  // ```asm
+  // GETWPNPB        LDX #3
+  //                 CPY #16
+  //                 BCS GETWPNPA      ; vier Durchlaeufe, fest
+  //                 LDX MOMSKILL
+  // ```
+  // Wer zu Pferd oder an Bord kaempft, fuehrt die Kanone (`PLRHITB LDX
+  // #17`) und traegt trotzdem seine eigene Waffe. Entscheidend ist die
+  // gefuehrte: `GETWPNP` holt sie aus `SMWEAPON`, nicht aus `MOMWEAPON`.
+  const h = held({ str: 8, bew: 5, waffe: 0,
+                   kenntnisse: new Array<number>(20).fill(0) });
+  const kanone = daten.waffen[17]!;
+  assert.equal(kanone.name, "Kanone");
+  // Die Kanone ist eine Fernwaffe: Grundwert ist die Beweglichkeit.
+  assert.equal(angriffswert(h, daten, 17), 5 + kanone.treffer * 4);
+  // Der getragene Tanto zaehlt dagegen nach Kenntnis, hier also einfach.
+  const tanto = daten.waffen[0]!;
+  assert.equal(angriffswert(h, daten, 0), 8 + tanto.treffer);
+});
+
+test("Mit dem Tanto braucht der Startcharakter viele Hiebe", () => {
+  // Gegenprobe zur Schwierigkeit: Ein Hieb wird genau einmal gerechnet,
+  // und damit ist der Tanto eine Anfaengerwaffe und bleibt es.
+  let wurf = 0;
+  const zufall: Zufall = () => {
+    // Eine feste Folge, die reihum alle Werte durchlaeuft.
+    wurf = (wurf * 37 + 11) & 255;
+    return wurf;
+  };
+  const h = held({ str: 8, bew: 5, waffe: 0,
+                   kenntnisse: new Array<number>(20).fill(0) });
+  for (const [nr, hoechstens] of [[0, 20], [11, 2000]] as const) {
+    const art = daten.gegner[nr]!;
+    const g: Gegner = { art: nr, trefferpunkte: art.trefferpunkte,
+      spalte: 0, zeile: 0, richtung: 0, bild: 0, feindlich: true, wartet: 0 };
+    let hiebe = 0;
+    while (g.trefferpunkte > 0 && hiebe < 100000) {
+      hiebe += 1;
+      if (spielerSchlaegt(h, g, daten, zufall, 0).getoetet) break;
+    }
+    assert.ok(hiebe > 1, `${art.name} faellt nicht mit einem Hieb`);
+    assert.ok(hiebe < hoechstens, `${art.name} faellt ueberhaupt: ${hiebe}`);
+  }
+});

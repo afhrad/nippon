@@ -1061,6 +1061,85 @@ punktgenau am Schützen hängt, und `SMXPOS+4`/`SMYPOS+4`, die gerundete
 Kachel, mit der getroffen wird. Wer zwischen zwei Feldern steht, wirft
 trotzdem von sich selbst aus — das Sprite weiß nichts vom Kachelraster.
 
+### Was den Kampf schwer macht ✅
+
+Zwei Bremsen, beide leicht zu übersehen, und zusammen bestimmen sie den
+ganzen Schwierigkeitsgrad.
+
+**Erstens: Ein Hieb wird genau einmal gerechnet.** Das Waffensprite
+bleibt nach dem Zuschlagen liegen, aber es trägt ein Merkbit:
+
+```asm
+PLRHITCHK       BIT SMFIXPERS+4
+                BMI PLRHITCHD     ; Bit 7: gar keine Waffe da
+                BVS PLRHITCHD     ; Bit 6: hat schon beruehrt
+...
+PLRHITCHC       LDY AKTSPRITE
+                LDA SMFIXPERS+4
+                ORA #64           ; und ab jetzt nie wieder
+                STA SMFIXPERS+4
+                LDX #0
+                JSR GETHIT
+```
+
+Gesetzt wird das Bit bei der **Berührung**, nicht erst beim Treffer: Wer
+danebenhaut, hat seinen Hieb ebenso verbraucht. Die Fernwaffe geht
+danach sofort vom Platz (`LDA SMCOL+4 / BMI PLRHITCHE`), die
+Nahkampfwaffe bleibt liegen und richtet nichts mehr aus. `KOLL1EXE` tut
+auf der Gegenseite genau dasselbe.
+
+**Zweitens: Wer zuschlägt, steht danach wehrlos da.** Das steht ganz oben
+in `PLAYER`, vor allem anderen:
+
+```asm
+PLAYER          JSR CLOCK
+                JSR LIGHTCHK
+                JSR SHIPCHK
+                JSR PLRHITCHK
+                LDA PLRHITCTR
+                BEQ PLAYERE
+                JMP KOLLISION     ; und zurueck: kein Joystick, kein Zug
+```
+
+Solange `PLRHITCTR` läuft, kommt die Hauptschleife weder zu `JOYSTICK`
+noch zu `MAPMOVE` noch zu einem zweiten `PLRHIT`. Wie lange das ist,
+sagt `PLRHITCHD`: Es zählt 25 Durchläufe ab und wartet in jedem einen
+CIA-Zeitgeber ab, den `MAINTIMER` mit $8080 = 32896 Takten lädt. Bei
+985248 Hz sind das 33,4 Millisekunden je Durchlauf und **835
+Millisekunden** für den ganzen Hieb.
+
+Die Gegner trifft das nicht: `ENEMY` hängt im Rasterinterrupt und zieht
+weiter, und `KOLLISION` wird in derselben Schleife weiter aufgerufen.
+Jeder Hieb ist also eine Wette — man kauft einen Angriff mit einer
+knappen Sekunde Wehrlosigkeit.
+
+#### Was das in Zahlen heißt
+
+Startcharakter aus `chardat.beginner` (STR 8, BEW 5, TRE 8, keine
+Rüstung, keine Waffenkenntnis), gemessen über je 20 000 Kämpfe:
+
+| Gegner | TP | AC | Trefferquote | Hiebe | Dauer |
+|---|---|---|---|---|---|
+| Fledermaus | 6 | 30 | 47 % | 6 | 5 s |
+| Spinne | 8 | 25 | 47 % | 8 | 7 s |
+| Viper | 10 | 80 | 12 % | 39 | 33 s |
+| Oger | 18 | 130 | 6 % | 128 | 107 s |
+| Drachen | 50 | 240 | 6 % | 254 | 212 s |
+
+Und was dieselben Gegner anrichten, während man das versucht:
+
+| Gegner | Trefferquote | TRE je Treffer | Treffer bis zum Tod |
+|---|---|---|---|
+| Fledermaus | 82 % | 0,23 | 42 |
+| Viper | 88 % | 0,39 | 23 |
+| Oger | 91 % | 0,63 | 14 |
+| Drachen | 93 % | 1,72 | 5 |
+
+Der Tanto ist damit genau das, was er sein soll: Er reicht für
+Fledermäuse und Spinnen und für nichts darüber. Wer eine Viper angeht,
+braucht eine halbe Minute und steckt in dieser Zeit mehr ein, als er
+aushält.
+
 ### Wie weit sie kommt
 
 ```asm

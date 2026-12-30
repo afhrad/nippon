@@ -111,8 +111,20 @@ export function angriffswert(held: Charakter, daten: Kampfdaten,
   const waffe = daten.waffen[waffennr];
   if (!waffe) return 0;
   const basis = waffe.fernwaffe ? held.bew : held.str;
-  return (basis + waffe.treffer * (waffenkenntnis(held) + 1)) & 255;
+  // ```asm
+  // GETWPNPB        LDX #3
+  //                 CPY #16
+  //                 BCS GETWPNPA      ; Waffe ab 16: immer vierfach
+  //                 LDX MOMSKILL
+  // ```
+  // Die vier Waffen ab Nummer 16 — Feuerball, Kanone, Biß und Hände —
+  // kennt niemand und übt niemand; sie zählen darum fest vierfach.
+  const mal = waffennr >= OHNE_KENNTNIS ? 4 : waffenkenntnis(held) + 1;
+  return (basis + waffe.treffer * mal) & 255;
 }
+
+/** `CPY #16` — ab dieser Nummer gibt es keine Waffenkenntnis mehr. */
+export const OHNE_KENNTNIS = 16;
 
 /** Abwehrwert des Spielers: Beweglichkeit plus Rüstung. */
 export function abwehrwert(held: Charakter, daten: Kampfdaten): number {

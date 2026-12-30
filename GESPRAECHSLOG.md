@@ -9875,3 +9875,81 @@ halbiert.
 
 680 Prüfungen, alle grün; vier neue, darunter drei in einer eigenen
 Datei für die Frage, wo ein Sprite auf seiner Kachel sitzt.
+
+### Teil 137 — Warum der Tanto reichte
+
+Thorstens Befund nach dem Spielen: „funktioniert besser und ist dichter
+am Original. Der Kampf ist selbst mit Tanto kein Problem. Überprüfe mal
+den Schwierigkeitsgrad."
+
+Er hatte recht, und der Grund war ein einziger fehlender Merker.
+
+#### Ein Hieb, fünfzig Würfe
+
+Unser stehender Hieb blieb nach dem Zuschlagen ein halbe Sekunde liegen
+— das stimmt, das Original tut es auch. Nur haben wir ihn in **jedem**
+Takt neu gegen den Gegner gerechnet, der darauf stand. Bei zehn
+Millisekunden je Takt waren das bis zu fünfzig Angriffswürfe für einen
+Tastendruck. Daß der Tanto zwei Schadenspunkte macht, fällt dann nicht
+mehr ins Gewicht: Allein die Aussicht auf den kritischen Treffer, vier
+Prozent je Wurf, macht aus fünfzig Würfen fast neunzig Prozent.
+
+Das Original hat dagegen ein Bit. `PLRHITCHK` prüft als erstes Bit 6 von
+`SMFIXPERS+4` und springt bei gesetztem Bit sofort ans Ende; `PLRHITCHC`
+setzt es, sobald das Waffensprite einen Gegner **berührt**. Nicht beim
+Treffer — bei der Berührung. Wer danebenhaut, hat seinen Hieb genauso
+verbraucht. Die Fernwaffe verschwindet danach, die Nahkampfwaffe bleibt
+liegen und richtet nichts mehr aus.
+
+Dasselbe gilt auf der Gegenseite: `KOLL1EXE` setzt dieselbe Marke für
+die Gegnerwaffe. Bei uns verging die Nahkampfwaffe des Gegners zwar
+richtig, seine Fernwaffe aber blieb liegen und traf weiter — derselbe
+Fehler, nur zu unseren Ungunsten.
+
+#### Die zweite Bremse, die ganz oben stand
+
+Beim Nachlesen fiel noch etwas auf, das ich bisher überblättert hatte.
+Es sind drei Zeilen am Anfang von `PLAYER`:
+
+```asm
+                JSR PLRHITCHK
+                LDA PLRHITCTR
+                BEQ PLAYERE
+                JMP KOLLISION
+```
+
+Solange der Hiebzähler läuft, kommt die Hauptschleife **gar nicht** bis
+zum Joystick. Kein Schritt, kein zweiter Hieb, nichts — nur `KOLLISION`,
+also das Zuschlagen der Gegner. Und `PLRHITCHD` wartet dabei je
+Durchlauf einen CIA-Zeitgeber ab, den `MAINTIMER` mit $8080 lädt: 33,4
+Millisekunden, fünfundzwanzigmal, zusammen **835 Millisekunden**.
+
+Damit ist auch eine alte Zahl berichtigt. In `geschoss.ts` stand seit
+Sitzung 22 „fünfundzwanzig Durchläufe zu zwanzig Millisekunden, also
+eine halbe Sekunde". Die zwanzig Millisekunden waren geraten — der
+Rasterinterrupt läuft so, die Hauptschleife nicht.
+
+Jeder Hieb ist im Original also eine Wette: ein Angriff, gekauft mit
+einer knappen Sekunde Wehrlosigkeit, während die Gegner im
+Rasterinterrupt weiterziehen.
+
+#### Nachgemessen
+
+Mit beiden Berichtigungen sieht der Startcharakter (STR 8, BEW 5, TRE 8,
+keine Rüstung) so aus: Eine Fledermaus kostet sechs Hiebe, eine Spinne
+acht — beide gut zu schaffen. Eine Viper kostet neununddreißig Hiebe,
+also eine halbe Minute, und trifft dabei in achtundachtzig Prozent der
+Fälle; dreiundzwanzig ihrer Treffer genügen. Ein Oger ist mit dem Tanto
+mathematisch möglich und praktisch Selbstmord.
+
+Genau so soll es sein. Der Tanto ist eine Anfängerwaffe, und er bleibt
+eine.
+
+#### Eine dritte Kleinigkeit
+
+`GETWPNP` entscheidet mit `CPY #16`, ob die Waffenkenntnis zählt, und
+`CPY` steht auf der **geführten** Waffe (`SMWEAPON`), nicht auf der
+getragenen. Bei uns las `angriffswert` die Kenntnis immer an der
+getragenen ab. Das fällt nur an einer Stelle auf, dort aber deutlich:
+Wer zu Pferd oder an Bord kämpft, führt die Kanone, und die zählt
+vierfach — bei uns bisher einfach.

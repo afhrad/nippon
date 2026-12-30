@@ -19,8 +19,8 @@ import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
 import { Gegnerwelt, richtungAus } from "./gegnerwelt";
 import {
-  abfeuern, geschossfeld, geschosseTakten, JOB_STEHT, KANONE,
-  RICHTUNGSNR, type Geschoss,
+  abfeuern, beruehrt, geschossfeld, geschosseTakten, HIEB_TAKTE, JOB_STEHT,
+  KANONE, RICHTUNGSNR, type Geschoss,
 } from "./geschoss";
 import { knopfdruck } from "./knopf";
 import {
@@ -505,6 +505,32 @@ async function start(): Promise<void> {
    * der Unterschied ist allein der Job. Siehe `geschoss.ts` und E-035.
    */
   let geschosse: Geschoss[] = [];
+  /**
+   * `PLRHITCTR` — wie lange der Hieb die Figur festhält.
+   *
+   * Das ist die eigentliche Bremse des Kampfes, und sie steht an einer
+   * Stelle, die man leicht überliest: ganz oben in `PLAYER`.
+   *
+   * ```asm
+   * PLAYER          JSR CLOCK
+   *                 JSR LIGHTCHK
+   *                 JSR SHIPCHK
+   *                 JSR PLRHITCHK
+   *                 LDA PLRHITCTR
+   *                 BEQ PLAYERE
+   *                 JMP KOLLISION     ; und zurück: kein Joystick, kein Zug
+   * ```
+   *
+   * Solange der Zähler läuft, kommt die Hauptschleife weder zu
+   * `JOYSTICK` noch zu `MAPMOVE` noch zu einem zweiten `PLRHIT`. Die
+   * Gegner dagegen hängen im Rasterinterrupt (`ENEMY`) und ziehen
+   * weiter, und `KOLLISION` schlägt weiter zu. **Wer zuschlägt, steht
+   * 835 Millisekunden wehrlos da.**
+   *
+   * Gezählt wird in Takten zu `TAKT_MS`; `HIEB_TAKTE` ist derselbe
+   * Zähler, der auch das Waffensprite trägt.
+   */
+  let hiebSperre = 0;
   /** `CNTRLFLG` — der Rechner führt die Figur zurück, der Spieler wartet. */
   let kehrtZurueck = false;
 
@@ -2805,6 +2831,10 @@ async function start(): Promise<void> {
    * ```
    */
   function schlagen(): void {
+    // `LDA PLRHITCTR / BNE` — der zweite Hieb kommt erst, wenn der erste
+    // abgelaufen ist.
+    if (hiebSperre > 0) return;
+    hiebSperre = HIEB_TAKTE;
     const figur = imKampfStehend();
     // `PLRHIT STX MIRRORFLG` mit X=0: der eigene Hieb löst das Trugbild auf.
     spiegelbild = null;
@@ -2842,20 +2872,21 @@ async function start(): Promise<void> {
   function geschosstakt(): void {
     if (!KAMPF_AKTIV || geschosse.length === 0) return;
     for (const g of geschosse) {
+      // `BIT SMFIXPERS+4 / BVS PLRHITCHD`: Was einmal berührt hat, wird
+      // nicht noch einmal gerechnet. Der stehende Hieb bleibt liegen,
+      // aber er richtet nichts mehr aus.
+      if (g.hatBeruehrt) continue;
       const [s, z] = geschossfeld(g);
       if (g.schuetze === null) {
         // Eine Waffe des Spielers sucht einen Gegner.
         const ziel = gegnerwelt.an(s, z);
         if (!ziel) continue;
+        beruehrt(g, kampfdaten.waffen[g.waffe]?.fernwaffe ?? false);
         const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall, g.waffe);
         if (hieb.getroffen) {
           blitze.meldeGegner(gegnerwelt.gegner.indexOf(ziel), performance.now());
         }
         if (hieb.getoetet) gegnerwelt.entfernen(ziel);
-        // `LDA SMCOL+4 / BMI PLRHITCHE`: Ein fliegendes Geschoß vergeht
-        // beim Treffer, ein stehender Hieb bleibt liegen und kann noch
-        // einmal treffen.
-        if (g.job !== JOB_STEHT) g.lebt = 0;
         continue;
       }
       // Eine Waffe eines Gegners sucht den Spieler. Wer fliegt, ist
@@ -2865,15 +2896,18 @@ async function start(): Promise<void> {
       if (s !== wo.spalte || z !== wo.zeile) continue;
       const schuetze = gegnerwelt.gegner[g.schuetze];
       if (!schuetze) { g.lebt = 0; continue; }
+      beruehrt(g, kampfdaten.waffen[g.waffe]?.fernwaffe ?? false);
       const hieb = gegnerSchlaegt(schuetze, held, kampfdaten, zufall,
         (held.spruchWirkt[KAMBAN] ?? 0) > 0);
       if (hieb.getroffen) blitze.meldeSpieler(performance.now());
-      g.lebt = 0;
+      // `KOLL1EXE` schaltet die Nahkampfwaffe des Gegners ebenfalls erst
+      // am Ende ihrer Zeit ab; verbraucht ist sie aber schon jetzt.
+      if (g.job === JOB_STEHT) g.lebt = 0;
       if (hieb.getoetet) { void sterben("kampf"); return; }
     }
-    // Ein Geschoß, das getroffen hat, ist hiermit verbraucht; die
-    // übrigen fliegen weiter, bis sie aus dem Fenster sind.
-    geschosse = geschosse.filter((g) => g.lebt > 0 || g.job !== JOB_STEHT);
+    // `SPRITEOFF` nimmt vom Platz, was verbraucht ist — fliegend wie
+    // stehend. Was liegenbleibt, lebt seine Takte zu Ende.
+    geschosse = geschosse.filter((g) => g.lebt > 0);
     geschosse = geschosseTakten(geschosse, imFenster);
   }
 
@@ -3197,7 +3231,11 @@ async function start(): Promise<void> {
     // Wer gegensteuert, kommt je Versuch mit halber Wahrscheinlichkeit frei
     // (`LDA RANDOM / BMI COMPMOVEZ`); wer nichts tut, treibt die vollen
     // zwei Schritte.
-    const getrieben = sog !== null && !ruht
+    // `PLAYER` springt bei laufendem `PLRHITCTR` vor dem Joystick zurück:
+    // Nach einem Hieb geht die Figur keinen Schritt, auch nicht mit der
+    // Strömung.
+    const gelaehmt = hiebSperre > 0;
+    const getrieben = sog !== null && !ruht && !gelaehmt
       && jetzt - letzterSchritt >= SCHRITT_MS;
     if (getrieben && sog) {
       letzterSchritt = jetzt;
@@ -3208,7 +3246,8 @@ async function start(): Promise<void> {
         gehen(sog.richtung);
         if (--sog.schritte <= 0) sog = null;
       }
-    } else if (richtung && !ruht && jetzt - letzterSchritt >= SCHRITT_MS) {
+    } else if (richtung && !ruht && !gelaehmt
+               && jetzt - letzterSchritt >= SCHRITT_MS) {
       letzterSchritt = jetzt;
       gehen(richtung);
     }
@@ -3278,6 +3317,7 @@ async function start(): Promise<void> {
       if (pause) continue;
       belebt.welt.takt();
       belebt.stadt.takt();
+      if (hiebSperre > 0) hiebSperre -= 1;
       geschosstakt();
     }
     // Ein Fenster nach innen, sobald das Testmenue einmal offen war:

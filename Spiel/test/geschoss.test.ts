@@ -12,7 +12,7 @@ import { feld, halbfeld } from "../src/halbfeld";
 import test from "node:test";
 
 import {
-  abfeuern, geschossfeld, geschosseTakten, geschossForm, geschossJob,
+  abfeuern, beruehrt, geschossfeld, geschosseTakten, geschossForm, geschossJob,
   geschosspunkt, HIEB_TAKTE, JOB_STEHT, KANONE, SPEER,
 } from "../src/geschoss";
 import { Gegnerwelt, dreheZu } from "../src/gegnerwelt";
@@ -259,4 +259,28 @@ test("Zu Schiff und zu Pferd gilt die Kanone", () => {
   assert.ok(daten.waffen[KANONE]!.fernwaffe);
   assert.equal(daten.waffen[KANONE]!.nutztAb, false,
     "sie gehört zum Fahrzeug, nicht zur Ausrüstung");
+});
+
+test("Ein Hieb wird genau einmal gerechnet — SMFIXPERS+4 Bit 6", () => {
+  const g = abfeuern(daten.waffen[KATANA]!, halbfeld(10), halbfeld(10), 1);
+  assert.equal(g.hatBeruehrt, false, "frisch angelegt hat er noch nichts beruehrt");
+  // `PLRHITCHC LDA SMFIXPERS+4 / ORA #64` — gesetzt wird das Bit bei der
+  // Beruehrung, nicht erst beim Treffer: Auch der Fehlschlag ist verbraucht.
+  beruehrt(g, false);
+  assert.equal(g.hatBeruehrt, true);
+  assert.ok(g.lebt > 0, "die Nahkampfwaffe bleibt liegen (`BMI PLRHITCHE` faellt aus)");
+  // Die Fernwaffe dagegen geht sofort vom Platz.
+  const f = abfeuern(daten.waffen[SHURIKEN]!, halbfeld(10), halbfeld(10), 1);
+  beruehrt(f, true);
+  assert.equal(f.lebt, 0);
+});
+
+test("Ein Hieb dauert 835 Millisekunden, nicht eine halbe Sekunde", () => {
+  // `PLRHIT LDA #25 / STA PLRHITCTR`, und `PLRHITCHD` wartet je Durchlauf
+  // einen CIA-Zeitgeber mit $8080 ab.
+  const TAKTE = 25, ZEITGEBER = 0x8080, C64_HZ = 985248;
+  const ms = TAKTE * ZEITGEBER / C64_HZ * 1000;
+  assert.ok(ms > 830 && ms < 840, `${ms.toFixed(0)} ms`);
+  // Unser Takt sind zehn Millisekunden.
+  assert.equal(HIEB_TAKTE, Math.round(ms / 10));
 });
