@@ -10731,3 +10731,84 @@ die Zusammenführung war ein reiner Vorlauf ohne Verschmelzung. Geprüft
 wurde vorher: 700 Tests, `tsc`, Produktionsbau, die Spieldaten gegen
 ihre Werkzeuge, 711 Seiten mit 27 093 Verweisen, die Syntax aller
 Python- und JavaScript-Dateien.
+
+### Teil 149 — Der Spielstand nennt seine Plätze beim Namen
+
+**Thorsten:** „schau dir noch mal das json datenformat an. kannst du die
+arrays artefaktladung, spruchwirkt, schaeden, waren, kenntnisse mit
+benannten werten füllen? Eine manuelle Änderung wäre viel zu raten. dass
+das alte format dann nicht mehr gelesen werden kann, wäre egal"
+
+Ein berechtigter Einwand. Im Stand stand bisher:
+
+    "waren": [0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0, … ]
+
+Wer da von Hand etwas ändern will, muß Plätze abzählen — und sich bei
+77 Stellen verzählen.
+
+#### Was es zu benennen gab
+
+Fünf Reihen, und jede hat ihre eigene Länge und ihre eigene Quelle:
+
+| Feld | Plätze | woher die Namen |
+|---|---|---|
+| `waren` | 77 | `haendler.json`, nach Ladentypen |
+| `schaeden` | 32 | die ersten 24 wie `waren`, dann drei Zähler |
+| `kenntnisse` | 20 | die 20 Waffen aus `kampf.json` |
+| `spruchWirkt` | 10 | `SPELLIST` |
+| `artefaktladung` | 8 | `ARTEFLIST` |
+
+Beim Durchzählen kamen zwei Dinge heraus, die ich nicht erwartet hatte.
+
+**`schaeden` ist nicht einfach `waren` mit 32 Plätzen.** Die ersten 24
+stehen für dieselben Gegenstände — `abnutzen` zählt bei der
+Waffennummer hoch, `ruestungAblegen` bei `RUESTUNG_PLATZ0 + platz`.
+Danach weicht der Block ab: Platz 25 ist das Pferd, 26 und 27 sind
+Schaden und Zähler des Schiffs, und fünf Plätze tragen gar nichts.
+
+**Namen kommen doppelt vor.** TANTO gibt es beim Waffenhändler und in
+der Waffenschule, GALEERE bei den Reparaturen und beim Schiffshändler,
+HEILEN beim Beschwörer und beim Heiler. Sie tragen jetzt den Laden als
+Vorsilbe.
+
+#### Wie es aussieht
+
+    "waren":          { "katana": 1, "ashigaru": 1, "reis": 12,
+                        "schluessel": 2 },
+    "schaeden":       { "katana": 2 },
+    "kenntnisse":     { "katana": 3 },
+    "spruchWirkt":    { "kamban": 40 },
+    "artefaktladung": { "steinVonToshi": 5, "perleVonKi": 1,
+                        "floete": 10, "spiegelDerErde": 5,
+                        "kristallkugel": 3 }
+
+Was null ist, fehlt. Das macht den Stand nicht nur kürzer, es sagt auch
+mehr: Was dasteht, hat man.
+
+#### Zwei Entscheidungen
+
+**Die Namen stehen im Quelltext, nicht in den Spieldaten.** Sonst hinge
+das Standformat an `haendler.json`, und ein neu erzeugter Datensatz
+könnte alte Stände unlesbar machen. Die Daten kommen ohnehin unverändert
+von den Originaldisketten.
+
+**Ein unbekannter Name läßt den ganzen Stand durchfallen.** Das war
+nicht selbstverständlich — man könnte Unbekanntes auch überlesen. Aber
+gerade weil von Hand geändert wird, ist eine Abweisung besser: Ein
+Tippfehler soll auffallen und nicht dazu führen, daß die Katana
+stillschweigend fehlt.
+
+#### Was sonst noch wegfiel
+
+Fassung 1 und 2 werden nicht mehr gelesen, wie Thorsten gesagt hat.
+Damit war auch `aufHalbeFelder` tot — die Umrechnung von ganzen auf
+halbe Felder, die Stände aus der Zeit vor Sitzung 33 brauchte. Sie ist
+weg, und zwei Kommentare, die auf Fassung 1 verwiesen, sind
+nachgezogen.
+
+Das Spiel selbst rechnet weiter mit Reihen: Es spricht die Plätze über
+ihre Nummer an, genau wie das Original. Übersetzt wird nur beim
+Schreiben und Lesen der Datei.
+
+Vier neue Tests, darunter einer, der jeden Platz jedes Feldes mit einem
+eigenen Wert belegt — eine vertauschte Reihenfolge fiele dabei auf.

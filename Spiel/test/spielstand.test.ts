@@ -10,13 +10,17 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 
 import {
-  FASSUNG, HAUPTMENUE, ICON7_MENUE, MOKUTEKI, PLAETZE, Standmenue,
+  FASSUNG, HAUPTMENUE, ICON7_MENUE, inFormat, MOKUTEKI, PLAETZE, Standmenue,
   WILLKOMMEN, ausText, dateiname,
   lesen, loeschen,
   schau, schreiben, speichersperre,
   uebertragen, zeitkurz,
 } from "../src/spielstand";
 import { TEXTSPALTEN, fensterzeilen, umbrechen } from "../src/fenster";
+import {
+  ARTEFAKTSCHLUESSEL, KENNTNISNAMEN, SCHADENSNAMEN, SPRUCHSCHLUESSEL,
+  WARENNAMEN,
+} from "../src/standnamen";
 import { WIRKLICH } from "../src/ausruestung";
 import { ROLLE_SPALTEN } from "../src/rolle";
 import type { Charakter } from "../src/typen";
@@ -381,18 +385,23 @@ test("Ein Stand ohne Waren fällt durch", () => {
   assert.equal(ausText(JSON.stringify(kaputt)), null);
 });
 
-/** Ein Spielstand, wie ihn die Datei trägt. */
+/**
+ * Ein Spielstand, wie ihn die Datei trägt.
+ *
+ * Seit Fassung 3 sind die fünf Zahlenreihen des Charakters darin
+ * **benannte Objekte**; `inFormat` übersetzt sie (standnamen.ts).
+ */
 function probestand() {
   const h = held();
   h.gold = 300;
-  return {
+  return inFormat({
     fassung: FASSUNG,
     zeit: new Date(2026, 11, 26).toISOString(),
     name: "AKUJI",
     held: h,
     weltplatz: { spalte: 124, zeile: 156 },
     stadt: null,
-  };
+  });
 }
 
 test("Der Rückweg aus einer Stadt ist ihre eigene Weltposition", () => {
@@ -468,9 +477,10 @@ test("Ein Stand darf Gegner und den Kampf mitführen", () => {
   assert.equal(zurueck?.kampf?.gegner[1]?.feindlich, false);
 });
 
-test("Ein Stand ohne Kampfteil bleibt gueltig — Fassung 1 gilt weiter", () => {
+test("Ein Stand ohne Kampfteil bleibt gueltig", () => {
+  // Das Kampffeld ist freiwillig: Fehlt es, stand niemand da.
   const zurueck = ausText(JSON.stringify(probestand()));
-  assert.notEqual(zurueck, null, "alte Staende werden weiter gelesen");
+  assert.notEqual(zurueck, null, "ein Stand ohne Kampf ist gueltig");
   assert.equal(zurueck?.kampf, undefined);
   assert.equal(probestand().fassung, FASSUNG);
 });
@@ -487,4 +497,97 @@ test("Ein halb verstandener Gegner laesst den ganzen Stand durchfallen", () => {
     { ...probestand(), kampf: { gegner: [] } })), null);
   assert.equal(ausText(JSON.stringify(
     { ...probestand(), kampf: "ja" })), null);
+});
+
+// ------------------------------------------- Die benannten Zahlenfelder
+
+/** Die Plätze, die hier geprüft werden — bei ihrem Namen. */
+const KATANA_PLATZ = 5;   // Waffenhändler, sechste Klinge
+const REIS_PLATZ = 24;    // `FOOD` ist `WAREN+24`
+const SCHIFF_PLATZ = 26;  // `SCHIFF_SCHADEN` in dienste.ts
+const KAMBAN_NR = 3;      // der vierte Spruch
+const FLOETE_NR = 2;      // das dritte Artefakt
+
+test("Die fünf Zahlenfelder stehen benannt in der Datei", () => {
+  const h = held();
+  h.waren[KATANA_PLATZ] = 1;
+  h.waren[REIS_PLATZ] = 12;
+  h.schaeden[KATANA_PLATZ] = 2;
+  h.schaeden[SCHIFF_PLATZ] = 1;
+  h.kenntnisse[KATANA_PLATZ] = 3;
+  h.spruchWirkt[KAMBAN_NR] = 40;
+  h.artefaktladung[FLOETE_NR] = 7;
+  const datei = inFormat({
+    fassung: FASSUNG, zeit: "", name: "", held: h,
+    weltplatz: { spalte: 0, zeile: 0 }, stadt: null,
+  });
+  const d = datei.held;
+  // Benannt, und was null ist, fehlt ganz.
+  assert.deepEqual(d["waren"], { katana: 1, reis: 12 });
+  assert.deepEqual(d["schaeden"], { katana: 2, schiff: 1 });
+  assert.deepEqual(d["kenntnisse"], { katana: 3 });
+  assert.deepEqual(d["spruchWirkt"], { kamban: 40 });
+  // `ARTEFSTDT DAT 5,1,10,5,0,0,0,3` — womit der Tag anfängt; die Flöte
+  // steht hier auf 7 statt auf 10, weil der Test sie gesetzt hat. Die
+  // Plätze 4 bis 6 sind null und fehlen darum.
+  assert.deepEqual(d["artefaktladung"], {
+    steinVonToshi: 5, perleVonKi: 1, floete: 7, spiegelDerErde: 5,
+    kristallkugel: 3,
+  });
+});
+
+test("Benannt hin und zurück ergibt dieselben Zahlen", () => {
+  const h = held();
+  // Jeden Platz jedes Feldes mit einem eigenen Wert belegen, damit eine
+  // vertauschte Reihenfolge auffiele.
+  h.waren.forEach((_, i) => { h.waren[i] = i + 1; });
+  h.schaeden.forEach((_, i) => { h.schaeden[i] = i + 2; });
+  h.kenntnisse.forEach((_, i) => { h.kenntnisse[i] = (i % 4); });
+  h.spruchWirkt.forEach((_, i) => { h.spruchWirkt[i] = i + 3; });
+  h.artefaktladung.forEach((_, i) => { h.artefaktladung[i] = i + 4; });
+  const stand = {
+    fassung: FASSUNG, zeit: "", name: "", held: h,
+    weltplatz: { spalte: 0, zeile: 0 }, stadt: null,
+  };
+  const zurueck = ausText(JSON.stringify(inFormat(stand)));
+  assert.ok(zurueck);
+  assert.deepEqual(zurueck.held.waren, h.waren);
+  assert.deepEqual(zurueck.held.schaeden, h.schaeden);
+  assert.deepEqual(zurueck.held.kenntnisse, h.kenntnisse);
+  assert.deepEqual(zurueck.held.spruchWirkt, h.spruchWirkt);
+  assert.deepEqual(zurueck.held.artefaktladung, h.artefaktladung);
+});
+
+test("Die Namenslisten sind vollzählig und eindeutig", () => {
+  const h = held();
+  for (const [namen, feld] of [
+    [WARENNAMEN, h.waren], [SCHADENSNAMEN, h.schaeden],
+    [KENNTNISNAMEN, h.kenntnisse], [SPRUCHSCHLUESSEL, h.spruchWirkt],
+    [ARTEFAKTSCHLUESSEL, h.artefaktladung],
+  ] as [readonly string[], number[]][]) {
+    assert.equal(namen.length, feld.length, "ein Name je Platz");
+    assert.equal(new Set(namen).size, namen.length, "keine Dubletten");
+    for (const n of namen) assert.match(n, /^[a-zA-Z][a-zA-Z0-9]*$/);
+  }
+});
+
+test("Ein unbekannter Name läßt den Stand durchfallen", () => {
+  // Ein Stand wird von Hand geändert: Ein Tippfehler soll auffallen,
+  // statt stillschweigend verlorenzugehen.
+  for (const kaputt of [
+    { katanaa: 1 },          // vertippt
+    { Katana: 1 },           // falsche Schreibung
+    { katana: "eins" },      // keine Zahl
+    { katana: 1, nixda: 2 }, // einer stimmt, einer nicht
+    [1, 2, 3],               // das alte Format
+  ]) {
+    const d = probestand();
+    (d.held as Record<string, unknown>)["waren"] = kaputt;
+    assert.equal(ausText(JSON.stringify(d)), null,
+                 `${JSON.stringify(kaputt)} muß durchfallen`);
+  }
+  // Und ein leeres Objekt ist in Ordnung: dann hat man nichts.
+  const leer = probestand();
+  (leer.held as Record<string, unknown>)["waren"] = {};
+  assert.notEqual(ausText(JSON.stringify(leer)), null);
 });

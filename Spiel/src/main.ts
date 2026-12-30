@@ -97,7 +97,7 @@ import { CAST, EXPLOSION, FLOETE, GATE, GONG, KEY, KLIMPERN, VERSETZEN }
 import {
   ICON7_MENUE, lesen as standLesen, loeschen as standLoeschen,
   HAUPTMENUE, schreiben as standSchreiben, speichersperre, Standmenue,
-  uebertragen, WILLKOMMEN, ausText, dateiname,
+  uebertragen, WILLKOMMEN, ausText, dateiname, inFormat,
   FASSUNG as STANDFASSUNG, type Spielstand,
   laufendSchreiben, laufendLesen, laufendLoeschen, WEITER,
   WIRKLICH_VERLASSEN,
@@ -1226,8 +1226,14 @@ async function start(): Promise<void> {
           held, weltplatz: platz, stadt: stadtNr,
           ...kampfJetzt(),
         };
+        // `inFormat` übersetzt die fünf Zahlenreihen des Charakters in
+        // benannte Objekte — eine Datei soll man von Hand ändern
+        // können, ohne Plätze abzuzählen (standnamen.ts).
+        // `inFormat` übersetzt die fünf Zahlenreihen des Charakters in
+        // benannte Objekte — eine Datei soll man von Hand ändern
+        // können, ohne Plätze abzuzählen (standnamen.ts).
         alsDatei(dateiname(stand.name, jetzt),
-          JSON.stringify(stand, null, 2));
+                 JSON.stringify(inFormat(stand), null, 2));
         standmenue.schliessen();
         rolle.melde("ALS DATEI GESICHERT.");
         break;

@@ -23,23 +23,23 @@
  */
 import type { Charakter } from "./typen";
 import type { Gegner } from "./kampf";
+import {
+  ARTEFAKTSCHLUESSEL, benennen, entnennen, KENNTNISNAMEN,
+  SCHADENSNAMEN, SPRUCHSCHLUESSEL, WARENNAMEN,
+} from "./standnamen";
 
 /**
  * Die Fassung des Formats. Steigt, wenn sich der Aufbau so ändert, daß
  * alte Stände nicht mehr passen; `lesen` weist dann ab, statt ein halb
  * verstandenes Spiel aufzubauen.
- */
-export const FASSUNG = 2;
-
-/**
- * Die Fassung, in der die Position noch in **ganzen** Kacheln stand.
  *
- * Seit Sitzung 33 zählt die Figur in halben Feldern, wie `PLRPOSX` im
- * Original (siehe halbfeld.ts). Alte Stände werden deshalb nicht
- * abgewiesen, sondern umgerechnet: Jede Koordinate verdoppelt sich, und
- * der Held landet in der Mitte der Kachel, auf der er stand.
+ * **3** seit Sitzung 24: Die fünf Zahlenreihen des Charakters stehen
+ * jetzt als benannte Objekte in der Datei (siehe standnamen.ts). Die
+ * Fassungen 1 und 2 werden nicht mehr gelesen — die Umrechnung von
+ * ganzen auf halbe Felder, die Fassung 1 brauchte, ist damit auch
+ * entfallen.
  */
-export const FASSUNG_GANZE_FELDER = 1;
+export const FASSUNG = 3;
 
 /** Wie viele Plätze es gibt. Das Original hatte eine Diskettenseite. */
 export const PLAETZE = 5;
@@ -125,27 +125,80 @@ function schluessel(platz: number): string {
 }
 
 /**
+ * Welche Felder des Charakters benannt in der Datei stehen, und unter
+ * welchen Namen. Siehe standnamen.ts.
+ */
+const BENANNTE: ReadonlyArray<readonly [string, readonly string[]]> = [
+  ["waren", WARENNAMEN],
+  ["schaeden", SCHADENSNAMEN],
+  ["kenntnisse", KENNTNISNAMEN],
+  ["spruchWirkt", SPRUCHSCHLUESSEL],
+  ["artefaktladung", ARTEFAKTSCHLUESSEL],
+];
+
+/**
+ * Der Stand, **wie er in der Datei steht**: wie `Spielstand`, nur daß
+ * die fünf Zahlenreihen des Charakters benannte Objekte sind.
+ *
+ * Nach außen hin ist das der einzige Unterschied; das Spiel selbst
+ * rechnet weiter mit Reihen, weil es sie über ihren Platz anspricht —
+ * `held.waren[held.waffe]` und so fort.
+ */
+export type Dateistand = Omit<Spielstand, "held"> & {
+  held: Omit<Charakter, "waren" | "schaeden" | "kenntnisse"
+                      | "spruchWirkt" | "artefaktladung">
+      & Record<string, unknown>;
+};
+
+/** Einen Stand in das Dateiformat bringen. */
+export function inFormat(stand: Spielstand): Dateistand {
+  const held: Record<string, unknown> = { ...stand.held };
+  for (const [feld, namen] of BENANNTE) {
+    held[feld] = benennen(stand.held[feld as "waren"], namen);
+  }
+  return { ...stand, held } as Dateistand;
+}
+
+/**
+ * Aus dem Dateiformat zurück — oder `null`, wenn es keines ist.
+ *
+ * Hier endet jeder Weg, auf dem Fremddaten ins Spiel kommen: der
+ * Browserspeicher, der laufende Stand und eine Datei vom Rechner.
+ */
+export function ausFormat(x: unknown): Spielstand | null {
+  if (!istStand(x)) return null;
+  const held: Record<string, unknown> = { ...x.held };
+  for (const [feld, namen] of BENANNTE) {
+    // `istStand` hat jedes dieser Felder schon geprüft.
+    held[feld] = entnennen(x.held[feld], namen)!;
+  }
+  return { ...x, held: held as unknown as Charakter };
+}
+
+/**
  * Ein gelesener Stand ist Fremddaten: Er kann aus einer älteren Fassung
  * stammen, von Hand geändert oder halb geschrieben worden sein. Darum
  * wird geprüft, bevor etwas davon ins Spiel gelangt.
  */
-function istStand(x: unknown): x is Spielstand {
+function istStand(x: unknown): x is Dateistand {
   if (typeof x !== "object" || x === null) return false;
   const o = x as Record<string, unknown>;
-  if (o["fassung"] !== FASSUNG && o["fassung"] !== FASSUNG_GANZE_FELDER) {
-    return false;
-  }
-  const alt = o["fassung"] === FASSUNG_GANZE_FELDER;
+  if (o["fassung"] !== FASSUNG) return false;
   if (typeof o["zeit"] !== "string" || typeof o["name"] !== "string") return false;
   const held = o["held"];
   if (typeof held !== "object" || held === null) return false;
   const h = held as Record<string, unknown>;
   // Stellvertretend für den ganzen Charakter: Was fehlt, fiele hier auf.
-  const stelle = alt ? ["spalte", "zeile"] : ["halbSpalte", "halbZeile"];
-  for (const feld of [...stelle, "str", "tre", "gold", "gestalt", "jahr"]) {
+  for (const feld of ["halbSpalte", "halbZeile", "str", "tre", "gold",
+                      "gestalt", "jahr"]) {
     if (typeof h[feld] !== "number") return false;
   }
-  if (!Array.isArray(h["waren"]) || !Array.isArray(h["kenntnisse"])) return false;
+  // Die fünf benannten Felder: `entnennen` weist einen unbekannten
+  // Namen ab, damit ein Tippfehler auffällt statt stillschweigend
+  // verlorenzugehen.
+  for (const [feld, namen] of BENANNTE) {
+    if (entnennen(h[feld], namen) === null) return false;
+  }
   const w = o["weltplatz"];
   if (typeof w !== "object" || w === null) return false;
   const wp = w as Record<string, unknown>;
@@ -191,8 +244,7 @@ function istKampf(x: unknown): boolean {
  */
 export function ausText(roh: string): Spielstand | null {
   try {
-    const x: unknown = JSON.parse(roh);
-    return istStand(x) ? aufHalbeFelder(x) : null;
+    return ausFormat(JSON.parse(roh));
   } catch {
     return null;
   }
@@ -203,36 +255,10 @@ export function lesen(platz: number): Spielstand | null {
   try {
     const roh = localStorage.getItem(schluessel(platz));
     if (!roh) return null;
-    const x: unknown = JSON.parse(roh);
-    return istStand(x) ? aufHalbeFelder(x) : null;
+    return ausFormat(JSON.parse(roh));
   } catch {
     return null;
   }
-}
-
-/**
- * Einen Stand aus der Zeit der ganzen Kacheln auf halbe Felder bringen.
- *
- * Nur die Stelle der Figur und der gemerkte Weltplatz zählen in halben
- * Feldern. Schiff und Pferd nicht: `MYSHPCITY` und `LSTEEDB` führen sie
- * als Blockkoordinaten, also in ganzen Kacheln.
- */
-export function aufHalbeFelder(stand: Spielstand): Spielstand {
-  if (stand.fassung !== FASSUNG_GANZE_FELDER) return stand;
-  const h = stand.held as unknown as Record<string, number>;
-  return {
-    ...stand,
-    fassung: FASSUNG,
-    held: {
-      ...stand.held,
-      halbSpalte: (h["spalte"] ?? 0) * 2,
-      halbZeile: (h["zeile"] ?? 0) * 2,
-    },
-    weltplatz: {
-      spalte: stand.weltplatz.spalte * 2,
-      zeile: stand.weltplatz.zeile * 2,
-    },
-  };
 }
 
 /**
@@ -249,7 +275,8 @@ export function schreiben(platz: number, stand: Omit<Spielstand, "fassung" | "ze
     ...structuredClone(stand),
   };
   try {
-    localStorage.setItem(schluessel(platz), JSON.stringify(voll));
+    localStorage.setItem(schluessel(platz),
+                         JSON.stringify(inFormat(voll)));
     return voll;
   } catch {
     return null;
@@ -591,7 +618,7 @@ export function laufendSchreiben(
     ...structuredClone(stand),
   };
   try {
-    localStorage.setItem(LAUFEND, JSON.stringify(voll));
+    localStorage.setItem(LAUFEND, JSON.stringify(inFormat(voll)));
   } catch {
     // Kein Platz, kein privater Modus, kein Drama: dann eben nicht.
   }
@@ -602,8 +629,7 @@ export function laufendLesen(): Spielstand | null {
   try {
     const roh = localStorage.getItem(LAUFEND);
     if (!roh) return null;
-    const x: unknown = JSON.parse(roh);
-    return istStand(x) ? aufHalbeFelder(x) : null;
+    return ausFormat(JSON.parse(roh));
   } catch {
     return null;
   }

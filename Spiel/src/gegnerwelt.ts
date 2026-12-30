@@ -450,9 +450,9 @@ export class Gegnerwelt {
   ausStand(gegner: readonly Gegner[]): void {
     this.leeren();
     for (const g of gegner.slice(0, GEGNER_PLAETZE)) {
-      // Stände der Fassung 1 kennen `schritte` nicht, und `wartet` hatte
-      // dort eine andere Bedeutung (1 bis 16 Züge statt Rasterdurchläufe).
-      // Beides ist harmlos: Das Wesen zieht dann einmal zu früh los.
+      // Ein Stand kann von Hand geändert worden sein: Fehlt `schritte`
+      // oder `wartet`, wird es ergänzt, statt mit `NaN` weiterzurechnen.
+      // Das ist harmlos — das Wesen zieht dann einmal zu früh los.
       this.gegner.push({
         ...g, bild: g.bild === 1 ? 1 : 0,
         wartet: Number.isFinite(g.wartet) ? g.wartet : 1,

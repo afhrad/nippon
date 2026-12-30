@@ -1300,6 +1300,50 @@ Spielstands** ab `$0500` — 81 benannte Werte. Das meiste ist aus
 Für die Neuimplementierung ist das die Umrissliste dessen, was ein
 Spielstand enthalten muß.
 
+### Unser Spielstand nennt seine Plätze beim Namen
+
+Das Original hat keine Wahl: `WAREN` ist ein Block von 77 Bytes, und
+welches davon die Katana ist, weiß nur der Quelltext. Unser Spielstand
+ist JSON, und der wird von Hand gelesen und geändert — eine Reihe aus
+siebenundsiebzig Nullen und drei Einsen taugt dafür nicht.
+
+Seit **Fassung 3** stehen die fünf Zahlenreihen des Charakters darum als
+**benannte Objekte** in der Datei. Was null ist, fehlt:
+
+```json
+"waren":          { "katana": 1, "ashigaru": 1, "reis": 12, "schluessel": 2 },
+"schaeden":       { "katana": 2 },
+"kenntnisse":     { "katana": 3 },
+"spruchWirkt":    { "kamban": 40 },
+"artefaktladung": { "steinVonToshi": 5, "perleVonKi": 1, "floete": 10,
+                    "spiegelDerErde": 5, "kristallkugel": 3 }
+```
+
+| Feld | Plätze | Namen aus |
+|---|---|---|
+| `waren` | 77 | `haendler.json`, nach Ladentypen geordnet |
+| `schaeden` | 32 | die ersten 24 wie `waren`, dann `pferd`, `schiff`, `schiffZaehler` |
+| `kenntnisse` | 20 | die 16 Klingen, dann `feuerball`, `kanone`, `biss`, `haende` |
+| `spruchWirkt` | 10 | `SPELLIST` |
+| `artefaktladung` | 8 | `ARTEFLIST`, ohne Spruchbuch und Inschrift |
+
+Doppelte Warennamen tragen den Laden als Vorsilbe: TANTO gibt es beim
+Waffenhändler und in der Waffenschule (`tanto` / `schuleTanto`), GALEERE
+bei den Reparaturen und beim Schiffshändler, HEILEN beim Beschwörer und
+beim Heiler.
+
+Die Namen stehen im Quelltext (`Spiel/src/standnamen.ts`), nicht in den
+Spieldaten — ein Stand soll sich auch dann noch lesen lassen, wenn
+`haendler.json` neu erzeugt wurde.
+
+**Ein unbekannter Name läßt den ganzen Stand durchfallen.** Wer von Hand
+ändert, vertippt sich; dann ist eine Abweisung besser als ein Stand, in
+dem die Katana stillschweigend fehlt.
+
+Das Spiel selbst rechnet weiter mit Reihen — es spricht die Plätze über
+ihre Nummer an (`held.waren[held.waffe]`), genau wie das Original.
+Übersetzt wird nur beim Schreiben und Lesen der Datei.
+
 ## Belegung der Disketten ✅
 
 **Damit sind die Fragen B14 und B19 beantwortet.**
