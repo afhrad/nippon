@@ -1271,6 +1271,17 @@ def staedte():
                 # CLANDCHR: Geländekachel, die Kachel 61 ersetzt — oder None.
                 "wechselkachel": (None if s["landkachel"] & 128
                                   else s["landkachel"] & 63),
+                # CFIXTYP: steht Bit 7 nicht, erscheint in dieser Stadt
+                # ausschliesslich diese Gegnerart (`SETENEMY`: `LDA FIXENEMY /
+                # BPL SETENEMYA`). Sonst entscheiden die Bits 5 und 6, aus
+                # welcher Haelfte der 32 Arten gewuerfelt wird (`SETCENEMY`).
+                "festerGegner": (s["festerGegner"] & 31
+                                 if s["festerGegner"] < 128 else None),
+                "gegnerwahl": (s["festerGegner"] & 0b01100000) >> 5
+                              if s["festerGegner"] >= 128 else None,
+                # CTYPSPD: wie viele Durchlaeufe ein frei gewordener
+                # Gegnerplatz ruht (`SETETIMER` im Stadtzweig).
+                "nachruecken": s["nachruecken"],
                 # CFILLCHR: was außerhalb der 64 × 64 Felder zu sehen ist.
                 "fuellkachel": s["fuellkachel"],
                 # CSHIPPOS: wo ein beim Schiffshändler gekauftes Schiff

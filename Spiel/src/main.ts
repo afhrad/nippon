@@ -17,7 +17,7 @@ import {
 } from "./pferd";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
-import { Gegnerwelt, wandern, type Wandernd } from "./gegnerwelt";
+import { Gegnerwelt, wandern, WELTKARTE, type Wandernd } from "./gegnerwelt";
 import {
   abfeuern, beruehrt, geschossfeld, geschosseTakten, HIEB_TAKTE, JOB_STEHT,
   KANONE, RICHTUNGSNR, type Geschoss,
@@ -755,7 +755,7 @@ async function start(): Promise<void> {
     held.halbZeile = weltdaten.start.zeile;
     ort = { art: "welt" };
     weltplatz = { spalte: held.halbSpalte, zeile: held.halbZeile };
-    gegnerwelt.leeren();
+    ortsregelnSetzen();
     geschosse = [];
     imKampf = false;
     spiegelbild = null;
@@ -789,7 +789,6 @@ async function start(): Promise<void> {
   }
 
   function betreten(stadt: Stadtdaten): void {
-    gegnerwelt.leeren();
     geschosse = [];
     imKampf = false;
     weltplatz = { spalte: held.halbSpalte, zeile: held.halbZeile };
@@ -800,6 +799,7 @@ async function start(): Promise<void> {
     };
     held.halbSpalte = stadt.startSpalte;
     held.halbZeile = stadt.startZeile;
+    ortsregelnSetzen();
     wechselzeichenSetzen(stadt);
     rolle.melde(`IHR BETRETET ${stadt.name} — ${stadt.region}`);
   }
@@ -2337,6 +2337,7 @@ async function start(): Promise<void> {
         : { ...geladen.weltplatz };
     } else {
       ort = { art: "welt" };
+      ortsregelnSetzen();
       held.halbSpalte = geladen.held.halbSpalte;
       held.halbZeile = geladen.held.halbZeile;
     }
@@ -2811,7 +2812,7 @@ async function start(): Promise<void> {
     }
     if (!imKampf) {
       const namen = gegnerwelt.gegner.map(
-        (g) => kampfdaten.gegner[g.art]?.name.toUpperCase() ?? "");
+        (g) => kampfwerte().gegner[g.art]?.name.toUpperCase() ?? "");
       if (namen.length === 0) {
         rolle.melde([IHR_KAEMPFT_MIT, NIEMANDEM.trim()]);
         return;
@@ -2882,6 +2883,8 @@ async function start(): Promise<void> {
    */
   function geschosstakt(): void {
     if (!KAMPF_AKTIV || geschosse.length === 0) return;
+    // In der Stadt gelten die Gegnerwerte der Stadtdiskette (`WSPRLOAD`).
+    const werte = kampfwerte();
     for (const g of geschosse) {
       // `BIT SMFIXPERS+4 / BVS PLRHITCHD`: Was einmal berührt hat, wird
       // nicht noch einmal gerechnet. Der stehende Hieb bleibt liegen,
@@ -2892,8 +2895,8 @@ async function start(): Promise<void> {
         // Eine Waffe des Spielers sucht einen Gegner.
         const ziel = gegnerwelt.an(s, z);
         if (!ziel) continue;
-        beruehrt(g, kampfdaten.waffen[g.waffe]?.fernwaffe ?? false);
-        const hieb = spielerSchlaegt(held, ziel, kampfdaten, zufall, g.waffe);
+        beruehrt(g, werte.waffen[g.waffe]?.fernwaffe ?? false);
+        const hieb = spielerSchlaegt(held, ziel, werte, zufall, g.waffe);
         if (hieb.getroffen) {
           blitze.meldeGegner(gegnerwelt.gegner.indexOf(ziel), performance.now());
         }
@@ -2907,8 +2910,8 @@ async function start(): Promise<void> {
       if (s !== wo.spalte || z !== wo.zeile) continue;
       const schuetze = gegnerwelt.gegner[g.schuetze];
       if (!schuetze) { g.lebt = 0; continue; }
-      beruehrt(g, kampfdaten.waffen[g.waffe]?.fernwaffe ?? false);
-      const hieb = gegnerSchlaegt(schuetze, held, kampfdaten, zufall,
+      beruehrt(g, werte.waffen[g.waffe]?.fernwaffe ?? false);
+      const hieb = gegnerSchlaegt(schuetze, held, werte, zufall,
         (held.spruchWirkt[KAMBAN] ?? 0) > 0);
       if (hieb.getroffen) blitze.meldeSpieler(performance.now());
       // `KOLL1EXE` schaltet die Nahkampfwaffe des Gegners ebenfalls erst
@@ -3045,10 +3048,42 @@ async function start(): Promise<void> {
     }
   }
 
+  /**
+   * Die Gegnerwerte, die hier gelten — `WSPRLOAD`.
+   *
+   * Das Original lädt bei jedem Ortswechsel zwei Blöcke nach `EDATRAM`
+   * nach, und in der Stadt kommen sie von der Stadtdiskette. Dieselben
+   * 32 Plätze, andere Werte: Acht davon sind drinnen genullt, die
+   * Gestalten erscheinen also, kämpfen aber nicht.
+   */
+  function kampfwerte(): Kampfdaten {
+    if (ort.art !== "stadt") return kampfdaten;
+    return { ...kampfdaten, gegner: kampfdaten.stadtgegner };
+  }
+
+  /**
+   * Dem Gegnerwesen sagen, wo wir sind — `MAPLOADR1`.
+   *
+   * Drinnen und draußen gelten verschiedene Regeln dafür, wer erscheint
+   * und wie schnell nachgerückt wird; beides steht in den Stadtdaten.
+   * `MAPLOADR1` legt `CFIXTYP` nach `FIXENEMY` und `CTYPSPD` nach
+   * `SETJOBSPD` und ruft danach `ESTOP` — darum räumt `setzeOrt` gleich
+   * mit ab.
+   */
+  function ortsregelnSetzen(): void {
+    gegnerwelt.setzeOrt(ort.art === "stadt" ? {
+      stadt: true,
+      festerGegner: ort.stadt.festerGegner,
+      gegnerwahl: ort.stadt.gegnerwahl,
+      nachruecken: ort.stadt.nachruecken,
+    } : WELTKARTE);
+  }
+
   /** Ein Zug der Gegner, samt ihrer Angriffe. */
   function gegnerzug(interrupts: number): void {
-    if (!KAMPF_AKTIV || ort.art !== "welt") return;
-    const zug = gegnerwelt.ziehen(weltkarte, imKampfStehend(),
+    if (!KAMPF_AKTIV) return;
+    const werte = kampfwerte();
+    const zug = gegnerwelt.ziehen(karte(), imKampfStehend(),
       held.versteckt, {
       furcht: (held.spruchWirkt[KYOFU] ?? 0) > 0,
       spiegel: spiegelbild,
@@ -3064,8 +3099,8 @@ async function start(): Promise<void> {
     // `TURNENEMY` und dann `WEAPONON`, genau wie der Spieler es tut.
     if (!fliegt && admin.angriffe) {
       for (const { gegner, richtung } of zug.fern) {
-        const art = kampfdaten.gegner[gegner.art];
-        const waffe = art && kampfdaten.waffen[art.waffe];
+        const art = werte.gegner[gegner.art];
+        const waffe = art && werte.waffen[art.waffe];
         if (!waffe) continue;
         // Gegner stehen im ganzen Kachelraster (`SPRORIGIN AND #254`);
         // `abfeuern` rechnet in halben Feldern.
@@ -3078,7 +3113,7 @@ async function start(): Promise<void> {
     // Der Schalter im Testmenue: die Gegner ziehen und leben weiter,
     // nur schlagen sie nicht zu.
     for (const g of fliegt || !admin.angriffe ? [] : zug.nah) {
-      const hieb = gegnerSchlaegt(g, held, kampfdaten, zufall,
+      const hieb = gegnerSchlaegt(g, held, werte, zufall,
         (held.spruchWirkt[KAMBAN] ?? 0) > 0);
       if (hieb.klang !== null) klang.melde(hieb.klang, true);
       // `CALCABI` mit `CPX #3`: Sinken die Trefferpunkte, blitzt der
@@ -3093,7 +3128,7 @@ async function start(): Promise<void> {
     gegnerwelt.aufraeumen(held);
     gegnerwelt.takt(DEKREMENTE_JE_INTERRUPT * interrupts);
     if (!imKampf && gegnerwelt.gegner.length < 3) {
-      gegnerwelt.erscheinenLassen(weltkarte, held);
+      gegnerwelt.erscheinenLassen(karte(), held);
     }
   }
 
@@ -3356,7 +3391,7 @@ async function start(): Promise<void> {
         imKampf: () => imKampf,
         symbol: () => ({ nr: gewaehlt, modus: iconmodus }),
         gegner: () => gegnerwelt.gegner.map((g) => ({
-          name: kampfdaten.gegner[g.art]?.name, spalte: g.spalte,
+          name: kampfwerte().gegner[g.art]?.name, spalte: g.spalte,
           zeile: g.zeile, feindlich: g.feindlich,
         })),
         held: () => ({ spalte: held.halbSpalte, zeile: held.halbZeile,

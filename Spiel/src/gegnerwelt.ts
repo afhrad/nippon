@@ -1,4 +1,4 @@
-import { erfahrungsrang, erscheint, GEGNER_PLAETZE, type Gegner, type Kampfdaten, type Zufall } from "./kampf";
+import { erfahrungsrang, erscheint, GEGNER_PLAETZE, type Gegner, type Gegnerart, type Kampfdaten, type Zufall } from "./kampf";
 import { SPEER } from "./geschoss";
 
 /** Ein Gegner, der schießt, und wohin — `SETSHOT` samt `TURNENEMY`. */
@@ -232,6 +232,80 @@ export function gegnerfeld(karte: Karte, spalte: number, zeile: number): boolean
 }
 
 /**
+ * Was an diesem Ort gilt — `MAPLOADR1` legt es beim Betreten fest.
+ *
+ * Die Weltkarte und die Städte sind zwei verschiedene Welten, und das
+ * Original trennt sie mit einem einzigen Byte, `MAPFLG`. Draußen
+ * entscheidet eine Schwellentabelle, drinnen zwei Felder der Stadtdaten.
+ */
+export interface Ortsregeln {
+  /** `MAPFLG`: 1 in der Stadt, 0 draußen. */
+  stadt: boolean;
+  /**
+   * `CFIXTYP` mit gelöschtem Bit 7 — die einzige Art, die hier
+   * erscheint. Draußen übernimmt diese Rolle `CURSETYP`, der erste Fluch.
+   */
+  festerGegner: number | null;
+  /** Die Bits 5 und 6 von `CFIXTYP` — siehe `SETCENEMY`. */
+  gegnerwahl: number | null;
+  /** `CTYPSPD` — wie viele Durchläufe ein leerer Platz ruht. */
+  nachruecken: number;
+}
+
+/** Draußen: `MAPLOADA` setzt `MAPFLG` auf null und `SETJOBSPD` auf 5. */
+export const WELTKARTE: Ortsregeln = {
+  stadt: false, festerGegner: null, gegnerwahl: null, nachruecken: 5,
+};
+
+/**
+ * Welche der 32 Arten in dieser Stadt gezogen werden darf — `SETCENEMY`.
+ *
+ * ```asm
+ * GETETYP         LDA MAPFLG
+ *                 BEQ SETMENEMY     ; draußen: die Schwellentabelle
+ * ;
+ * SETCENEMY       LDA FIXENEMY
+ *                 AND #%01100000    ; nur die Bits 5 und 6
+ *                 BNE SETCENA
+ *                 LDA RANDOM
+ *                 ORA #8            ; Bit 3 setzen
+ *                 CLC
+ *                 RTS
+ * SETCENA         CMP #32
+ *                 BNE SETCENB
+ *                 LDA RANDOM
+ *                 AND #$F7          ; Bit 3 loeschen
+ *                 CLC
+ *                 RTS
+ * SETCENB         CMP #64
+ *                 BNE SETCENC
+ *                 LDA RANDOM        ; alles erlaubt
+ *                 CLC
+ *                 RTS
+ * SETCENC         SEC               ; gar nichts
+ *                 RTS
+ * ```
+ *
+ * **Bit 3 der Gegnernummer trennt Menschen von Ungeheuern.** Die Arten
+ * 8–15 und 24–31 sind in der Stadttabelle genau die menschlichen
+ * Gestalten, die übrigen sechzehn die Ungeheuer. Zwei Befehle wählen
+ * damit eine Hälfte der Tabelle, ohne jede Liste.
+ *
+ * **Jeder Zweig endet mit `CLC`** — in der Stadt gibt es keine
+ * Begegnungsschwelle. Was die Begegnungen dort bremst, ist allein
+ * `CTYPSPD`.
+ *
+ * Liefert `null`, wenn hier überhaupt nichts erscheinen darf.
+ */
+export function stadtart(wahl: number, zufall: Zufall): number | null {
+  const wurf = zufall();
+  if (wahl === 0) return (wurf | 8) & 31;
+  if (wahl === 1) return (wurf & 0xF7) & 31;
+  if (wahl === 2) return wurf & 31;
+  return null;
+}
+
+/**
  * `SETETIMER` auf der Weltkarte — wie lange ein frei gewordener Platz
  * leer bleibt, gezählt in Interrupt-Durchläufen.
  *
@@ -268,7 +342,11 @@ export function gegnerfeld(karte: Karte, spalte: number, zeile: number): boolean
  *
  * Das ergibt 1 bis 1024 Schritte, im Mittel gut 500.
  */
-export function wartezeit(zufall: Zufall): number {
+export function wartezeit(zufall: Zufall, regeln: Ortsregeln = WELTKARTE): number {
+  // In der Stadt ist es viel einfacher: `SMBITCTR` auf eins, `SMSTPCTR`
+  // auf `CTYPSPD`. Einunddreißig Städte tragen dort eine 1, und dann
+  // wird jeden dritten Durchlauf neu gewürfelt.
+  if (regeln.stadt) return Math.max(1, regeln.nachruecken);
   const bit = (zufall() & 3) + 1;
   const stp = zufall() & 255;
   return (stp === 0 ? 256 : stp) + (bit - 1) * 256;
@@ -301,6 +379,30 @@ export class Gegnerwelt {
    * muß, um die Nachtgegner zu sehen.
    */
   nachtErzwungen: boolean | null = null;
+  /**
+   * Was an diesem Ort gilt. `MAPLOADR1` setzt es beim Betreten, und
+   * gleich danach räumt `ESTOP` alles ab — darum hängt `setzeOrt` beides
+   * zusammen.
+   */
+  private regeln: Ortsregeln = WELTKARTE;
+
+  /** Den Ort wechseln: neue Regeln, und alles Dagewesene geht fort. */
+  setzeOrt(regeln: Ortsregeln): void {
+    this.regeln = regeln;
+    this.leeren();
+  }
+
+  /**
+   * Die Gegnerwerte, die hier gelten.
+   *
+   * `WSPRLOAD` lädt bei jedem Ortswechsel zwei Blöcke nach `EDATRAM`,
+   * und in der Stadt kommen sie von der Stadtdiskette. Acht der 32
+   * Plätze sind dort genullt: Jene Gestalten erscheinen, kämpfen aber
+   * nicht.
+   */
+  private arten(): Gegnerart[] {
+    return this.regeln.stadt ? this.daten.stadtgegner : this.daten.gegner;
+  }
 
   /** Ob gerade Nacht ist — erzwungen oder nach der Uhr. */
   istNachtJetzt(held: Charakter): boolean {
@@ -323,7 +425,7 @@ export class Gegnerwelt {
     this.gegner.length = 0;
     this.wartet.length = 0;
     for (let i = 0; i < GEGNER_PLAETZE; i++) {
-      this.wartet.push(wartezeit(this.zufall));
+      this.wartet.push(wartezeit(this.zufall, this.regeln));
     }
   }
 
@@ -394,14 +496,32 @@ export class Gegnerwelt {
     // nicht mehr gewürfelt: Jeder Gegner, der erscheint, ist *dieser*.
     // Darum trifft der Fluch so hart — nicht weil der Verfolger stark
     // ist, sondern weil er der einzige ist.
-    const verfolger = held.fluchTyp < 128;
-    const art = verfolger
-      ? this.daten.gegner[held.fluchTyp & 31]
-      : this.daten.gegner[this.zufall() & 31];
+    // Draußen trägt `FIXENEMY` den Verfolger des ersten Fluchs
+    // (`CURSETYP`), drinnen `CFIXTYP` aus den Stadtdaten. **Der Fluch
+    // wirkt in der Stadt nicht** — `MAPLOADR1` überschreibt `FIXENEMY`
+    // bei jedem Ortswechsel, und `CITYLDIN` legt die Stadtzahl hinein.
+    const fest = this.regeln.stadt ? this.regeln.festerGegner
+      : (held.fluchTyp < 128 ? held.fluchTyp & 31 : null);
+    const arten = this.arten();
+    let art: Gegnerart | undefined;
+    if (fest !== null) {
+      art = arten[fest & 31];
+    } else if (this.regeln.stadt) {
+      // `SETCENEMY`: kein Wurf gegen eine Schwelle, nur die Frage,
+      // aus welcher Hälfte der Tabelle gezogen werden darf.
+      const nr = stadtart(this.regeln.gegnerwahl ?? 0, this.zufall);
+      if (nr === null) return undefined;
+      art = arten[nr];
+      // `SETENEMYA` prüft `ECOL` Bit 6 gegen `LIGHTFLG` — das gilt
+      // drinnen wie draußen, nur die Schwelle entfällt.
+      if (art?.nurNachts && !this.istNachtJetzt(held)) return undefined;
+    } else {
+      art = arten[this.zufall() & 31];
+      // Nicht `held.stufe`: `SETMENEMY` rechnet ohne den Deckel bei neun.
+      if (art && !erscheint(art, erfahrungsrang(held.erfahrung),
+          this.istNachtJetzt(held), this.zufall)) return undefined;
+    }
     if (!art) return undefined;
-    // Nicht `held.stufe`: `SETMENEMY` rechnet ohne den Deckel bei neun.
-    if (!verfolger && !erscheint(art, erfahrungsrang(held.erfahrung),
-        this.istNachtJetzt(held), this.zufall)) return undefined;
 
     const platz = this.freierPlatz(karte, held);
     if (!platz) return undefined;
@@ -466,7 +586,7 @@ export class Gegnerwelt {
         || g.zeile < oben - 2 || g.zeile > oben + FENSTER_ZEILEN + 1) {
         this.gegner.splice(i, 1);
         // `SPRITEOFF` ruft `SETETIMER`: der Platz ruht erst einmal.
-        this.wartet.push(wartezeit(this.zufall));
+        this.wartet.push(wartezeit(this.zufall, this.regeln));
       }
     }
   }

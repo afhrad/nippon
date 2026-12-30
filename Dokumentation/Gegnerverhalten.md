@@ -627,9 +627,34 @@ Philosoph und draußen ein Wani, die 25 drinnen ein Shugenja und draußen
 ein See-Wurm. Beim ersten Niederschreiben dieses Abschnitts habe ich
 genau diesen Fehler gemacht.
 
-Nichts davon ist umgesetzt, weil in unserer Stadt überhaupt keine Gegner
-erscheinen — `gegnerzug` kehrt bei `ort.art !== "welt"` zurück. Das
-steht als **A44** in den [offenen Fragen](Offene-Fragen.md).
+### Was in einer Stadt tatsächlich erscheint ✅
+
+**Umgesetzt in Sitzung 23 (A44).** Gemessen an unserer Umsetzung, je 500
+Läufe, bis ein Platz zum ersten Mal besetzt wird:
+
+| Ort | nach | wer erscheint |
+|---|---|---|
+| gewöhnliche Stadt (31×) | 0,1 s | Wache 20 %, Händler 10 %, Bauern 9 %, Pilger 9 %, Philosophen 9 %, Mönch 8 % |
+| Fuko-Mura | 0,1 s | Behemoth 13 %, Fledermaus 9 %, Shikome 9 %, Spinne 8 % |
+| Mawari-Michi | 0,1 s | alles bunt gemischt |
+| Maho-Tori u. a. | — | niemand |
+| Teijnashi | 6,0 s | Shugenja 100 % |
+| *(Weltkarte zum Vergleich)* | 15,0 s | Priester 10 %, Fledermaus 9 %, Mönch 9 % |
+
+**Eine Stadt ist belebt, keine Falle.** Mit `CTYPSPD` 1 füllen sich die
+drei Plätze praktisch sofort und nach jedem Abgang sogleich wieder — es
+steht also fast immer etwas im Bild, zusätzlich zu den bis zu sechzehn
+festen Bewohnern. Gefährlich wird davon wenig: Nur ein Viertel erscheint
+feindselig (`LDA RANDOM / AND #3 / BNE SETENEMYF`), und von den
+menschlichen Gestalten sind acht in der Stadttabelle **genullt** —
+Etwas, Philosophen, Wache, Geisha, Buddha, Shugenja, Wache und Frau
+tragen Trefferwert, Abwehr und Schaden null. Sie laufen umher und sind
+Staffage; wer sie angreift, erlegt sie mit einem Hieb.
+
+Es bleiben Bushi, Ninja, Priester, Händler, Pilger, Mörder, Mönch und
+Bauern als die Gestalten, die in einer gewöhnlichen Stadt wirklich
+kämpfen können. **Wer in einer Stadt angegriffen wird, wird von einem
+Menschen angegriffen** — außer in Fuko-Mura.
 
 ---
 

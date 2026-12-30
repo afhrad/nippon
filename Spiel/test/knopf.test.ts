@@ -15,7 +15,7 @@ const akuji: Stadtdaten = {
   nr: 0, name: "AKUJI", region: "BAUMALLEE",
   startSpalte: 16, startZeile: 64,
   weltSpalte: 124, weltZeile: 156, personen: [],
-  wechselkachel: null, fuellkachel: 1,
+  wechselkachel: null, festerGegner: null, gegnerwahl: 0, nachruecken: 1, fuellkachel: 1,
   schiffplatz: [255, 255], tavernenplatz: [255, 255], magischesFeld: null,
   opferstatue: null,
 };

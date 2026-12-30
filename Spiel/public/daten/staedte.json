@@ -271,6 +271,9 @@
    "startSpalte": 16,
    "startZeile": 64,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -778,6 +781,9 @@
    "startSpalte": 62,
    "startZeile": 5,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 3,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -1200,6 +1206,9 @@
    "startSpalte": 2,
    "startZeile": 28,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -1706,6 +1715,9 @@
    "startSpalte": 57,
    "startZeile": 8,
    "wechselkachel": 8,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -2089,6 +2101,9 @@
    "startSpalte": 64,
    "startZeile": 8,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     20,
@@ -2593,6 +2608,9 @@
    "startSpalte": 24,
    "startZeile": 61,
    "wechselkachel": 3,
+   "festerGegner": 30,
+   "gegnerwahl": null,
+   "nachruecken": 3,
    "fuellkachel": 61,
    "schiffplatz": [
     255,
@@ -2913,6 +2931,9 @@
    "startSpalte": 64,
    "startZeile": 6,
    "wechselkachel": 1,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 3,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -3336,6 +3357,9 @@
    "startSpalte": 38,
    "startZeile": 28,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -3832,6 +3856,9 @@
    "startSpalte": 85,
    "startZeile": 106,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -4326,6 +4353,9 @@
    "startSpalte": 63,
    "startZeile": 102,
    "wechselkachel": 1,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -4765,6 +4795,9 @@
    "startSpalte": 37,
    "startZeile": 126,
    "wechselkachel": 5,
+   "festerGegner": 5,
+   "gegnerwahl": null,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -5271,6 +5304,9 @@
    "startSpalte": 57,
    "startZeile": 102,
    "wechselkachel": 3,
+   "festerGegner": 5,
+   "gegnerwahl": null,
+   "nachruecken": 1,
    "fuellkachel": 61,
    "schiffplatz": [
     255,
@@ -5713,6 +5749,9 @@
    "startSpalte": 69,
    "startZeile": 6,
    "wechselkachel": 6,
+   "festerGegner": null,
+   "gegnerwahl": 1,
+   "nachruecken": 1,
    "fuellkachel": 61,
    "schiffplatz": [
     255,
@@ -6222,6 +6261,9 @@
    "startSpalte": 57,
    "startZeile": 118,
    "wechselkachel": 5,
+   "festerGegner": 4,
+   "gegnerwahl": null,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -6697,6 +6739,9 @@
    "startSpalte": 58,
    "startZeile": 100,
    "wechselkachel": 4,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 61,
    "schiffplatz": [
     44,
@@ -7204,6 +7249,9 @@
    "startSpalte": 42,
    "startZeile": 44,
    "wechselkachel": null,
+   "festerGegner": 9,
+   "gegnerwahl": null,
+   "nachruecken": 3,
    "fuellkachel": 15,
    "schiffplatz": [
     255,
@@ -7598,6 +7646,9 @@
    "startSpalte": 64,
    "startZeile": 4,
    "wechselkachel": 1,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 3,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -7946,6 +7997,9 @@
    "startSpalte": 64,
    "startZeile": 108,
    "wechselkachel": 6,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 61,
    "schiffplatz": [
     255,
@@ -8442,6 +8496,9 @@
    "startSpalte": 60,
    "startZeile": 124,
    "wechselkachel": 1,
+   "festerGegner": null,
+   "gegnerwahl": 2,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -8941,6 +8998,9 @@
    "startSpalte": 58,
    "startZeile": 126,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     29,
@@ -9423,6 +9483,9 @@
    "startSpalte": 66,
    "startZeile": 127,
    "wechselkachel": null,
+   "festerGegner": 25,
+   "gegnerwahl": null,
+   "nachruecken": 100,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -9691,6 +9754,9 @@
    "startSpalte": 80,
    "startZeile": 124,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 3,
+   "nachruecken": 1,
    "fuellkachel": 33,
    "schiffplatz": [
     255,
@@ -10027,6 +10093,9 @@
    "startSpalte": 53,
    "startZeile": 1,
    "wechselkachel": 6,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 0,
    "schiffplatz": [
     31,
@@ -10529,6 +10598,9 @@
    "startSpalte": 28,
    "startZeile": 54,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -11024,6 +11096,9 @@
    "startSpalte": 61,
    "startZeile": 126,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -11519,6 +11594,9 @@
    "startSpalte": 96,
    "startZeile": 120,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 3,
+   "nachruecken": 1,
    "fuellkachel": 33,
    "schiffplatz": [
     255,
@@ -11781,6 +11859,9 @@
    "startSpalte": 90,
    "startZeile": 82,
    "wechselkachel": 3,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 3,
    "fuellkachel": 61,
    "schiffplatz": [
     255,
@@ -12160,6 +12241,9 @@
    "startSpalte": 90,
    "startZeile": 120,
    "wechselkachel": 8,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 61,
    "schiffplatz": [
     255,
@@ -12669,6 +12753,9 @@
    "startSpalte": 120,
    "startZeile": 64,
    "wechselkachel": 3,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 0,
    "schiffplatz": [
     255,
@@ -13083,6 +13170,9 @@
    "startSpalte": 27,
    "startZeile": 2,
    "wechselkachel": 8,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 61,
    "schiffplatz": [
     27,
@@ -13586,6 +13676,9 @@
    "startSpalte": 11,
    "startZeile": 10,
    "wechselkachel": 1,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -14090,6 +14183,9 @@
    "startSpalte": 64,
    "startZeile": 126,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 3,
    "schiffplatz": [
     255,
@@ -14586,6 +14682,9 @@
    "startSpalte": 124,
    "startZeile": 100,
    "wechselkachel": 5,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -15078,6 +15177,9 @@
    "startSpalte": 116,
    "startZeile": 58,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 2,
    "fuellkachel": 0,
    "schiffplatz": [
     255,
@@ -15581,6 +15683,9 @@
    "startSpalte": 10,
    "startZeile": 114,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 15,
    "schiffplatz": [
     255,
@@ -16082,6 +16187,9 @@
    "startSpalte": 70,
    "startZeile": 126,
    "wechselkachel": 1,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -16521,6 +16629,9 @@
    "startSpalte": 48,
    "startZeile": 12,
    "wechselkachel": 8,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -17027,6 +17138,9 @@
    "startSpalte": 27,
    "startZeile": 4,
    "wechselkachel": 1,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 4,
    "fuellkachel": 1,
    "schiffplatz": [
     255,
@@ -17415,6 +17529,9 @@
    "startSpalte": 9,
    "startZeile": 55,
    "wechselkachel": null,
+   "festerGegner": null,
+   "gegnerwahl": 3,
+   "nachruecken": 1,
    "fuellkachel": 0,
    "schiffplatz": [
     255,
@@ -17655,6 +17772,9 @@
    "startSpalte": 84,
    "startZeile": 40,
    "wechselkachel": 1,
+   "festerGegner": null,
+   "gegnerwahl": 0,
+   "nachruecken": 1,
    "fuellkachel": 0,
    "schiffplatz": [
     255,

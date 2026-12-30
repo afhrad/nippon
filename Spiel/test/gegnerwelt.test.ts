@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { feld, halbfeld } from "../src/halbfeld";
 import test from "node:test";
 
-import { Gegnerwelt, istNacht, wandern, wartezeit, zielfeld }
-  from "../src/gegnerwelt";
+import { Gegnerwelt, istNacht, stadtart, wandern, wartezeit, WELTKARTE,
+  zielfeld, type Ortsregeln } from "../src/gegnerwelt";
 import { GEGNER_PLAETZE, type Kampfdaten, type Zufall } from "../src/kampf";
 import { Bytekarte } from "../src/karte";
 import { neuerHeld } from "../src/held";
@@ -377,4 +377,111 @@ test("wandern gehorcht einer Vorgabe und meldet, wenn nichts geht", () => {
   // Ringsum zu: vier Versuche, dann der lange Ruhejob.
   assert.equal(wandern(w, 4, folge(0), null, () => false), false);
   assert.equal(w.wartet, (7 + 4 * 20) * 4, "RUHE_TAKTE mal Tempo");
+});
+
+
+// -------------------------------------------------- Gegner in der Stadt
+
+/** Eine gewöhnliche Stadt: nur Menschen, sofortiges Nachrücken. */
+const STADT: Ortsregeln = {
+  stadt: true, festerGegner: null, gegnerwahl: 0, nachruecken: 1,
+};
+
+test("SETCENEMY: Bit 3 trennt Menschen von Ungeheuern", () => {
+  // `ORA #8` laesst nur Nummern mit gesetztem Bit 3 durch, `AND #$F7`
+  // nur solche ohne. Geprueft ueber alle 256 Wuerfe.
+  for (let w = 0; w < 256; w++) {
+    const einer = () => w;
+    assert.equal((stadtart(0, einer)! & 8) !== 0, true, `Wurf ${w}: Mensch`);
+    assert.equal((stadtart(1, einer)! & 8) === 0, true, `Wurf ${w}: Ungeheuer`);
+    assert.equal(stadtart(2, einer), w & 31, `Wurf ${w}: alles`);
+    assert.equal(stadtart(3, einer), null, `Wurf ${w}: nichts`);
+  }
+  // Und das sind in der Stadttabelle wirklich die Menschen.
+  for (const nr of [9, 11, 24, 25, 27, 30]) {
+    assert.equal(nr & 8, 8, `${daten.stadtgegner[nr]!.name} hat Bit 3`);
+  }
+  for (const nr of [0, 1, 2, 4, 18, 19]) {
+    assert.equal(nr & 8, 0, `${daten.stadtgegner[nr]!.name} hat es nicht`);
+  }
+});
+
+/**
+ * In einer Stadt einen Platz freilaufen lassen und besetzen.
+ *
+ * `SETETIMER` legt dort `SMSTPCTR` auf `CTYPSPD`, und `SETENEMY`
+ * verbraucht den Zähler erst beim nächsten Durchlauf — darum der
+ * `takt` davor. Danach so lange versuchen, bis die Platzsuche ein
+ * freies Feld gefunden hat.
+ */
+function erscheineInStadt(regeln: Ortsregeln, zufall: Zufall) {
+  const w = new Gegnerwelt(daten, zufall);
+  w.setzeOrt(regeln);
+  const k = wiese();
+  const h = held();
+  for (let i = 0; i < 40; i++) {
+    w.takt(regeln.nachruecken);
+    const g = w.erscheinenLassen(k, h);
+    if (g) return g;
+  }
+  return undefined;
+}
+
+test("In der Stadt gibt es keine Begegnungsschwelle", () => {
+  // Draussen haelt `SETMENDAT` den Drachen (Schwelle 250) vom
+  // Anfaenger fern. Drinnen endet jeder Zweig von `SETCENEMY` mit
+  // `CLC` - der Wurf 255 bringt also Art 31, ohne jede Pruefung.
+  const g = erscheineInStadt({ ...STADT, gegnerwahl: 2 },
+    folge(255, 0, 9, 3, 1, 2));
+  assert.ok(g, "kein Gegner erschienen");
+  assert.equal(g.art, 31, "Wurf 255 AND 31 - die staerkste Art des Spiels");
+});
+
+test("Eine Stadt mit festem Gegner bringt nur diesen", () => {
+  // Hayagake-Do traegt CFIXTYP 30: `SETENEMY` prueft `BPL SETENEMYA`
+  // und wuerfelt gar nicht erst.
+  const g = erscheineInStadt({ ...STADT, festerGegner: 30 },
+    folge(7, 0, 9, 3, 1, 2));
+  assert.ok(g);
+  assert.equal(g.art, 30, "der Moench, nicht der Wurf");
+  assert.equal(daten.stadtgegner[30]!.name, "Mönch");
+});
+
+test("Drei Städte lassen überhaupt nichts erscheinen", () => {
+  // Maho-Tori, Yogan-Haikyo und Mokuteki tragen 255: Die Bits 5 und 6
+  // ergeben 96, und `SETCENC` antwortet mit `SEC`.
+  const w = new Gegnerwelt(daten, folge(0, 0, 9, 3, 1, 2));
+  w.setzeOrt({ ...STADT, gegnerwahl: 3 });
+  for (let i = 0; i < 20; i++) w.erscheinenLassen(wiese(), held());
+  assert.equal(w.gegner.length, 0, "ein sicherer Ort");
+});
+
+test("CTYPSPD ist die Nachrückzeit der Stadt", () => {
+  // `SETETIMER` im Stadtzweig: `SMBITCTR` auf eins, `SMSTPCTR` auf
+  // CTYPSPD. Teijnashi traegt 100, alle anderen hoechstens 4.
+  assert.equal(wartezeit(folge(0), STADT), 1, "sofort wieder");
+  assert.equal(wartezeit(folge(0), { ...STADT, nachruecken: 100 }), 100,
+    "Teijnashi");
+  // Draussen bleibt die alte Rechnung: ein bis vier Runden zu 256.
+  assert.ok(wartezeit(folge(0, 0), WELTKARTE) >= 256, "die Weltkarte wartet");
+});
+
+test("In der Stadt wirkt der Fluch nicht", () => {
+  // `MAPLOADR1` ueberschreibt `FIXENEMY` bei jedem Ortswechsel, und
+  // `CITYLDIN` legt CFIXTYP hinein - nicht CURSETYP.
+  const h = held();
+  h.fluchTyp = 11;                       // draussen: nur noch Drachen
+  const drinnen = erscheineInStadt({ ...STADT, gegnerwahl: 2 },
+    folge(255, 0, 9, 3, 1, 2));
+  assert.equal(drinnen?.art, 31, "die Stadt kennt den Fluch nicht");
+
+  const w = new Gegnerwelt(daten, folge(255, 0, 9, 3, 1, 2));
+  w.setzeOrt(WELTKARTE);
+  const k = wiese();
+  let draussen;
+  for (let i = 0; i < 40 && !draussen; i++) {
+    w.takt(1024);
+    draussen = w.erscheinenLassen(k, h);
+  }
+  assert.equal(draussen?.art, 11, "draussen schon");
 });

@@ -108,6 +108,11 @@ def lies_stadt(d, nr):
                 karte=karte, personen=personen,
                 startSpalte=cdat[0x1A], startZeile=cdat[0x1B],
                 landkachel=cdat[0x24], fuellkachel=cdat[0x23] & 0x3F,
+                # CFIXTYP ($25) und CTYPSPD ($26): wer in dieser Stadt
+                # erscheint und wie schnell nachgerueckt wird. `MAPLOADR1`
+                # legt das erste nach `FIXENEMY`, das zweite nach
+                # `SETJOBSPD` (siehe Gegnerverhalten.md, Abschnitt 4c).
+                festerGegner=cdat[0x25], nachruecken=cdat[0x26],
                 # CSHIPPOS ($28) und CTAVPOS ($2A): wo ein gekauftes Schiff
                 # anlegt und wo man nach einer Nacht in der Taverne aufwacht.
                 schiffplatz=[cdat[0x28], cdat[0x29]],

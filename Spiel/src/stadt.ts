@@ -64,6 +64,32 @@ export interface Stadtdaten {
    */
   wechselkachel: number | null;
   /**
+   * `CFIXTYP` mit gelöschtem Bit 7: die **einzige** Gegnerart, die in
+   * dieser Stadt erscheint. `SETENEMY` prüft `LDA FIXENEMY / BPL
+   * SETENEMYA` und würfelt dann gar nicht erst. Sechs Städte haben so
+   * einen festen Gegner — nachzuschlagen in der **Stadttabelle**, nicht
+   * in der der Weltkarte.
+   */
+  festerGegner: number | null;
+  /**
+   * Die Bits 5 und 6 von `CFIXTYP`, wenn Bit 7 steht — `SETCENEMY`:
+   *
+   * | Wert | `SETCENEMY` | Was erscheint |
+   * |---|---|---|
+   * | 0 | `ORA #8` | nur menschliche Gestalten (Bit 3 gesetzt) |
+   * | 1 | `AND #$F7` | nur Ungeheuer (Bit 3 gelöscht) |
+   * | 2 | `LDA RANDOM` | alle 32 Arten |
+   * | 3 | `SEC` | gar nichts |
+   */
+  gegnerwahl: number | null;
+  /**
+   * `CTYPSPD`: wie viele Durchläufe ein frei gewordener Gegnerplatz
+   * ruht. `MAPLOADR1` legt es nach `SETJOBSPD`, und `SETETIMER` holt es
+   * im Stadtzweig ab. Einunddreißig Städte tragen hier eine 1 —
+   * Teijnashi als einzige 100.
+   */
+  nachruecken: number;
+  /**
    * `CFILLCHR`: was jenseits der 64 × 64 Felder zu sehen ist. Die
    * Stadtkarte rollt **nicht** um, anders als die Weltkarte; am Rand
    * füllt diese Kachel den Blick (`MAPOUTFLG` in PROCS.asm).
