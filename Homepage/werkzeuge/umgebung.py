@@ -288,10 +288,15 @@ def staedteausschnitte(staedte, nur, schreiben):
         kennung = nackt(stadt["name"])
         if nur and kennung not in nur:
             continue
-        # Auch die Stadt steht in halben Feldern. Auf einer ungeraden
-        # Halbzeile gilt die untere Kachel — dieselbe Regel wie
-        # `zeilenfeld` in `marker.py`. Betrifft nur Kokoro-Hi, das als
-        # einziges der vierzig Stadtzeichen so steht.
+        # Auch die Stadt steht in halben Feldern. Ein Bildausschnitt
+        # rastert aber auf ganze Kacheln, und er soll das Stadtzeichen
+        # zeigen: Auf einer ungeraden Halbzeile wird darum die untere
+        # Kachel zur Mitte genommen, denn dort steht das Bauwerk. Das
+        # betrifft allein Kokoro-Hi, das einzige der vierzig
+        # Stadtzeichen auf halber Zeile. Die Marken der Karte rechnen
+        # anders — sie sitzen auf der Stelle, auf der der Spieler steht,
+        # und dürfen auf der Kachelgrenze liegen (`stelle` in
+        # `marker.py`).
         mitte = (stadt["weltSpalte"] // 2, (stadt["weltZeile"] + 1) // 2)
         sp0, sp1 = grenzen(mitte[0], STADTFELDER, karte.SPALTEN)
         ze0, ze1 = grenzen(mitte[1], STADTFELDER, karte.ZEILEN)

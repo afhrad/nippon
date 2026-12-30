@@ -50,8 +50,7 @@ const ORDNER = {
 
 /** Die Marker, nach Art: Farbe, Beschriftung, Ebene. */
 const ARTEN = {
-  stadt:    { farbe: "#e8c547", rand: "#6b4e00", gross: true,  titel: "Städte",
-              versetzt: 1 },
+  stadt:    { farbe: "#e8c547", rand: "#6b4e00", gross: true,  titel: "Städte" },
   tor:      { farbe: "#7fb3d5", rand: "#1a4a6b", gross: false, titel: "Tore" },
   zeitberg: { farbe: "#c39bd3", rand: "#5b2c6f", gross: false, titel: "Zeitberge" },
   artefakt: { farbe: "#f0a070", rand: "#7e3200", gross: false, titel: "Artefakte" },
@@ -107,11 +106,14 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte",
     const art = ARTEN[ort.art];
     const ebene = ebenen[ort.art];
     if (!art || !ebene) continue;
-    // Der Marker sitzt in der Mitte des Feldes, nicht auf seiner
-    // Ecke — und bei einer Stadt eine Reihe darunter, sonst deckt
-    // der Punkt genau das zu, was er zeigen soll.
-    const stelle = punkt(ort.spalte + 0.5,
-                         ort.zeile + 0.5 + (art.versetzt || 0));
+    // Der Marker sitzt genau dort, wo der Spieler steht, wenn er den
+    // Ort betritt. `x` und `y` kommen aus `marker.py` und rechnen die
+    // **halben Schritte** mit: Ein zweikacheliges Zeichen — Stadt,
+    // Burg, Zeittor, Fuji — steht auf einer ungeraden Halbspalte, und
+    // die Marke landet damit von selbst auf der Mitte des Bauwerks
+    // statt auf einer seiner Hälften.
+    const stelle = punkt(ort.x ?? ort.spalte + 0.5,
+                         ort.y ?? ort.zeile + 0.5);
     const kreis = L.circleMarker(stelle, {
       radius: art.gross ? 7 : 5,
       color: art.rand,
@@ -144,7 +146,8 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte",
     // Sie liegt in derselben Ebene und erscheint mit den Toren.
     if (ort.zielSpalte !== undefined) {
       const weg = [stelle,
-                   punkt(ort.zielSpalte + 0.5, ort.zielZeile + 0.5)];
+                   punkt(ort.zielX ?? ort.zielSpalte + 0.5,
+                         ort.zielY ?? ort.zielZeile + 0.5)];
       // Zwei Linien übereinander: ein dunkler Saum, damit die helle
       // auch über grüner Wiese und blauem Wasser zu lesen bleibt.
       L.polyline(weg, {
@@ -185,8 +188,8 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte",
   if (dort) {
     const ebene = ebenen[dort.art];
     if (ebene && !karte.hasLayer(ebene.gruppe)) ebene.gruppe.addTo(karte);
-    karte.setView(punkt(dort.spalte + 0.5, dort.zeile + 0.5),
-                  HOECHSTER_ZOOM);
+    karte.setView(punkt(dort.x ?? dort.spalte + 0.5,
+                        dort.y ?? dort.zeile + 0.5), HOECHSTER_ZOOM);
     if (kreise[`${dort.art}:${dort.nr}`]) {
       kreise[`${dort.art}:${dort.nr}`].openPopup();
     }
@@ -199,8 +202,8 @@ export async function karteAufbauen(behaelter, pfad = "bilder/karte",
     // wie möglich. Fehlt der Startpunkt, zeigt sie die ganze Welt.
     const anfang = marker.find((o) => o.art === "start");
     if (anfang) {
-      karte.setView(punkt(anfang.spalte + 0.5, anfang.zeile + 0.5),
-                    HOECHSTER_ZOOM);
+      karte.setView(punkt(anfang.x ?? anfang.spalte + 0.5,
+                          anfang.y ?? anfang.zeile + 0.5), HOECHSTER_ZOOM);
     } else {
       karte.fitBounds(grenzen);
     }

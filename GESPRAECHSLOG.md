@@ -10560,3 +10560,68 @@ Weltkarte geprüft: 40 Städte auf ihrem Ortszeichen, 13 Tore auf
 „Zeittor l", 6 Zeitberge auf „Fuji l", der Schädel auf dem Schädel. Die
 Fundstellen der Artefakte und Sprüche liegen im Gelände — das sind
 Stellen, auf die man treten muß, keine Bauwerke.
+
+### Teil 146 — Die Marke gehört dorthin, wo man steht
+
+**Thorsten:** „ich hatte ursprünglich gesagt, die marker sollen
+unterhalb der städte sein, setze sie bitte jetzt direkt auf das Feld, wo
+der Spieler betreten kann. Berücksichtige bei allen Positionen die
+halben schritte"
+
+Zwei Dinge, und das zweite war das größere.
+
+#### Die Verschiebung
+
+In `karte.js` trug die Markenart „Stadt" ein `versetzt: 1` — eine Kachel
+nach unten, damit der Punkt nicht gerade das zudeckt, was er zeigen
+soll. Das ist jetzt weg.
+
+#### Die halben Schritte
+
+Bis hierher rechneten alle Marken auf eine **ganze Kachel** um. Damit
+ging die Hälfte der Auflösung verloren, und mit ihr die Auskunft, wo
+genau jemand steht. Die Rechnung ist denkbar einfach:
+
+    Lage in Feldern = Halbstelle ÷ 2 + ½
+
+Die Figur ist ein Feld groß; ihre linke obere Ecke liegt bei `halb / 2`,
+ihre Mitte einen halben Schritt weiter. Und daraus folgt von selbst, was
+vorher drei Sonderregeln gebraucht hätte:
+
+* Ein **zweikacheliges** Zeichen — Stadt, Burg, Schloß, Zeittor, Fuji —
+  steht auf einer **ungeraden** Halbspalte. Die Marke landet damit auf
+  der Grenze der beiden Kacheln, also genau in der Mitte des Bauwerks,
+  statt auf seiner linken Hälfte.
+* Ein **einkacheliges** — Dorf, Schrein, Einsiedler — steht gerade. Die
+  Marke landet in der Kachelmitte.
+* **Kokoro-Hi** steht als einziges Stadtzeichen auf einer ungeraden
+  Halbzeile. Seine Marke sitzt jetzt sichtbar auf der Kachelgrenze —
+  und das ist keine Ungenauigkeit, sondern genau dort steht die Figur.
+
+Damit ist die Sonderregel aus Teil 145 wieder verschwunden. Sie war ein
+Umweg: Ich hatte gerundet und dann nachgebessert, wo das Runden schadet.
+Rechnet man die halben Schritte einfach mit, erübrigt sich beides.
+
+#### Und das Tor
+
+In Teil 145 hatte ich die Tormarke eine Kachel nach oben gesetzt, damit
+sie auf dem sichtbaren Zeittor sitzt. Das ist jetzt zurückgenommen:
+`GPOSRAM` nennt das **magische Feld** unter dem Tor, und das ist genau
+die Stelle, auf die man treten muß. Die Marke gehört also dorthin — das
+Tor steht darüber und ist im Bild ohnehin zu sehen. Die Bildunterschrift
+sagt es seither auch: „Wo man durch das Tor geht".
+
+So ist es durchgehend dieselbe Auskunft: Hier stellt sich der Spieler
+hin, um hineinzukommen.
+
+#### Was die Kachel noch tut
+
+Die abgerundete Kachel wird weiter geführt — sie benennt die Stelle in
+`?feld=124,156`, mit dem eine kleine Umgebungskarte auf die große
+verweist, und sie steht im Text der Seiten. Nur gesetzt wird die Marke
+nicht mehr nach ihr.
+
+Ein **Bild**ausschnitt kann die halben Schritte nicht mitmachen, denn er
+rastert auf ganze Kacheln. Die vierzig kleinen Stadtkarten zentrieren
+darum weiterhin auf das Stadtzeichen — bei Kokoro-Hi eine Zeile tiefer
+als die Marke.

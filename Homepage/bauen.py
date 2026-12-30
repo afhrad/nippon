@@ -1550,6 +1550,8 @@ def stadtorte(staedte, spielorte):
             continue
         aus[e["kennung"]] = {
             "spalte": o["spalte"], "zeile": o["zeile"],
+            # Die genaue Lage mit halbem Schritt, aus `marker.py`.
+            "x": o.get("x"), "y": o.get("y"),
             "region": schoen(o.get("region", "")),
             "name": o["name"],
             "personen": o.get("personen", []),
@@ -1915,14 +1917,9 @@ def einzelne_stadt(ziel, e, orte):
     leiste = leiste_bauen("staedte.html", tiefe=1)
     kopfzusatz = ""
     if ort:
-        leiste += (f'<h2>Umgebung</h2>'
-                   f'<div id="umgebung" class="umgebungskarte"'
-                   f' data-spalte="{ort["spalte"]}"'
-                   f' data-zeile="{ort["zeile"]}"'
-                   f' data-name="{html.escape(e["titel"], quote=True)}">'
-                   f'</div>'
-                   f'<script src="../skript/umgebung.js?v={fassung()}">'
-                   f'</script>')
+        leiste += (umgebungskarte(ort, e["titel"], "Umgebung")
+                   + f'<script src="../skript/umgebung.js?v={fassung()}">'
+                     f'</script>')
         kopfzusatz = leaflet(1)
     schreiben(ziel, f"staedte/{e['kennung']}.html",
               seite(e["titel"], text, "staedte.html", leiste=leiste,
@@ -2435,19 +2432,37 @@ def einzelner_gegner(ziel, e, hoechst):
                     leiste=leiste_bauen("gegner.html", tiefe=1), tiefe=1))
 
 
-def halbfeld(spalte, zeile, kachelversatz=0, ortszeichen=False):
-    """Von der Halbstelle auf die Kachel.
+def halbfeld(halb_spalte, halb_zeile):
+    """Von der Halbstelle auf Kachel **und** genaue Lage.
 
     Die Ortstabellen in `welt.json` zählen in **halben** Feldern, so wie
     `PLRPOSX`/`PLRPOSY` im Original (Datenformate.md, „Die Figur geht in
-    halben Feldern"). Die Umgebungskarte rechnet dagegen in Kacheln.
-    Dieselbe Rechnung wie `feld`/`ortszeile` in `werkzeuge/marker.py`:
-    Zweikachelige Orte stehen auf einer ungeraden Halbspalte und bekommen
-    ihre linke Kachel. Mit `ortszeichen` gilt auf einer ungeraden
-    Halbzeile die untere Kachel — dort steht das Bauwerk.
+    halben Feldern"). Die Umgebungskarte rechnet dagegen in Feldern.
+
+    Zurück kommt beides, wie in `werkzeuge/marker.py`: die **Kachel**,
+    abgerundet wie `RAMPOS` es tut — danach findet die große Karte die
+    Stelle wieder —, und die **genaue Lage** mit halbem Schritt, auf die
+    die Marke gesetzt wird.
     """
-    zeile = (zeile + 1) // 2 if ortszeichen else zeile // 2
-    return (spalte // 2, zeile + kachelversatz)
+    return {"spalte": halb_spalte // 2, "zeile": halb_zeile // 2,
+            "x": halb_spalte / 2 + 0.5, "y": halb_zeile / 2 + 0.5}
+
+
+def umgebungskarte(ort, name, titel, tiefe=1):
+    """Die kleine Leaflet-Karte der Seitenleiste, auf eine Stelle gezeigt.
+
+    `ort` braucht `spalte` und `zeile` (die Kachel) und darf `x`/`y`
+    tragen (die genaue Lage mit halbem Schritt).
+    """
+    genau = ""
+    if ort.get("x") is not None:
+        genau = f' data-x="{ort["x"]:g}" data-y="{ort["y"]:g}"'
+    return ((f'<h2>{titel}</h2>' if titel else '')
+            + f'<div id="umgebung" class="umgebungskarte"'
+            f' data-spalte="{ort["spalte"]}"'
+            f' data-zeile="{ort["zeile"]}"{genau}'
+            f' data-name="{html.escape(name, quote=True)}">'
+            f'</div>')
 
 
 def torstellen():
@@ -2459,13 +2474,13 @@ def torstellen():
     Teleporter stehen dagegen nirgends im Quelltext und kommen aus
     den Daten der alten Webseite.
 
-    **Die Zeile ist um eins zu vermindern.** `GPOSRAM` nennt nicht das
-    Tor, sondern das magische Feld davor, auf dem die Versetzung
-    auslöst. `MAGFIELD` in `NIPPON.asm` zieht beim Rückweg aus der Stadt
-    darum eine halbe Zeile ab (`LDA PLRPOSY / SBC #1`), sonst stünde der
-    Held sofort wieder darauf. Dieselbe Rechnung trifft bei allen
-    dreizehn Toren die Kachel „Zeittor l"; ohne sie zeigte die Karte auf
-    das leere Feld davor.
+    **Was hier steht, ist das magische Feld**, auf dem die Versetzung
+    auslöst — nicht das Tor, das man sieht. Die Kachel „Zeittor l" steht
+    eine Zeile darüber. Für die Karte ist das magische Feld das
+    richtige: Es ist die Stelle, auf die der Spieler treten muß.
+    `MAGFIELD` in `NIPPON.asm` setzt den Heimkehrer aus der Stadt darum
+    eine halbe Zeile höher (`LDA PLRPOSY / SBC #1`), sonst stünde er
+    sofort wieder darauf und würde erneut versetzt.
     """
     try:
         with open(os.path.join(WURZEL, "Spiel", "public", "daten",
@@ -2481,9 +2496,7 @@ def torstellen():
     for tor, nr in zip(welt.get("tore", []), welt.get("torziele", [])):
         name = namen.get(nr)
         if name and tor.get("spalte") is not None:
-            spalte, zeile = halbfeld(tor["spalte"], tor["zeile"], -1,
-                                      ortszeichen=True)
-            aus[nackt(name)] = {"spalte": spalte, "zeile": zeile}
+            aus[nackt(name)] = halbfeld(tor["spalte"], tor["zeile"])
     return aus
 
 
@@ -2699,16 +2712,14 @@ def einzelner_teleporter(ziel, e, tore, staedte_slugs):
                    f'<p><a href="../staedte/{slug}.html">{stadt}</a></p>')
     tor = tore.get(nackt(k.get("town", "")))
     if tor:
-        leiste += (f'<h2>Wo das Tor steht</h2>'
-                   f'<div id="umgebung" class="umgebungskarte"'
-                   f' data-spalte="{tor["spalte"]}"'
-                   f' data-zeile="{tor["zeile"]}"'
-                   f' data-name="{html.escape(e["titel"], quote=True)}">'
-                   f'</div>'
-                   f'<p class="hinweis">Feld {tor["spalte"]}/{tor["zeile"]} '
-                   f'auf der <a href="../karte.html">Weltkarte</a>.</p>'
-                   f'<script src="../skript/umgebung.js?v={fassung()}">'
-                   f'</script>')
+        leiste += (umgebungskarte(tor, e["titel"],
+                                  "Wo man durch das Tor geht")
+                   + f'<p class="hinweis">Feld {tor["spalte"]}/'
+                     f'{tor["zeile"]} auf der '
+                     f'<a href="../karte.html">Weltkarte</a> — das '
+                     f'magische Feld; das Tor selbst steht darüber.</p>'
+                     f'<script src="../skript/umgebung.js?v={fassung()}">'
+                     f'</script>')
         kopfzusatz = leaflet(1)
 
     titel = f'Teleporter {e["titel"]}'
@@ -2812,13 +2823,9 @@ def einzelnes_raetsel(ziel, e, orte):
         leiste += (f'<h2>In der Stadt</h2>'
                    f'<p><a href="../staedte/{stadt_slug}.html">'
                    f'{html.escape(k.get("town") or e["titel"])}</a></p>'
-                   f'<div id="umgebung" class="umgebungskarte"'
-                   f' data-spalte="{ort["spalte"]}"'
-                   f' data-zeile="{ort["zeile"]}"'
-                   f' data-name="{html.escape(k.get("town") or "", quote=True)}">'
-                   f'</div>'
-                   f'<script src="../skript/umgebung.js?v={fassung()}">'
-                   f'</script>')
+                   + umgebungskarte(ort, k.get("town") or "", "")
+                   + f'<script src="../skript/umgebung.js?v={fassung()}">'
+                     f'</script>')
         kopfzusatz = leaflet(1)
 
     titel = f'Rätsel von {e["titel"]}'
@@ -2856,8 +2863,7 @@ def spruchorte():
         if not isinstance(o, dict) or o.get("spalte") is None:
             aus.append(o)
             continue
-        spalte, zeile = halbfeld(o["spalte"], o["zeile"])
-        aus.append({**o, "spalte": spalte, "zeile": zeile})
+        aus.append({**o, **halbfeld(o["spalte"], o["zeile"])})
     return aus
 
 
@@ -2930,16 +2936,12 @@ def einzelner_spruch(ziel, e, nr, orte):
                    f'<p><img class="leistenbild" src="../bilder/misc/'
                    f'{fundbild}" alt=""></p>')
     if ort and ort.get("spalte") is not None:
-        leiste += (f'<h2>Zu finden</h2>'
-                   f'<div id="umgebung" class="umgebungskarte"'
-                   f' data-spalte="{ort["spalte"]}"'
-                   f' data-zeile="{ort["zeile"]}"'
-                   f' data-name="Schriftrolle">'
-                   f'</div>'
-                   f'<p class="hinweis">Feld {ort["spalte"]}/{ort["zeile"]} '
-                   f'auf der <a href="../karte.html">Weltkarte</a>.</p>'
-                   f'<script src="../skript/umgebung.js?v={fassung()}">'
-                   f'</script>')
+        leiste += (umgebungskarte(ort, "Schriftrolle", "Zu finden")
+                   + f'<p class="hinweis">Feld {ort["spalte"]}/'
+                     f'{ort["zeile"]} auf der '
+                     f'<a href="../karte.html">Weltkarte</a>.</p>'
+                     f'<script src="../skript/umgebung.js?v={fassung()}">'
+                     f'</script>')
         kopfzusatz = leaflet(1)
 
     text = (f'<h1>{html.escape(e["titel"])}</h1>'

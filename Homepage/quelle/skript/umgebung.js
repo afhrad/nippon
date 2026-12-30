@@ -7,8 +7,12 @@
  * Zeile nach unten zählen, damit Leaflet dieselben Kacheln findet,
  * die auf der Platte liegen.
  *
- * Der Behälter trägt die Stelle als `data-spalte` und `data-zeile`;
- * mehr braucht es nicht.
+ * Der Behälter trägt die Kachel als `data-spalte` und `data-zeile` —
+ * damit findet die große Karte die Stelle wieder — und die genaue Lage
+ * als `data-x` und `data-y`. Die beiden rechnen die **halben Schritte**
+ * mit, in denen die Figur geht: Ein zweikacheliges Zeichen steht auf
+ * einer ungeraden Halbspalte, und die Marke landet dann auf der Mitte
+ * des Bauwerks statt auf einer seiner Hälften.
  */
 (function () {
   const behaelter = document.getElementById("umgebung");
@@ -21,6 +25,10 @@
   const spalte = Number(behaelter.dataset.spalte);
   const zeile = Number(behaelter.dataset.zeile);
   if (!Number.isFinite(spalte) || !Number.isFinite(zeile)) return;
+  const x = Number(behaelter.dataset.x);
+  const y = Number(behaelter.dataset.y);
+  const stelle = [Number.isFinite(y) ? y : zeile + 0.5,
+                  Number.isFinite(x) ? x : spalte + 0.5];
 
   const CRS_FELD = L.Util.extend({}, L.CRS.Simple, {
     transformation: new L.Transformation(1, 0, 1, 0),
@@ -53,9 +61,9 @@
   karte.setMaxBounds(grenzen.pad(0.05));
   // Auf die Stadtmitte, in voller Auflösung: ein Feld ist dann sechzehn
   // Punkte breit, man erkennt die Küste und die Wege.
-  karte.setView([zeile + 0.5, spalte + 0.5], HOECHSTER_ZOOM);
+  karte.setView(stelle, HOECHSTER_ZOOM);
 
-  L.circleMarker([zeile + 0.5, spalte + 0.5], {
+  L.circleMarker(stelle, {
     radius: 8,
     color: "#7a1018",
     weight: 2,

@@ -1473,29 +1473,43 @@ MAGFIELDA       LDA GPOSRAM,X
 Ohne das `SBC #1` stünde der Heimkehrer sofort wieder auf dem magischen
 Feld und würde erneut versetzt. Mit ihm steht er auf dem Tor selbst.
 
-Dieselbe Rechnung trifft bei **allen dreizehn** die Kachel „Zeittor l":
-
 | | |
 |---|---|
-| `GPOSRAM`-Zeile geteilt durch 2 | Gelände — Baum, Wald, Winterland |
-| eine Kachel höher | 13 × „Zeittor l" |
+| `GPOSRAM`-Zeile geteilt durch 2 | das **magische Feld** — Gelände: Baum, Wald, Winterland |
+| eine Kachel höher | 13 × die Kachel „Zeittor l" |
 
 Bei den Städten (`CPOSRAM`) gibt es diesen Versatz **nicht**: `MAPLOADC`
 übernimmt die vier Bytes unverändert, und alle vierzig Einträge treffen
-ihr Ortszeichen.
+ihr Ortszeichen. Ein Tor betritt man also von dem Feld **unter** ihm,
+eine Stadt von ihrem eigenen.
 
-### Ein Ortszeichen steht auf einer halben Zeile ✅
+### Die halben Schritte gehören in die Darstellung ✅
 
-Von allen Ortsangaben des Spiels stehen nur zwei auf einer **ungeraden**
-Halbzeile: der Startpunkt — dort ist es gleichgültig, beide Kacheln sind
-Land — und **Kokoro-Hi**, das einzige der vierzig Stadtzeichen. Sein
-Stadtbild liegt auf der **unteren** der beiden Kacheln (248/473); rundet
-man ab, landet man auf dem leeren Land darüber.
+Rundet man eine Ortsangabe auf die Kachel, geht die Hälfte der
+Auflösung verloren — und mit ihr die Auskunft, wo genau der Spieler
+steht. Die Marken der Homepage rechnen deshalb **nicht** auf Kacheln um,
+sondern setzen sich auf die Stelle selbst:
 
-Die Marken der Homepage runden darum bei Ortszeichen — Städte, Tore,
-Zeitberge, Schädel — auf die untere Kachel, bei Spielerpositionen —
-Startpunkt, Fundstellen von Artefakten und Sprüchen — wie das Original
-ab. Siehe `ortszeile` in `Homepage/werkzeuge/marker.py`.
+> Lage in Feldern = Halbstelle ÷ 2 + ½
+
+Die Figur ist ein Feld groß; ihre linke obere Ecke liegt bei
+`halb / 2`, ihre Mitte einen halben Schritt weiter. Daraus folgt von
+selbst das Richtige:
+
+| | |
+|---|---|
+| **zweikacheliges** Zeichen — Stadt, Burg, Schloß, Zeittor, Fuji | steht auf **ungerader** Halbspalte; die Marke landet auf der Grenze der beiden Kacheln, also in der Mitte des Bauwerks |
+| **einkacheliges** — Dorf, Schrein, Einsiedler | steht gerade; die Marke landet in der Kachelmitte |
+| **Kokoro-Hi** | steht als einziges Stadtzeichen auf einer **ungeraden Halbzeile**; seine Marke sitzt sichtbar auf der Kachelgrenze, denn genau dort steht die Figur |
+
+Die ganze Kachel wird daneben weiter geführt, abgerundet wie `RAMPOS`
+es tut: Sie benennt die Stelle (`?feld=124,156`) und steht im Text der
+Seiten. Siehe `stelle` in `Homepage/werkzeuge/marker.py`.
+
+⚠️ Ein **Bild**ausschnitt kann das nicht: Er rastert auf ganze Kacheln.
+Die kleinen Stadtkarten (`umgebung.py`) zentrieren darum auf das
+Stadtzeichen, nicht auf die Figur — bei Kokoro-Hi also eine Zeile tiefer
+als die Marke.
 
 ### Die Figur geht in halben Feldern ✅
 

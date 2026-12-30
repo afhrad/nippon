@@ -79,28 +79,36 @@ def feld(halb):
     return halb // 2
 
 
-def ortszeile(halb):
-    """Von der Halbzeile auf die Kachel, auf der das **Ortszeichen** steht.
+def stelle(halbSpalte, halbZeile):
+    """Die genaue Lage eines Ortes, in Feldern mit Nachkommastelle.
 
-    Das Original rundet ab: `RAMPOS` in `PROCS.asm` nimmt die Position
-    und schiebt sie mit `LSR` auf die Kachel. Steht die Figur auf einer
-    **ungeraden** Halbstelle, also auf der Grenze zweier Kacheln, meldet
-    `RIGHTPOS` das mit gesetztem Carry, und `SEARCHEXE` überspringt die
-    Kachelprüfung — dort gilt dann überhaupt keine Kachel.
+    Eine Marke soll **auf dem Feld sitzen, das der Spieler betritt** —
+    und das kann zwischen zwei Kacheln liegen, denn die Figur geht in
+    halben Schritten.
 
-    Für eine Marke auf der Karte braucht es trotzdem eine. Genommen wird
-    die **untere**: Im ganzen Datenbestand steht genau ein Ortszeichen
-    auf einer ungeraden Halbzeile — **Kokoro-Hi** —, und sein Stadtbild
-    liegt auf der unteren der beiden Kacheln. Mit Abrunden zeigte seine
-    Marke auf das leere Land darüber. Alle anderen 39 Städte, die 13
-    Tore und die 6 Zeitberge stehen gerade; für sie ändert die Regel
-    nichts.
+    Die Figur ist ein Feld groß und ihre linke obere Ecke liegt bei
+    `halb / 2`; ihre Mitte also einen halben Schritt weiter. Daraus
+    folgt von selbst das Richtige:
 
-    **Nicht** für Spielerpositionen: Der Startpunkt und die Fundstellen
-    der Artefakte und Sprüche sind Stellen, auf die man treten muß, und
-    dort gilt die Rechnung des Originals — `feld`.
+    * Ein **zweikacheliges** Ortszeichen steht auf einer ungeraden
+      Halbspalte — die Marke landet auf der Grenze der beiden Kacheln,
+      also in der Mitte des Bauwerks.
+    * Ein **einkacheliges** steht gerade — die Marke landet in der
+      Kachelmitte.
+    * **Kokoro-Hi** steht als einziges Stadtzeichen auf einer ungeraden
+      Halbzeile; seine Marke sitzt darum sichtbar auf der Grenze, denn
+      genau dort steht die Figur.
+
+    Zurückgegeben wird `(x, y)` in Feldeinheiten — `karte.js` und
+    `umgebung.js` setzen die Marke unmittelbar dorthin.
     """
-    return (halb + 1) // 2
+    return (halbSpalte / 2 + 0.5, halbZeile / 2 + 0.5)
+
+
+def genau(halb_spalte, halb_zeile):
+    """Die genaue Lage als `x`/`y`, zum Aufnehmen in einen Marker."""
+    x, y = stelle(halb_spalte, halb_zeile)
+    return {"x": x, "y": y}
 
 
 def sammeln():
@@ -118,7 +126,8 @@ def sammeln():
             "kennung": kennung(s["name"]),
             "region": s.get("region", ""),
             "spalte": feld(s["weltSpalte"]),
-            "zeile": ortszeile(s["weltZeile"]),
+            "zeile": feld(s["weltZeile"]),
+            **genau(s["weltSpalte"], s["weltZeile"]),
         })
 
     # `GPOSRAM`, dreizehn Tore — die Teleporter der Weltkarte. Jedes
@@ -144,19 +153,24 @@ def sammeln():
             "nr": nr,
             "name": name or f"Tor {nr + 1}",
             **({"kennung": slug} if slug else {}),
+            # `GPOSRAM` nennt das **magische Feld** vor dem Tor, nicht
+            # das Tor selbst — also genau die Stelle, auf die der
+            # Spieler treten muß. Die Kachel „Zeittor l" steht eine
+            # Zeile darüber. `MAGFIELD` in `NIPPON.asm` setzt den
+            # Heimkehrer aus der Stadt darum eine halbe Zeile höher
+            # (`LDA PLRPOSY / SBC #1`), sonst stünde er sofort wieder
+            # darauf.
             "spalte": feld(t["spalte"]),
-            # Eine Kachel höher: `GPOSRAM` nennt das magische Feld vor
-            # dem Tor, nicht das Tor. `MAGFIELD` in `NIPPON.asm` rechnet
-            # beim Rückweg aus der Stadt genauso (`LDA PLRPOSY / SBC #1`),
-            # damit der Held nicht sofort wieder versetzt wird. So trifft
-            # die Marke bei allen dreizehn die Kachel „Zeittor l".
-            "zeile": ortszeile(t["zeile"]) - 1,
+            "zeile": feld(t["zeile"]),
+            **genau(t["spalte"], t["zeile"]),
             # Wohin es führt — damit die Karte die Linie ziehen kann.
             **({"ziel": ziel,
                 "zielName": stadt["name"],
                 "zielKennung": stadt["kennung"],
                 "zielSpalte": stadt["spalte"],
-                "zielZeile": stadt["zeile"]} if stadt else {}),
+                "zielZeile": stadt["zeile"],
+                "zielX": stadt["x"],
+                "zielY": stadt["y"]} if stadt else {}),
         })
 
     # Die Sprüche stehen in `spruchorte` in derselben Reihenfolge wie
@@ -189,10 +203,8 @@ def sammeln():
                 "name": o.get("name") or name or f"{titel} {nr + 1}",
                 **({"kennung": slug} if slug else {}),
                 "spalte": feld(spalte),
-                # Zeitberge sind Ortszeichen, Artefakt- und Spruchorte
-                # sind Fundstellen — Stellen, auf die man treten muß.
-                "zeile": (ortszeile if art == "zeitberg" else feld)(
-                    o["zeile"]),
+                "zeile": feld(o["zeile"]),
+                **genau(spalte, o["zeile"]),
             })
 
     # Der Schädel am Ende — er liegt erst da, wenn der Weg offen ist,
@@ -203,7 +215,9 @@ def sammeln():
             "nr": 0,
             "name": "Der Schädel",
             "spalte": feld(staedte["schaedel"]["weltSpalte"]),
-            "zeile": ortszeile(staedte["schaedel"]["weltZeile"]),
+            "zeile": feld(staedte["schaedel"]["weltZeile"]),
+            **genau(staedte["schaedel"]["weltSpalte"],
+                    staedte["schaedel"]["weltZeile"]),
         })
 
     # Wo das Spiel beginnt.
@@ -215,6 +229,7 @@ def sammeln():
             "name": "Hier beginnt es",
             "spalte": feld(start["spalte"]),
             "zeile": feld(start["zeile"]),
+            **genau(start["spalte"], start["zeile"]),
         })
     return orte
 
