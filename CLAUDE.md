@@ -36,6 +36,7 @@ Begründung und verworfene Alternativen: [Dokumentation/Entscheidungen.md](Dokum
 | [Dokumentation/Entscheidungen.md](Dokumentation/Entscheidungen.md) | Nummerierte Entscheidungen mit Begründung |
 | [Dokumentation/Originalanalyse.md](Dokumentation/Originalanalyse.md) | Befunde aus Disketten, Quelltext und Begleitmaterial |
 | [Dokumentation/Datenformate.md](Dokumentation/Datenformate.md) | Entschlüsselte Dateiformate, Kacheltabellen |
+| [Dokumentation/Spielstand.md](Dokumentation/Spielstand.md) | Das Speicherformat der Neuimplementierung, Feld für Feld |
 | [Dokumentation/Bedienung.md](Dokumentation/Bedienung.md) | Steuerung des Originals, die 20 Befehlssymbole, Charakterwerte |
 | [Dokumentation/Kampfsystem.md](Dokumentation/Kampfsystem.md) | Charakterwerte, Trefferformeln, Waffen- und Gegnertabellen |
 | [Dokumentation/Magiesystem.md](Dokumentation/Magiesystem.md) | Zaubersprüche, Artefakte, Zeit, Alterung, Regeneration |

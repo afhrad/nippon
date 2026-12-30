@@ -1344,6 +1344,9 @@ Das Spiel selbst rechnet weiter mit Reihen — es spricht die Plätze über
 ihre Nummer an (`held.waren[held.waffe]`), genau wie das Original.
 Übersetzt wird nur beim Schreiben und Lesen der Datei.
 
+**Jedes Feld und jeder mögliche Wert** steht in
+[Spielstand.md](Spielstand.md).
+
 ## Belegung der Disketten ✅
 
 **Damit sind die Fragen B14 und B19 beantwortet.**

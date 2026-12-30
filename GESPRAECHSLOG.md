@@ -10812,3 +10812,54 @@ Schreiben und Lesen der Datei.
 
 Vier neue Tests, darunter einer, der jeden Platz jedes Feldes mit einem
 eigenen Wert belegt — eine vertauschte Reihenfolge fiele dabei auf.
+
+### Teil 150 — Das Speicherformat, Feld für Feld
+
+**Thorsten:** „Bitte dokumentire das Speicherformat in einer extra datei
+mit allen möglichen Werten"
+
+[Dokumentation/Spielstand.md](Dokumentation/Spielstand.md), rund 500
+Zeilen: jedes Feld des Standes mit seinem Wertebereich, dazu alle
+Aufzählungen vollständig ausgeschrieben — zwanzig Waffen, zehn
+Rüstungsstufen, zwölf Monatsnamen, die vier Flüche mit Wirkung und
+Heilungspreis, die zehn Sprüche mit ihren Weisheitskosten, die zehn
+Artefakte mit Grundladung, alle 77 Warenplätze.
+
+Beim Zusammentragen fielen drei Dinge auf, die vorher nirgends
+standen:
+
+**Die Rüstung hat zehn Werte, nicht neun.** Im Typ steht „Rüstung 0–8",
+und die Tabelle hat neun Einträge mit `8 = keine`. Tatsächlich gibt es
+zwei verschiedene Arten von „keine": **8** setzt `ARMDAM`, wenn die
+Rüstung im Kampf zerstört wird, **9** setzt `ICON4D` beim freiwilligen
+Ablegen. `SETARMSHP` kappt beide auf 8 und zeichnet den Lendenschurz.
+
+**`schiffZaehler` ist kein Schadenswert.** Er steht im selben Block wie
+die Abnutzungszähler, die bei 3 enden — er geht höher. Das gehörte
+gesagt, sonst setzt jemand ihn auf 3 und wundert sich.
+
+**`spruchWirkt` gibt es im Original gar nicht im Stand.** Die Zähler
+liegen außerhalb des Charakterblocks, auf `$B6`, und überleben kein
+Speichern; der Stundenschlag räumt sie ohnehin weg. Bei uns stehen sie
+im Stand — wer sie von Hand setzt, verliert sie zur nächsten vollen
+Stunde. Auch das steht jetzt dort.
+
+#### Die Doku prüft sich selbst
+
+Eine Formatbeschreibung, die niemand nachprüft, veraltet beim ersten
+neuen Feld. `spielstanddoku.test.ts` fällt deshalb durch, sobald
+
+* ein Name aus `standnamen.ts` in der Datei fehlt,
+* ein Feld des Charakters oder des Rahmens dort nicht vorkommt,
+* oder das vollständige Beispiel kein gültiger Stand mehr ist.
+
+Das dritte ist mir das liebste: Das Beispiel im Dokument wird
+tatsächlich durch `ausText` geschickt. Es ist damit kein Abbild eines
+Standes, sondern einer.
+
+Gegenprobe gemacht: Zwei Namen aus der Datei entfernt, beide Tests
+fielen durch und nannten den fehlenden beim Namen.
+
+Beim ersten Durchlauf fielen prompt vier Plätze auf, die ich als
+Bereich `platz28`–`platz31` geschrieben hatte statt einzeln — der Test
+hatte recht.
