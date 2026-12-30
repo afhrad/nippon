@@ -547,26 +547,89 @@ entscheidet. Sechs Städte haben 3, Arfni-Do 2, Hi-Do 4 — und
 **Teijnashi 100**. Dort vergehen rund sechs Sekunden, ehe ein frei
 gewordener Platz überhaupt wieder bedacht wird.
 
-**`CFIXTYP` (`CDATRAM+$25`): der feste Gegner der Stadt.** `MAPLOADR1`
-legt es nach `FIXENEMY`, und `SETENEMY` prüft `LDA FIXENEMY / BPL
-SETENEMYA`: Ist Bit 7 **nicht** gesetzt, wird nicht mehr gewürfelt —
-jeder Gegner, der dort erscheint, ist *dieser*. Dasselbe Byte, das auf
-der Weltkarte der erste Fluch setzt (`CURSETYP`), steht in sieben
-Städten fest in den Stadtdaten:
+**`CFIXTYP` (`CDATRAM+$25`): wer in dieser Stadt überhaupt erscheint.**
+`MAPLOADR1` legt es nach `FIXENEMY`, und das Byte wird an **zwei**
+Stellen verschieden gelesen — schon wieder.
 
-| Stadt | `CFIXTYP` | Gegner |
+`SETENEMY` prüft zuerst `LDA FIXENEMY / BPL SETENEMYA`: Ist Bit 7 nicht
+gesetzt, wird `GETETYP` gar nicht erst gerufen und `FIXENEMY AND 31`
+direkt als Gegnerart genommen. Sechs Städte haben so einen **festen
+Gegner**.
+
+Ist Bit 7 gesetzt, entscheidet `GETETYP`, und das verzweigt nach
+`MAPFLG` in einen eigenen Stadtzweig:
+
+```asm
+GETETYP         LDA MAPFLG
+                BEQ SETMENEMY     ; Weltkarte: die Schwellentabelle
+;
+SETCENEMY       LDA FIXENEMY
+                AND #%01100000    ; nur die Bits 5 und 6
+                BNE SETCENA
+                LDA RANDOM
+                ORA #8            ; Bit 3 setzen
+                CLC
+                RTS
+SETCENA         CMP #32
+                BNE SETCENB
+                LDA RANDOM
+                AND #$F7          ; Bit 3 loeschen
+                CLC
+                RTS
+SETCENB         CMP #64
+                BNE SETCENC
+                LDA RANDOM        ; alles erlaubt
+                CLC
+                RTS
+SETCENC         SEC               ; gar nichts
+                RTS
+```
+
+**Zwei Dinge stehen hier, die nirgends sonst belegt sind.**
+
+Erstens: **In der Stadt gibt es keine Begegnungsschwelle.** Jeder der
+drei Zweige endet mit `CLC`, also „Gegner erscheint". Die Tabelle
+`SETMENDAT`, die auf der Weltkarte mit dem Erfahrungsstand verrechnet
+wird, kommt drinnen gar nicht vor. Was die Begegnungen in der Stadt
+bremst, ist allein `CTYPSPD`.
+
+Zweitens: **Bit 3 der Gegnernummer trennt Menschen von Monstern.** Die
+Arten mit gesetztem Bit 3 (8–15 und 24–31) sind in der Stadttabelle
+genau die menschlichen Gestalten — Etwas, Philosophen, Wache, Geisha,
+Bushi, Ninja, Priester, Händler, Buddha, Shugenja, Wache, Frau, Pilger,
+Mörder, Mönch, Bauern. Die anderen sechzehn sind die Ungeheuer. `ORA #8`
+und `AND #$F7` wählen damit die eine oder die andere Hälfte der Tabelle,
+mit zwei Befehlen und ohne jede Liste.
+
+Daraus ergibt sich für die vierzig Städte:
+
+| `CFIXTYP` | Städte | Was dort erscheint |
 |---|---|---|
-| Hayagake-Do | 30 | Mönch |
-| Ubamachi | 5 | Uba |
-| Samusa-Toshi | 5 | Uba |
-| Yugure | 4 | Kopf |
-| Hayashi-Tori | 9 | Wani |
-| Mawari-Michi | 192 | — (Bit 7 gesetzt) |
-| Teijnashi | 25 | See-Wurm |
+| 128 | 31 | nur menschliche Gestalten |
+| 160 | Fuko-Mura | nur Ungeheuer |
+| 192 | Mawari-Michi | alle 32 Arten |
+| 255 | Maho-Tori, Yogan-Haikyo, Mokuteki | **gar nichts** |
+| 30 | Hayagake-Do | fest: Mönch |
+| 25 | Teijnashi | fest: Shugenja |
+| 9 | Hayashi-Tori | fest: Philosophen |
+| 5 | Ubamachi, Samusa-Toshi | fest: Uba |
+| 4 | Yugure | fest: Kopf |
 
-Beides ist noch nicht umgesetzt, weil in unserer Stadt überhaupt keine
-Gegner erscheinen — `gegnerzug` kehrt bei `ort.art !== "welt"` zurück.
-Das steht als **A44** in den [offenen Fragen](Offene-Fragen.md).
+Die Namen passen zur Belegung: *Fuko-Mura*, das Unglücksdorf, ist die
+einzige Stadt voller Ungeheuer; *Maho-Tori*, *Yogan-Haikyo* und
+*Mokuteki* sind die drei Orte, an denen einem nichts geschieht. Und
+*Teijnashi* ist doppelt ausgezeichnet — fester Shugenja **und** als
+einzige Stadt `CTYPSPD` 100.
+
+⚠️ **Achtung bei den festen Typen:** Sie sind in der **Stadttabelle**
+nachzuschlagen, nicht in der der Weltkarte. Die 9 ist drinnen ein
+Philosoph und draußen ein Wani, die 25 drinnen ein Shugenja und draußen
+ein See-Wurm. Beim ersten Niederschreiben dieses Abschnitts habe ich
+genau diesen Fehler gemacht.
+
+Nichts davon ist umgesetzt, weil in unserer Stadt überhaupt keine Gegner
+erscheinen — `gegnerzug` kehrt bei `ort.art !== "welt"` zurück. Das
+steht als **A44** in den [offenen Fragen](Offene-Fragen.md).
 
 ---
 

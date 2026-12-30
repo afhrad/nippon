@@ -10140,3 +10140,54 @@ Wir werten `stadtgegner` bisher nur für die Farbe der Sprites aus.
 
 Das ist kein Nachtrag zu A43, sondern ein eigener Auftrag, und es steht
 jetzt als A44 in den offenen Fragen. Angefaßt habe ich es nicht.
+
+### Teil 140 — Nachtrag: zwei Fehler und ein Bit
+
+Beim Nachsehen, wie groß A44 eigentlich wäre, habe ich zwei Fehler in
+meiner eigenen Dokumentation von vor zehn Minuten gefunden — und
+dahinter steckte mehr, als ich beim ersten Lesen gesehen hatte.
+
+Die Fehler zuerst. Ich hatte die festen Gegnertypen der Städte in der
+**Weltkartentabelle** nachgeschlagen. In der Stadt gilt aber die
+Stadttabelle: Die 9 von Hayashi-Tori ist kein Wani, sondern ein
+Philosoph, und die 25 von Teijnashi kein See-Wurm, sondern ein
+Shugenja. Derselbe Fehler, vor dem ich in Sitzung 19 die Gegnerwerte
+gerettet hatte, nur eine Ebene tiefer.
+
+Und Mawari-Michi hatte ich mit „— (Bit 7 gesetzt)" abgetan, weil ich
+gar nicht nachgesehen hatte, was bei gesetztem Bit 7 passiert. Das war
+Bequemlichkeit, und sie hat mich die interessantere Hälfte des Befundes
+gekostet.
+
+#### Was wirklich dasteht
+
+`GETETYP` verzweigt nach `MAPFLG`, und der Stadtzweig `SETCENEMY` liest
+dasselbe Byte `CFIXTYP` ein zweites Mal — diesmal nur die Bits 5 und 6.
+Dort stehen zwei Dinge, die nirgends sonst belegt sind.
+
+**In der Stadt gibt es keine Begegnungsschwelle.** Jeder Zweig endet mit
+`CLC`, also „Gegner erscheint". Die Tabelle `SETMENDAT`, die draußen mit
+dem Erfahrungsstand verrechnet wird, kommt drinnen überhaupt nicht vor.
+Was die Begegnungen in der Stadt bremst, ist allein `CTYPSPD`.
+
+**Bit 3 der Gegnernummer trennt Menschen von Monstern.** `ORA #8` und
+`AND #$F7` — zwei Befehle, und sie wählen die eine oder die andere
+Hälfte der 32 Arten. Die Nummern mit gesetztem Bit 3 (8–15 und 24–31)
+sind in der Stadttabelle genau die menschlichen Gestalten, die anderen
+sechzehn die Ungeheuer. Keine Liste, keine Flagge, nur ein Bit, das in
+der Reihenfolge der Tabelle steckt. Jemand hat die 32 Plätze so
+angeordnet, daß diese Trennung umsonst zu haben war.
+
+Damit ergibt sich für die vierzig Städte ein Bild, das zu ihren Namen
+paßt: *Fuko-Mura*, das Unglücksdorf, ist als einzige Stadt ausschließlich
+mit Ungeheuern besetzt. *Mawari-Michi* läßt alle 32 Arten zu.
+*Maho-Tori*, *Yogan-Haikyo* und *Mokuteki* bekommen den Wert 255, und
+der heißt `SEC` — dort erscheint überhaupt nichts. Drei sichere Orte.
+Und *Teijnashi* ist doppelt ausgezeichnet: fester Shugenja und als
+einzige Stadt `CTYPSPD` 100.
+
+Die 31 übrigen Städte tragen 128, und das heißt „nur menschliche
+Gestalten". Von denen kämpfen die Arten 8–11 und 24–27 gar nicht
+(genullte Werte, Abschnitt 8a in Kampfsystem.md). Es bleiben Bushi,
+Ninja, Priester, Händler, Pilger, Mörder, Mönch und Bauern — wer in
+einer Stadt angegriffen wird, wird von einem Menschen angegriffen.
