@@ -202,7 +202,7 @@ Die Bedienung des Originals ist geklärt → [Bedienung.md](Bedienung.md), alle
 |---|---|---|
 | D2 | Welche Bedienschritte waren schon 1986 umständlich und sollen geändert werden? | TS |
 | ~~D12~~ | ~~Der Stadtplan von **Tokoro Chian** ist neu zu erzeugen — im Bild des Museums fehlen die Figuren.~~ ✅ **erledigt (Sitzung 23):** `Homepage/werkzeuge/stadtplan.py` zeichnet jetzt **alle vierzig** Pläne aus den Spieldaten neu, dazu je eine zuschaltbare Lage mit der Begehbarkeit. | ✅ |
-| ~~D13~~ | ~~Die **Weltkarte** und die Kachelbilder der Homepage stehen noch in der groben Farbnäherung von 1991 (eine Farbe je Kachel).~~ ✅ **erledigt (Sitzung 23):** Thorsten hat die Umstellung beauftragt; `karte.py` und `stadtplan.py` zeichnen jetzt aus `Spiel/public/daten/`. Siehe unten. | ✅ |
+| ~~D13~~ | ~~Die **Weltkarte** und die Kachelbilder der Homepage stehen noch in der groben Farbnäherung von 1991 (eine Farbe je Kachel).~~ ✅ **erledigt (Sitzung 23):** Thorsten hat die Umstellung beauftragt; `karte.py`, `stadtplan.py` und das neue `umgebung.py` zeichnen jetzt aus `Spiel/public/daten/`. Siehe unten. | ✅ |
 
 ## E — Projektumfeld
 
@@ -274,21 +274,23 @@ Statue — genau die Stellen, die unten als „35 von 565" offenblieben.
 ## D13 — Weltkarte und Kachelbilder der Homepage ✅ erledigt
 
 **Sitzung 23.** Beim Neuzeichnen der Stadtpläne (D12) fiel auf, daß die
-Homepage an zwei weiteren Stellen noch die Farbnäherung von 1991 benutzte.
+Homepage an vier weiteren Stellen noch die Farbnäherung von 1991 benutzte.
 Thorsten hat die Umstellung beauftragt.
 
 **Was umgestellt wurde**
 
-| Stelle | vorher | jetzt |
-|---|---|---|
-| Kachelpyramide der Weltkarte (856 Kacheln, Zoom 0–4) | `Referenzen/Zeichensatz/Land/` | `Spiel/public/daten/kacheln.png` |
-| die zehn Einzelkacheln der Opferstatuen | Herkunft nicht mehr feststellbar | `Spiel/public/daten/stadtkacheln.png` |
+| Stelle | Anzahl | vorher | jetzt |
+|---|---|---|---|
+| Kachelpyramide der Weltkarte (Zoom 0–4) | 856 | `Referenzen/Zeichensatz/Land/` | `kacheln.png` |
+| Einzelkacheln der Opferstatuen | 10 | Herkunft nicht feststellbar | `stadtkacheln.png` |
+| Ausschnitte „wo eine Person steht" | 543 | aus dem alten Grav | die fertigen Stadtpläne |
+| Ausschnitte „wo eine Stadt liegt" | 40 | aus dem alten Grav | Weltkarte und `kacheln.png` |
 
 Damit zeigt die Homepage überall dieselben Farben wie das Spiel. Die
 Zahlen zum Unterschied stehen in
 [Datenformate.md](Datenformate.md) unter „Die Farben der Karte".
 
-**Zwei Dinge waren dabei zu entscheiden**
+**Drei Dinge waren dabei zu entscheiden**
 
 1. **Die Übersichtsstufen brauchen eine Kennfarbe, keinen Durchschnitt.**
    Der Bildschirmhintergrund des C64 ist schwarz, und eine Kachel ist
@@ -305,13 +307,43 @@ Zahlen zum Unterschied stehen in
    ohnehin zeigt, bevor man ihn im Spiel erreichen kann, sähe ein
    schwarzes Feld mitten auf der Insel wie ein Fehler aus.
 
-⚠️ **Was dabei sichtbar wurde:** Zwischen Zoom 2 und Zoom 3 springt die
-Karte jetzt deutlich — dort wechselt sie von der flächigen Kennfarbe zur
-echten Zeichnung, und die hat viel schwarzen Grund. Vorher fiel das nicht
-auf, weil die Näherung ganze Flächen füllte. Das ist der Unterschied
-zwischen Übersicht und Spielanblick; ob er so bleiben soll oder Zoom 3
-besser noch flächig wäre (`SCHARF_AB` in `karte.py`), ist eine
-Geschmacksfrage und wartet auf Thorsten.
+3. **Der Sprung liegt jetzt bei der vollen Auflösung.** `SCHARF_AB` stand
+   auf 8, und Zoom 3 nahm jeden zweiten Punkt der Kachel; mit den echten
+   Kacheln sprang die Karte dort von bunt auf fast schwarz. Thorsten hat
+   entschieden, Zoom 3 ebenfalls flächig zu lassen — `SCHARF_AB = 16`.
+   Der Sprung kommt nun beim letzten Schritt, der das Feld so zeigt, wie
+   es im Spiel aussieht.
+
+**Die Ausfransung bleibt.** Die Ausschnitte haben einen ausgefransten
+Rand — Gestaltung, kein Befund aus dem Spiel. Es gibt je Größe **vier**
+solcher Ränder; sie sind aus den alten Dateien herausgelöst und liegen
+jetzt unter `Homepage/werkzeuge/ausfransung/`. Welches Bild welchen Rand
+trägt, bleibt wie es war: Das Werkzeug erkennt den Rand der vorhandenen
+Datei wieder.
+
+**Der Ausschnitt ist jetzt überall gleich groß.** Die alte Fassung war
+uneinheitlich: Am linken und oberen Kartenrand schob sie den Ausschnitt
+nach innen, am rechten und unteren schnitt sie ihn ab. Neun Bilder waren
+darum kleiner und hatten an einer Seite einen geraden Rand, während
+dreizehn andere am Rand lagen und trotzdem die volle Größe trugen. Jetzt
+wird überall geschoben: 543 Bilder zu 112 × 112, 40 zu 144 × 144.
+
+⚠️ **Sechzehn Stellen im Seitenkopf sind falsch.** Der Kopf jeder
+Personenseite führt eine `position`; sie stammt aus dem alten Grav und
+weicht an sechzehn Stellen von den Spieldaten ab:
+
+| Stadt | Stellen |
+|---|---|
+| Fujokawa | 11 — dieselbe Stadt, in der schon die alten Pläne die Figuren vertauscht hatten (D12) |
+| Mokuteki, Atsamui, Arfni-do, Hayashi-tori | je 1 |
+
+Die Bilder folgen den Spieldaten. Die Köpfe in `inhalt.json` sind
+unverändert geblieben — wer sie anfaßt, müßte das Grav-Original
+mitpflegen; für die Seite selbst spielen sie keine Rolle mehr.
+
+**Und die zwölf Bewohner von Tokoro Chian** haben jetzt auch ihre
+Umgebungsbilder. Sie fehlten, wie schon der Stadtplan selbst gefehlt
+hatte.
 
 ---
 

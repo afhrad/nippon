@@ -10416,3 +10416,78 @@ hat viel schwarzen Grund. Vorher fiel das nicht auf, weil die Näherung
 ganze Flächen füllte. Es ist der Unterschied zwischen einer Übersicht und
 dem, was man im Spiel wirklich sieht — ob er so bleiben soll, ist
 Geschmack und gehört Thorsten.
+
+### Teil 144 — Die kleinen Karten, und ein ausgefranster Rand
+
+**Thorsten:** „ja, analysiere auch alle surroundings. diese auch neu
+erzeugen, bedenke die Ausfransung der Surroundings"
+
+Damit war beides beauftragt: Zoom 3 flächig lassen, und die
+Umgebungsausschnitte angehen.
+
+#### Zwei Sorten kleiner Karten
+
+Auf den Personenseiten steht ein Ausschnitt von 7 × 7 Feldern der
+Stadtkarte — „wo sie zu finden ist". Auf den Stadt- und Rätselseiten
+einer von 9 × 9 Feldern der Weltkarte. Zusammen 583 Bilder, alle aus dem
+alten Grav, alle in der Näherung von 1991. Kein Werkzeug im Projekt
+erzeugte sie.
+
+#### Der ausgefranste Rand
+
+Jedes dieser Bilder hat einen Rand wie gerissenes Papier. Das ist
+Gestaltung, kein Befund aus dem Spiel — und es wäre schade darum.
+
+Das Durchzählen der Deckkraftkanäle ergab: Es gibt **vier** verschiedene
+Ränder je Größe, und sie verteilen sich auf die 531 Personenbilder im
+Verhältnis 220 : 108 : 102 : 89. Neun Bilder fielen heraus, mit je
+eigener Maske — bis sich zeigte, daß alle neun **Ausschnitte** einer der
+vier sind, jeweils ab der linken oberen Ecke. Es sind die Bilder, die am
+Kartenrand liegen und darum schmaler oder niedriger ausfielen.
+
+Die vier Ränder liegen jetzt als Graustufenbilder unter
+`werkzeuge/ausfransung/`, aus den alten Dateien herausgelöst. Welches
+Bild welchen Rand trägt, bleibt wie es war: Das Werkzeug liest die
+vorhandene Datei und erkennt ihren Rand wieder. Nur wenn es keine gibt,
+fällt die Wahl über die Kennung.
+
+#### Dabei fiel eine alte Unstimmigkeit auf
+
+Die alte Fassung war am Kartenrand uneinheitlich. Links und oben schob
+sie den Ausschnitt nach innen, rechts und unten schnitt sie ihn ab. Neun
+Bilder waren darum kleiner und hatten an einer Seite einen geraden Rand;
+dreizehn andere lagen genauso am Rand und trugen trotzdem die volle
+Größe. Es war beides zugleich, je nachdem, an welcher Seite man stand.
+
+Jetzt wird überall geschoben. Alle 543 Personenausschnitte sind 112 ×
+112, alle 40 Stadtausschnitte 144 × 144, und jede Ausfransung ist
+vollständig. Am Kartenrand steht die Person dann nicht mehr genau in der
+Mitte — höchstens drei Felder daneben, und dafür geht nichts verloren.
+
+#### Sechzehn Stellen stimmen nicht
+
+Der Kopf jeder Personenseite führt eine `position`. Der Vergleich mit
+`staedte.json` zeigt: 527 stimmen, **16 nicht**. Elf davon in
+**Fujokawa** — derselben Stadt, in der schon die alten Pläne die zwölf
+Figuren in falscher Reihenfolge zeigten (D12). Dort sind also nicht nur
+die Bilder vertauscht gewesen, sondern auch die Stellen in den
+Seitenköpfen. Die übrigen fünf sind Einzelfälle: Buddha in Mokuteki,
+Daimyo in Atsamui, Sensei in Arfni-do, Tay-no-songo in Hayashi-tori — und
+„Carsten-jes", der in den Spieldaten „KARSTEN-JES" heißt und deshalb nur
+über seine Stelle wiederzufinden war.
+
+Die Bilder folgen den Spieldaten. Das ist E-002, und es ist auch
+praktisch: Die Seitenköpfe stammen aus dem Grav, die Spieldaten aus der
+Diskette.
+
+#### Und Tokoro Chian ist jetzt ganz da
+
+Die zwölf Bewohner hatten keine Umgebungsbilder — dieselbe Lücke wie
+beim Stadtplan selbst. Jetzt haben sie welche, und in einem davon ist
+der Waffenladen mit seiner Aufschrift zu sehen.
+
+#### Zoom 3
+
+`SCHARF_AB` steht auf 16. Zoom 2 und Zoom 3 zeigen jetzt dasselbe Bild,
+nur verschieden scharf, und der Sprung kommt erst beim letzten Schritt —
+dort, wo die Karte das Feld so zeigt, wie es im Spiel aussieht.

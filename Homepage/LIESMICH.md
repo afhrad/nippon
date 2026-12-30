@@ -88,6 +88,7 @@ Einzelheiten und die vollständige Übersicht:
 | `werkzeuge/favicon.py` | erzeugt den Satz Symbole für Browser und Systeme aus `Logo.svg` (braucht ImageMagick) |
 | `werkzeuge/ausruestung.py` | Waffen und Rüstungen, schneidet die Waffenbilder aus |
 | `werkzeuge/stadtplan.py` | zeichnet alle vierzig Stadtpläne samt Begehbarkeit und die Kacheln der Opferstatuen (D12, D13) |
+| `werkzeuge/umgebung.py` | zeichnet die Ausschnitte: wo eine Person in ihrer Stadt steht, wo eine Stadt auf der Karte liegt (D13) |
 | `werkzeuge/png.py` | liest und schreibt PNG (ohne PIL) |
 | `werkzeuge/pruefen.py` | sucht tote Verweise in der gebauten Seite |
 

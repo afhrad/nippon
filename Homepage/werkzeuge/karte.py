@@ -140,14 +140,19 @@ def weltkarte():
 
 #: Der Bildschirmhintergrund des C64 — schwarz, `$D021` = 0 in `INIT`.
 HINTERGRUND = b"\x00\x00\x00"
-#: Ab wie vielen Punkten je Feld scharf verkleinert wird.
+#: Ab wie vielen Punkten je Feld die Kachel selbst gezeichnet wird.
 #:
-#: Bei acht und sechzehn Punkten bleibt von der Kachel genug übrig, dass
-#: man ihre Zeichnung erkennt; da wird nur jeder zweite Punkt genommen
-#: und die harte C64-Kante bleibt. Bei vier und weniger wäre das ein
-#: Glücksspiel — welcher Punkt zufällig trifft, entschiede die Farbe des
-#: ganzen Feldes. Darum dort der Mittelwert.
-SCHARF_AB = 8
+#: Nur bei voller Auflösung, also sechzehn Punkten. Darunter steht die
+#: Kennfarbe des Feldes (siehe `mischfarben`).
+#:
+#: Bis dahin stand hier 8, und Zoom 3 nahm jeden zweiten Punkt der
+#: Kachel. Solange die Kacheln aus der Näherung von 1991 kamen, fiel das
+#: nicht auf: Dort füllte die Kachelfarbe die ganze Fläche. Mit den
+#: echten Kacheln ist der Grund schwarz, und die Karte sprang zwischen
+#: Zoom 2 und 3 von bunt auf fast schwarz. Jetzt kommt der Sprung dort,
+#: wo er hingehört — beim letzten Schritt, der das Feld so zeigt, wie es
+#: im Spiel aussieht.
+SCHARF_AB = 16
 
 
 def mischfarben(kacheln):
