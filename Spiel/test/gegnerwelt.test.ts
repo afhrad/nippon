@@ -9,6 +9,9 @@ import test from "node:test";
 import { Gegnerwelt, istNacht, stadtart, wandern, wartezeit, WELTKARTE,
   zielfeld, type Ortsregeln } from "../src/gegnerwelt";
 import { GEGNER_PLAETZE, type Kampfdaten, type Zufall } from "../src/kampf";
+import {
+  FENSTER_SPALTEN, FENSTER_ZEILEN, FIGUR_SPALTE, FIGUR_ZEILE,
+} from "../src/typen";
 import { Bytekarte } from "../src/karte";
 import { neuerHeld } from "../src/held";
 import { startBei } from "./startwerte";
@@ -547,4 +550,85 @@ test("Eine berührte Stadtfigur bleibt stehen", () => {
                 || w.gegner[0]!.zeile !== vorher.z;
     assert.equal(!bewegt, steht, `Spieler auf ${hs}/${hz}`);
   }
+});
+
+test("Gestalten erscheinen nur an den Raendern des Bildes", () => {
+  // `SETEPOS` würfelt eine der vier Kanten (`SETEPOS1`–`4`) und setzt die
+  // Gestalt dorthin. Niemand taucht mitten im Bild auf.
+  let z = 7;
+  const w = new Gegnerwelt(daten, () => (z = (z * 37 + 11) & 255));
+  const k = wiese();
+  const h = held();
+  const [hs, hz] = [feld(h.halbSpalte), feld(h.halbZeile)];
+  const links = hs - FIGUR_SPALTE;
+  const oben = hz - FIGUR_ZEILE;
+  let geprueft = 0;
+  for (let i = 0; i < 3000; i++) {
+    // Ein Platz wird erst wieder frei, wenn seine Wartezeit abgelaufen ist.
+    w.takt(64);
+    const g = w.erscheinenLassen(k, h);
+    if (!g) continue;
+    geprueft++;
+    const amRand = g.spalte === links
+      || g.spalte === links + FENSTER_SPALTEN - 1
+      || g.zeile === oben
+      || g.zeile === oben + FENSTER_ZEILEN - 1;
+    assert.ok(amRand,
+      `Gestalt bei ${g.spalte}/${g.zeile} steht nicht am Rand `
+      + `(Fenster ${links}..${links + FENSTER_SPALTEN - 1} / `
+      + `${oben}..${oben + FENSTER_ZEILEN - 1})`);
+    // Den Platz zurückgeben: die Gestalt läuft aus dem Bild (`SPRITEOFF`
+    // ruft `SETETIMER`), dann ruht er noch eine Weile.
+    g.spalte = links - 9;
+    w.aufraeumen(h);
+  }
+  assert.ok(geprueft > 50, `nur ${geprueft} Gestalten geprüft`);
+});
+
+test("Eine an eine Kachelart gebundene Person verlaesst ihr Revier nicht", () => {
+  // `SECHRCHKC`: `LDA MOMMART / AND #63 / CMP IC` — gleich heißt begehbar.
+  // Eine Karte aus zwei Kachelarten, die Person steht auf Art 3.
+  const felder = new Uint8Array(40 * 40).fill(2);
+  for (let y = 10; y < 15; y++) for (let x = 10; x < 15; x++) felder[y * 40 + x] = 3;
+  const karte = new Bytekarte(felder, 40, 40, ["a", "b", "c", "d"]);
+  const person = {
+    spalte: 12, zeile: 12, richtung: 1, bild: 0 as const, schritte: 0, wartet: 1,
+  };
+  let z = 3;
+  const zufall = () => (z = (z * 37 + 11) & 255);
+  for (let i = 0; i < 2000; i++) {
+    wandern(person, 1, zufall, null,
+      (x, y) => karte.begehbar(x, y) && karte.kachelAn(x, y) === 3);
+  }
+  assert.ok(person.spalte >= 10 && person.spalte < 15
+         && person.zeile >= 10 && person.zeile < 15,
+    `Person bei ${person.spalte}/${person.zeile} hat ihr Revier verlassen`);
+  // Gegenprobe: ohne die Bindung läuft sie davon.
+  const frei = {
+    spalte: 12, zeile: 12, richtung: 1, bild: 0 as const, schritte: 0, wartet: 1,
+  };
+  z = 3;
+  for (let i = 0; i < 2000; i++) {
+    wandern(frei, 1, zufall, null, (x, y) => karte.begehbar(x, y));
+  }
+  assert.ok(frei.spalte < 10 || frei.spalte >= 15
+         || frei.zeile < 10 || frei.zeile >= 15,
+    "ohne Bindung müßte sie das Revier verlassen haben");
+});
+
+test("Jede Gestaltart hat ihren Standardsatz", () => {
+  // `MTEXTLIST` ($7900), Index `SMTYP AND 31`.
+  assert.equal(daten.zufallssprueche.length, 32);
+  for (const [i, s] of daten.zufallssprueche.entries()) {
+    assert.ok(s.length > 0, `Gestaltart ${i} ohne Satz`);
+  }
+  // Die Zuordnung gehört zur Stadttabelle, nicht zur Weltkarte: 24 ist
+  // in der Stadt der Buddha und schweigt, 25 der Shugenja.
+  assert.equal(daten.stadtgegner[24]?.name.toUpperCase(), "BUDDHA");
+  assert.equal(daten.zufallssprueche[24], "...");
+  assert.equal(daten.stadtgegner[25]?.name.toUpperCase(), "SHUGENJA");
+  assert.match(daten.zufallssprueche[25]!, /VORZAUBERN/);
+  assert.match(daten.zufallssprueche[0]!, /FLAP/);        // Fledermaus
+  assert.match(daten.zufallssprueche[2]!, /OGER/);        // Oger
+  assert.match(daten.zufallssprueche[31]!, /BAUER/);      // Bauern
 });

@@ -10863,3 +10863,87 @@ fielen durch und nannten den fehlenden beim Namen.
 Beim ersten Durchlauf fielen prompt vier Plätze auf, die ich als
 Bereich `platz28`–`platz31` geschrieben hatte statt einzeln — der Test
 hatte recht.
+
+---
+
+### Teil 151 — Die Stadt wird ruhiger, und das Volk bekommt eine Stimme
+
+Drei Beobachtungen auf einmal: zu viele zufällige Gestalten in der
+Stadt, kein Wort von ihnen, und einige halten sich nicht an ihr
+Bewegungszeichen. Alle drei haben sich auf eine Ursachenfamilie
+zurückführen lassen — wir prüften beim Gehen weniger, als das Original
+prüft.
+
+**Erstens das Revier.** `FIXPMART` hat drei Teile: Bit 7 sagt
+beweglich, Bit 6 sagt „an eine einzige Kachelart gebunden", die
+unteren sechs Bits sagen welche. Das Bit 7 beachteten wir, die beiden
+anderen nicht. `personenzug` fragte nur `karte.begehbar`, und damit lief
+der Wirt aus seiner Schenke. Gemessen: In Akuji kam eine Person nach
+2000 Zügen 104 Felder von ihrer Stelle weg, quer durch die ganze Stadt.
+
+Die Prüfung steht in `SECHRCHK`, derselben Routine, die auch Gegner an
+ihr Gelände bindet. Ihr Rückgabewert ist das Z-Flag, nicht der
+Akkumulator — beide Aufrufer verzweigen mit `BEQ` beziehungsweise
+`BNE`. Darauf wäre ich beinahe hereingefallen, denn `SECHRCHKC` läßt
+die Kachelnummer im Akku stehen.
+
+Zur Gegenprobe habe ich gezählt, wie viele bewegliche Personen zu
+Spielbeginn überhaupt auf ihrer gebundenen Kachelart stehen: **179 von
+199.** Das ist die Bestätigung. Stünde die Zahl bei der Hälfte, wäre
+meine Auslegung falsch gewesen.
+
+**Zweitens das Erscheinen.** Hier lag der eigentliche Grund für das
+Gewimmel, und er ist von anderer Art als vermutet: Es sind nicht zu
+viele, sie erscheinen an der falschen Stelle. `SETEPOS` würfelt
+zuerst eine der **vier Kanten** und setzt die Gestalt dorthin; sie läuft
+herein. Wir setzten sie irgendwo ins Fenster, nur zwei Felder vom
+Spieler weg. Drei Gestalten, die von außen hereinkommen, wirken wie eine
+belebte Stadt; dieselben drei, die neben einem aus dem Nichts
+auftauchen, wirken wie ein Gedränge.
+
+Hübsch an der Stelle: Die Kantennummer wird zugleich zum Job, und Job
+0–3 sind die vier Laufrichtungen. Ein Byte, zwei Bedeutungen, und beide
+richtig. Dazu der alte `DAT $2C`-Trick — `BIT abs` verschluckt das
+folgende `LDA` und spart so ein zweites Unterprogramm.
+
+**Drittens die Stimme.** `MTEXTLIST` war seit Sitzung 20 als Begriff
+bekannt und nirgends zu finden: kein `NLOAD`-Aufruf zeigt auf $7900, in
+`Dokumentation/Texte/` lag nichts, in den Werkzeugen nichts.
+
+Also habe ich die Disketten sektorweise durchsucht, jeden Block mit der
+Textentschlüsselung zerlegt und nach Blöcken gesucht, deren Ketten wie
+Sätze aussehen und die in `spieltexte.txt` noch nicht vorkommen. Drei
+Treffer auf der Hauptdiskette: 11/19, 11/20 und 10/0, mit „GRMMBL !
+ROOARR !" und „RIESEN HABEN RIESIGE MUSKELN !!!". Die Verkettungsbytes
+am Sektoranfang bestätigten die Reihenfolge, und das Verzeichnis zeigte,
+wem sie gehören: der Programmdatei `A`, 202 Blöcke, Ladeadresse $0800.
+
+Die Liste ist also **gar nicht nachgeladen**, sondern steht fest im
+Programm. Deshalb war sie in keinem Lader. Sauber herausgeschnitten wird
+sie jetzt über die Ladeadresse, nicht über Sektoren.
+
+Der schönste Beleg kam beim Gegenlesen der Zuordnung. Die Sätze passen
+nicht zur Weltkartentabelle, aber lückenlos zur **Stadt**tabelle:
+Nummer 24 ist draußen die Harpie, drinnen der Buddha — und sagt „...".
+25 ist draußen der See-Wurm, drinnen der Shugenja — „ICH WERDE EUCH
+ETWAS VORZAUBERN !". 27 draußen Tatsu, drinnen die Frau — „BESUCHT MICH
+DOCH HEUTE ABEND !". Und 23, das Paar Augen, fragt: „HABT IHR MEINE
+KONTAKTLINSEN GESEHEN ?"
+
+Daß der Buddha in dieser Liste schweigt, ist kein Versehen, sondern
+derselbe Befund wie in Sitzung 20 von der anderen Seite: Man spricht
+ihn nicht an, man beräuchert ihn.
+
+**Was das Gewimmel nicht war.** Zwei Verdächtige habe ich entlastet,
+bevor ich die richtige Spur hatte. Die festen Personen zeigen wir nicht
+zu zahlreich: Das Original hält nur vier Sprites für sie bereit, aber
+auf keiner der vierzig Stadtkarten können überhaupt mehr als vier
+gleichzeitig ins Fenster geraten. Und die gewürfelten sind bei uns schon
+auf drei begrenzt, genau wie die Sprites 1–3 im Original. Die Zahl
+stimmte also; es war der Ort.
+
+Nebenbei ein beruhigender Fund: Die Personenstellen in `staedte.json`
+stehen in halben Feldern, 422 von 565 liegen damit außerhalb einer
+64×64-Karte. Das sah nach einem schweren Fehler aus, bis ich
+`personenVon` las — dort wird mit `>> 1` umgerechnet. Der Kommentar im
+Typ stimmte, meine Messung nicht.

@@ -283,6 +283,78 @@ Vor dem Platzieren prüft `SECHRCHK` das Zielfeld:
 
 Deshalb bleiben Seeschlangen im Wasser und Harpien kommen überallhin.
 
+### Dasselbe Bit bindet die festen Personen an ihr Revier ✅
+
+`SECHRCHK` ist nicht nur für Gegner da. In der Stadt läuft jede feste Person
+durch dieselbe Prüfung, und ihr `MOMMART` kommt aus `FIXPMART` (CDATRAM+$60):
+
+| Bit | Bedeutung |
+|---|---|
+| 7 | beweglich — ohne dieses Bit erzwingt `MESJOBA` Job 4 (stehen) |
+| 6 | an eine einzige **Stadt**kachelart gebunden |
+| 0–5 | welche Kachelart das ist |
+
+```asm
+SECHRCHKB       LDA IC
+                BIT MOMMART
+                BVS SECHRCHKC   ; Bit 6: an ein Zeichen gebunden
+...
+SECHRCHKC       AND #63   ;AUF ZEICHEN
+                STA IC
+                LDA MOMMART
+                AND #63
+                CMP IC          ; nur auf diese Kachelart
+                RTS
+```
+
+Der Rückgabewert ist das **Z-Flag**: Beide Aufrufer prüfen mit `BEQ`
+beziehungsweise `BNE`, gleich heißt also begehbar.
+
+Daß `kachel` wirklich das Revier meint, belegen die Daten: **179 der 199
+beweglichen Personen stehen zu Spielbeginn genau auf ihrer gebundenen
+Kachelart.** Von den 173, die woanders stehen, sind 153 ohnehin unbeweglich.
+Die wenigen beweglichen Ausnahmen sind meist an Kachel 61 oder 63 gebunden —
+und 63 ist nach der ersten Zeile von `SECHRCHKA` (`CMP #62 / BCS SECHRCHKE`)
+nie begehbar, die Person steht also fest.
+
+Ohne diese Prüfung lief der Wirt aus seiner Schenke: In Akuji kam eine Person
+nach 2000 Zügen **104 Felder** von ihrer Stelle weg, quer durch die Stadt.
+
+### Niemand erscheint mitten im Bild ✅
+
+`SETEPOS` würfelt zuerst **eine der vier Kanten** und setzt die Gestalt
+dorthin — sie läuft herein, statt aus dem Nichts neben dem Spieler
+aufzutauchen:
+
+```asm
+SETEPOS         JSR SPRORIGIN
+                LDA RANDOM
+                AND #3           ; eine der vier Kanten
+                STA MOMJOB       ; und zugleich die Laufrichtung
+                ASL
+                TAY
+                LDA SEPOSDAT,Y   ; DAT SETEPOS1,SETEPOS2,SETEPOS3,SETEPOS4
+```
+
+| Einsprung | Was er festlegt | Die Stelle längs der Kante |
+|---|---|---|
+| `SETEPOS1` | `SPRZEILE` = 10, untere Kante | `RANDOMIZE` mit X=21, Y=31 → Spalte 0–20 |
+| `SETEPOS2` | `SPRZEILE` = 0, obere Kante | dieselbe Zeile Code |
+| `SETEPOS3` | `SPRSPALTE` = 21, rechte Kante | `RANDOMIZE` mit X=10, Y=15 → Zeile 0–9 |
+| `SETEPOS4` | `SPRSPALTE` = 0, linke Kante | dieselbe Zeile Code |
+
+`SETEPOS1` und `SETEPOS2` teilen sich den Rumpf über den alten Trick
+`DAT $2C` — das ist `BIT abs`, das den folgenden Zweibyter als Operand
+verschluckt und damit das zweite `LDA` überspringt. Dasselbe bei 3 und 4.
+
+`RANDOMIZE` nimmt in `Y` eine Maske und in `X` eine Grenze: `A = RANDOM AND Y`,
+und liegt das Ergebnis über der Grenze, wird es halbiert. Heraus kommt ein
+Wert unterhalb der Grenze, mit einer Häufung in der Mitte.
+
+Daß die Gestalt zugleich ihren Job erbt (`STA MOMJOB`), ist kein Zufall:
+Job 0–3 sind die vier Laufrichtungen, und die Kante bestimmt, in welche sie
+hereinkommt.
+
 ---
 
 ## 3. Gelöst: die oberen Bits der Kartenbytes ✅

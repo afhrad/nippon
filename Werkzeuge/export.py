@@ -520,6 +520,46 @@ def gegnerblock(diskette="NIPPON1B.D64"):
     return daten
 
 
+def zufallssprueche():
+    """Die 32 Sprüche des durchziehenden Volkes, einer je Gestaltart.
+
+    `MTEXTLIST` ($7900) ist nicht nachgeladen, sondern steht fest im
+    Programmabbild — in der Datei `A` der Hauptdiskette, die ab $0800
+    geladen wird. `ICON3BA` greift mit der Gestaltart darauf zu:
+
+        ICON3BA  TAY
+                 LDA #0
+                 STA SPELLCTR
+                 LDA CURSES
+                 AND #2          ; stumm? dann kein Wort
+                 BNE ICON3AE
+                 LDA SMTYP,Y
+                 AND #31         ; die Gestaltart ist der Index
+                 LDX #MTEXTLIST<
+                 LDY #MTEXTLIST>
+                 JMP GUPSTRING
+
+    Daß die Liste zur **Stadt**tabelle gehört und nicht zur Weltkarte,
+    sagen die Sprüche selbst: Nummer 24 ist in der Stadt der Buddha und
+    schweigt, 25 der Shugenja („ICH WERDE EUCH ETWAS VORZAUBERN"), 26
+    die Wache („ZEIGT EURE PAPIERE"), 27 die Frau („BESUCHT MICH DOCH
+    HEUTE ABEND"). Auf der Weltkarte heißen dieselben Nummern Harpie,
+    See-Wurm, Wolke und Tatsu.
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from d64 import read_chain
+    from texte import zerlege_ketten
+
+    d = open(os.path.join(REF, "NIPPON1A (V2).D64"), "rb").read()
+    datei = read_chain(d, 16, 5, limit=300)       # die Programmdatei `A`
+    lade = datei[0] | datei[1] << 8               # $0800
+    bild = datei[2:]
+    block = bild[0x7900 - lade:0x7C00 - lade]
+    ketten = zerlege_ketten(block)
+    assert len(ketten) >= 32, len(ketten)
+    return [k.strip() for k in ketten[:32]]
+
+
 def kampfdaten():
     """Waffen- und Rüstungswerte aus dem Binary, Gegnerwerte von der Kartendiskette."""
     rumpf, basis = spielbinary()
@@ -580,6 +620,8 @@ def kampfdaten():
                        for i in range(9)],
         "gegner": [gegner(felder, i) for i in range(32)],
         "stadtgegner": [gegner(stadt, i) for i in range(32)],
+        # MTEXTLIST: der Standardsatz je Gestaltart, für Sprite 1-3.
+        "zufallssprueche": zufallssprueche(),
         "handWaffe": 19,
         "ohneRuestung": 8,
         "sofortTodAb": 245,

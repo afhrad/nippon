@@ -569,13 +569,56 @@ export class Gegnerwelt {
   }
 
   /** Ein freies Feld am Rand des Fensters, nicht direkt neben der Figur. */
+  /**
+   * **Niemand erscheint mitten im Bild.** `SETEPOS` würfelt eine der
+   * vier Kanten und setzt die Gestalt dorthin — sie läuft herein,
+   * statt aus dem Nichts neben dem Spieler aufzutauchen:
+   *
+   * ```asm
+   * SETEPOS   JSR SPRORIGIN
+   *           LDA RANDOM
+   *           AND #3           ; eine der vier Kanten
+   *           STA MOMJOB       ; und zugleich die Laufrichtung
+   *           ASL
+   *           TAY
+   *           LDA SEPOSDAT,Y   ; DAT SETEPOS1,SETEPOS2,SETEPOS3,SETEPOS4
+   * ```
+   *
+   * `SETEPOS1` setzt `SPRZEILE` auf 10 (unten), `SETEPOS2` auf 0
+   * (oben), `SETEPOS3` setzt `SPRSPALTE` auf 21 (rechts), `SETEPOS4`
+   * auf 0 (links). Die Stelle entlang der Kante kommt aus
+   * `RANDOMIZE`, das mit `LDX`=Grenze und `LDY`=Maske einen Wert
+   * unter der Grenze liefert: 0–20 längs, 0–9 quer.
+   *
+   * Daß die Gestalt zugleich ihren Job erbt (`STA MOMJOB`), ist kein
+   * Zufall: Job 0–3 sind die vier Laufrichtungen, und die Kante
+   * bestimmt, in welche sie hereinkommt.
+   */
   private freierPlatz(karte: Karte, held: Charakter): [number, number] | undefined {
     const [hs, hz] = heldenfeld(held);
     const links = hs - FIGUR_SPALTE;
     const oben = hz - FIGUR_ZEILE;
     for (let versuch = 0; versuch < 12; versuch++) {
-      const x = links + (this.zufall() % FENSTER_SPALTEN);
-      const y = oben + (this.zufall() % FENSTER_ZEILEN);
+      let x: number;
+      let y: number;
+      switch (this.zufall() & 3) {
+        case 0:  // SETEPOS1: untere Kante
+          y = oben + FENSTER_ZEILEN - 1;
+          x = links + (this.zufall() % FENSTER_SPALTEN);
+          break;
+        case 1:  // SETEPOS2: obere Kante
+          y = oben;
+          x = links + (this.zufall() % FENSTER_SPALTEN);
+          break;
+        case 2:  // SETEPOS3: rechte Kante
+          x = links + FENSTER_SPALTEN - 1;
+          y = oben + (this.zufall() % FENSTER_ZEILEN);
+          break;
+        default:  // SETEPOS4: linke Kante
+          x = links;
+          y = oben + (this.zufall() % FENSTER_ZEILEN);
+          break;
+      }
       if (Math.abs(x - hs) <= 2 && Math.abs(y - hz) <= 2) continue;
       // `SETEPOS`: `JSR SECHRCHK / BNE SETEPOSX` - kein Platz im Nichts.
       if (!gegnerfeld(karte, x, y)) continue;

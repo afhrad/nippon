@@ -1,7 +1,9 @@
 import {
   Anzeige, bildLaden, LADEN_TYPEN, umbrechen, type Szene,
 } from "./bild";
-import { ansprechen, BESTECHUNG, inReichweite, TONFAELLE } from "./gespraech";
+import {
+  ansprechen, BESTECHUNG, FLUCH_STUMM, inReichweite, TONFAELLE,
+} from "./gespraech";
 import { Bytekarte, type Karte } from "./karte";
 import { Staedte, type Person, type Stadtdaten } from "./stadt";
 import { FERTIGKEIT_AB, FERTIGKEITEN, neuerHeld, TORSYMBOL }
@@ -832,19 +834,57 @@ async function start(): Promise<void> {
     held.halbZeile = weltplatz.zeile;
   }
 
-  /** Symbol 3: Sprechen. Nur in Städten und nur neben jemandem. */
+  /**
+   * Symbol 3: Sprechen. Nur in Städten und nur neben jemandem.
+   *
+   * `NEARSPR` sucht von Sprite 7 abwärts bis 1, die **festen Personen
+   * haben also Vorrang** vor dem durchziehenden Volk. Was dann folgt,
+   * hängt an der Spritenummer:
+   *
+   * ```asm
+   *                 LDA TALKSPR
+   *                 CMP #4
+   *                 BCC ICON3BA   ; Sprite 1-3: nur ein Satz
+   *                 LDY TALKPERS  ; Sprite 4-7: das volle Gespräch
+   * ```
+   */
   function sprechen(): void {
     if (ort.art !== "stadt") {
       rolle.melde("HIER IST NIEMAND.");
       return;
     }
-    const gegenueber = ort.personen.find(
-      (p) => inReichweite(p, feld(held.halbSpalte), feld(held.halbZeile)));
-    if (!gegenueber) {
+    const hier: [number, number] = [feld(held.halbSpalte), feld(held.halbZeile)];
+    const gegenueber = ort.personen.find((p) => inReichweite(p, ...hier));
+    if (gegenueber) {
+      void gespraech(gegenueber);
+      return;
+    }
+    // Sprites 1–3: das durchziehende Volk ohne Datensatz. Es hat kein
+    // Gespräch, nur einen Satz — einen je Gestaltart, aus `MTEXTLIST`.
+    const gestalt = gegnerwelt.gegner.find(
+      (g) => Math.abs(g.spalte - hier[0]) <= 1
+          && Math.abs(g.zeile - hier[1]) <= 1);
+    if (!gestalt) {
       rolle.melde("HIER IST NIEMAND.");
       return;
     }
-    void gespraech(gegenueber);
+    // `ICON3AC`: `LDA SMTYP,X / AND #31 / CMP #BUDDHA / BEQ ICON3AA` —
+    // zum Buddha wird nicht gesprochen, sondern gebetet (Symbol 6).
+    if ((gestalt.art & 31) === BUDDHA) {
+      rolle.melde("IHR SPRECHT MIT NIEMANDEM.");
+      return;
+    }
+    const name = kampfdaten.stadtgegner[gestalt.art & 31]?.name.toUpperCase()
+      ?? "ES";
+    // `ICON3BA`: `LDA CURSES / AND #2 / BNE ICON3AE` — und `ICON3AE` ist
+    // bloß ein `JMP ICON3X`. Wer den Fluch der Stummheit trägt, bekommt
+    // den Namen zu sehen und sonst nichts: Das Volk schweigt ihm.
+    if ((held.fluch & FLUCH_STUMM) !== 0) {
+      rolle.melde(name);
+      return;
+    }
+    const satz = kampfdaten.zufallssprueche[gestalt.art & 31] ?? "...";
+    rolle.melde([name, ...stadttext(satz)]);
   }
 
   /** Text auf die Breite der Rolle umbrechen, Absätze erhalten. */
@@ -3055,6 +3095,26 @@ async function start(): Promise<void> {
       const tempo = Math.max(1, kampfdaten.stadtgegner[p.art]?.tempo ?? 4);
       wandern(p as Wandernd, tempo, zufall, null, (x, y) =>
         karte.begehbar(x, y)
+        // **Das Revier.** `FIXPMART` Bit 6 bindet eine Person an eine
+        // einzige Kachelart, und die unteren sechs Bits sagen, welche.
+        // `SECHRCHK` prüft das bei jedem Schritt:
+        //
+        // ```asm
+        // SECHRCHKB  LDA IC
+        //            BIT MOMMART
+        //            BVS SECHRCHKC   ; Bit 6: an ein Zeichen gebunden
+        // ...
+        // SECHRCHKC  AND #63   ;AUF ZEICHEN
+        //            STA IC
+        //            LDA MOMMART
+        //            AND #63
+        //            CMP IC          ; nur auf diese Kachelart
+        // ```
+        //
+        // Ohne diese Prüfung lief der Wirt aus seiner Schenke und der
+        // Gärtner über den Marktplatz: In Akuji kam eine Person nach
+        // 2000 Zügen 104 Felder von ihrer Stelle weg.
+        && (p.kachel === null || karte.kachelAn(x, y) === p.kachel)
         && !(x === feld(held.halbSpalte) && y === feld(held.halbZeile))
         && !leute.some((a) => a !== p && a.spalte === x && a.zeile === y));
     }

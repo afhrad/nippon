@@ -7,6 +7,14 @@ export const TONFAELLE = [
   "GOLD BIETEND", "ÜBERLEGEN", "BEDROHEND",
 ] as const;
 
+/**
+ * `CURSES` Bit 1: der Fluch der Stummheit. Wer ihn trägt, dem antwortet
+ * niemand mehr — `ICON3BA` prüft ihn vor dem Zufallsspruch des Volkes,
+ * `ICON3AD` vor dem Gespräch mit einer festen Person. Siehe
+ * Dokumentation/Zustaende.md.
+ */
+export const FLUCH_STUMM = 0b0010;
+
 /** „Gold bietend" kostet 10 Gold je Versuch (TALKAKT in ICONS.asm). */
 export const BESTECHUNG = 10;
 const TON_GOLD = 4;

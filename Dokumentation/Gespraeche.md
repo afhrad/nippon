@@ -27,6 +27,59 @@ Welche der 16 hinter einem Sprite steckt, steht in `SMFIXPERS` (untere 4 Bit).
 Ein Gespräch setzt eine **Spritekollision** voraus (`SPRKOLVAR`): man muss
 daneben stehen. `NEARSPR` sucht die nächste Gestalt aus.
 
+### Die 32 Sprüche des durchziehenden Volkes ✅
+
+Seit Sitzung 21 liegen sie vor. `MTEXTLIST` ($7900) ist **nicht nachgeladen**,
+sondern steht fest im Programmabbild — in der Datei `A` der Hauptdiskette, die
+ab $0800 geladen wird. Deshalb war sie in keinem Lader zu finden: Kein einziger
+`NLOAD`-Aufruf zeigt auf $7900.
+
+`ICON3BA` greift mit der Gestaltart darauf zu, also mit `SMTYP AND 31` — ein
+Satz je Art, 32 Sätze:
+
+```asm
+ICON3BA         TAY
+                LDA #0
+                STA SPELLCTR
+                LDA CURSES
+                AND #2          ; stumm? dann kein Wort
+                BNE ICON3AE
+                LDA SMTYP,Y
+                AND #31         ; die Gestaltart ist der Index
+                LDX #MTEXTLIST<
+                LDY #MTEXTLIST>
+                JMP GUPSTRING
+```
+
+Daß die Liste zur **Stadt**tabelle gehört und nicht zur Weltkarte, sagen die
+Sprüche selbst. Die Nummern 24 bis 27 heißen draußen Harpie, See-Wurm, Wolke
+und Tatsu — drinnen Buddha, Shugenja, Wache und Frau:
+
+| Nr. | In der Stadt | Der Satz |
+|---|---|---|
+| 0 | Fledermaus | FLAP-FLAP |
+| 2 | Oger | WEG DA ! ICH BIN EIN GROSSER OGER ! |
+| 4 | Kopf | WO IST MEIN KÖRPER ? |
+| 9 | Philosophen | ES GIBT EINEN SINN DES LEBENS ! |
+| 10 | Wache | ZEIGT EURE PAPIERE ! |
+| 11 | Geisha | WOLLEN WIR DIE NACHT ZUSAMMEN VERBRINGEN ? |
+| 13 | Ninja | SOLL ICH FÜR EUCH JEMANDEN TÖTEN ? |
+| 18 | Riesen | RIESEN HABEN RIESIGE MUSKELN !!! |
+| 23 | Paar Augen | HABT IHR MEINE KONTAKTLINSEN GESEHEN ? |
+| **24** | **Buddha** | **...** |
+| 25 | Shugenja | ICH WERDE EUCH ETWAS VORZAUBERN ! |
+| 27 | Frau | BESUCHT MICH DOCH HEUTE ABEND ! |
+| 28 | Pilger | ICH BIN AUF PILGERFAHRT. |
+| 30 | Mönch | MÖGE BUDDHA,DER HERR DICH BESCHÜTZEN ! |
+| 31 | Bauern | SPRECHT NICHT MIT MIR ICH BIN NUR BAUER ! |
+
+Daß gerade der Buddha „..." sagt, paßt zum nächsten Abschnitt: Er schweigt,
+weil man ihn nicht anspricht, sondern beräuchert. Acht Arten schweigen so —
+Spinne, Tengu, Etwas, Vampir, See-Spinne und die übrigen Tiere.
+
+Die vollständige Liste steht in `Spiel/public/daten/kampf.json` unter
+`zufallssprueche`, erzeugt von `zufallssprueche()` in `Werkzeuge/export.py`.
+
 ### Der Buddha wird nicht angesprochen, sondern beräuchert ✅
 
 Ist die Gestalt der Spritetyp 24 (`BUDDHA`), bricht „Sprechen" sofort ab. Der

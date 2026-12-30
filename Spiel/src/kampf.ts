@@ -89,6 +89,11 @@ export interface Kampfdaten {
    * davon sind genullt und kämpfen nicht (siehe Kampfsystem.md, Abschnitt 8a).
    */
   stadtgegner: Gegnerart[];
+  /**
+   * `MTEXTLIST`: der eine Satz, den eine durchziehende Gestalt sagt, je
+   * Gestaltart. Siehe Dokumentation/Gespraeche.md, Abschnitt 1.
+   */
+  zufallssprueche: string[];
   handWaffe: number; ohneRuestung: number;
   sofortTodAb: number; abnutzungAb: number; abnutzungBis: number;
 }
