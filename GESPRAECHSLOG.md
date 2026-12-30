@@ -9638,3 +9638,79 @@ achtzehn.
 
 `npx tsc --noEmit` sauber, **667 Tests** grün, darunter elf neue für die
 Zähler und einer für die Versetzung. Produktionsbau 104,83 kB.
+
+### Teil 134 — Die Figur geht in halben Feldern
+
+TS: „Überprüfe bitte nochmal die Position des Spielers. Meiner Meinung
+nach steht er nie direkt zentriert auf einem Feld und ich glaube mich zu
+erinnern, dass er auch genau zwischen zwei Feldern stehen konnte. Ich
+weiss das, weil der Eingang zur Stadt Akuji auf dem Land genau zwischen
+den Türmen lag. Auch das Sprechen mit dem Buddha war in der Mitte.
+Kontrolliere hier nochmal den Original Sourcecode"
+
+Die Erinnerung stimmt in jedem Punkt, und sie betrifft etwas
+Grundsätzliches, das wir seit der ersten Zeile anders gebaut haben.
+
+Daß `PLRPOSX` in halben Feldern zählt, wußten wir seit Sitzung 20. Wir
+hatten es aber für eine **Zähleinheit der Datentabellen** gehalten und
+überall `>> 1` gerechnet. Es ist mehr: Es ist das Raster, in dem die
+Figur sich bewegt.
+
+#### Fünf Belege, die einander stützen
+
+`SETMAPCTR` macht je Schritt genau ein `INC MAPCX128`, und der Zähler
+läuft über `AND #127` von 0 bis 127 — 128 Stellen für 64 Kacheln.
+`RAMPOS` beginnt mit zwei `LSR`, bevor es die Kacheladresse rechnet.
+Das Scrollen läuft über acht Takte (`SCROLLFL = 7`), und acht Punkte
+sind eine halbe Kachel von sechzehn.
+
+Dann gibt es eine Routine, die es nur geben kann, wenn halbe Stellen
+vorkommen: **`RIGHTPOS`** prüft mit zweimal `LSR / PHP`, ob beide
+Koordinaten gerade sind. Fünf Stellen verlangen das — `ICON14` (Schatz
+heben), `SEARCHEXE` und `CSEARCH` (suchen), `SPELL5` (Mauern
+durchschreiten), `LEAVESHIP`. Wer auf einer halben Stelle steht, bekommt
+von `ICON14` „HIER IST NICHTS": Unter ihm ist dann keine Kachel.
+
+Und der stärkste Beleg steht in `chardat.beginner`: Der
+Startcharakter beginnt auf **243/271 — beide ungerade**. Das Spiel fängt
+diagonal zwischen vier Feldern an.
+
+#### Das Paritätsmuster
+
+Ich habe alle Ortstabellen durchgezählt und für jeden Ort die Kachel
+links und rechts der Halbstelle nachgesehen. Das Ergebnis ist
+makellos: **Jeder zweikachelige Ort sitzt auf einer ungeraden
+Halbspalte, jeder einkachelige auf einer geraden.**
+
+Alle 13 Zeittore ungerade. Alle 6 Zeitberge ungerade, durchweg zwischen
+„Fuji l" und „Fuji r". Von den 41 Orten 19 ungerade — und das sind
+genau die Städte (57 \| 58), Burgen (47 \| 48) und Schlösser (51 \| 52);
+die geraden sind Dörfer, Schreine und der Einsiedler, alle einkachelig.
+Artefakte, Sprüche, Statuen und alle 565 Personen: durchweg gerade.
+
+Akuji ist das Musterbeispiel: Halbspalte 249, links Kachel 57
+„Stadt l", rechts 58 „Stadt r". Der Eingang liegt genau zwischen den
+Türmen, so wie der Autor es erinnert.
+
+#### Nebenbei zwei Richtigstellungen
+
+Für den **Liegeplatz** steht der Beleg jetzt im Quelltext statt nur auf
+der Karte: `MYSHPCITY` beginnt mit `LDA PLRPOSX / LSR / CMP SHIPPOS` —
+erst halbieren, dann vergleichen. `CSHIPPOS` ist damit als einziges der
+vier Stadtfelder zweifelsfrei in ganzen Kacheln, und zwar aus demselben
+Grund, aus dem die anderen es nicht sind: Dort fehlt das `LSR`.
+
+Das **magische Feld** hatte ich als „ganze Kacheln" geführt, weil es
+unmittelbar mit der Spielerposition verglichen wird. Richtig ist das
+Gegenteil: Gerade weil `CSEARCHA` es ohne `LSR` vergleicht, zählt es in
+halben. Daß alle 18 Werte gerade sind, hat die Verwechslung verdeckt.
+
+#### Was das für uns heißt
+
+`held.spalte` und `held.zeile` zählen in ganzen Kacheln. Die 19 Orte, 13
+Tore, 6 Zeitberge, 7 Tavernenbetten und 13 Stadtstartplätze mit
+ungerader Stelle liegen bei uns deshalb eine halbe Kachel zu weit links,
+und `RIGHTPOS` hat keine Entsprechung, weil die Frage nie „nein" lauten
+kann. Der Umbau wäre tief: Koordinaten, Kollision über zwei Kacheln
+(`PLRRAM1`/`PLRRAM2`), Zeichnen mit Achtpunktversatz, alle Ortstabellen,
+Spielstände. Darum erst der Befund, dann die Entscheidung.

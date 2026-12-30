@@ -1383,6 +1383,91 @@ GETMAPA         LSR PLRPOSX+1      ; fünfmal: Division durch 32
 Der Startcharakter steht auf `PLRPOSX` 243, `PLRPOSY` 271 — das ist Feld
 **121/135**, in Akuji.
 
+### Die Figur geht in halben Feldern ✅
+
+**Sitzung 33, auf den Hinweis des Autors hin nachgeprüft.** Die halben
+Felder sind nicht bloß eine Zähleinheit der Datentabellen: **Die Figur
+bewegt sich wirklich in halben Kacheln** und steht die Hälfte der Zeit
+genau zwischen zwei Feldern.
+
+Fünf Stellen belegen es, und sie stützen einander:
+
+**1. Ein Schritt zählt den Kartenzeiger um eins weiter.** `SETMAPCTR`
+macht je Schritt genau ein `INC MAPCX128` oder `DEC MAPCX128`, und
+`MAPCX128` läuft über `AND #127` von 0 bis 127 — das sind 128 Stellen
+für die 64 Kacheln einer Stadtkarte.
+
+**2. Der Kachelzugriff halbiert.** `RAMPOS` beginnt mit `LDA B / LSR`
+und `LDA A / LSR`, bevor es die `MAPRAM`-Adresse rechnet. Die Koordinate
+muß also doppelt so fein sein wie das Kachelraster.
+
+**3. Das Scrollen läuft über acht Takte.** `MAPMOVED` setzt
+`SCROLLFL = 7`, und jeder Interrupt zählt einen Punkt weiter
+(`SCRBITZ`). Acht Punkte sind eine halbe Kachel von sechzehn.
+
+**4. Es gibt eine eigene Routine für die Frage „stehst du gerade?"**
+
+```asm
+RIGHTPOS        LDA MAPCX128
+                CLC
+                ADC ATTACKSPA
+                LSR              ; halbieren, Rest ins Carry
+                PHP              ; und merken
+                ASL
+                TAY
+                LDA MAPCY128
+                CLC
+                ADC ATTACKZEI
+                LSR
+                PHP
+                ASL
+                PLP
+                BCS RIGHTPOSX    ; Zeile ungerade -> nein
+                PLP
+                RTS              ; Carry sagt, ob die Spalte gerade ist
+```
+
+Wer das braucht, kann sich nicht darauf verlassen: **`ICON14`** (Schatz
+heben), **`SEARCHEXE`** und **`CSEARCH`** (suchen), **`SPELL5`**
+(Mauern durchschreiten), **`LEAVESHIP`** (Schiff verlassen). Steht die
+Figur auf einer halben Stelle, antwortet `ICON14` mit „HIER IST
+NICHTS" — die Kachel unter ihr ist dann keine.
+
+**5. Der Startcharakter steht selbst halb.** 243 und 271 sind **beide
+ungerade**: Das Spiel beginnt diagonal zwischen vier Feldern.
+
+#### Zweikachelige Orte liegen auf ungeraden Stellen
+
+Das Paritätsmuster der Ortstabellen ist makellos und erklärt, wozu das
+feine Raster da ist. Nachgezählt über alle Tabellen, und für jeden Ort
+die Kachel links und rechts der Halbstelle nachgesehen:
+
+| Tabelle | Stück | ungerade X | Kacheln an der Stelle |
+|---|---|---|---|
+| `GPOSRAM` (Zeittore) | 13 | **13** | beidseits dieselbe — ein Tor ist unsichtbar, bis es aufgeht |
+| `DPOSRAM` (Zeitberge) | 6 | **6** | durchweg 49 „Fuji l" \| 50 „Fuji r" |
+| `CPOSRAM` (Orte) | 41 | 19 | die 19 sind Stadt (57 \| 58), Burg (47 \| 48) und Schloß (51 \| 52) |
+| `ARTPOS` (Artefakte) | 7 | 0 | einzelne Kacheln |
+| `SPELLPOS` (Sprüche) | 10 | 0 | einzelne Kacheln |
+| `CBUDDAT` (Statuen) | 24 | 0 | Kachel 20, einzeln |
+| Personen | 565 | 0 | einzeln |
+
+**Jeder zweikachelige Ort sitzt auf einer ungeraden Halbspalte, jeder
+einkachelige auf einer geraden.** Wer eine Stadt betritt, steht also
+genau in ihrer Mitte — zwischen den beiden Türmen. Akuji, der Startort,
+ist das Musterbeispiel: Halbspalte 249, links Kachel 57 „Stadt l",
+rechts 58 „Stadt r".
+
+Daß der Autor sich daran erinnert, ist also kein Zufall: Es ist die
+Grundstellung des Spiels.
+
+⚠️ **Unsere Neuimplementierung weicht hier ab.** `held.spalte` und
+`held.zeile` zählen in **ganzen** Kacheln, und der Export halbiert alle
+Ortstabellen mit `>> 1`. Die ungeraden Stellen — 19 Orte, 13 Tore, 6
+Zeitberge, 7 Tavernenbetten, 13 Stadtstartplätze — liegen dadurch eine
+halbe Kachel weiter links als im Original, und `RIGHTPOS` hat bei uns
+keine Entsprechung, weil die Frage nie „nein" lauten kann.
+
 ### Was die Sektorzettel bedeuteten ✅
 
 **Damit ist Frage B22 beantwortet.** Die Beschriftungen, die ich in Sitzung 19
@@ -1570,12 +1655,27 @@ und ließ sich für jede einzeln belegen.
 | Feld | Einheit | Woran es sich zeigt |
 |---|---|---|
 | `CBUDDAT` (Opferstatue) | halbe Kacheln | `amPlatz` vergleicht `statue.spalte === spalte * 2` |
-| `CMAGPOS` (magisches Feld) | ganze Kacheln | wird unmittelbar mit `held.spalte` verglichen |
+| `CMFPOS` (magisches Feld) | halbe Kacheln | `CSEARCHA` vergleicht es ohne `LSR` mit `PLRPOSX` — alle 18 Werte sind gerade, darum fällt es nicht auf |
 | `CSHIPPOS` (Liegeplatz) | ganze Kacheln | alle fünf liegen dann auf Kachel 30 (`30Ship`) |
 | `CTAVPOS` (Taverne) | halbe Kacheln | acht von neun liegen dann auf Kachel 34 (`34SpaceLeft`) |
 
-Die beiden letzten Zeilen sind durch die Karte selbst bewiesen, nicht
-durch den Quelltext. Das Verfahren ist bei solchen Fragen brauchbar
+**Sitzung 33: Für den Liegeplatz steht der Beleg jetzt auch im
+Quelltext.** `MYSHPCITY` beginnt mit
+
+```asm
+MYSHPCITY       LDA PLRPOSX
+                LSR
+                CMP SHIPPOS
+```
+
+— die Halbkachelposition wird **erst halbiert**, dann verglichen. Damit
+ist `CSHIPPOS` als einziges der vier Felder zweifelsfrei in ganzen
+Kacheln, und zwar aus demselben Grund, aus dem die anderen drei es nicht
+sind: Dort fehlt das `LSR`. `ICON17D` vergleicht `PLRPOSX` mit `CBUDDAT`
+geradeheraus, `CSEARCHA` ebenso mit `CMFPOS`, und `SHOP13` rechnet
+`MAPCX128 = CTAVPOS − ATTACKSPA`.
+
+Die Zeile zur Taverne ist zusätzlich durch die Karte bewiesen. Das Verfahren ist bei solchen Fragen brauchbar
 und sei hier festgehalten: **Man liest die Kachel nach, auf der die
 Stelle landet.**
 
