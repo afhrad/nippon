@@ -21,8 +21,10 @@ test("GPOSRAM hat dreizehn Tore, TELFLDDAT dreizehn Ziele", () => {
   assert.equal(w.tore.length, 13);
   assert.equal(w.torziele.length, 13);
   for (const t of w.tore) {
-    assert.ok(t.spalte >= 0 && t.spalte < 320, `Spalte ${t.spalte}`);
-    assert.ok(t.zeile >= 0 && t.zeile < 512, `Zeile ${t.zeile}`);
+    // In halben Feldern, und alle dreizehn stehen ungerade.
+    assert.ok(t.spalte >= 0 && t.spalte < 640, `Spalte ${t.spalte}`);
+    assert.ok(t.zeile >= 0 && t.zeile < 1024, `Zeile ${t.zeile}`);
+    assert.equal(t.spalte % 2, 1, `Tor auf ${t.spalte}`);
   }
 });
 

@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
+import { feld, halbfeld } from "../src/halbfeld";
 import test from "node:test";
 
 import {
@@ -35,7 +36,7 @@ function wiese(): Bytekarte {
 }
 
 function held(): Charakter {
-  return neuerHeld(startBei(100, 100));
+  return neuerHeld(startBei(halbfeld(100), halbfeld(100)));
 }
 
 function folge(...werte: number[]): Zufall {
@@ -190,7 +191,7 @@ const BUSHI = daten.gegner.findIndex((g) => g.name === "Bushi");
 test("Diagonal greift niemand an — die Lücke in ATTACKCHK", () => {
   const h = held();
   for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const w = mitGegner(BUSHI, h.spalte + dx!, h.zeile + dy!, folge(1));
+    const w = mitGegner(BUSHI, feld(h.halbSpalte) + dx!, feld(h.halbZeile) + dy!, folge(1));
     const zug = w.ziehen(wiese(), h, false);
     assert.equal(zug.nah.length, 0, `schräg (${dx},${dy}) schlägt niemand zu`);
     assert.equal(zug.fern.length, 0, `schräg (${dx},${dy}) schießt auch keiner`);
@@ -200,7 +201,7 @@ test("Diagonal greift niemand an — die Lücke in ATTACKCHK", () => {
 test("Im Kreuz daneben wird zugeschlagen", () => {
   const h = held();
   for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-    const w = mitGegner(BUSHI, h.spalte + dx!, h.zeile + dy!, folge(1));
+    const w = mitGegner(BUSHI, feld(h.halbSpalte) + dx!, feld(h.halbZeile) + dy!, folge(1));
     assert.equal(w.ziehen(wiese(), h, false).nah.length, 1,
       `(${dx},${dy}) ist eine Kachel daneben`);
   }
@@ -208,7 +209,7 @@ test("Im Kreuz daneben wird zugeschlagen", () => {
 
 test("Wer nur ein Katana hat, schießt nicht", () => {
   const h = held();
-  const w = mitGegner(BUSHI, h.spalte + 4, h.zeile, folge(1));
+  const w = mitGegner(BUSHI, feld(h.halbSpalte) + 4, feld(h.halbZeile), folge(1));
   const zug = w.ziehen(wiese(), h, false);
   assert.equal(zug.fern.length, 0, "SETSHOT prüft Bit 7 von SHOTCOL");
 });
@@ -216,7 +217,7 @@ test("Wer nur ein Katana hat, schießt nicht", () => {
 test("Ein Drache schießt über die ganze Zeile", () => {
   const h = held();
   // Die erste Zahl geht an `wartet`, dann fragt `darfSchiessen`.
-  const w = mitGegner(DRACHE, h.spalte + 5, h.zeile, folge(1, 0));
+  const w = mitGegner(DRACHE, feld(h.halbSpalte) + 5, feld(h.halbZeile), folge(1, 0));
   const zug = w.ziehen(wiese(), h, false);
   assert.equal(zug.fern.length, 1);
   assert.equal(zug.fern[0]!.richtung, 2, "der Spieler steht links von ihm");
@@ -225,7 +226,7 @@ test("Ein Drache schießt über die ganze Zeile", () => {
 test("Auch mit Fernwaffe entscheidet ein Münzwurf", () => {
   const h = held();
   // Bit 7 gesetzt: `LDA RANDOM / BMI ATTCKCHKX` bricht ab.
-  const w = mitGegner(DRACHE, h.spalte, h.zeile + 6, folge(1, 128));
+  const w = mitGegner(DRACHE, feld(h.halbSpalte), feld(h.halbZeile) + 6, folge(1, 128));
   assert.equal(w.ziehen(wiese(), h, false).fern.length, 0);
 });
 

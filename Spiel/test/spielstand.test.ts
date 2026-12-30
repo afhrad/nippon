@@ -128,10 +128,10 @@ test("Geladen wird in den vorhandenen Helden hinein", () => {
   const gespeichert = held();
   gespeichert.gold = 42;
   gespeichert.waren[9] = 3;
-  gespeichert.spalte = 55;
+  gespeichert.halbSpalte = 55;
   uebertragen(laufend, gespeichert);
   assert.equal(laufend.gold, 42);
-  assert.equal(laufend.spalte, 55);
+  assert.equal(laufend.halbSpalte, 55);
   assert.equal(laufend.waren[9], 3);
   assert.equal(laufend.waren, alteWaren, "dasselbe Feld, neu gefuellt");
 });
@@ -405,15 +405,16 @@ test("Der Rückweg aus einer Stadt ist ihre eigene Weltposition", () => {
   // nachgerechnet, daß die überhaupt da ist und zum Stand paßt.
   const stadt = { nr: 0, weltSpalte: 124, weltZeile: 156 };
   const stand = { ...probestand(), stadt: stadt.nr };
-  stand.held.spalte = 21;
-  stand.held.zeile = 20;
+  stand.held.halbSpalte = 21;
+  stand.held.halbZeile = 20;
   const zurueck = ausText(JSON.stringify(stand));
   assert.ok(zurueck);
   // Der Held steht in Stadtkoordinaten — die sind viel kleiner als die
   // Weltkarte und taugen als Rückweg nicht.
-  assert.equal(zurueck.held.spalte, 21);
+  assert.equal(zurueck.held.halbSpalte, 21);
   const rueckweg = { spalte: stadt.weltSpalte, zeile: stadt.weltZeile };
-  assert.notDeepEqual(rueckweg, { spalte: zurueck.held.spalte, zeile: zurueck.held.zeile });
+  assert.notDeepEqual(rueckweg,
+    { spalte: zurueck.held.halbSpalte, zeile: zurueck.held.halbZeile });
   assert.deepEqual(rueckweg, { spalte: 124, zeile: 156 });
 });
 

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
+import { halbfeld } from "../src/halbfeld";
 import test from "node:test";
 
 import {
@@ -393,21 +394,21 @@ const FREI = {
 };
 
 test("Ohne Zauber laeuft der Gegner auf den Spieler zu", () => {
-  const h = held({ spalte: 10, zeile: 10 });
+  const h = held({ halbSpalte: halbfeld(10), halbZeile: halbfeld(10) });
   const w = welt([[14, 10]]);
   w.ziehen(FREI as never, h, false);
   assert.equal(w.gegner[0]?.spalte, 13, "einen Schritt naeher");
 });
 
 test("Kyofu dreht ihn um - EOR FEARFLG auf MOMJOB", () => {
-  const h = held({ spalte: 10, zeile: 10 });
+  const h = held({ halbSpalte: halbfeld(10), halbZeile: halbfeld(10) });
   const w = welt([[14, 10]]);
   w.ziehen(FREI as never, h, false, { furcht: true });
   assert.equal(w.gegner[0]?.spalte, 15, "einen Schritt fort");
 });
 
 test("Ein veraengstigter Gegner schlaegt nicht zu", () => {
-  const h = held({ spalte: 10, zeile: 10 });
+  const h = held({ halbSpalte: halbfeld(10), halbZeile: halbfeld(10) });
   const w = welt([[11, 10]]);                 // direkt daneben
   assert.equal(w.ziehen(FREI as never, h, false).nah.length, 1, "sonst schon");
 
@@ -416,14 +417,14 @@ test("Ein veraengstigter Gegner schlaegt nicht zu", () => {
 });
 
 test("Mosha zieht sie zum Trugbild - MIRRORFLG ist der Sprite-Index", () => {
-  const h = held({ spalte: 10, zeile: 10 });
+  const h = held({ halbSpalte: halbfeld(10), halbZeile: halbfeld(10) });
   const w = welt([[14, 10]]);
   w.ziehen(FREI as never, h, false, { spiegel: { spalte: 20, zeile: 10 } });
   assert.equal(w.gegner[0]?.spalte, 15, "vom Spieler weg, zum Trugbild hin");
 });
 
 test("Wer am Trugbild steht, trifft den Spieler nicht", () => {
-  const h = held({ spalte: 10, zeile: 10 });
+  const h = held({ halbSpalte: halbfeld(10), halbZeile: halbfeld(10) });
   const w = welt([[11, 10]]);
   const zug = w.ziehen(FREI as never, h, false,
     { spiegel: { spalte: 11, zeile: 11 } });

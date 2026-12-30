@@ -9,7 +9,7 @@ import type { Charakter } from "../src/typen";
 
 export function held(abweichend: Partial<Charakter> = {}): Charakter {
   return {
-    spalte: 100, zeile: 200, blick: "unten", bild: 0,
+    halbSpalte: 200, halbZeile: 400, blick: "unten", bild: 0,
     str: 20, bew: 18, ges: 16, tre: 30, wit: 12, treBruch: 0,
     maxStr: 24, maxBew: 24, maxGes: 24, maxTre: 40, maxWit: 24,
     gold: 1234, alter: 18,

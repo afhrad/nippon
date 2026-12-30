@@ -260,8 +260,8 @@
   }
  ],
  "schaedel": {
-  "weltSpalte": 315,
-  "weltZeile": 482
+  "weltSpalte": 630,
+  "weltZeile": 964
  },
  "staedte": [
   {
@@ -768,8 +768,8 @@
      ]
     }
    ],
-   "weltSpalte": 124,
-   "weltZeile": 156
+   "weltSpalte": 249,
+   "weltZeile": 312
   },
   {
    "nr": 1,
@@ -1190,8 +1190,8 @@
      ]
     }
    ],
-   "weltSpalte": 135,
-   "weltZeile": 155
+   "weltSpalte": 271,
+   "weltZeile": 310
   },
   {
    "nr": 2,
@@ -1696,8 +1696,8 @@
      ]
     }
    ],
-   "weltSpalte": 142,
-   "weltZeile": 174
+   "weltSpalte": 284,
+   "weltZeile": 348
   },
   {
    "nr": 3,
@@ -2079,8 +2079,8 @@
      ]
     }
    ],
-   "weltSpalte": 127,
-   "weltZeile": 207
+   "weltSpalte": 254,
+   "weltZeile": 414
   },
   {
    "nr": 4,
@@ -2583,8 +2583,8 @@
      ]
     }
    ],
-   "weltSpalte": 135,
-   "weltZeile": 241
+   "weltSpalte": 271,
+   "weltZeile": 482
   },
   {
    "nr": 5,
@@ -2903,8 +2903,8 @@
      ]
     }
    ],
-   "weltSpalte": 91,
-   "weltZeile": 243
+   "weltSpalte": 182,
+   "weltZeile": 486
   },
   {
    "nr": 6,
@@ -3326,8 +3326,8 @@
      ]
     }
    ],
-   "weltSpalte": 73,
-   "weltZeile": 150
+   "weltSpalte": 147,
+   "weltZeile": 300
   },
   {
    "nr": 7,
@@ -3822,8 +3822,8 @@
      ]
     }
    ],
-   "weltSpalte": 54,
-   "weltZeile": 104
+   "weltSpalte": 109,
+   "weltZeile": 208
   },
   {
    "nr": 8,
@@ -4316,8 +4316,8 @@
      ]
     }
    ],
-   "weltSpalte": 86,
-   "weltZeile": 96
+   "weltSpalte": 172,
+   "weltZeile": 192
   },
   {
    "nr": 9,
@@ -4755,8 +4755,8 @@
      ]
     }
    ],
-   "weltSpalte": 123,
-   "weltZeile": 101
+   "weltSpalte": 246,
+   "weltZeile": 202
   },
   {
    "nr": 10,
@@ -5261,8 +5261,8 @@
      ]
     }
    ],
-   "weltSpalte": 60,
-   "weltZeile": 42
+   "weltSpalte": 121,
+   "weltZeile": 84
   },
   {
    "nr": 11,
@@ -5703,8 +5703,8 @@
      ]
     }
    ],
-   "weltSpalte": 67,
-   "weltZeile": 24
+   "weltSpalte": 135,
+   "weltZeile": 48
   },
   {
    "nr": 12,
@@ -6212,8 +6212,8 @@
      ]
     }
    ],
-   "weltSpalte": 248,
-   "weltZeile": 59
+   "weltSpalte": 496,
+   "weltZeile": 118
   },
   {
    "nr": 13,
@@ -6687,8 +6687,8 @@
      ]
     }
    ],
-   "weltSpalte": 255,
-   "weltZeile": 48
+   "weltSpalte": 511,
+   "weltZeile": 96
   },
   {
    "nr": 14,
@@ -7194,8 +7194,8 @@
      ]
     }
    ],
-   "weltSpalte": 207,
-   "weltZeile": 69
+   "weltSpalte": 415,
+   "weltZeile": 138
   },
   {
    "nr": 15,
@@ -7588,8 +7588,8 @@
      ]
     }
    ],
-   "weltSpalte": 182,
-   "weltZeile": 106
+   "weltSpalte": 364,
+   "weltZeile": 212
   },
   {
    "nr": 16,
@@ -7936,8 +7936,8 @@
      ]
     }
    ],
-   "weltSpalte": 167,
-   "weltZeile": 160
+   "weltSpalte": 335,
+   "weltZeile": 320
   },
   {
    "nr": 17,
@@ -8432,8 +8432,8 @@
      ]
     }
    ],
-   "weltSpalte": 282,
-   "weltZeile": 201
+   "weltSpalte": 564,
+   "weltZeile": 402
   },
   {
    "nr": 18,
@@ -8931,8 +8931,8 @@
      ]
     }
    ],
-   "weltSpalte": 285,
-   "weltZeile": 170
+   "weltSpalte": 571,
+   "weltZeile": 340
   },
   {
    "nr": 19,
@@ -9413,8 +9413,8 @@
      ]
     }
    ],
-   "weltSpalte": 135,
-   "weltZeile": 286
+   "weltSpalte": 270,
+   "weltZeile": 572
   },
   {
    "nr": 20,
@@ -9681,8 +9681,8 @@
      ]
     }
    ],
-   "weltSpalte": 255,
-   "weltZeile": 224
+   "weltSpalte": 510,
+   "weltZeile": 448
   },
   {
    "nr": 21,
@@ -10017,8 +10017,8 @@
      ]
     }
    ],
-   "weltSpalte": 255,
-   "weltZeile": 228
+   "weltSpalte": 510,
+   "weltZeile": 456
   },
   {
    "nr": 22,
@@ -10519,8 +10519,8 @@
      ]
     }
    ],
-   "weltSpalte": 256,
-   "weltZeile": 316
+   "weltSpalte": 513,
+   "weltZeile": 632
   },
   {
    "nr": 23,
@@ -11014,8 +11014,8 @@
      ]
     }
    ],
-   "weltSpalte": 310,
-   "weltZeile": 312
+   "weltSpalte": 620,
+   "weltZeile": 624
   },
   {
    "nr": 24,
@@ -11509,8 +11509,8 @@
      ]
     }
    ],
-   "weltSpalte": 215,
-   "weltZeile": 355
+   "weltSpalte": 431,
+   "weltZeile": 710
   },
   {
    "nr": 25,
@@ -11771,8 +11771,8 @@
      ]
     }
    ],
-   "weltSpalte": 184,
-   "weltZeile": 344
+   "weltSpalte": 368,
+   "weltZeile": 688
   },
   {
    "nr": 26,
@@ -12150,8 +12150,8 @@
      ]
     }
    ],
-   "weltSpalte": 179,
-   "weltZeile": 338
+   "weltSpalte": 358,
+   "weltZeile": 676
   },
   {
    "nr": 27,
@@ -12659,8 +12659,8 @@
      ]
     }
    ],
-   "weltSpalte": 193,
-   "weltZeile": 313
+   "weltSpalte": 387,
+   "weltZeile": 626
   },
   {
    "nr": 28,
@@ -13073,8 +13073,8 @@
      ]
     }
    ],
-   "weltSpalte": 125,
-   "weltZeile": 350
+   "weltSpalte": 250,
+   "weltZeile": 700
   },
   {
    "nr": 29,
@@ -13576,8 +13576,8 @@
      ]
     }
    ],
-   "weltSpalte": 105,
-   "weltZeile": 330
+   "weltSpalte": 210,
+   "weltZeile": 660
   },
   {
    "nr": 30,
@@ -14080,8 +14080,8 @@
      ]
     }
    ],
-   "weltSpalte": 61,
-   "weltZeile": 306
+   "weltSpalte": 122,
+   "weltZeile": 612
   },
   {
    "nr": 31,
@@ -14576,8 +14576,8 @@
      ]
     }
    ],
-   "weltSpalte": 44,
-   "weltZeile": 358
+   "weltSpalte": 89,
+   "weltZeile": 716
   },
   {
    "nr": 32,
@@ -15068,8 +15068,8 @@
      ]
     }
    ],
-   "weltSpalte": 76,
-   "weltZeile": 448
+   "weltSpalte": 153,
+   "weltZeile": 896
   },
   {
    "nr": 33,
@@ -15571,8 +15571,8 @@
      ]
     }
    ],
-   "weltSpalte": 88,
-   "weltZeile": 475
+   "weltSpalte": 176,
+   "weltZeile": 950
   },
   {
    "nr": 34,
@@ -16072,8 +16072,8 @@
      ]
     }
    ],
-   "weltSpalte": 109,
-   "weltZeile": 460
+   "weltSpalte": 219,
+   "weltZeile": 920
   },
   {
    "nr": 35,
@@ -16511,8 +16511,8 @@
      ]
     }
    ],
-   "weltSpalte": 168,
-   "weltZeile": 406
+   "weltSpalte": 337,
+   "weltZeile": 812
   },
   {
    "nr": 36,
@@ -17017,8 +17017,8 @@
      ]
     }
    ],
-   "weltSpalte": 248,
-   "weltZeile": 472
+   "weltSpalte": 497,
+   "weltZeile": 945
   },
   {
    "nr": 37,
@@ -17405,8 +17405,8 @@
      ]
     }
    ],
-   "weltSpalte": 282,
-   "weltZeile": 450
+   "weltSpalte": 564,
+   "weltZeile": 900
   },
   {
    "nr": 38,
@@ -17645,8 +17645,8 @@
      ]
     }
    ],
-   "weltSpalte": 314,
-   "weltZeile": 502
+   "weltSpalte": 628,
+   "weltZeile": 1004
   },
   {
    "nr": 39,
@@ -18138,8 +18138,8 @@
      ]
     }
    ],
-   "weltSpalte": 22,
-   "weltZeile": 145
+   "weltSpalte": 44,
+   "weltZeile": 290
   }
  ],
  "tore": [

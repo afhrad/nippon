@@ -4,8 +4,15 @@ import { AUF_PFERD, AUF_SCHIFF, befahrbar, schiffsstoss, stossFreigeben }
   from "./schiff";
 import { fliegbar } from "./pferd";
 import { STILL, stunde, type Stundenfolge } from "./zustaende";
+import { beruehrteFelder } from "./halbfeld";
 
-/** Welches Feld in welcher Richtung liegt — `PLPOSIT` über `PLRDIR`. */
+/**
+ * Welche **Halbstelle** in welcher Richtung liegt — `PLPOSIT` über `PLRDIR`.
+ *
+ * Seit Sitzung 33 ist das eine halbe Kachel, nicht eine ganze: Das Original
+ * zählt `MAPCX128` je Schritt um eins weiter, und erst `RAMPOS` halbiert auf
+ * die Kachel. Siehe halbfeld.ts.
+ */
 export const VERSATZ: Record<Richtung, readonly [number, number]> = {
   oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0],
 };
@@ -67,31 +74,45 @@ export function schritt(
 ): Schrittergebnis {
   held.blick = richtung;
   const [dx, dy] = VERSATZ[richtung];
-  const spalte = held.spalte + dx;
-  const zeile = held.zeile + dy;
+  const halbSpalte = held.halbSpalte + dx;
+  const halbZeile = held.halbZeile + dy;
+
+  // **Ein Schritt ist eine halbe Kachel**, und die Figur belegt zwei mal
+  // zwei Halbfelder. Vor ihr liegen deshalb zwei Halbfelder nebeneinander,
+  // und `PLPOSCMP` fragt beide: Ist eines versperrt, bleibt sie stehen.
+  // Steht sie ausgerichtet, ist es zweimal dieselbe Kachel.
+  const vorMir = beruehrteFelder(held.halbSpalte, held.halbZeile, richtung);
 
   // Ein versperrter Weg bleibt **stumm**: Das Original schreibt beim Gehen
   // nichts in die Schriftrolle. Nur das Schiff gibt einen Laut, wenn es
   // anstößt.
   if (!ohneKollision) {
     if (held.gestalt === AUF_SCHIFF) {
-      if (!befahrbar(welt.kachelAn(spalte, zeile), inStadt)) {
-        schiffsstoss(held);
-        return { gegangen: false };
+      for (const f of vorMir) {
+        if (!befahrbar(welt.kachelAn(f.spalte, f.zeile), inStadt)) {
+          schiffsstoss(held);
+          return { gegangen: false };
+        }
       }
     } else if (held.gestalt === AUF_PFERD) {
       // `PLPOSCMPC`: Im Flug hält einzig der leere Rand auf.
-      if (!fliegbar(welt.kachelAn(spalte, zeile))) {
-        return { gegangen: false };
+      for (const f of vorMir) {
+        if (!fliegbar(welt.kachelAn(f.spalte, f.zeile))) {
+          return { gegangen: false };
+        }
       }
-    } else if (!welt.begehbar(spalte, zeile)
-               && !freigegeben(held, welt.kachelAn(spalte, zeile))) {
-      return { gegangen: false };
+    } else {
+      for (const f of vorMir) {
+        if (!welt.begehbar(f.spalte, f.zeile)
+            && !freigegeben(held, welt.kachelAn(f.spalte, f.zeile))) {
+          return { gegangen: false };
+        }
+      }
     }
   }
 
-  held.spalte = spalte;
-  held.zeile = zeile;
+  held.halbSpalte = halbSpalte;
+  held.halbZeile = halbZeile;
   // `MAPMOVECA` gibt den Stoß mit jedem Schritt wieder frei.
   stossFreigeben(held);
   return { gegangen: true };

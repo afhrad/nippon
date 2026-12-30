@@ -307,7 +307,9 @@ function altern(held: Charakter, umWieviel: number): Dienstfolge {
 export const TAVERNE_ERFAHRUNG = 250;
 
 /**
- * `CTAVPOS` zählt in **halben** Kacheln, der Held in ganzen.
+ * `CTAVPOS` zählt in **halben** Kacheln, und seit Sitzung 33 tut der Held
+ * das auch: Sieben der neun Betten liegen auf einer ungeraden Stelle, der
+ * Wert geht also unverändert in die Position.
  *
  * `SHOP13` setzt damit den Kartenausschnitt (`MAPCX128 = CTAVPOS − 18`),
  * und `PLRHITB` rechnet umgekehrt `(MAPCX128 + ATTACKSPA) >> 1` — ein
@@ -317,7 +319,7 @@ export const TAVERNE_ERFAHRUNG = 250;
 export function tavernenbett(platz: readonly [number, number]):
     { spalte: number; zeile: number } | null {
   if (platz[0] === 255) return null;             // Stadt ohne Taverne
-  return { spalte: platz[0] >> 1, zeile: platz[1] >> 1 };
+  return { spalte: platz[0], zeile: platz[1] };
 }
 
 export function taverne(held: Charakter, angebot: number,
@@ -345,8 +347,8 @@ export function taverne(held: Charakter, angebot: number,
   const bett = stadt?.tavernenplatz
     ? tavernenbett(stadt.tavernenplatz) : null;
   if (bett) {
-    held.spalte = bett.spalte;
-    held.zeile = bett.zeile;
+    held.halbSpalte = bett.spalte;
+    held.halbZeile = bett.zeile;
   }
   // `SHOP13` schläft erst und füllt dann die Trefferpunkte ganz auf —
   // in dieser Reihenfolge, sonst gingen die drei Punkte des Schlafs

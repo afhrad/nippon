@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { feld, halbfeld } from "../src/halbfeld";
 
 import { neuerHeld } from "../src/held";
 import {
@@ -218,10 +219,10 @@ test("Das Stadtschiff erscheint nur in seiner Stadt", () => {
 test("Zu Fuss kommt man nicht ins Wasser, mit dem Schiff schon", () => {
   const k = wasserkarte();
   const h = held();
-  h.spalte = 2; h.zeile = 2;
+  h.halbSpalte = halbfeld(2); h.halbZeile = halbfeld(2);
   // Wasser ist in dieser Probe frei begehbar, darum die Wiese als Sperre:
   // zu Fuss hält sie auf.
-  h.spalte = 3; h.zeile = 4;
+  h.halbSpalte = halbfeld(3); h.halbZeile = halbfeld(4);
   assert.ok(!schritt(k, h, "rechts").gegangen, "die Wiese sperrt");
 
   h.gestalt = AUF_SCHIFF;
@@ -232,7 +233,7 @@ test("Zu Fuss kommt man nicht ins Wasser, mit dem Schiff schon", () => {
 
   const frei = schritt(k, h, "oben");
   assert.ok(frei.gegangen, "auf Wasser fährt es");
-  assert.equal(h.zeile, 3);
+  assert.equal(feld(h.halbZeile), 3);
 });
 
 test("Ein Schiff jenseits von Spalte 127 bleibt sichtbar", () => {

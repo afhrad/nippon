@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
+import { feld, halbfeld } from "../src/halbfeld";
 import test from "node:test";
 
 import { Gegnerwelt, istNacht, wartezeit, zielfeld }
@@ -24,7 +25,7 @@ function wiese(): Bytekarte {
 }
 
 function held(): Charakter {
-  return neuerHeld(startBei(100, 100));
+  return neuerHeld(startBei(halbfeld(100), halbfeld(100)));
 }
 
 /** Zufallsquelle mit fester Folge. */
@@ -55,7 +56,7 @@ test("Gegner erscheinen nicht direkt neben der Figur", () => {
   const h = held();
   const g = w.erscheinenLassen(wiese(), h);
   if (g) {
-    const nah = Math.abs(g.spalte - h.spalte) <= 2 && Math.abs(g.zeile - h.zeile) <= 2;
+    const nah = Math.abs(g.spalte - feld(h.halbSpalte)) <= 2 && Math.abs(g.zeile - feld(h.halbZeile)) <= 2;
     assert.equal(nah, false, "Gegner stand zu nah");
   }
 });
@@ -73,7 +74,7 @@ test("Ein feindseliger Gegner greift an, wenn er daneben steht", () => {
   const w = new Gegnerwelt(daten, folge(1));
   const h = held();
   w.gegner.push({
-    art: 2, spalte: h.spalte + 1, zeile: h.zeile,
+    art: 2, spalte: feld(h.halbSpalte) + 1, zeile: feld(h.halbZeile),
     trefferpunkte: 18, feindlich: true, richtung: 1, bild: 0, wartet: 1,
   });
   const zug = w.ziehen(wiese(), h, false);
@@ -84,7 +85,7 @@ test("Verstecken verhindert jeden Angriff", () => {
   const w = new Gegnerwelt(daten, folge(1));
   const h = held();
   w.gegner.push({
-    art: 27, spalte: h.spalte + 1, zeile: h.zeile,
+    art: 27, spalte: feld(h.halbSpalte) + 1, zeile: feld(h.halbZeile),
     trefferpunkte: 60, feindlich: true, richtung: 1, bild: 0, wartet: 1,
   });
   assert.equal(w.ziehen(wiese(), h, true).nah.length, 0,
@@ -95,7 +96,7 @@ test("Friedliche Gegner greifen nicht an", () => {
   const w = new Gegnerwelt(daten, folge(1, 2));
   const h = held();
   w.gegner.push({
-    art: 15, spalte: h.spalte + 1, zeile: h.zeile,
+    art: 15, spalte: feld(h.halbSpalte) + 1, zeile: feld(h.halbZeile),
     trefferpunkte: 5, feindlich: false, richtung: 1, bild: 0, wartet: 1,
   });
   assert.equal(w.ziehen(wiese(), h, false).nah.length, 0);
@@ -105,20 +106,20 @@ test("Gegner laufen nicht ineinander oder in die Figur", () => {
   const w = new Gegnerwelt(daten, folge(1, 0));
   const h = held();
   w.gegner.push(
-    { art: 0, spalte: h.spalte + 3, zeile: h.zeile, trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1 },
-    { art: 0, spalte: h.spalte + 4, zeile: h.zeile, trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1 },
+    { art: 0, spalte: feld(h.halbSpalte) + 3, zeile: feld(h.halbZeile), trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1 },
+    { art: 0, spalte: feld(h.halbSpalte) + 4, zeile: feld(h.halbZeile), trefferpunkte: 6, feindlich: true, richtung: 1, bild: 0, wartet: 1 },
   );
   for (let i = 0; i < 10; i++) w.ziehen(wiese(), h, false);
   const plaetze = new Set(w.gegner.map((g) => `${g.spalte},${g.zeile}`));
   assert.equal(plaetze.size, w.gegner.length, "zwei Gegner auf einem Feld");
-  assert.ok(!w.gegner.some((g) => g.spalte === h.spalte && g.zeile === h.zeile));
+  assert.ok(!w.gegner.some((g) => g.spalte === feld(h.halbSpalte) && g.zeile === feld(h.halbZeile)));
 });
 
 test("Gegner außerhalb des Fensters verschwinden", () => {
   const w = new Gegnerwelt(daten, folge(1));
   const h = held();
   w.gegner.push({
-    art: 0, spalte: h.spalte + 80, zeile: h.zeile, trefferpunkte: 6,
+    art: 0, spalte: feld(h.halbSpalte) + 80, zeile: feld(h.halbZeile), trefferpunkte: 6,
     feindlich: false, richtung: 1, bild: 0, wartet: 9,
   });
   w.aufraeumen(h);
@@ -181,7 +182,7 @@ test("Mehr Plaetze werden nicht nachgeschoben, als es gibt", () => {
   for (let i = 0; i < 40; i++) { w.takt(5000); w.erscheinenLassen(k, h); }
   assert.equal(w.gegner.length, GEGNER_PLAETZE);
   // Der Held geht weit fort: alle drei fallen aus dem Fenster.
-  h.spalte = 180; h.zeile = 180;
+  h.halbSpalte = halbfeld(180); h.halbZeile = halbfeld(180);
   w.aufraeumen(h);
   assert.equal(w.gegner.length, 0);
   // Und sofort danach erscheint keiner — die Plaetze ruhen wieder.

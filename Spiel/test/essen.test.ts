@@ -173,18 +173,21 @@ test("Gesucht wird nach Karte und Statue, und nur in der Stadt", () => {
 
 test("Ein Fundort zaehlt nur am genau richtigen Platz", () => {
   const h = held();
+  // Die Fundorte zählen in **halben** Feldern, wie `MECHKC` sie gegen
+  // `PLRPOSX` hält; der Testheld steht auf 200/400.
   const lage = {
     ...suchlage(h, 7, null),
-    artefakte: [{ spalte: 100, zeile: 200 }],
+    artefakte: [{ spalte: 200, zeile: 400 }],
     sprueche: [{ spalte: 50, zeile: 50 }],
   };
   assert.deepEqual(suchen(lage), { art: "artefakt", nr: 0 });
-  assert.deepEqual(suchen({ ...lage, spalte: 101 }), { art: "nichts" });
+  // Ein halbes Feld daneben ist schon daneben.
+  assert.deepEqual(suchen({ ...lage, spalte: 201 }), { art: "nichts" });
   // In der Stadt muss auch die Stadtnummer stimmen — `CECHKB` vergleicht
   // ARTPOS+2 mit CITYNR.
   const stadt = {
     ...suchlage(h, 7, 3),
-    artefakte: [{ spalte: 100, zeile: 200, stadt: 3 }],
+    artefakte: [{ spalte: 200, zeile: 400, stadt: 3 }],
   };
   assert.deepEqual(suchen(stadt), { art: "artefakt", nr: 0 });
   assert.deepEqual(suchen({ ...stadt, stadt: 4 }), { art: "nichts" });
@@ -195,8 +198,8 @@ test("Ein Spruch geht vor einem Artefakt auf demselben Feld", () => {
   const h = held();
   assert.deepEqual(suchen({
     ...suchlage(h, 7, null),
-    artefakte: [{ spalte: 100, zeile: 200 }],
-    sprueche: [{ spalte: 100, zeile: 200 }],
+    artefakte: [{ spalte: 200, zeile: 400 }],
+    sprueche: [{ spalte: 200, zeile: 400 }],
   }), { art: "spruch", nr: 0 });
 });
 

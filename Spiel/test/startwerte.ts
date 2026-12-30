@@ -18,6 +18,7 @@ export const START: Weltdaten["start"] = (
 ).start;
 
 /** Derselbe Startcharakter, aber an einem anderen Ort. */
+/** Ein Startplatz, in **halben** Feldern — wie `chardat.beginner` ihn führt. */
 export function startBei(spalte: number, zeile: number): Weltdaten["start"] {
   return { ...START, spalte, zeile };
 }

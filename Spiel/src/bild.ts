@@ -5,6 +5,7 @@ import {
 } from "./typen";
 import { figurgruppe, magischeWaffe, waffenkenntnis } from "./ausruestung";
 import { schattenwurf } from "./schatten";
+import { feld, punktversatz } from "./halbfeld";
 import { STADT_KANTE } from "./landkarte";
 import { lage, lageNr } from "./animation";
 import { zeichneBalken } from "./statusfeld";
@@ -293,7 +294,8 @@ export class Anzeige {
       // Im Kampf steht die Figur nicht in der Mitte; der Schatten geht
       // von ihrer wirklichen Stelle aus (`SHADERGT` gegen `ATTACKSPA`).
       const verdeckt = schattenwurf(
-        s.karte, s.held.spalte, s.held.zeile, s.ohneSchatten,
+        s.karte, feld(s.held.halbSpalte), feld(s.held.halbZeile),
+        s.ohneSchatten,
         s.kampfplatz
           ? { spalte: s.kampfplatz.spalte >> 1, zeile: s.kampfplatz.zeile >> 1 }
           : undefined,
@@ -376,18 +378,51 @@ export class Anzeige {
   }
 
   private zeichneKarte(s: Szene, verdeckt: readonly boolean[]): void {
-    const links = s.held.spalte - FIGUR_SPALTE;
-    const oben = s.held.zeile - FIGUR_ZEILE;
-    for (let y = 0; y < FENSTER_ZEILEN; y++) {
-      for (let x = 0; x < FENSTER_SPALTEN; x++) {
-        if (verdeckt[y * FENSTER_SPALTEN + x]) continue;   // im Schatten
+    const { links, oben, vx, vy } = this.fenster(s.held);
+    // Steht die Figur auf einer halben Stelle, rückt der ganze Ausschnitt
+    // um acht Punkte, und am Rand wird eine Reihe mehr gebraucht.
+    const mehrX = vx === 0 ? 0 : 1;
+    const mehrY = vy === 0 ? 0 : 1;
+    for (let y = 0; y < FENSTER_ZEILEN + mehrY; y++) {
+      for (let x = 0; x < FENSTER_SPALTEN + mehrX; x++) {
+        if (verdeckt[this.schattenplatz(x, y)]) continue;  // im Schatten
         const nr = s.karte.kachelAn(links + x, oben + y);
         this.ctx.drawImage(
           s.kacheln, nr * KACHEL, 0, KACHEL, KACHEL,
-          x * KACHEL, y * KACHEL, KACHEL, KACHEL,
+          x * KACHEL + vx, y * KACHEL + vy, KACHEL, KACHEL,
         );
       }
     }
+  }
+
+  /**
+   * Der Kartenausschnitt: linke obere Kachel und der Achtpunktversatz.
+   *
+   * Die Figur steht fest in der Mitte des Fensters; bewegt wird die Karte.
+   * Weil ein Schritt nur eine **halbe** Kachel weit geht, rückt der
+   * Ausschnitt dabei um acht Punkte — genau den Versatz, den `SETEPOSIN`
+   * auch den Sprites gibt (siehe halbfeld.ts).
+   */
+  private fenster(held: Charakter):
+      { links: number; oben: number; vx: number; vy: number } {
+    return {
+      links: feld(held.halbSpalte) - FIGUR_SPALTE,
+      oben: feld(held.halbZeile) - FIGUR_ZEILE,
+      vx: punktversatz(held.halbSpalte),
+      vy: punktversatz(held.halbZeile),
+    };
+  }
+
+  /**
+   * Der Platz im Schattenfeld. Das Feld deckt das Fenster von 20 × 7
+   * Kacheln ab; die Reihe, die bei halber Stellung zusätzlich gezeichnet
+   * wird, bekommt den Schatten ihres Nachbarn. Sie ragt ohnehin aus dem
+   * Bild heraus.
+   */
+  private schattenplatz(x: number, y: number): number {
+    const sx = Math.min(x, FENSTER_SPALTEN - 1);
+    const sy = Math.min(y, FENSTER_ZEILEN - 1);
+    return sy * FENSTER_SPALTEN + sx;
   }
 
   /**
@@ -417,10 +452,9 @@ export class Anzeige {
    * drückt: Man geht von unten hindurch.
    */
   private zeichneTor(s: Szene, t: Toranimation): void {
-    const links = s.held.spalte - FIGUR_SPALTE;
-    const oben = s.held.zeile - FIGUR_ZEILE;
-    const x = (t.spalte - links) * KACHEL;
-    const y = (t.zeile - oben) * KACHEL;
+    const { links, oben, vx, vy } = this.fenster(s.held);
+    const x = (t.spalte - links) * KACHEL + vx;
+    const y = (t.zeile - oben) * KACHEL + vy;
     const halb = KACHEL / 2;
     // Nur die beiden inneren unteren Viertel bewegen sich. Erst den
     // Grund schwarz setzen, sonst bliebe das Weggeschobene stehen.
@@ -443,34 +477,33 @@ export class Anzeige {
   }
 
   private zeichnePersonen(s: Szene, verdeckt: readonly boolean[]): void {
-    const links = s.held.spalte - FIGUR_SPALTE;
-    const oben = s.held.zeile - FIGUR_ZEILE;
+    const { links, oben, vx, vy } = this.fenster(s.held);
     for (const p of s.personen) {
       const x = p.spalte - links;
       const y = p.zeile - oben;
-      if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
-      if (verdeckt[y * FENSTER_SPALTEN + x]) continue;
+      if (x < 0 || y < 0 || x > FENSTER_SPALTEN || y > FENSTER_ZEILEN) continue;
+      if (verdeckt[this.schattenplatz(x, y)]) continue;
       const bild = this.gestaltMitFarbe(
         // Stadtleute stehen in der Stadt: immer die nachgeladene Fassung.
         lageNr(p.gestalt, p.richtung ?? 1, p.bild ?? 0, true),
         this.staedte.farbeFuer(p.art),
       );
-      this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
+      this.ctx.drawImage(bild, x * KACHEL - 4 + vx, y * KACHEL - 3 + vy);
       if (p.verschlossen) {
         this.ctx.fillStyle = "rgba(0,0,0,.45)";
-        this.ctx.fillRect(x * KACHEL - 4, y * KACHEL - 3, SPRITE_BREITE, SPRITE_HOEHE);
+        this.ctx.fillRect(x * KACHEL - 4 + vx, y * KACHEL - 3 + vy,
+          SPRITE_BREITE, SPRITE_HOEHE);
       }
     }
   }
 
   private zeichneGegner(s: Szene, verdeckt: readonly boolean[]): void {
-    const links = s.held.spalte - FIGUR_SPALTE;
-    const oben = s.held.zeile - FIGUR_ZEILE;
+    const { links, oben, vx, vy } = this.fenster(s.held);
     for (const g of s.gegner) {
       const x = g.spalte - links;
       const y = g.zeile - oben;
-      if (x < 0 || y < 0 || x >= FENSTER_SPALTEN || y >= FENSTER_ZEILEN) continue;
-      if (verdeckt[y * FENSTER_SPALTEN + x]) continue;
+      if (x < 0 || y < 0 || x > FENSTER_SPALTEN || y > FENSTER_ZEILEN) continue;
+      if (verdeckt[this.schattenplatz(x, y)]) continue;
       // `WSPRLOAD` holt Sprites **und** Gegnerwerte vom selben Block: In
       // der Stadt gilt die Tabelle der Stadtdiskette, nicht die der Karte.
       const inStadt = s.inStadt ?? false;
@@ -485,10 +518,10 @@ export class Anzeige {
         blitz === null || blitz === undefined
           ? `rgb(${f[0]},${f[1]},${f[2]})` : this.paletteFarbe(blitz),
       );
-      this.ctx.drawImage(bild, x * KACHEL - 4, y * KACHEL - 3);
+      this.ctx.drawImage(bild, x * KACHEL - 4 + vx, y * KACHEL - 3 + vy);
       if (g.feindlich) {
         this.ctx.fillStyle = "#e05050";
-        this.ctx.fillRect(x * KACHEL + 6, y * KACHEL - 6, 4, 3);
+        this.ctx.fillRect(x * KACHEL + 6 + vx, y * KACHEL - 6 + vy, 4, 3);
       }
     }
   }
@@ -503,8 +536,9 @@ export class Anzeige {
    */
   private zeichneGeschosse(s: Szene): void {
     if (!s.geschosse?.length) return;
-    const links = (s.held.spalte - FIGUR_SPALTE) * KACHEL;
-    const oben = (s.held.zeile - FIGUR_ZEILE) * KACHEL;
+    const f = this.fenster(s.held);
+    const links = f.links * KACHEL - f.vx;
+    const oben = f.oben * KACHEL - f.vy;
     for (const g of s.geschosse) {
       const waffe = this.kampf.waffen[g.waffe];
       if (!waffe) continue;
@@ -572,15 +606,17 @@ export class Anzeige {
   private zeichneFigur(held: Charakter, farbe: string, sonderbild?: number,
                        wo?: { spalte: number; zeile: number },
                        platz?: Kampfplatz): void {
-    const sp = wo ? FIGUR_SPALTE + wo.spalte - held.spalte : FIGUR_SPALTE;
-    const ze = wo ? FIGUR_ZEILE + wo.zeile - held.zeile : FIGUR_ZEILE;
+    // Das Spiegelbild bleibt stehen, wo es entstand; sein Abstand zur
+    // Figur zählt in halben Feldern, also je acht Punkte.
+    const spiegelX = wo ? (wo.spalte - held.halbSpalte) * (KACHEL / 2) : 0;
+    const spiegelY = wo ? (wo.zeile - held.halbZeile) * (KACHEL / 2) : 0;
     // Im Kampf steht die Figur nicht mehr fest in der Mitte: `ATTCKMOVE`
     // verschiebt statt der Karte ihre Sprite-Koordinaten. Die Zählung
     // geht in halben Feldern, ein halbes Feld sind also acht Punkte.
     const versatzX = platz ? (platz.spalte - RUHE_SPALTE) * (KACHEL / 2) : 0;
     const versatzY = platz ? (platz.zeile - RUHE_ZEILE) * (KACHEL / 2) : 0;
-    const x = sp * KACHEL - 4 + versatzX;
-    const y = ze * KACHEL - 3 + versatzY;
+    const x = FIGUR_SPALTE * KACHEL - 4 + versatzX + spiegelX;
+    const y = FIGUR_ZEILE * KACHEL - 3 + versatzY + spiegelY;
     // Die vier Sondersprites gehen allem vor — auch dem Schiff: `ASLEEP`
     // und `ICON6` setzen den Spritezeiger, ohne nach der Gestalt zu
     // fragen. Wer an Bord schläft, hat dafür sein eigenes Bild.

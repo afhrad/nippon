@@ -811,9 +811,11 @@ def startcharakter():
         w = [int(t) for t in f.read().decode("latin1").split("\r") if t.strip()]
     c = {n: (w[o] if laenge == 1 else w[o] + 256 * w[o + 1])
          for n, (o, laenge) in CHDT_FELDER.items()}
-    # Die Karte zählt in halben Kacheln, das Spiel in ganzen (stadt.ts).
-    c["spalte"] = c.pop("spalteRoh") >> 1
-    c["zeile"] = c.pop("zeileRoh") >> 1
+    # Die Position zählt in **halben** Kacheln, und das Spiel seit Sitzung
+    # 33 auch (halbfeld.ts). Der Startcharakter steht auf 243/271 — beide
+    # ungerade, also diagonal zwischen vier Feldern.
+    c["spalte"] = c.pop("spalteRoh")
+    c["zeile"] = c.pop("zeileRoh")
     # TAG und MONAT zählen im Original ab null, im restlichen Spielcode ab
     # eins (Sitzung 20).
     c["tag"] += 1
@@ -962,8 +964,12 @@ def fundorte():
     nie eine Position eingetragen. Sie kommen als `null` heraus.
     """
     def kacheln(liste):
+        # In **halben** Feldern, wie `MECHKC` sie gegen `PLRPOSX` hält.
+        # Artefakte und Sprüche stehen durchweg gerade, die sechs
+        # Zeitberge durchweg ungerade: Sie liegen zwischen „Fuji l" und
+        # „Fuji r" (siehe Datenformate.md).
         return [None if p["y"] & 0x8000 else
-                {"spalte": p["x"] >> 1, "zeile": p["y"] >> 1}
+                {"spalte": p["x"], "zeile": p["y"]}
                 for p in liste]
 
     a = editorgruppen("artefpos", ("ARTPOS", "SPELLPOS"))
@@ -1663,8 +1669,10 @@ if __name__ == "__main__":
     liste, karten = staedte()
     for i, stadt in enumerate(liste):
         if i < len(orte):
-            stadt["weltSpalte"] = orte[i]["x"] // 2
-            stadt["weltZeile"] = orte[i]["y"] // 2
+            # CPOSRAM in halben Feldern: Städte, Burgen und Schlösser
+            # stehen ungerade, also zwischen ihren beiden Kacheln.
+            stadt["weltSpalte"] = orte[i]["x"]
+            stadt["weltZeile"] = orte[i]["y"]
     # `MECHKDTB DAT 41,13,6,10,10`: CPOSRAM hat einundvierzig Eintraege,
     # aber es gibt nur vierzig Staedte. Der letzte ist keine; er ist der
     # Schaedel, und wer ihn betritt, beendet das Spiel:
@@ -1676,8 +1684,8 @@ if __name__ == "__main__":
     #
     # Er erscheint erst, wenn das Meditieren die drei Kartenbloecke
     # ausgewechselt hat -- vorher ist dort VOID.
-    schaedel = ({"weltSpalte": orte[40]["x"] // 2,
-                 "weltZeile": orte[40]["y"] // 2}
+    schaedel = ({"weltSpalte": orte[40]["x"],
+                 "weltZeile": orte[40]["y"]}
                 if len(orte) > 40 else None)
     with open(os.path.join(ZIEL, "stadtkarten.bin"), "wb") as f:
         f.write(karten)
@@ -1741,7 +1749,8 @@ if __name__ == "__main__":
             # Torsymbol darauf drueckt, landet in der Stadt, die
             # TELFLDDAT an derselben Stelle nennt -- und altert dabei
             # null bis sieben Jahre (TELFAGE).
-            "tore": [{"spalte": t["x"] >> 1, "zeile": t["y"] >> 1}
+            # Alle dreizehn stehen auf einer ungeraden Halbspalte.
+            "tore": [{"spalte": t["x"], "zeile": t["y"]}
                      for t in tore],
             # TELFLDDAT aus NIPPON.asm: wohin jedes Tor fuehrt.
             "torziele": [34, 19, 0, 33, 25, 18, 29, 14, 31, 11, 36, 32, 21],

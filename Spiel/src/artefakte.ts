@@ -157,11 +157,11 @@ export function teleport(held: Charakter, spalte: number,
   held.artefaktladung[KRISTALLKUGEL] =
     (held.artefaktladung[KRISTALLKUGEL] ?? 0) - 1;
   // `ICON11H`/`ICON11G`: Was über die Welt hinauszeigt, wird null.
-  const fx = spalte >= FEIN_BREITE ? 0 : spalte;
-  const fy = zeile >= FEIN_HOEHE ? 0 : zeile;
-  const sp = fx >> 1;
-  const ze = fy >> 1;
-  held.spalte = sp;
-  held.zeile = ze;
+  const sp = spalte >= FEIN_BREITE ? 0 : spalte;
+  const ze = zeile >= FEIN_HOEHE ? 0 : zeile;
+  held.halbSpalte = sp;
+  held.halbZeile = ze;
+  // Die Halbstellen bleiben erhalten: `ICON11` setzt `PLRPOSX` unmittelbar,
+  // ohne zu runden. Wer sich auf eine halbe Stelle zaubert, steht dort.
   return { gelungen: true, spalte: sp, zeile: ze, text: [] };
 }

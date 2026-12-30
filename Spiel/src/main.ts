@@ -65,6 +65,9 @@ import { gelaendewirkung, todeszeilen, SOGSCHRITTE, type Todesart }
 import { schrittAnimieren, stehen } from "./animation";
 import { STADT_KANTE, kachelfarben } from "./landkarte";
 import { schlafbild, SONDER_SCHWIMMT } from "./animation";
+import {
+  beruehrteFelder, feld, halbfeld, stehtGerade,
+} from "./halbfeld";
 import type { Toranimation, Uebersicht } from "./bild";
 import { Trefferblitze } from "./trefferblitz";
 import {
@@ -79,7 +82,7 @@ import {
 } from "./ende";
 import { Einleitungsbild } from "./einleitungsbild";
 import {
-  inRuhe, kampfschritt, rueckweg, ruhelage, RUHE_SPALTE, RUHE_ZEILE,
+  inRuhe, kampfschritt, rueckweg, ruhelage,
 } from "./kampfplatz";
 import { Klang } from "./klang";
 import {
@@ -507,7 +510,7 @@ async function start(): Promise<void> {
   /**
    * Wo die Figur im Kampf **auf der Karte** steht.
    *
-   * Außerhalb des Kampfes ist das `held.spalte`/`held.zeile`, denn die
+   * Außerhalb des Kampfes ist das die Kachel unter der Figur, denn die
    * Figur sitzt fest in der Fenstermitte und die Karte wandert unter ihr
    * durch. Im Kampf ist es umgekehrt: Die Karte steht, und `ATTACKSPA`
    * sagt, wie weit die Figur von der linken Fensterkante entfernt ist.
@@ -529,22 +532,25 @@ async function start(): Promise<void> {
   function kampfstelleVon(platz: { spalte: number; zeile: number }):
       { spalte: number; zeile: number } {
     return {
-      spalte: held.spalte - FIGUR_SPALTE + (platz.spalte >> 1),
-      zeile: held.zeile - FIGUR_ZEILE + (platz.zeile >> 1),
+      spalte: feld(held.halbSpalte) - FIGUR_SPALTE + (platz.spalte >> 1),
+      zeile: feld(held.halbZeile) - FIGUR_ZEILE + (platz.zeile >> 1),
     };
   }
 
   function kampfstelle(): { spalte: number; zeile: number } {
     return inRuhe(kampfplatz)
-      ? { spalte: held.spalte, zeile: held.zeile }
+      ? { spalte: feld(held.halbSpalte), zeile: feld(held.halbZeile) }
       : kampfstelleVon(kampfplatz);
   }
 
   /** Der Held, wie ihn die Kampfrechnungen sehen: an seiner wirklichen Stelle. */
   function imKampfStehend(): Charakter {
     const wo = kampfstelle();
-    return wo.spalte === held.spalte && wo.zeile === held.zeile
-      ? held : { ...held, spalte: wo.spalte, zeile: wo.zeile };
+    return wo.spalte === feld(held.halbSpalte)
+        && wo.zeile === feld(held.halbZeile)
+      ? held
+      : { ...held, halbSpalte: halbfeld(wo.spalte),
+          halbZeile: halbfeld(wo.zeile) };
   }
   const gedrueckt = new Set<Richtung>();
   let letzterSchritt = 0;
@@ -567,7 +573,7 @@ async function start(): Promise<void> {
   /** Wo die Figur steht, in der Form, die MYSHIPCHK braucht. */
   function standort(): Standort {
     return {
-      spalte: held.spalte, zeile: held.zeile,
+      spalte: feld(held.halbSpalte), zeile: feld(held.halbZeile),
       stadt: ort.art === "stadt" ? ort.stadt.nr : null,
     };
   }
@@ -691,10 +697,10 @@ async function start(): Promise<void> {
    */
   async function neuAnfangen(): Promise<void> {
     uebertragen(held, neuerHeld(weltdaten.start));
-    held.spalte = weltdaten.start.spalte;
-    held.zeile = weltdaten.start.zeile;
+    held.halbSpalte = weltdaten.start.spalte;
+    held.halbZeile = weltdaten.start.zeile;
     ort = { art: "welt" };
-    weltplatz = { spalte: held.spalte, zeile: held.zeile };
+    weltplatz = { spalte: held.halbSpalte, zeile: held.halbZeile };
     gegnerwelt.leeren();
     geschosse = [];
     imKampf = false;
@@ -732,14 +738,14 @@ async function start(): Promise<void> {
     gegnerwelt.leeren();
     geschosse = [];
     imKampf = false;
-    weltplatz = { spalte: held.spalte, zeile: held.zeile };
+    weltplatz = { spalte: held.halbSpalte, zeile: held.halbZeile };
     ort = {
       art: "stadt", stadt,
       karte: staedte.karteVon(stadt.nr),
       personen: staedte.personenVon(stadt.nr),
     };
-    held.spalte = stadt.startSpalte >> 1;
-    held.zeile = stadt.startZeile >> 1;
+    held.halbSpalte = stadt.startSpalte;
+    held.halbZeile = stadt.startZeile;
     wechselzeichenSetzen(stadt);
     rolle.melde(`IHR BETRETET ${stadt.name} — ${stadt.region}`);
   }
@@ -766,8 +772,8 @@ async function start(): Promise<void> {
     if (ort.art !== "stadt") return;
     rolle.melde(`IHR VERLASST ${ort.stadt.name}`);
     ort = { art: "welt" };
-    held.spalte = weltplatz.spalte;
-    held.zeile = weltplatz.zeile;
+    held.halbSpalte = weltplatz.spalte;
+    held.halbZeile = weltplatz.zeile;
   }
 
   /** Symbol 3: Sprechen. Nur in Städten und nur neben jemandem. */
@@ -776,7 +782,8 @@ async function start(): Promise<void> {
       rolle.melde("HIER IST NIEMAND.");
       return;
     }
-    const gegenueber = ort.personen.find((p) => inReichweite(p, held.spalte, held.zeile));
+    const gegenueber = ort.personen.find(
+      (p) => inReichweite(p, feld(held.halbSpalte), feld(held.halbZeile)));
     if (!gegenueber) {
       rolle.melde("HIER IST NIEMAND.");
       return;
@@ -1113,7 +1120,7 @@ async function start(): Promise<void> {
   /** Wo wir gerade stehen — für das Menü und zum Merken. */
   function hierJetzt(): Startplatz {
     return {
-      spalte: held.spalte, zeile: held.zeile,
+      spalte: held.halbSpalte, zeile: held.halbZeile,
       stadt: ort.art === "stadt" ? ort.stadt.nr : null,
     };
   }
@@ -1131,7 +1138,7 @@ async function start(): Promise<void> {
         const stadtNr = ort.art === "stadt" ? ort.stadt.nr : null;
         const platz = ort.art === "stadt"
           ? weltplatz
-          : { spalte: held.spalte, zeile: held.zeile };
+          : { spalte: held.halbSpalte, zeile: held.halbZeile };
         letzterName = w.name;
         const geschrieben = standSchreiben(w.platz, {
           name: w.name,
@@ -1151,7 +1158,7 @@ async function start(): Promise<void> {
         const stadtNr = ort.art === "stadt" ? ort.stadt.nr : null;
         const platz = ort.art === "stadt"
           ? weltplatz
-          : { spalte: held.spalte, zeile: held.zeile };
+          : { spalte: held.halbSpalte, zeile: held.halbZeile };
         const jetzt = new Date();
         const stand = {
           fassung: STANDFASSUNG,
@@ -1205,8 +1212,8 @@ async function start(): Promise<void> {
     if (!w) return;
     switch (w.art) {
       case "springen":
-        held.spalte = w.spalte;
-        held.zeile = w.zeile;
+        held.halbSpalte = w.spalte;
+        held.halbZeile = w.zeile;
         gegnerwelt.leeren();
         geschosse = [];
         imKampf = false;
@@ -1246,8 +1253,8 @@ async function start(): Promise<void> {
         held.berge = ALLE_BERGE;
         held.raetsel = ALLE_RAETSEL;
         held.stunde = 23;                      // `LIGHTFLG`: es muß Nacht sein
-        held.spalte = ORT_DER_MEDITATION.spalte;
-        held.zeile = ORT_DER_MEDITATION.zeile;
+        held.halbSpalte = ORT_DER_MEDITATION.spalte;
+        held.halbZeile = ORT_DER_MEDITATION.zeile;
         rolle.melde(["AM ORT DER MEDITATION", "SYMBOL 6 WÄHLEN"]);
         return;
       }
@@ -1267,9 +1274,14 @@ async function start(): Promise<void> {
         void landkarteZeigen();
         return;
       case "kachel": {
-        const k = karte().kachelAn(held.spalte, held.zeile);
-        rolle.melde([`${held.spalte}/${held.zeile}`,
-          `KACHEL ${k}`, karte().kachelname(held.spalte, held.zeile)]);
+        const sp = feld(held.halbSpalte);
+        const ze = feld(held.halbZeile);
+        const k = karte().kachelAn(sp, ze);
+        rolle.melde([
+          `${held.halbSpalte}/${held.halbZeile}`
+            + (stehtGerade(held.halbSpalte, held.halbZeile) ? "" : " HALB"),
+          `FELD ${sp}/${ze}  KACHEL ${k}`,
+          karte().kachelname(sp, ze)]);
         return;
       }
       case "vorraete":
@@ -1299,7 +1311,8 @@ async function start(): Promise<void> {
         // `PLPOSCMPB` läßt nur befahrbare Kacheln durch.
         const k = karte();
         const nass = wasserInDerNaehe(
-          (sp, z) => k.kachelAn(sp, z), held.spalte, held.zeile);
+          (sp, z) => k.kachelAn(sp, z),
+          feld(held.halbSpalte), feld(held.halbZeile));
         if (nass === null) {
           rolle.melde("HIER IST KEIN WASSER IN DER NÄHE.");
           break;
@@ -1308,14 +1321,15 @@ async function start(): Promise<void> {
         // Das Pferd dagegen grast an Land. Das erste begehbare Nachbarfeld
         // tut es; notfalls steht es unter der Figur selbst.
         const nachbar = [[1, 0], [-1, 0], [0, 1], [0, -1]]
-          .map(([ds, dz]) => ({ spalte: held.spalte + ds!, zeile: held.zeile + dz! }))
+          .map(([ds, dz]) => ({ spalte: feld(held.halbSpalte) + ds!,
+                                zeile: feld(held.halbZeile) + dz! }))
           .find((f) => k.begehbar(f.spalte, f.zeile))
-          ?? { spalte: held.spalte, zeile: held.zeile };
+          ?? { spalte: feld(held.halbSpalte), zeile: feld(held.halbZeile) };
         held.pferdX = nachbar.spalte;
         held.pferdY = nachbar.zeile;
         held.schaeden[PFERD_ZUSTAND] = 0;
-        const weg = Math.max(Math.abs(nass.spalte - held.spalte),
-                             Math.abs(nass.zeile - held.zeile));
+        const weg = Math.max(Math.abs(nass.spalte - feld(held.halbSpalte)),
+                             Math.abs(nass.zeile - feld(held.halbZeile)));
         rolle.melde(weg === 0
           ? "SCHIFF HIER, PFERD DANEBEN."
           : `SCHIFF ${weg} FELD${weg === 1 ? "" : "ER"} ENTFERNT, PFERD DANEBEN.`);
@@ -1503,7 +1517,8 @@ async function start(): Promise<void> {
       teleportArtefakt: (held.artefakte & (1 << 7)) !== 0,
       spruchArtefakt: (held.artefakte & (1 << 8)) !== 0,
       schwimmfaehig: false,
-      imWasser: karte().kachelname(held.spalte, held.zeile) === "Wasser",
+      imWasser: karte().kachelname(
+        feld(held.halbSpalte), feld(held.halbZeile)) === "Wasser",
       // Drei Symbole hängen am gekauften Besitz: `INCENSE`, `UHR` und `KEY`
       // sind Plätze in `WAREN` (45, 46 und 44 — LABEL.asm), keine eigenen
       // Flags. Wer keine Uhr hat, kann die Zeit nicht abfragen.
@@ -1589,21 +1604,22 @@ async function start(): Promise<void> {
    * Schiff und Pferd.
    */
   function knopf(): void {
-    const feld = ort.art === "stadt" ? ort.stadt.magischesFeld : null;
-    const aufFeld = feld !== null
-      && held.spalte === feld[0] && held.zeile === feld[1];
+    const magiefeld = ort.art === "stadt" ? ort.stadt.magischesFeld : null;
+    const aufFeld = magiefeld !== null
+      && held.halbSpalte === magiefeld[0] && held.halbZeile === magiefeld[1];
     const was = knopfdruck(
       ort.art === "welt",
-      ort.art === "welt" ? staedte.stadtAn(held.spalte, held.zeile) : undefined,
+      ort.art === "welt"
+        ? staedte.stadtAn(held.halbSpalte, held.halbZeile) : undefined,
       gewaehlt,
       aufSchiffskachel(),
       aufPferdekachel(),
       ort.art === "welt"
-        ? torAn(weltdaten.tore, held.spalte, held.zeile) : -1,
-      aufFeld && feld ? feld[2] : null,
+        ? torAn(weltdaten.tore, held.halbSpalte, held.halbZeile) : -1,
+      aufFeld && magiefeld ? magiefeld[2] : null,
       // Der Schaedel liegt nur dort, wo das Meditieren ihn hingelegt hat.
       ort.art === "welt" && held.wegOffen === true
-        && staedte.aufSchaedel(held.spalte, held.zeile),
+        && staedte.aufSchaedel(held.halbSpalte, held.halbZeile),
     );
     if (was.art === "schaedel") {
       void durchDenSchaedel();
@@ -1657,7 +1673,8 @@ async function start(): Promise<void> {
     klang.melde(GATE);
     // Das Tor steht eine Zeile über dem Feld, auf dem der Knopf fiel,
     // und ist zwei Kacheln breit: links der Flügel 60, rechts die 61.
-    await torAufgehenLassen(held.spalte, held.zeile - 1);
+    await torAufgehenLassen(
+      feld(held.halbSpalte), feld(held.halbZeile) - 1);
     betreten(stadt);
     klang.melde(VERSETZEN);
     await alternLassen();
@@ -1683,8 +1700,8 @@ async function start(): Promise<void> {
     if (was.art !== "aufKarte") return;
     klang.melde(VERSETZEN);
     ort = { art: "welt" };
-    held.spalte = was.spalte;
-    held.zeile = was.zeile;
+    held.halbSpalte = was.spalte;
+    held.halbZeile = was.zeile;
     weltplatz = { spalte: was.spalte, zeile: was.zeile };
     gegnerwelt.leeren();
     geschosse = [];
@@ -1833,7 +1850,7 @@ async function start(): Promise<void> {
         // `SPELL7` setzt ein viertes Sprite an die Stelle, auf der die
         // Figur gerade steht, und `MIRRORFLG` auf dessen Index. Von da an
         // laufen die Gegner dorthin statt zu uns.
-        spiegelbild = { spalte: held.spalte, zeile: held.zeile };
+        spiegelbild = { spalte: held.halbSpalte, zeile: held.halbZeile };
         return;
       default:
         return;
@@ -1849,12 +1866,20 @@ async function start(): Promise<void> {
    */
   function goldSammeln(): void {
     const k = karte();
-    const fund = goldHeben(held, k.kachelAn(held.spalte, held.zeile),
-      zufall);
+    // `ICON14` beginnt mit `JSR RIGHTPOS / BCS ICON14X`: Wer zwischen
+    // zwei Feldern steht, hat keine Kachel unter sich, und die Antwort
+    // ist „HIER IST NICHTS".
+    if (!stehtGerade(held.halbSpalte, held.halbZeile)) {
+      rolle.melde(HIER_IST_NICHTS);
+      return;
+    }
+    const sp = feld(held.halbSpalte);
+    const ze = feld(held.halbZeile);
+    const fund = goldHeben(held, k.kachelAn(sp, ze), zufall);
     if (!fund.gefunden) { rolle.melde(fund.text); return; }
     klang.melde(KLIMPERN);
     // `LDA #GOLDSWZ / STA (ZPA),Y`: Der Beutel ist fort.
-    k.setzeByte(held.spalte, held.zeile, GOLDSWZ);
+    k.setzeByte(sp, ze, GOLDSWZ);
     rolle.melde(fund.text);
   }
 
@@ -1863,9 +1888,10 @@ async function start(): Promise<void> {
    */
   function tuerAufmachen(): void {
     const k = karte();
-    const [dx, dy] = VERSATZ[held.blick];
-    const sp = held.spalte + dx;
-    const ze = held.zeile + dy;
+    const [erste] = beruehrteFelder(
+      held.halbSpalte, held.halbZeile, held.blick);
+    const sp = erste.spalte;
+    const ze = erste.zeile;
     const folge = tuerOeffnen(k.byteAn(sp, ze), held.gestalt !== ZU_FUSS);
     if (!folge.geoeffnet) { rolle.melde(folge.text); return; }
     klang.melde(KEY);
@@ -1900,7 +1926,8 @@ async function start(): Promise<void> {
       // „MEDITIERT AUCH VOR DEM BUDDHA UND ZÜNDET EIN WEIHRAUCHSTÄBCHEN
       // AN. DANN WIRD ER ANTWORTEN." Der Spieltext ist eine Anleitung.
       const buddha = ort.personen.find((p) =>
-        inReichweite(p, held.spalte, held.zeile) && (p.art & 31) === BUDDHA);
+        inReichweite(p, feld(held.halbSpalte), feld(held.halbZeile))
+        && (p.art & 31) === BUDDHA);
       if (buddha) { void gespraech(buddha); return; }
       rolle.melde(IHR_BETET);
       return;
@@ -1908,12 +1935,12 @@ async function start(): Promise<void> {
     // `ICON6C` steht vor allem anderen: Wer die Inschrift hat, alle
     // sechs Zeitberge geweiht hat und an der richtigen Stelle sitzt,
     // dem öffnet sich hier der Weg zur Schlußkarte.
-    if (meditationOeffnet(held, held.spalte, held.zeile)) {
+    if (meditationOeffnet(held, held.halbSpalte, held.halbZeile)) {
       void dieBrueckeSehen();
       return;
     }
     const folge = meditieren(held, weltdaten.zeitberge,
-      held.spalte, held.zeile);
+      held.halbSpalte, held.halbZeile);
     rolle.melde(folge.text);
   }
 
@@ -2024,18 +2051,18 @@ async function start(): Promise<void> {
         return;
       case "wegweiser": {
         klang.melde(FLOETE);
-        const ziel = staedte.naechsteStadt(held.spalte, held.zeile);
+        const ziel = staedte.naechsteStadt(held.halbSpalte, held.halbZeile);
         rolle.melde(ziel && ziel.weltSpalte !== undefined
             && ziel.weltZeile !== undefined
-          ? [ziel.name, richtungswort(ziel.weltSpalte - held.spalte,
-                                      ziel.weltZeile - held.zeile)]
+          ? [ziel.name, richtungswort(ziel.weltSpalte - held.halbSpalte,
+                                      ziel.weltZeile - held.halbZeile)]
           : [HIER_IST_NICHTS]);
         return;
       }
       case "standort":
         rolle.melde(ort.art === "stadt"
           ? [ort.stadt.name]
-          : [`${held.spalte * 2}`, `${held.zeile * 2}`]);
+          : [`${held.halbSpalte}`, `${held.halbZeile}`]);
         return;
       default:
         return;
@@ -2067,13 +2094,14 @@ async function start(): Promise<void> {
     const folge = teleport(held, sp, ze);
     if (!folge.gelungen) { rolle.melde(folge.text); return; }
     klang.melde(VERSETZEN);
-    rolle.melde([`${folge.spalte * 2}`, `${folge.zeile * 2}`]);
+    rolle.melde([`${folge.spalte}`, `${folge.zeile}`]);
   }
 
   /** Das Feld, auf das die Figur blickt — `PLPOSIT` mit `PLRDIR`. */
   function kachelVorDerNase(): number {
-    const [dx, dy] = VERSATZ[held.blick];
-    return karte().kachelAn(held.spalte + dx, held.zeile + dy) & 63;
+    const [erste] = beruehrteFelder(
+      held.halbSpalte, held.halbZeile, held.blick);
+    return karte().kachelAn(erste.spalte, erste.zeile) & 63;
   }
 
   async function statusfrage(): Promise<void> {
@@ -2153,7 +2181,8 @@ async function start(): Promise<void> {
    * nach Artefakten, Sprüchen, einer Landkarte und einer Statue.
    */
   async function suche(): Promise<void> {
-    const fund = suchen(suchlage(held, karte().kachelAn(held.spalte, held.zeile),
+    const fund = suchen(suchlage(held,
+      karte().kachelAn(feld(held.halbSpalte), feld(held.halbZeile)),
       ort.art === "stadt" ? ort.stadt.nr : null,
       fundlisten(weltdaten.artefaktorte, weltdaten.spruchorte)));
     if (fund.art === "statue") {
@@ -2202,7 +2231,7 @@ async function start(): Promise<void> {
     landkarte = {
       kacheln: felder, farben: stadtfarben,
       // Der Standort kommt aus `CSCANPTR`, dem Zeiger in die Stadtkarte.
-      helSpalte: held.spalte, helZeile: held.zeile,
+      helSpalte: feld(held.halbSpalte), helZeile: feld(held.halbZeile),
     };
     // `WAITBUTTN`: Die Karte steht, bis jemand drückt.
     await rolle.text([]);
@@ -2241,11 +2270,11 @@ async function start(): Promise<void> {
       // mitten in der Stadt, und wo die Stadt auf der Welt liegt, weiß
       // nur der Stand. Also beides hinterher zurückholen, sonst käme man
       // beim Verlassen irgendwo heraus.
-      const sp = geladen.held.spalte;
-      const ze = geladen.held.zeile;
+      const sp = geladen.held.halbSpalte;
+      const ze = geladen.held.halbZeile;
       betreten(stadt);
-      held.spalte = sp;
-      held.zeile = ze;
+      held.halbSpalte = sp;
+      held.halbZeile = ze;
       // Wo die Stadt auf der Welt liegt, steht in ihren eigenen Daten.
       // Das ist verläßlicher als der gespeicherte Rückweg und bringt
       // auch Stände zurecht, die ihn falsch mitbekommen haben.
@@ -2254,8 +2283,8 @@ async function start(): Promise<void> {
         : { ...geladen.weltplatz };
     } else {
       ort = { art: "welt" };
-      held.spalte = geladen.held.spalte;
-      held.zeile = geladen.held.zeile;
+      held.halbSpalte = geladen.held.halbSpalte;
+      held.halbZeile = geladen.held.halbZeile;
     }
     // Erst jetzt die Wesen (E-037): `betreten` raeumt die Gegnerwelt
     // selbst ab, also muss das Wiederherstellen dahinter stehen.
@@ -2309,7 +2338,7 @@ async function start(): Promise<void> {
     // `weltplatz` der Weg zurück, draußen steht der Held selbst dort.
     const platz = ort.art === "stadt"
       ? weltplatz
-      : { spalte: held.spalte, zeile: held.zeile };
+      : { spalte: held.halbSpalte, zeile: held.halbZeile };
     laufendSchreiben({
       name: letzterName,
       held,
@@ -2367,7 +2396,7 @@ async function start(): Promise<void> {
   async function statueAnsprechen(): Promise<void> {
     await rolle.text([IHR_FINDET, "EINE STATUE"]);
     const statue = ort.art === "stadt" ? ort.stadt.opferstatue : null;
-    const was = statueAnreden(statue, held.spalte, held.zeile);
+    const was = statueAnreden(statue, held.halbSpalte, held.halbZeile);
     if (was.art !== "verlangt") {
       rolle.melde(NICHTS_BESONDERES);
       return;
@@ -2453,7 +2482,8 @@ async function start(): Promise<void> {
    */
   function sonderbild(): number | undefined {
     if (schlafbildAn !== null) return schlafbildAn;
-    if (karte().kachelname(held.spalte, held.zeile) === "Wasser") {
+    if (karte().kachelname(
+      feld(held.halbSpalte), feld(held.halbZeile)) === "Wasser") {
       return SONDER_SCHWIMMT;
     }
     return undefined;
@@ -2573,7 +2603,8 @@ async function start(): Promise<void> {
    */
   function aufSchiffskachel(): boolean {
     if (held.gestalt !== ZU_FUSS) return false;
-    const hier = karte().kachelAn(held.spalte, held.zeile);
+    const hier = karte().kachelAn(
+      feld(held.halbSpalte), feld(held.halbZeile));
     return hier === (ort.art === "stadt"
       ? SCHIFFSKACHEL_STADT : SCHIFFSKACHEL_WELT);
   }
@@ -2581,7 +2612,8 @@ async function start(): Promise<void> {
   /** `SEARCHEXE` liefert 7, wenn ein Pferd unter der Figur steht. */
   function aufPferdekachel(): boolean {
     if (held.gestalt !== ZU_FUSS || ort.art !== "welt") return false;
-    return karte().kachelAn(held.spalte, held.zeile) === PFERDEKACHEL;
+    return karte().kachelAn(
+      feld(held.halbSpalte), feld(held.halbZeile)) === PFERDEKACHEL;
   }
 
   /** `ENTERSTED`. */
@@ -2619,11 +2651,14 @@ async function start(): Promise<void> {
   function gelaendeTakt(): void {
     if (!admin.kollisionen) return;
     const k = karte();
-    // `PLRRAM1`/`PLRRAM2`: die beiden Kacheln unter der 24 Pixel breiten
-    // Figur. Wir stehen immer auf dem Raster, also sind es das Feld selbst
-    // und sein rechter Nachbar.
-    const links = k.byteAn(held.spalte, held.zeile);
-    const rechts = k.byteAn(held.spalte + 1, held.zeile);
+    // `PLRRAM1`/`PLRRAM2`: die beiden Kacheln unter der Figur. Der fünfte
+    // Eintrag von `PLPOSDATS`/`PLPOSDATZ` ist `(0,0)` und `(+1,+1)` — die
+    // beiden Ecken der Figur, die zwei mal zwei Halbfelder belegt. Steht
+    // sie ausgerichtet, ist es zweimal dieselbe Kachel.
+    const [eine, andere] = beruehrteFelder(
+      held.halbSpalte, held.halbZeile, "unterMir");
+    const links = k.byteAn(eine.spalte, eine.zeile);
+    const rechts = k.byteAn(andere.spalte, andere.zeile);
     const folge = gelaendewirkung(held, links, rechts,
       () => Math.floor(Math.random() * 256), sog !== null);
     if (folge.sog !== null) {
@@ -2760,7 +2795,9 @@ async function start(): Promise<void> {
     const waffe = kampfdaten.waffen[nr];
     if (!waffe) return;
     const richtung = RICHTUNGSNR[figur.blick];
-    geschosse.push(abfeuern(waffe, figur.spalte, figur.zeile, richtung));
+    // `PLRHITB` rechnet die Abschußstelle mit `LSR` in ganze Kacheln.
+    const wo = kampfstelle();
+    geschosse.push(abfeuern(waffe, wo.spalte, wo.zeile, richtung));
     klang.melde(waffe.klang);
   }
 
@@ -2785,7 +2822,6 @@ async function start(): Promise<void> {
    */
   function geschosstakt(): void {
     if (!KAMPF_AKTIV || geschosse.length === 0) return;
-    const figur = imKampfStehend();
     for (const g of geschosse) {
       const [s, z] = geschossfeld(g);
       if (g.schuetze === null) {
@@ -2806,7 +2842,8 @@ async function start(): Promise<void> {
       // Eine Waffe eines Gegners sucht den Spieler. Wer fliegt, ist
       // außer Reichweite — dieselbe Abweichung wie im Nahkampf (E-025).
       if (held.gestalt === AUF_PFERD) continue;
-      if (s !== figur.spalte || z !== figur.zeile) continue;
+      const wo = kampfstelle();
+      if (s !== wo.spalte || z !== wo.zeile) continue;
       const schuetze = gegnerwelt.gegner[g.schuetze];
       if (!schuetze) { g.lebt = 0; continue; }
       const hieb = gegnerSchlaegt(schuetze, held, kampfdaten, zufall,
@@ -2829,7 +2866,7 @@ async function start(): Promise<void> {
    * fliegt also nichts.
    */
   function imFenster(spalte: number, zeile: number): boolean {
-    const figur = imKampfStehend();
+    const figur = kampfstelle();
     const x = spalte - (figur.spalte - FIGUR_SPALTE);
     const y = zeile - (figur.zeile - FIGUR_ZEILE);
     return x >= 0 && y >= 0 && x < FENSTER_SPALTEN && y < FENSTER_ZEILEN;
@@ -2886,9 +2923,9 @@ async function start(): Promise<void> {
    * die Welt schiebt sich unter ihr zurecht, bis die Figur rechnerisch
    * wieder in der Mitte steht. Sie läuft also **nicht** zurück.
    *
-   * Bei uns zählt `held.spalte` in ganzen Feldern, `kampfplatz` in
-   * halben. Ein Kartenschritt entspricht darum zwei Kampfplatzschritten;
-   * eine ungerade Abweichung braucht vorweg einen einzelnen.
+   * Seit Sitzung 33 zählen beide dasselbe: `held.halbSpalte` und
+   * `kampfplatz` laufen in halben Feldern, ein Schritt gilt also eins zu
+   * eins. Die vorherige Fassung mußte das noch auseinanderrechnen.
    */
   async function zurueckInDieMitte(): Promise<void> {
     if (inRuhe(kampfplatz)) return;
@@ -2898,26 +2935,12 @@ async function start(): Promise<void> {
       if (!wohin) break;
       const naechster = kampfschritt(kampfplatz, wohin);
       if (!naechster) break;
-      // Reicht der Rest für einen ganzen Kartenschritt, dann wandert die
-      // Welt mit: Held und Kampfplatz verschieben sich gegenläufig, die
-      // Figur bleibt auf ihrem Fleck. Für das letzte halbe Feld bleibt
-      // nur der einzelne Schritt.
-      const uebrig = wohin === "oben" || wohin === "unten"
-        ? Math.abs(kampfplatz.zeile - RUHE_ZEILE)
-        : Math.abs(kampfplatz.spalte - RUHE_SPALTE);
-      if (uebrig >= 2) {
-        const zweiter = kampfschritt(naechster, wohin);
-        if (zweiter) {
-          kampfplatz = zweiter;
-          // Die Karte um ein Feld nach: Der Held steht ja fest in der
-          // Fenstermitte, also verschiebt seine Position das Fenster.
-          const [dx, dy] = VERSATZ[wohin];
-          held.spalte -= dx;
-          held.zeile -= dy;
-          await new Promise((f) => setTimeout(f, RUECKWEG_MS));
-          continue;
-        }
-      }
+      // `SMAPCTRIN` zählt gegenläufig: Die Karte wandert um ein halbes
+      // Feld, der Kampfversatz um eines zurück. Die Figur bleibt dabei
+      // auf ihrem Fleck.
+      const [dx, dy] = VERSATZ[wohin];
+      held.halbSpalte -= dx;
+      held.halbZeile -= dy;
       kampfplatz = naechster;
       await new Promise((f) => setTimeout(f, RUECKWEG_MS));
     }
@@ -2941,7 +2964,9 @@ async function start(): Promise<void> {
       const y = p.zeile + versatz[1];
       p.richtung = richtungAus(versatz);
       if (!karte.begehbar(x, y)) continue;
-      if (x === held.spalte && y === held.zeile) continue;
+      if (x === feld(held.halbSpalte) && y === feld(held.halbZeile)) {
+        continue;
+      }
       if (ort.personen.some((a) => a !== p && a.spalte === x && a.zeile === y)) continue;
       p.spalte = x;
       p.zeile = y;
@@ -3036,8 +3061,9 @@ async function start(): Promise<void> {
       return;
     }
     if (ort.art === "stadt") {
-      const ziel = { oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0] }[richtung];
-      if (rohkarte().draussenAn(held.spalte + ziel[0]!, held.zeile + ziel[1]!)) {
+      const [erste] = beruehrteFelder(
+        held.halbSpalte, held.halbZeile, richtung);
+      if (rohkarte().draussenAn(erste.spalte, erste.zeile)) {
         verlassen();
         return;
       }
@@ -3105,7 +3131,7 @@ async function start(): Promise<void> {
     // das Original zeigt hier nichts. Er steht nur, solange man auf der
     // Kachel steht, und räumt sich beim Weitergehen selbst weg.
     if (ort.art === "welt") {
-      const hier = staedte.stadtAn(held.spalte, held.zeile);
+      const hier = staedte.stadtAn(held.halbSpalte, held.halbZeile);
       if (hier) rolle.melde(`${hier.name} — KNOPF ZUM BETRETEN`);
       else if (rolle.meldungstext.endsWith("KNOPF ZUM BETRETEN")) rolle.melde("");
     }
@@ -3123,8 +3149,8 @@ async function start(): Promise<void> {
       const stadt = staedte.alle[gemerkt.stadt];
       if (stadt) betreten(stadt);
     }
-    held.spalte = gemerkt.spalte;
-    held.zeile = gemerkt.zeile;
+    held.halbSpalte = gemerkt.spalte;
+    held.halbZeile = gemerkt.zeile;
     weltplatz = { spalte: gemerkt.spalte, zeile: gemerkt.zeile };
     rolle.melde(`TESTSTART ${gemerkt.spalte}/${gemerkt.zeile}`);
   }
@@ -3248,7 +3274,7 @@ async function start(): Promise<void> {
           name: kampfdaten.gegner[g.art]?.name, spalte: g.spalte,
           zeile: g.zeile, feindlich: g.feindlich,
         })),
-        held: () => ({ spalte: held.spalte, zeile: held.zeile,
+        held: () => ({ spalte: held.halbSpalte, zeile: held.halbZeile,
           blick: held.blick,
           waffe: kampfdaten.waffen[held.waffe]?.name }),
       };

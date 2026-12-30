@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { feld, halbfeld } from "../src/halbfeld";
 
 import { schritt, zeitSchritt } from "../src/bewegung";
 import { Bytekarte } from "../src/karte";
@@ -43,18 +44,21 @@ test("Die Karte hat die Maße des Originals", () => {
 
 test("Der Startplatz liegt auf begehbarem Land", () => {
   const h = held();
-  assert.equal(welt.kachelname(h.spalte, h.zeile), "Land");
-  assert.ok(welt.begehbar(h.spalte, h.zeile));
+  assert.equal(welt.kachelname(feld(h.halbSpalte), feld(h.halbZeile)),
+    "Land");
+  assert.ok(welt.begehbar(feld(h.halbSpalte), feld(h.halbZeile)));
 });
 
-test("Ein Schritt auf freies Feld bewegt die Figur", () => {
+test("Ein Schritt trägt ein halbes Feld weit", () => {
+  // `SETMAPCTR` zählt `MAPCX128` je Schritt um **eins**, und das ist eine
+  // halbe Kachel — acht Bildpunkte von sechzehn (siehe halbfeld.ts).
   const h = held();
   const vorher = { ...h };
   // nach Westen ist laut Karte Land
   const e = schritt(welt, h, "links");
   assert.ok(e.gegangen);
-  assert.equal(h.spalte, vorher.spalte - 1);
-  assert.equal(h.zeile, vorher.zeile);
+  assert.equal(h.halbSpalte, vorher.halbSpalte - 1);
+  assert.equal(h.halbZeile, vorher.halbZeile);
   assert.equal(h.blick, "links");
 });
 
@@ -79,10 +83,10 @@ test("Ein versperrter Schritt dreht nur die Figur", () => {
   for (let z = 100; z < 200 && !gefunden; z++) {
     for (let s = 100; s < 200 && !gefunden; s++) {
       if (!welt.begehbar(s, z) || welt.begehbar(s + 1, z)) continue;
-      const h = { ...held(), spalte: s, zeile: z };
+      const h = { ...held(), halbSpalte: halbfeld(s), halbZeile: halbfeld(z) };
       const e = schritt(welt, h, "rechts");
       assert.equal(e.gegangen, false);
-      assert.equal(h.spalte, s, "Figur darf sich nicht bewegen");
+      assert.equal(h.halbSpalte, halbfeld(s), "Figur darf sich nicht bewegen");
       assert.equal(h.blick, "rechts", "Blickrichtung muss sich ändern");
       gefunden = true;
     }
@@ -171,10 +175,10 @@ test("Im Flug trägt das Pferd über jedes Gelände", () => {
   h.gestalt = AUF_PFERD;
   let geflogen = 0;
   for (const richtung of ["oben", "unten", "links", "rechts"] as const) {
-    const vorher = { spalte: h.spalte, zeile: h.zeile };
+    const vorher = { spalte: h.halbSpalte, zeile: h.halbZeile };
     if (schritt(welt, h, richtung).gegangen) geflogen++;
-    h.spalte = vorher.spalte;
-    h.zeile = vorher.zeile;
+    h.halbSpalte = vorher.spalte;
+    h.halbZeile = vorher.zeile;
   }
   assert.equal(geflogen, 4);
 });
@@ -186,14 +190,14 @@ test("Wo der Fußgänger steht, fliegt der Reiter weiter", () => {
     for (let z = 100; z < 200; z++) {
       if (welt.begehbar(s, z) || welt.kachelAn(s, z) === VOID) continue;
       const zuFuss = held();
-      zuFuss.spalte = s; zuFuss.zeile = z - 1;
+      zuFuss.halbSpalte = halbfeld(s); zuFuss.halbZeile = halbfeld(z - 1);
       // Das Nachbarfeld muß zu Fuß erreichbar sein, sonst prüfen wir nichts.
       if (!welt.begehbar(s, z - 1)) continue;
       assert.equal(schritt(welt, zuFuss, "unten").gegangen, false);
 
       const reiter = held();
       reiter.gestalt = AUF_PFERD;
-      reiter.spalte = s; reiter.zeile = z - 1;
+      reiter.halbSpalte = halbfeld(s); reiter.halbZeile = halbfeld(z - 1);
       assert.equal(schritt(welt, reiter, "unten").gegangen, true);
       gefunden = true;
       break;

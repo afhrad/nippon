@@ -9714,3 +9714,81 @@ und `RIGHTPOS` hat keine Entsprechung, weil die Frage nie „nein" lauten
 kann. Der Umbau wäre tief: Koordinaten, Kollision über zwei Kacheln
 (`PLRRAM1`/`PLRRAM2`), Zeichnen mit Achtpunktversatz, alle Ortstabellen,
 Spielstände. Darum erst der Befund, dann die Entscheidung.
+
+### Teil 135 — Der Umbau auf halbe Felder
+
+TS: „befund pushen und umbauen. wir können immer noch zurückgehen, oder?"
+
+Ja — und ich habe es doppelt abgesichert: Der Befund ging auf `main`
+(`bd3992e7`, gepusht), der Umbau läuft im Branch `halbfelder`. Ein
+`git checkout main` wirft nichts weg.
+
+#### Wie ich vorgegangen bin
+
+Zuerst habe ich die letzten offenen Fragen geklärt, damit ich nicht auf
+Vermutungen baue. Zwei Antworten waren entscheidend:
+
+**Wie zeichnet das Original bei halber Stellung?** `SETEPOSIN` hat es:
+
+```
+LDA MAPCX128 / LSR
+LDA #0
+BCC SETEPOSC
+SBC #8                ; Halbstellung: acht Punkte nach links
+```
+
+Die Sprites der Gegner sitzen im **ganzen** Raster (`SPRORIGIN` rundet
+mit `AND #254` ab); steht die Figur dazwischen, wird alles um acht Punkte
+verschoben. Damit war klar, wie unsere Anzeige es machen muß.
+
+**Wie prüft es die Begehbarkeit?** `PLPOSCMP` fragt `PLRRAM1` **und**
+`PLRRAM2` — zwei Kacheln. Mit `PLPOSDATX/Y` für die erste und
+`PLPOSDATS/Z` für die zweite ergibt sich: Die Figur belegt zwei mal zwei
+Halbfelder, also genau eine Kachel, und vor ihr liegen zwei Halbfelder
+nebeneinander. Beide müssen frei sein.
+
+Danach: ein neues Modul `halbfeld.ts` mit den Umrechnungen, `RIGHTPOS`
+und den `PLPOSIT`-Tabellen. Dann habe ich die beiden Felder im
+Charakter umbenannt — `spalte` → `halbSpalte` — und mir von TypeScript
+alle 268 betroffenen Stellen zeigen lassen. Das war Absicht: Hätte ich
+nur die Einheit gewechselt und die Namen gelassen, wäre jede übersehene
+Stelle stillschweigend falsch geblieben.
+
+Eine ist mir trotzdem fast entwischt: `{ ...held(), spalte: s, zeile: z }`
+in einem Test. TypeScript prüft überschüssige Eigenschaften nur bei
+direkter Zuweisung, nicht über eine Zwischenvariable — der Test lief
+weiter und prüfte nichts mehr. Erst die rote Ampel hat ihn verraten.
+
+#### Was dabei noch herauskam
+
+Beim Durchgehen von `landen()` fiel eine falsche Zahl auf, die seit
+Sitzung 22 in der Doku stand. `PLAYERB` ruft `MAPMOVE` genau einmal, und
+das ist ein **Scrolltakt**, also ein Punkt — acht Takte machen einen
+Schritt. Die 96 Aufrufe der Pferdelandung sind damit zwölf **halbe**
+Felder, also sechs Kacheln. Wir hatten zwölf ganze gelesen; der Auslauf
+ist halb so lang wie gedacht. Die Konstante `LANDEWEG = 12` bleibt
+richtig, seit wir Schritte zählen, und sie heißt jetzt auch nicht mehr
+`AUFRUFE_JE_KACHEL`, sondern `AUFRUFE_JE_SCHRITT`.
+
+Zwei Prüfungen konnte ich dabei strenger machen, als sie waren. Die
+Landung verlangt im Original `LDA PLRRAM1 / CMP PLRRAM2`, also daß
+**beide** Kacheln gleich sind — das ging bisher nicht, weil wir nur eine
+führten. Jetzt geht es. Und das Goldsammeln antwortet „HIER IST NICHTS",
+wenn man zwischen zwei Feldern steht, wie `ICON14` es tut.
+
+#### Alte Spielstände
+
+Die wollte ich nicht wegwerfen. Das Format steigt auf Fassung 2, und
+`aufHalbeFelder` rechnet Stände der Fassung 1 beim Lesen um: Stelle der
+Figur und gemerkter Weltplatz verdoppeln sich, Schiff und Pferd nicht —
+die zählen auch im Original in ganzen Kacheln (`MYSHPCITY` und `LSTEEDB`
+halbieren beziehungsweise rechnen über `POSTOBLCK`).
+
+#### Stand
+
+675 Prüfungen, alle grün; davon sieben neue für das Rechenmodul selbst.
+Der Bau läuft, die Webseiten bleiben unverändert — `marker.py` halbiert
+beim Einlesen, die Weltkarte dort ist in Kacheln gerastert.
+
+Was ich **nicht** geprüft habe: wie es sich spielt. Das übernimmt der
+Autor.

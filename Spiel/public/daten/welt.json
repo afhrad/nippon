@@ -918,156 +918,156 @@
  "artefaktorte": [
   null,
   {
-   "spalte": 262,
-   "zeile": 211
+   "spalte": 524,
+   "zeile": 422
   },
   null,
   {
-   "spalte": 185,
-   "zeile": 365
+   "spalte": 370,
+   "zeile": 730
   },
   {
-   "spalte": 139,
-   "zeile": 19
+   "spalte": 278,
+   "zeile": 38
   },
   {
-   "spalte": 94,
-   "zeile": 175
+   "spalte": 188,
+   "zeile": 350
   },
   {
-   "spalte": 135,
-   "zeile": 89
+   "spalte": 270,
+   "zeile": 178
   },
   {
-   "spalte": 191,
-   "zeile": 281
+   "spalte": 382,
+   "zeile": 562
   },
   null,
   {
-   "spalte": 174,
-   "zeile": 172
+   "spalte": 348,
+   "zeile": 344
   }
  ],
  "spruchorte": [
   {
-   "spalte": 44,
-   "zeile": 239
+   "spalte": 88,
+   "zeile": 478
   },
   {
-   "spalte": 169,
-   "zeile": 154
+   "spalte": 338,
+   "zeile": 308
   },
   {
-   "spalte": 211,
-   "zeile": 34
+   "spalte": 422,
+   "zeile": 68
   },
   {
-   "spalte": 302,
-   "zeile": 306
+   "spalte": 604,
+   "zeile": 612
   },
   {
-   "spalte": 253,
-   "zeile": 235
+   "spalte": 506,
+   "zeile": 470
   },
   {
-   "spalte": 220,
-   "zeile": 422
+   "spalte": 440,
+   "zeile": 844
   },
   {
-   "spalte": 48,
-   "zeile": 435
+   "spalte": 96,
+   "zeile": 870
   },
   {
-   "spalte": 71,
-   "zeile": 119
+   "spalte": 142,
+   "zeile": 238
   },
   {
-   "spalte": 37,
-   "zeile": 301
+   "spalte": 74,
+   "zeile": 602
   },
   {
-   "spalte": 77,
-   "zeile": 229
+   "spalte": 154,
+   "zeile": 458
   }
  ],
  "zeitberge": [
   {
-   "spalte": 135,
-   "zeile": 153
+   "spalte": 271,
+   "zeile": 306
   },
   {
-   "spalte": 21,
-   "zeile": 229
+   "spalte": 43,
+   "zeile": 458
   },
   {
-   "spalte": 65,
-   "zeile": 286
+   "spalte": 131,
+   "zeile": 572
   },
   {
-   "spalte": 249,
-   "zeile": 318
+   "spalte": 499,
+   "zeile": 636
   },
   {
-   "spalte": 80,
-   "zeile": 439
+   "spalte": 161,
+   "zeile": 878
   },
   {
-   "spalte": 103,
-   "zeile": 506
+   "spalte": 207,
+   "zeile": 1012
   }
  ],
  "tore": [
   {
-   "spalte": 67,
-   "zeile": 196
+   "spalte": 135,
+   "zeile": 392
   },
   {
-   "spalte": 124,
-   "zeile": 111
+   "spalte": 249,
+   "zeile": 222
   },
   {
-   "spalte": 62,
-   "zeile": 60
+   "spalte": 125,
+   "zeile": 120
   },
   {
-   "spalte": 250,
-   "zeile": 35
+   "spalte": 501,
+   "zeile": 70
   },
   {
-   "spalte": 165,
-   "zeile": 188
+   "spalte": 331,
+   "zeile": 376
   },
   {
-   "spalte": 223,
-   "zeile": 141
+   "spalte": 447,
+   "zeile": 282
   },
   {
-   "spalte": 131,
-   "zeile": 321
+   "spalte": 263,
+   "zeile": 642
   },
   {
-   "spalte": 145,
-   "zeile": 343
+   "spalte": 291,
+   "zeile": 686
   },
   {
-   "spalte": 60,
-   "zeile": 301
+   "spalte": 121,
+   "zeile": 602
   },
   {
-   "spalte": 171,
-   "zeile": 403
+   "spalte": 343,
+   "zeile": 806
   },
   {
-   "spalte": 26,
-   "zeile": 250
+   "spalte": 53,
+   "zeile": 500
   },
   {
-   "spalte": 133,
-   "zeile": 177
+   "spalte": 267,
+   "zeile": 354
   },
   {
-   "spalte": 71,
-   "zeile": 510
+   "spalte": 143,
+   "zeile": 1020
   }
  ],
  "torziele": [
@@ -1520,8 +1520,8 @@
   "maxWit": 0,
   "gold": 300,
   "fluch": 0,
-  "spalte": 121,
-  "zeile": 135
+  "spalte": 243,
+  "zeile": 271
  },
  "monatsnamen": [
   " RATTEN",

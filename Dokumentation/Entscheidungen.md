@@ -1807,3 +1807,75 @@ Mit `FOUNDVAR = 40` dauert eine Schlafstunde 2,7 Sekunden, mit dem Hund
 0,27 — während eine wache Spielstunde 60 × `SPIELMINUTE_MS` braucht,
 also fast eine halbe Minute. **Im Schlaf läuft die Zeit elfmal
 schneller.** Beides ist übernommen.
+
+## E-042 — Die Figur geht in halben Feldern
+
+**Sitzung 33.** Das Spiel führt die Stelle der Figur ab sofort in
+**halben Feldern**, so wie das Original: `held.halbSpalte` und
+`held.halbZeile` statt `held.spalte` und `held.zeile`. Ein Tastendruck
+trägt eine halbe Kachel weit, acht Bildpunkte.
+
+### Warum
+
+Daß `PLRPOSX` in halben Feldern zählt, wußten wir seit Sitzung 20 und
+hielten es für eine Zähleinheit der Datentabellen; der Export rechnete
+überall `>> 1`. Es ist aber das **Bewegungsraster**. Die Belege stehen
+vollständig in [Datenformate.md](Datenformate.md), „Die Figur geht in
+halben Feldern" — fünf Stellen im Quelltext, dazu ein lückenloses
+Paritätsmuster über alle Ortstabellen und der Startcharakter, der auf
+243/271 steht, beide ungerade.
+
+Der Anstoß kam vom Autor, aus der Erinnerung: „der Eingang zur Stadt
+Akuji auf dem Land lag genau zwischen den Türmen". Genau so ist es —
+Halbspalte 249, links Kachel 57 „Stadt l", rechts 58 „Stadt r".
+
+**Die Entscheidung steht hier nach der Arbeit, nicht davor.** Der Autor
+hat den Umbau unmittelbar nach dem Befund beauftragt; festgehalten ist
+er trotzdem, weil er den Aufbau des ganzen Spiels betrifft.
+
+### Was sich dadurch ändert
+
+* **Die Figur belegt zwei mal zwei Halbfelder** und prüft bei jedem
+  Schritt **beide** Halbfelder vor sich — `PLPOSCMP` mit `PLRRAM1` und
+  `PLRRAM2`. Ist eines versperrt, bleibt sie stehen. Steht sie
+  ausgerichtet, ist es zweimal dieselbe Kachel.
+* **Das Bild rückt um acht Punkte**, wenn die Figur halb steht. Das
+  Original tut dasselbe: `SETEPOSIN` zieht den Sprites acht Punkte ab,
+  wenn Bit 0 der Position gesetzt ist.
+* **`RIGHTPOS` bekommt eine Entsprechung.** Wer zwischen zwei Feldern
+  steht, hat keine Kachel unter sich: Das Goldsammeln (`ICON14`)
+  antwortet dann „HIER IST NICHTS", und das Suchen überspringt die
+  Kachelprüfung und fragt nur noch die Ortstabellen (`BCS MSEARCH`).
+* **Die Ortstabellen behalten ihre halben Werte.** Städte, Tore,
+  Zeitberge, Tavernenbetten, Stadtstartplätze, Artefakt- und
+  Spruchorte, Statuen und magische Felder kommen unhalbiert aus dem
+  Original.
+* **Der Auslauf der Pferdelandung ist halb so lang wie gedacht.**
+  `PLAYERB` ruft `MAPMOVE` einmal, und das ist ein **Scrolltakt**, also
+  ein Punkt; acht Takte machen einen Schritt. Die 96 Aufrufe sind zwölf
+  halbe Felder, also sechs Kacheln. `LANDEWEG = 12` bleibt richtig, weil
+  wir jetzt Schritte zählen.
+
+### Was in ganzen Kacheln bleibt
+
+Nicht alles zählt halb, und das ist kein Versehen des Originals, sondern
+hängt an einem einzigen `LSR`:
+
+| Größe | Einheit | Beleg |
+|---|---|---|
+| Gegner und Stadtleute | ganze | `SPRORIGIN` rundet mit `AND #254`, `FIXPERS` rechnet mit `ASL` |
+| Geschosse | ganze | `PLRHITB`: `ADC ATTACKSPA / LSR` |
+| Schiff (`CSHIPPOS`, `PLSHIPOS`) | ganze | `MYSHPCITY`: `LDA PLRPOSX / LSR / CMP SHIPPOS` |
+| Pferd (`PLNEPOS`) | ganze | `LSTEEDB` schreibt die Blöcke aus `POSTOBLCK` |
+| Kachelzugriff | ganze | `RAMPOS` halbiert mit `LSR` |
+
+### Was es kostet
+
+Alte Spielstände werden **nicht** abgewiesen: Das Format steigt auf
+Fassung 2, und `aufHalbeFelder` verdoppelt die Stelle der Figur und den
+gemerkten Weltplatz. Wer in einem alten Stand mitten auf einer Kachel
+stand, steht danach in deren Mitte.
+
+Für die Weltkarte dieser Webseiten bleibt alles beim alten:
+`marker.py` halbiert beim Einlesen und setzt zweikachelige Orte auf ihre
+linke Kachel.

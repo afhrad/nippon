@@ -145,8 +145,14 @@ export interface Waffenlage {
 }
 
 export interface Charakter {
-  spalte: number;
-  zeile: number;
+  /**
+   * **Halbe Felder, nicht Kacheln** — `PLRPOSX`. Das Raster der Positionen
+   * ist doppelt so fein als das der Kacheln: Die Figur steht die halbe Zeit
+   * zwischen zwei Feldern. `feld()` aus halbfeld.ts rechnet auf die Kachel
+   * herunter, `halbfeld()` zurück.
+   */
+  halbSpalte: number;
+  halbZeile: number;
   blick: Richtung;
   /** Laufanimation: 0 oder 1 (siehe animation.ts). */
   bild: 0 | 1;

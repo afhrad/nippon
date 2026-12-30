@@ -2,6 +2,7 @@ import type { Charakter, Richtung } from "./typen";
 import type { Karte } from "./karte";
 import { AUF_PFERD, NIRGENDS, ZU_FUSS } from "./schiff";
 import { PFERD_SCHADEN } from "./dienste";
+import { beruehrteFelder, feld } from "./halbfeld";
 
 /**
  * **Das Pferd fliegt.**
@@ -39,12 +40,13 @@ export const VOID = 62;
  *
  * `STEEDEXE` beginnt immer mit leerem Scrollpuffer, denn `PLAYERC` wird nur
  * über `LDA SCROLLFL / BPL PLAYERB` hinweg erreicht. 96 Aufrufe sind also
- * genau **12 Kachelschritte**.
+ * genau **12 Schritte** — und ein Schritt ist eine **halbe** Kachel. Der
+ * Auslauf ist damit sechs Kacheln lang, nicht zwölf.
  */
 export const LANDEWEG = 12;
 
-/** `MAPMOVED`: `LDA #7 / STA SCROLLFL` — acht Aufrufe je Kachel. */
-export const AUFRUFE_JE_KACHEL = 8;
+/** `MAPMOVED`: `LDA #7 / STA SCROLLFL` — acht Aufrufe je Schritt. */
+export const AUFRUFE_JE_SCHRITT = 8;
 
 /**
  * `STEEDSTAT EQU DAMAGECTR+25` — 0 heil, 1 lahm. Derselbe Platz, den der
@@ -93,8 +95,11 @@ export function pferdLahm(held: Charakter): boolean {
  */
 export function pferdAbsetzen(held: Charakter): string[] {
   held.gestalt = ZU_FUSS;
-  held.pferdX = held.spalte;
-  held.pferdY = held.zeile;
+  // `LSTEEDB` schreibt die vier Bytes aus `POSTOBLCK` — Blockkoordinaten,
+  // also ganze Kacheln. Dort grast das Pferd, und dort steht seine Kachel
+  // auf der Karte.
+  held.pferdX = feld(held.halbSpalte);
+  held.pferdY = feld(held.halbZeile);
   held.schaeden[PFERD_ZUSTAND] = 1;
   return ["DAS PFERD IST LAHM"];
 }
@@ -172,10 +177,16 @@ export interface Landefolge {
  * Landung bleibt also etwas, das man sucht, aber keine Nadel im Heuhaufen.
  *
  * `CMP PLRRAM2` verlangt obendrein, daß **beide** Kacheln des Zielfeldes
- * byteweise gleich sind: Die Figur des Originals ist zwei Kacheln breit,
- * die Landebahn muß es also auch sein. Unsere Figur wird eine Kachel breit
- * geführt, wir prüfen darum nur eine. Der Unterschied ist klein — mit der
- * strengen Prüfung wären es 5167 statt 5520 Felder, also 6 % weniger.
+ * byteweise gleich sind. Seit Sitzung 33 prüfen wir das auch: Die Figur
+ * belegt zwei mal zwei Halbfelder, und steht sie zwischen zwei Kacheln,
+ * muß die Landebahn zwei Kacheln breit sein.
+ *
+ * ⚠️ **Die 96 sind keine zwölf Kacheln.** `PLAYERB` ruft `MAPMOVE` genau
+ * einmal, und das ist ein **Scrolltakt**, also ein Punkt; acht Takte machen
+ * einen Schritt von einer halben Kachel. Die 96 Aufrufe sind daher **zwölf
+ * halbe Felder**, also sechs Kacheln. Vor Sitzung 33 lasen wir sie als
+ * zwölf ganze. Die Zahl `LANDEWEG = 12` bleibt richtig, seit wir in halben
+ * Feldern zählen — die Strecke ist aber halb so lang wie gedacht.
  */
 export function landen(
   karte: Karte, held: Charakter, richtung: Richtung,
@@ -185,21 +196,28 @@ export function landen(
   let gelungen = false;
 
   while (weg < LANDEWEG) {
-    const spalte = held.spalte + dx;
-    const zeile = held.zeile + dy;
-    if (!fliegbar(karte.kachelAn(spalte, zeile))) break;
-    held.spalte = spalte;
-    held.zeile = zeile;
+    const vorMir = beruehrteFelder(held.halbSpalte, held.halbZeile, richtung);
+    const kacheln = vorMir.map((f) => karte.kachelAn(f.spalte, f.zeile));
+    if (!kacheln.every(fliegbar)) break;
+    held.halbSpalte += dx;
+    held.halbZeile += dy;
     weg += 1;
-    if (karte.kachelAn(spalte, zeile) !== LANDEKACHEL) break;
+    // `LDA PLRRAM1 / CMP PLRRAM2 / BNE raus`: **beide** Kacheln müssen
+    // gleich und offenes Land sein. Steht die Figur ausgerichtet, ist es
+    // zweimal dieselbe; steht sie dazwischen, muß die Landebahn zwei
+    // Kacheln breit sein.
+    if (kacheln[0] !== kacheln[1] || kacheln[0] !== LANDEKACHEL) break;
     if (weg === LANDEWEG) gelungen = true;
   }
 
   held.gestalt = ZU_FUSS;
   // `LSTEEDB` schreibt die Landestelle zurück nach `PLNEPOS`: Dort
   // grast das Pferd nun, und dort findet man es wieder.
-  held.pferdX = held.spalte;
-  held.pferdY = held.zeile;
+  // `LSTEEDB` schreibt die vier Bytes aus `POSTOBLCK` — Blockkoordinaten,
+  // also ganze Kacheln. Dort grast das Pferd, und dort steht seine Kachel
+  // auf der Karte.
+  held.pferdX = feld(held.halbSpalte);
+  held.pferdY = feld(held.halbZeile);
   if (gelungen) {
     held.schaeden[PFERD_ZUSTAND] = 0;
     return { text: ["DAS PFERD LANDET"], weg, gelungen };

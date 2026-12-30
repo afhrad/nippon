@@ -1625,9 +1625,12 @@ KACHEL_PUNKTE = 16
 #:
 #: * **Opferstatue** — `amPlatz` in `statue.ts` vergleicht
 #:   `statue.spalte === spalte * 2`, also halbe Kacheln.
-#: * **Magisches Feld** — `knopf` in `main.ts` vergleicht es
-#:   unmittelbar mit `held.spalte`, also ganze Kacheln.
-#: * **Liegeplatz** — ganze Kacheln. Alle fünf liegen dann auf
+#: * **Magisches Feld** — halbe Kacheln. `CSEARCHA` vergleicht es ohne
+#:   `LSR` mit `PLRPOSX`; daß alle achtzehn Werte gerade sind, hat die
+#:   Einheit bis Sitzung 33 verdeckt.
+#: * **Liegeplatz** — ganze Kacheln, und das steht seit Sitzung 33 auch
+#:   im Quelltext: `MYSHPCITY` beginnt mit `LDA PLRPOSX / LSR / CMP
+#:   SHIPPOS`, halbiert also erst. Alle fünf liegen dann auf
 #:   Kachel 30, und das ist `SCHIFFSKACHEL_STADT`: das Schiff ist dort
 #:   schon in die Karte gezeichnet.
 #: * **Tavernenplatz** — halbe Kacheln. Acht der neun liegen dann auf
@@ -1635,7 +1638,7 @@ KACHEL_PUNKTE = 16
 #:   lägen vier davon außerhalb der 64 × 64 Felder.
 BESONDERE_STELLEN = [
     ("opferstatue", "halbe", "Opferstatue", "statue"),
-    ("magischesFeld", "ganze", "Magisches Feld", "magie"),
+    ("magischesFeld", "halbe", "Magisches Feld", "magie"),
     ("schiffplatz", "ganze", "Liegeplatz für das Schiff", "schiff"),
     ("tavernenplatz", "halbe", "Hier wacht man auf", "taverne"),
 ]

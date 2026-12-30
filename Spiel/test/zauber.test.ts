@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { feld } from "../src/halbfeld";
 import { held } from "./helfer";
 import { ROLLE_SPALTEN } from "../src/rolle";
 import {
@@ -380,7 +381,7 @@ test("Der Teleport zaehlt in halben Kacheln", () => {
   h.artefaktladung[KRISTALLKUGEL] = 3;
   const f = teleport(h, 200, 400);
   assert.equal(f.gelungen, true);
-  assert.deepEqual([h.spalte, h.zeile], [100, 200]);
+  assert.deepEqual([feld(h.halbSpalte), feld(h.halbZeile)], [100, 200]);
   assert.equal(h.artefaktladung[KRISTALLKUGEL], 2);
 });
 
@@ -388,8 +389,8 @@ test("Wer ueber den Rand zielt, landet bei null", () => {
   const h = held({ artefakte: 1 << KRISTALLKUGEL });
   h.artefaktladung[KRISTALLKUGEL] = 3;
   teleport(h, FEIN_BREITE, 100);
-  assert.equal(h.spalte, 0, "ICON11H setzt auf null, es weist nicht ab");
-  assert.equal(h.zeile, 50);
+  assert.equal(feld(h.halbSpalte), 0, "ICON11H setzt auf null, es weist nicht ab");
+  assert.equal(feld(h.halbZeile), 50);
 });
 
 /** `DP` aus `Editor1b/citypos`, halbiert — wie in welt.json. */

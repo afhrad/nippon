@@ -360,18 +360,21 @@ test("Das Bad stärkt um zehn, das Frühstück macht satt", () => {
 test("Jedes Zimmer bringt einen ins Bett der Stadt", () => {
   // `SHOP13` setzt den Ausschnitt auf `CTAVPOS`, bevor es `ICON18A` ruft.
   const h = held();
-  h.spalte = 3; h.zeile = 4;
+  h.halbSpalte = 3; h.halbZeile = 4;
   dienstleistung(h, TAVERNE, 0, 0, folge(0),
     { nr: 3, schiffplatz: [255, 255], tavernenplatz: [17, 10] });
-  assert.deepEqual([h.spalte, h.zeile], [8, 5], "halbe Kacheln, also /2");
+  // `CTAVPOS` zählt in halben Feldern, und die Figur seit Sitzung 33
+  // auch: Der Wert geht unverändert durch. Sieben der neun Betten liegen
+  // auf einer ungeraden Stelle — dieses auch.
+  assert.deepEqual([h.halbSpalte, h.halbZeile], [17, 10]);
 
   // Neun Städte haben eine Taverne; in den anderen steht 255, und dann
   // bleibt man liegen, wo man ist.
   const o = held();
-  o.spalte = 3; o.zeile = 4;
+  o.halbSpalte = 3; o.halbZeile = 4;
   dienstleistung(o, TAVERNE, 0, 0, folge(0),
     { nr: 5, schiffplatz: [255, 255], tavernenplatz: [255, 255] });
-  assert.deepEqual([o.spalte, o.zeile], [3, 4]);
+  assert.deepEqual([o.halbSpalte, o.halbZeile], [3, 4]);
 });
 
 test("Das vierte Zimmer: 250 Erfahrung, in der Hälfte der Fälle Krankheit", () => {

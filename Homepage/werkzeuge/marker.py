@@ -67,6 +67,18 @@ def sammlung(kennung):
     return None
 
 
+def feld(halb):
+    """Von der Halbstelle auf die Kachel.
+
+    Seit Sitzung 33 führt `welt.json` die Ortstabellen in **halben**
+    Feldern, so wie `PLRPOSX` im Original (siehe Datenformate.md, „Die
+    Figur geht in halben Feldern"). Die Weltkarte dieser Seiten ist in
+    Kacheln gerastert; zweikachelige Orte stehen auf einer ungeraden
+    Halbspalte und bekommen hier deshalb ihre linke Kachel.
+    """
+    return halb // 2
+
+
 def sammeln():
     staedte = lies("staedte.json")
     welt = lies("welt.json")
@@ -81,8 +93,8 @@ def sammeln():
             "name": s["name"],
             "kennung": kennung(s["name"]),
             "region": s.get("region", ""),
-            "spalte": s["weltSpalte"],
-            "zeile": s["weltZeile"],
+            "spalte": feld(s["weltSpalte"]),
+            "zeile": feld(s["weltZeile"]),
         })
 
     # `GPOSRAM`, dreizehn Tore — die Teleporter der Weltkarte. Jedes
@@ -108,8 +120,8 @@ def sammeln():
             "nr": nr,
             "name": name or f"Tor {nr + 1}",
             **({"kennung": slug} if slug else {}),
-            "spalte": t["spalte"],
-            "zeile": t["zeile"],
+            "spalte": feld(t["spalte"]),
+            "zeile": feld(t["zeile"]),
             # Wohin es führt — damit die Karte die Linie ziehen kann.
             **({"ziel": ziel,
                 "zielName": stadt["name"],
@@ -147,8 +159,8 @@ def sammeln():
                 "nr": nr,
                 "name": o.get("name") or name or f"{titel} {nr + 1}",
                 **({"kennung": slug} if slug else {}),
-                "spalte": spalte,
-                "zeile": o["zeile"],
+                "spalte": feld(spalte),
+                "zeile": feld(o["zeile"]),
             })
 
     # Der Schädel am Ende — er liegt erst da, wenn der Weg offen ist,
@@ -158,8 +170,8 @@ def sammeln():
             "art": "schaedel",
             "nr": 0,
             "name": "Der Schädel",
-            "spalte": staedte["schaedel"]["weltSpalte"],
-            "zeile": staedte["schaedel"]["weltZeile"],
+            "spalte": feld(staedte["schaedel"]["weltSpalte"]),
+            "zeile": feld(staedte["schaedel"]["weltZeile"]),
         })
 
     # Wo das Spiel beginnt.
@@ -169,8 +181,8 @@ def sammeln():
             "art": "start",
             "nr": 0,
             "name": "Hier beginnt es",
-            "spalte": start["spalte"],
-            "zeile": start["zeile"],
+            "spalte": feld(start["spalte"]),
+            "zeile": feld(start["zeile"]),
         })
     return orte
 

@@ -54,16 +54,32 @@ test("Jede Stadt hat Namen, Region und eine Weltposition", () => {
   for (const s of b.staedte) {
     assert.ok(s.name.length > 2, `Stadt ${s.nr} ohne Namen`);
     assert.ok(s.region.length > 2, `${s.name} ohne Region`);
-    assert.ok(s.weltSpalte !== undefined && s.weltSpalte < 320, `${s.name} Spalte`);
-    assert.ok(s.weltZeile !== undefined && s.weltZeile < 512, `${s.name} Zeile`);
+    // In halben Feldern: die Weltkarte ist 320 × 512 Kacheln breit.
+    assert.ok(s.weltSpalte !== undefined && s.weltSpalte < 640,
+      `${s.name} Spalte`);
+    assert.ok(s.weltZeile !== undefined && s.weltZeile < 1024,
+      `${s.name} Zeile`);
   }
 });
 
-test("Akuji ist die erste Stadt und liegt dort, wo citypos es angibt", () => {
+test("Akuji liegt zwischen seinen beiden Tuermen", () => {
   const akuji = b.staedte[0]!;
   assert.equal(akuji.name, "AKUJI");
   assert.equal(akuji.region, "BAUMALLEE");
-  assert.deepEqual([akuji.weltSpalte, akuji.weltZeile], [124, 156]);
+  // `CPOSRAM` in halben Feldern: 249 ist **ungerade**. Links davon liegt
+  // Kachel 57 „Stadt l", rechts 58 „Stadt r" — der Eingang sitzt genau
+  // dazwischen, wie der Autor es erinnert (siehe Datenformate.md).
+  assert.deepEqual([akuji.weltSpalte, akuji.weltZeile], [249, 312]);
+  assert.equal(akuji.weltSpalte! % 2, 1, "eine halbe Stelle");
+});
+
+test("Zweikachelige Orte stehen ungerade, einkachelige gerade", () => {
+  // Das Muster ist lückenlos: Städte, Burgen und Schlösser sind zwei
+  // Kacheln breit und sitzen auf einer ungeraden Halbspalte; Dörfer,
+  // Schreine und der Einsiedler haben eine Kachel und sitzen gerade.
+  const ungerade = b.staedte.filter((s) => s.weltSpalte! % 2 === 1).length;
+  assert.equal(ungerade, 19, "neunzehn zweikachelige Orte");
+  assert.equal(b.staedte.length - ungerade, 21);
 });
 
 test("Keine zwei Städte liegen auf demselben Feld", () => {

@@ -29,7 +29,17 @@ import type { Gegner } from "./kampf";
  * alte Stände nicht mehr passen; `lesen` weist dann ab, statt ein halb
  * verstandenes Spiel aufzubauen.
  */
-export const FASSUNG = 1;
+export const FASSUNG = 2;
+
+/**
+ * Die Fassung, in der die Position noch in **ganzen** Kacheln stand.
+ *
+ * Seit Sitzung 33 zählt die Figur in halben Feldern, wie `PLRPOSX` im
+ * Original (siehe halbfeld.ts). Alte Stände werden deshalb nicht
+ * abgewiesen, sondern umgerechnet: Jede Koordinate verdoppelt sich, und
+ * der Held landet in der Mitte der Kachel, auf der er stand.
+ */
+export const FASSUNG_GANZE_FELDER = 1;
 
 /** Wie viele Plätze es gibt. Das Original hatte eine Diskettenseite. */
 export const PLAETZE = 5;
@@ -122,13 +132,17 @@ function schluessel(platz: number): string {
 function istStand(x: unknown): x is Spielstand {
   if (typeof x !== "object" || x === null) return false;
   const o = x as Record<string, unknown>;
-  if (o["fassung"] !== FASSUNG) return false;
+  if (o["fassung"] !== FASSUNG && o["fassung"] !== FASSUNG_GANZE_FELDER) {
+    return false;
+  }
+  const alt = o["fassung"] === FASSUNG_GANZE_FELDER;
   if (typeof o["zeit"] !== "string" || typeof o["name"] !== "string") return false;
   const held = o["held"];
   if (typeof held !== "object" || held === null) return false;
   const h = held as Record<string, unknown>;
   // Stellvertretend für den ganzen Charakter: Was fehlt, fiele hier auf.
-  for (const feld of ["spalte", "zeile", "str", "tre", "gold", "gestalt", "jahr"]) {
+  const stelle = alt ? ["spalte", "zeile"] : ["halbSpalte", "halbZeile"];
+  for (const feld of [...stelle, "str", "tre", "gold", "gestalt", "jahr"]) {
     if (typeof h[feld] !== "number") return false;
   }
   if (!Array.isArray(h["waren"]) || !Array.isArray(h["kenntnisse"])) return false;
@@ -178,7 +192,7 @@ function istKampf(x: unknown): boolean {
 export function ausText(roh: string): Spielstand | null {
   try {
     const x: unknown = JSON.parse(roh);
-    return istStand(x) ? x : null;
+    return istStand(x) ? aufHalbeFelder(x) : null;
   } catch {
     return null;
   }
@@ -190,10 +204,35 @@ export function lesen(platz: number): Spielstand | null {
     const roh = localStorage.getItem(schluessel(platz));
     if (!roh) return null;
     const x: unknown = JSON.parse(roh);
-    return istStand(x) ? x : null;
+    return istStand(x) ? aufHalbeFelder(x) : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Einen Stand aus der Zeit der ganzen Kacheln auf halbe Felder bringen.
+ *
+ * Nur die Stelle der Figur und der gemerkte Weltplatz zählen in halben
+ * Feldern. Schiff und Pferd nicht: `MYSHPCITY` und `LSTEEDB` führen sie
+ * als Blockkoordinaten, also in ganzen Kacheln.
+ */
+export function aufHalbeFelder(stand: Spielstand): Spielstand {
+  if (stand.fassung !== FASSUNG_GANZE_FELDER) return stand;
+  const h = stand.held as unknown as Record<string, number>;
+  return {
+    ...stand,
+    fassung: FASSUNG,
+    held: {
+      ...stand.held,
+      halbSpalte: (h["spalte"] ?? 0) * 2,
+      halbZeile: (h["zeile"] ?? 0) * 2,
+    },
+    weltplatz: {
+      spalte: stand.weltplatz.spalte * 2,
+      zeile: stand.weltplatz.zeile * 2,
+    },
+  };
 }
 
 /**
@@ -564,7 +603,7 @@ export function laufendLesen(): Spielstand | null {
     const roh = localStorage.getItem(LAUFEND);
     if (!roh) return null;
     const x: unknown = JSON.parse(roh);
-    return istStand(x) ? x : null;
+    return istStand(x) ? aufHalbeFelder(x) : null;
   } catch {
     return null;
   }

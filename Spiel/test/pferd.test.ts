@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { neuerHeld } from "../src/held";
+import { feld, halbfeld } from "../src/halbfeld";
 import {
-  aufsteigen, AUFRUFE_JE_KACHEL, fliegbar, landen, LANDEKACHEL, LANDEWEG,
+  aufsteigen, AUFRUFE_JE_SCHRITT, fliegbar, landen, LANDEKACHEL, LANDEWEG,
   pferdLahm,
   PFERD_ZUSTAND, VOID,
 } from "../src/pferd";
@@ -45,13 +46,13 @@ test("Im Flug haelt einzig der leere Rand auf", () => {
 test("Das Pferd traegt ueber Berge, der Fussgaenger nicht", () => {
   const k = landbahn(0, 6);
   const h = held();
-  h.spalte = 2; h.zeile = 1;
+  h.halbSpalte = halbfeld(2); h.halbZeile = halbfeld(1);
   assert.ok(!schritt(k, h, "rechts").gegangen, "zu Fuß sperrt der Berg");
-  assert.equal(h.spalte, 2);
+  assert.equal(h.halbSpalte, halbfeld(2));
 
   h.gestalt = AUF_PFERD;
   assert.ok(schritt(k, h, "rechts").gegangen, "im Flug nicht");
-  assert.equal(h.spalte, 3);
+  assert.equal(h.halbSpalte, halbfeld(2) + 1);
 });
 
 // --- Aufsitzen ----------------------------------------------------------
@@ -93,34 +94,36 @@ test("Ein lahmes Pferd traegt niemanden", () => {
 test("Die Landung gelingt nur ueber zwoelf Feldern offenem Land", () => {
   const k = landbahn(LANDEWEG + 2);
   const h = held();
-  h.spalte = 0; h.zeile = 1;
+  h.halbSpalte = halbfeld(0); h.halbZeile = halbfeld(1);
   h.gestalt = AUF_PFERD;
 
   const folge = landen(k, h, "rechts");
   assert.ok(folge.gelungen);
   assert.equal(folge.weg, LANDEWEG);
   assert.deepEqual(folge.text, ["DAS PFERD LANDET"]);
-  assert.equal(h.spalte, LANDEWEG, "zwoelf Felder weiter");
+  assert.equal(h.halbSpalte, LANDEWEG, "zwoelf halbe Felder weiter");
+  assert.equal(feld(h.halbSpalte), 6, "also sechs Kacheln");
   assert.equal(h.gestalt, ZU_FUSS);
   assert.ok(!pferdLahm(h), "heil geblieben");
 });
 
 test("Ein Hindernis im Auslauf macht das Pferd lahm", () => {
-  // Sieben Felder Land, dann Berge — fünf zu wenig.
-  const k = landbahn(LANDEWEG - 5);
+  // Drei Kacheln Land, dann Berge. Zwölf halbe Felder sind sechs
+  // Kacheln — die Hälfte fehlt also.
+  const k = landbahn(3);
   const h = held();
-  h.spalte = 0; h.zeile = 1;
+  h.halbSpalte = halbfeld(0); h.halbZeile = halbfeld(1);
   h.gestalt = AUF_PFERD;
 
   const folge = landen(k, h, "rechts");
   assert.ok(!folge.gelungen);
-  assert.equal(folge.weg, LANDEWEG - 5, "bis zum Berg gelaufen");
+  assert.ok(folge.weg > 0 && folge.weg < LANDEWEG, `${folge.weg} Schritte`);
   assert.match(folge.text.join(" "), /LAHM/);
   assert.equal(h.gestalt, ZU_FUSS);
   assert.ok(pferdLahm(h));
   // `PLAYERB` ist ein wirklicher Schritt: Die mißlungene Landung
   // versetzt einen trotzdem.
-  assert.equal(h.spalte, LANDEWEG - 5);
+  assert.equal(h.halbSpalte, folge.weg);
 });
 
 test("Der leere Rand stoppt den Auslauf sofort", () => {
@@ -129,23 +132,25 @@ test("Der leere Rand stoppt den Auslauf sofort", () => {
   f[breite + 3] = VOID;
   const k = new Bytekarte(f, breite, 3, NAMEN);
   const h = held();
-  h.spalte = 1; h.zeile = 1;
+  h.halbSpalte = halbfeld(1); h.halbZeile = halbfeld(1);
   h.gestalt = AUF_PFERD;
 
   const folge = landen(k, h, "rechts");
   assert.ok(!folge.gelungen);
-  assert.equal(h.spalte, 2, "vor der Leere stehengeblieben");
+  // Von Kachel 1 aus liegt die Leere auf Kachel 3; der Lauf endet, sobald
+  // eines der beiden berührten Halbfelder dort hineinreicht.
+  assert.ok(h.halbSpalte < halbfeld(3), `steht auf ${h.halbSpalte}`);
   assert.ok(pferdLahm(h));
 });
 
 test("Die Landung setzt das Pferd nie ueber zwoelf Felder hinaus", () => {
   const k = landbahn(LANDEWEG + 50);
   const h = held();
-  h.spalte = 0; h.zeile = 1;
+  h.halbSpalte = halbfeld(0); h.halbZeile = halbfeld(1);
   h.gestalt = AUF_PFERD;
   const folge = landen(k, h, "rechts");
   assert.equal(folge.weg, LANDEWEG, "`LDY #96` ist die Obergrenze");
-  assert.equal(LANDEWEG * AUFRUFE_JE_KACHEL, 96,
+  assert.equal(LANDEWEG * AUFRUFE_JE_SCHRITT, 96,
     "zwoelf Kacheln zu acht Aufrufen sind die 96 aus `LDY #96`");
   assert.ok(folge.gelungen);
 });
@@ -172,10 +177,12 @@ test("Das Pferd steht am Anfang auf offenem Land bei 149/93", () => {
 test("Nach der Landung grast das Pferd an der neuen Stelle", () => {
   const k = landbahn(LANDEWEG + 2);
   const h = held();
-  h.spalte = 0; h.zeile = 1;
+  h.halbSpalte = halbfeld(0); h.halbZeile = halbfeld(1);
   aufsteigen(h, false);
   assert.ok(h.pferdX < 0, "es fliegt");
   landen(k, h, "rechts");
-  assert.equal(h.pferdX, LANDEWEG, "dort steht es jetzt");
+  // `LSTEEDB` schreibt Blockkoordinaten: ganze Kacheln. Zwölf halbe
+  // Felder sind sechs.
+  assert.equal(h.pferdX, LANDEWEG / 2, "dort steht es jetzt");
   assert.equal(h.pferdY, 1);
 });

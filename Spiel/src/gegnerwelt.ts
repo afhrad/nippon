@@ -25,6 +25,7 @@ export interface Kampflage {
 }
 import { schrittAnimieren } from "./animation";
 import type { Karte } from "./karte";
+import { feld } from "./halbfeld";
 import type { Charakter, Richtung } from "./typen";
 import { FENSTER_SPALTEN, FENSTER_ZEILEN, FIGUR_SPALTE, FIGUR_ZEILE } from "./typen";
 
@@ -264,12 +265,13 @@ export class Gegnerwelt {
 
   /** Ein freies Feld am Rand des Fensters, nicht direkt neben der Figur. */
   private freierPlatz(karte: Karte, held: Charakter): [number, number] | undefined {
-    const links = held.spalte - FIGUR_SPALTE;
-    const oben = held.zeile - FIGUR_ZEILE;
+    const [hs, hz] = heldenfeld(held);
+    const links = hs - FIGUR_SPALTE;
+    const oben = hz - FIGUR_ZEILE;
     for (let versuch = 0; versuch < 12; versuch++) {
       const x = links + (this.zufall() % FENSTER_SPALTEN);
       const y = oben + (this.zufall() % FENSTER_ZEILEN);
-      if (Math.abs(x - held.spalte) <= 2 && Math.abs(y - held.zeile) <= 2) continue;
+      if (Math.abs(x - hs) <= 2 && Math.abs(y - hz) <= 2) continue;
       // `SETEPOS`: `JSR SECHRCHK / BNE SETEPOSX` - kein Platz im Nichts.
       if (!gegnerfeld(karte, x, y)) continue;
       if (this.gegner.some((g) => g.spalte === x && g.zeile === y)) continue;
@@ -290,8 +292,9 @@ export class Gegnerwelt {
 
   /** Gegner außerhalb des Fensters verschwinden. */
   aufraeumen(held: Charakter): void {
-    const links = held.spalte - FIGUR_SPALTE;
-    const oben = held.zeile - FIGUR_ZEILE;
+    const [hs, hz] = heldenfeld(held);
+    const links = hs - FIGUR_SPALTE;
+    const oben = hz - FIGUR_ZEILE;
     for (let i = this.gegner.length - 1; i >= 0; i--) {
       const g = this.gegner[i]!;
       if (g.spalte < links - 2 || g.spalte > links + FENSTER_SPALTEN + 1
@@ -340,8 +343,10 @@ export class Gegnerwelt {
          lage: Kampflage = {}): Zugfolge {
     const nah: Gegner[] = [];
     const fern: Schuss[] = [];
-    // `MIRRORFLG`: worauf die Gegner zulaufen.
-    const ziel_ = lage.spiegel ?? held;
+    // `MIRRORFLG`: worauf die Gegner zulaufen. Die Gegner rechnen in ganzen
+    // Kacheln, die Figur steht womöglich dazwischen (siehe `heldenfeld`).
+    const [hs, hz] = heldenfeld(held);
+    const ziel_ = lage.spiegel ?? { spalte: hs, zeile: hz };
     for (const g of this.gegner) {
       if (--g.wartet > 0) continue;
       g.wartet = (this.zufall() & 15) + 1;
@@ -373,7 +378,7 @@ export class Gegnerwelt {
       // `MESETJOBD`: `JSR SECHRCHK / BEQ MESETJOBG` - und auch nicht
       // hineinlaufen; wer es versucht, bleibt stehen (`MESETJOBE`).
       if (!gegnerfeld(karte, x, y)) continue;
-      if (x === held.spalte && y === held.zeile) continue;
+      if (x === feld(held.halbSpalte) && y === feld(held.halbZeile)) continue;
       if (this.gegner.some((a) => a !== g && a.spalte === x && a.zeile === y)) continue;
       g.spalte = x;
       g.zeile = y;
@@ -446,7 +451,8 @@ export class Gegnerwelt {
 
   /** `EOR FEARFLG` auf `MOMJOB`: dieselbe Rechnung, andere Richtung. */
   private vomSpieler(g: Gegner, held: Charakter): readonly [number, number] {
-    const [dx, dy] = this.zumSpieler(g, held);
+    const [hs, hz] = heldenfeld(held);
+    const [dx, dy] = this.zumSpieler(g, { spalte: hs, zeile: hz });
     return [-dx, -dy] as const;
   }
 
@@ -493,5 +499,22 @@ export function zielfeld(held: Charakter): [number, number] {
     oben: [0, -1], unten: [0, 1], links: [-1, 0], rechts: [1, 0],
   };
   const [dx, dy] = v[held.blick];
-  return [held.spalte + dx, held.zeile + dy];
+  // `PLRHITB` rechnet `(MAPCX128 + ATTACKSPA) >> 1`: Das Geschoß fliegt im
+  // Kachelraster. Steht die Figur zwischen zwei Kacheln, schlägt sie von
+  // der linken aus — `LSR` rundet ab.
+  const [hs, hz] = heldenfeld(held);
+  return [hs + dx, hz + dy];
+}
+
+/**
+ * Die Figur als **ganze Kachel** — für alles, was im Kachelraster sitzt.
+ *
+ * Gegner und Stadtleute stehen auf geraden Halbstellen: `SPRORIGIN` rundet
+ * den Sprite-Ursprung mit `AND #254` ab, und `FIXPERS` rechnet seine
+ * Versätze mit `ASL`, also in geraden Schritten. Die Figur selbst darf
+ * dazwischenstehen; dann gleicht `SETEPOSIN` die Darstellung um acht
+ * Punkte aus (siehe halbfeld.ts).
+ */
+export function heldenfeld(held: Charakter): [number, number] {
+  return [feld(held.halbSpalte), feld(held.halbZeile)];
 }

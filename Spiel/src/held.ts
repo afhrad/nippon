@@ -63,7 +63,10 @@ export const FERTIGKEITEN = 8;
  */
 export function neuerHeld(start: Weltdaten["start"]): Charakter {
   return {
-    spalte: start.spalte, zeile: start.zeile, blick: "unten", bild: 0,
+    // `chardat.beginner` führt die Stelle in halben Feldern: 243/271,
+    // beide ungerade. Der Startcharakter steht zwischen vier Feldern.
+    halbSpalte: start.spalte, halbZeile: start.zeile,
+    blick: "unten", bild: 0,
     str: start.str, bew: start.bew, ges: start.ges, tre: start.tre, wit: start.wit,
     treBruch: 0,
     maxStr: start.maxStr, maxBew: start.maxBew, maxGes: start.maxGes,

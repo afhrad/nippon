@@ -81,14 +81,26 @@ test("Die echten Fundorte stehen in welt.json", async () => {
   assert.equal(welt.spruchorte.filter((p: unknown) => p === null).length, 0,
     "alle zehn Spruchorte sind gesetzt");
 
-  // DP aus citypos, halbiert.
-  assert.deepEqual(welt.zeitberge[0], { spalte: 271 >> 1, zeile: 306 >> 1 });
-  assert.deepEqual(welt.zeitberge[5], { spalte: 207 >> 1, zeile: 1012 >> 1 });
+  // DP aus citypos, unverändert: halbe Felder.
+  assert.deepEqual(welt.zeitberge[0], { spalte: 271, zeile: 306 });
+  assert.deepEqual(welt.zeitberge[5], { spalte: 207, zeile: 1012 });
 
-  // Jeder gesetzte Ort liegt auf der Karte.
+  // Alle sechs Zeitberge stehen ungerade: Der Fuji ist zwei Kacheln
+  // breit, und man steht zwischen „Fuji l" und „Fuji r".
+  for (const p of welt.zeitberge) {
+    assert.equal(p.spalte % 2, 1, `Zeitberg auf ${p.spalte}`);
+  }
+  // Artefakte und Sprüche sind einzelne Kacheln und stehen gerade.
+  for (const p of [...welt.artefaktorte, ...welt.spruchorte]) {
+    if (!p) continue;
+    assert.equal(p.spalte % 2, 0, `Fundort auf ${p.spalte}`);
+    assert.equal(p.zeile % 2, 0, `Fundort auf ${p.zeile}`);
+  }
+
+  // Jeder gesetzte Ort liegt auf der Karte — in halben Feldern.
   for (const p of [...welt.artefaktorte, ...welt.spruchorte, ...welt.zeitberge]) {
     if (!p) continue;
-    assert.ok(p.spalte >= 0 && p.spalte < 320, `Spalte ${p.spalte}`);
-    assert.ok(p.zeile >= 0 && p.zeile < 512, `Zeile ${p.zeile}`);
+    assert.ok(p.spalte >= 0 && p.spalte < 640, `Spalte ${p.spalte}`);
+    assert.ok(p.zeile >= 0 && p.zeile < 1024, `Zeile ${p.zeile}`);
   }
 });

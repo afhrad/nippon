@@ -6,6 +6,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { halbfeld } from "../src/halbfeld";
 
 import {
   HUNGRIG, MUEDE, REGENERATION_TAKT, SCHLAF_SPERRE, SCHLAF_STUNDEN,
@@ -124,7 +125,8 @@ test("An Bord schlaeft man anders, auf dem Pferd gar nicht", () => {
     "nach dem Absteigen ist man zu Fuss");
 
   // `SEC / JSR LSTEEDIN`: Wer im Flug einschlaeft, dessen Pferd lahmt.
-  const h = held({ gestalt: AUF_PFERD, spalte: 42, zeile: 17 });
+  const h = held({ gestalt: AUF_PFERD,
+    halbSpalte: halbfeld(42), halbZeile: halbfeld(17) });
   const zeilen = pferdAbsetzen(h);
   assert.equal(h.gestalt, ZU_FUSS);
   assert.deepEqual([h.pferdX, h.pferdY], [42, 17], "es bleibt, wo es steht");
@@ -132,9 +134,12 @@ test("An Bord schlaeft man anders, auf dem Pferd gar nicht", () => {
   assert.deepEqual(zeilen, ["DAS PFERD IST LAHM"]);
 });
 
-test("Der Tavernenplatz zaehlt in halben Kacheln", () => {
-  // Acht der neun Werte liegen so auf Kachel 34, dem Bett.
-  assert.deepEqual(tavernenbett([17, 10]), { spalte: 8, zeile: 5 });
-  assert.deepEqual(tavernenbett([89, 38]), { spalte: 44, zeile: 19 });
+test("Der Tavernenplatz geht unveraendert in die Stelle", () => {
+  // `CTAVPOS` zählt in halben Feldern, und die Figur seit Sitzung 33
+  // auch: Der Wert wird nicht mehr halbiert. Sieben der neun Betten
+  // liegen auf einer ungeraden Stelle — man wacht zwischen zwei Feldern
+  // auf, und halbiert käme man neben das Bett.
+  assert.deepEqual(tavernenbett([17, 10]), { spalte: 17, zeile: 10 });
+  assert.deepEqual(tavernenbett([89, 38]), { spalte: 89, zeile: 38 });
   assert.equal(tavernenbett([255, 255]), null, "Stadt ohne Taverne");
 });

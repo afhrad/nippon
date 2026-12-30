@@ -35,6 +35,7 @@
  * `welt.json`.
  */
 import type { Charakter, Fundstelle } from "./typen";
+import { stehtGerade } from "./halbfeld";
 
 /** `MAP EQU 25` — die Landkarte, eine Stadtkachel. */
 export const KARTENKACHEL = 25;
@@ -49,7 +50,11 @@ export type Fund =
   | { art: "artefakt"; nr: number }
   | { art: "spruch"; nr: number };
 
-/** Eine Position aus `ARTPOS` oder `SPELLPOS`: vier Byte im Original. */
+/**
+ * Eine Position aus `ARTPOS` oder `SPELLPOS`: vier Byte im Original,
+ * gezählt in **halben Feldern**. Alle siebzehn Fundorte liegen auf
+ * geraden Stellen, also in Kachelmitten — man findet sie nur ausgerichtet.
+ */
 export interface Fundort {
   spalte: number;
   zeile: number;
@@ -64,8 +69,15 @@ export interface Suchlage {
   inStadt: boolean;
   /** `CITYNR`, wenn in einer Stadt. */
   stadt?: number;
+  /** Die Stelle der Figur, in **halben Feldern** (`PLRPOSX`). */
   spalte: number;
   zeile: number;
+  /**
+   * `RIGHTPOS`: Steht die Figur auf dem Kachelraster? `SEARCHEXE` prüft
+   * die Kachel unter ihr nur dann; sonst springt es gleich in die
+   * Tabellensuche (`BCS MSEARCH`).
+   */
+  ausgerichtet: boolean;
   /** `ARTPOS` — noch leer, siehe oben. */
   artefakte?: readonly Fundort[];
   /** `SPELLPOS` — ebenso. */
@@ -88,7 +100,9 @@ function hier(was: Fundort, l: Suchlage): boolean {
  * zuerst ansieht und mit `RTS` abbricht.
  */
 export function suchen(l: Suchlage): Fund {
-  if (l.inStadt) {
+  // `JSR RIGHTPOS / BCS MSEARCH`: Wer zwischen zwei Feldern steht, hat
+  // keine Kachel unter sich — die Listen werden trotzdem befragt.
+  if (l.inStadt && l.ausgerichtet) {
     if (l.kachel === KARTENKACHEL) return { art: "landkarte" };
     if (l.kachel === STATUENKACHEL) return { art: "statue" };
   }
@@ -134,8 +148,9 @@ export function suchlage(held: Charakter, kachel: number,
     kachel,
     inStadt: stadt !== null,
     ...(stadt !== null ? { stadt } : {}),
-    spalte: held.spalte,
-    zeile: held.zeile,
+    spalte: held.halbSpalte,
+    zeile: held.halbZeile,
+    ausgerichtet: stehtGerade(held.halbSpalte, held.halbZeile),
     ...(orte?.artefakte ? { artefakte: orte.artefakte } : {}),
     ...(orte?.sprueche ? { sprueche: orte.sprueche } : {}),
   };

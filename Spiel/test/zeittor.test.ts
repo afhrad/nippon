@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { feld } from "../src/halbfeld";
 import { readFileSync } from "node:fs";
 import { ZEITTOR_LINKS, ZEITTOR_RECHTS } from "../src/bild";
 
@@ -32,9 +33,13 @@ test("Jedes Tor ist zwei Kacheln breit: links 60, rechts 61", () => {
 test("Das Tor steht eine Zeile über dem Feld, auf dem man es betritt", () => {
   // `TELFIELD` läuft auf Knopfdruck; man steht darunter und geht hindurch.
   for (const t of welt.tore) {
-    assert.equal(karte[(t.zeile - 1) * 320 + t.spalte], ZEITTOR_LINKS,
+    // Die Torstelle zählt in halben Feldern und ist ungerade: Man steht
+    // genau zwischen den beiden Flügeln. `feld` gibt die linke Kachel.
+    const sp = feld(t.spalte);
+    const ze = feld(t.zeile) - 1;
+    assert.equal(karte[ze * 320 + sp], ZEITTOR_LINKS,
       `über ${t.spalte}/${t.zeile} steht kein Zeittor`);
-    assert.equal(karte[(t.zeile - 1) * 320 + t.spalte + 1], ZEITTOR_RECHTS);
+    assert.equal(karte[ze * 320 + sp + 1], ZEITTOR_RECHTS);
   }
 });
 
