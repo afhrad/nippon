@@ -10693,3 +10693,41 @@ vierzig Städte ziehen ihre Gestalten per `RANDOM` aus den 32 Arten, 6
 haben eine feste Art, und 3 bringen gar keine (`CFIXTYP` Bits 5/6 = 96,
 `SETCENC SEC RTS`). Sie tragen sogar die vollen Kampfwerte der
 Stadtdiskette. Sie benutzen sie nur nie.
+
+### Teil 148 — Zusammenführen, und ein vierter Riegel
+
+**Thorsten:** „überprüfe die beiden branches und merge den aktuellen
+stadt zurück auf den main branch"
+
+Beim Durchsehen des Branches fiel noch ein Widerspruch auf, den Teil 147
+hinterlassen hatte. Weiter unten in `Gegnerverhalten.md` stand seit
+Sitzung 23:
+
+> Gefährlich wird davon wenig: Nur ein Viertel erscheint feindselig
+> (`LDA RANDOM / AND #3 / BNE SETENEMYF`) …
+
+Diese Zeilen werden in der Stadt nie erreicht — `SETENEMYD` prüft zwei
+Befehle davor auf `MAPFLG` und springt. Der Absatz ist richtiggestellt,
+ebenso der zugehörige Punkt in der Zusammenfassung.
+
+Und beim Nachsehen, ob Magie das Bit nicht doch noch kippen kann, kam
+ein **vierter** Riegel zum Vorschein:
+
+```asm
+SPELL6          LDA ATTACKFLG  ;TURN
+                ORA MAPFLG
+                BNE SPELL5C    ; Stadt: Spruch wirkt gar nicht
+```
+
+*Mukeru* ist die einzige Stelle außer `SETENEMYD` und `ICON1`, die Bit 6
+setzen könnte — und auch sie ist drinnen gesperrt. Damit ist der Kreis
+geschlossen: Es gibt **keinen** Weg, in einer Stadt einen Kampf zu
+erzeugen.
+
+#### Der Zusammenschluß
+
+`main` stand noch auf `58729de3` und hatte keinen eigenen Commit —
+die Zusammenführung war ein reiner Vorlauf ohne Verschmelzung. Geprüft
+wurde vorher: 700 Tests, `tsc`, Produktionsbau, die Spieldaten gegen
+ihre Werkzeuge, 711 Seiten mit 27 093 Verweisen, die Syntax aller
+Python- und JavaScript-Dateien.

@@ -246,6 +246,19 @@ bei gesetztem Bit 7 nur die Meldung aus. Die Zuordnung steht in
 Routine, die mit `SMTYP,X ORA #64` die Sprites 1 bis 3 angriffsfähig
 macht und `ATTACKFLG` setzt.
 
+#### Viertens: auch Magie kippt es nicht
+
+*Mukeru* (`SPELL6`, „Turn") ist die einzige weitere Stelle, die Bit 6
+setzen könnte. Sie prüft es ebenfalls:
+
+```asm
+SPELL6          LDA ATTACKFLG  ;TURN
+                ORA MAPFLG
+                BNE SPELL5C    ; Stadt: Spruch wirkt gar nicht
+```
+
+Es gibt damit keinen Weg, in einer Stadt einen Kampf zu erzeugen.
+
 #### Was dann in der Stadt erscheint
 
 Gestalten, die umherlaufen und mit denen man spricht. `SETCENEMY`
@@ -333,11 +346,17 @@ Wie ein Gegner feindselig wird:
 
 - **Beim Erscheinen auf der Weltkarte:** Arten mit `ECOL` Bit 5 sind *immer*
   feindselig, alle übrigen mit **25 % Wahrscheinlichkeit**.
-- **In Städten** erscheint zunächst niemand feindselig.
+- **In Städten** wird das Bit **nie** gesetzt — `SETENEMYD` springt bei
+  gesetztem `MAPFLG` daran vorbei.
 - **Durch den Spieler:** Das Symbol „Angreifen" setzt das Bit bei allen Gegnern
-  auf dem Bildschirm — man macht sich selbst Feinde.
+  auf dem Bildschirm — man macht sich selbst Feinde. In der Stadt ist das
+  Symbol abgeschaltet (`ICONCHK`).
 - **Durch Magie:** *Mukeru* kippt das Bit bei allen Gegnern. Feindselige werden
-  friedlich — und Friedliche feindselig.
+  friedlich — und Friedliche feindselig. Auch dieser Weg ist drinnen
+  versperrt: `SPELL6 LDA ATTACKFLG / ORA MAPFLG / BNE SPELL5C` — in der
+  Stadt wirkt der Spruch gar nicht.
+
+Es gibt damit **keinen** Weg, in einer Stadt einen Kampf zu erzeugen.
 
 Ein Gegner, dessen `MOMMART` Bit 7 nicht gesetzt ist, bewegt sich überhaupt
 nicht. Das sind die ortsfesten Figuren.
@@ -766,17 +785,23 @@ Läufe, bis ein Platz zum ersten Mal besetzt wird:
 **Eine Stadt ist belebt, keine Falle.** Mit `CTYPSPD` 1 füllen sich die
 drei Plätze praktisch sofort und nach jedem Abgang sogleich wieder — es
 steht also fast immer etwas im Bild, zusätzlich zu den bis zu sechzehn
-festen Bewohnern. Gefährlich wird davon wenig: Nur ein Viertel erscheint
-feindselig (`LDA RANDOM / AND #3 / BNE SETENEMYF`), und von den
-menschlichen Gestalten sind acht in der Stadttabelle **genullt** —
-Etwas, Philosophen, Wache, Geisha, Buddha, Shugenja, Wache und Frau
-tragen Trefferwert, Abwehr und Schaden null. Sie laufen umher und sind
-Staffage; wer sie angreift, erlegt sie mit einem Hieb.
+festen Bewohnern.
 
-Es bleiben Bushi, Ninja, Priester, Händler, Pilger, Mörder, Mönch und
-Bauern als die Gestalten, die in einer gewöhnlichen Stadt wirklich
-kämpfen können. **Wer in einer Stadt angegriffen wird, wird von einem
-Menschen angegriffen** — außer in Fuko-Mura.
+Gefährlich ist davon **nichts**. Der Satz, der hier bis Sitzung 24
+stand — nur ein Viertel erscheine feindselig —, war falsch: Die Zeilen
+`LDA RANDOM / AND #3 / BNE SETENEMYF` werden in der Stadt gar nicht
+erreicht, weil `SETENEMYD` zwei Befehle davor auf `MAPFLG` prüft und
+springt. In der Stadt wird überhaupt nicht gekämpft; die Belege stehen
+oben in [In der Stadt wird nicht
+gekämpft](#in-der-stadt-wird-nicht-gekämpft-).
+
+Daß von den menschlichen Gestalten acht in der Stadttabelle **genullt**
+sind — Etwas, Philosophen, Wache, Geisha, Buddha, Shugenja, Wache und
+Frau tragen Trefferwert, Abwehr und Schaden null —, bleibt richtig und
+ist nun ein zweiter Riegel vor demselben Tor. Die übrigen acht, Bushi,
+Ninja, Priester, Händler, Pilger, Mörder, Mönch und Bauern, behalten
+ihre Werte, benutzen sie drinnen aber nie: Sie sind dieselben Arten,
+die einem **draußen** gefährlich werden.
 
 ---
 
@@ -790,9 +815,11 @@ Vier Punkte sind für das Spielgefühl entscheidend:
 1. **Die Welt wird mit der Stufe gefährlicher, nicht leichter.** Die
    Begegnungsschwelle sinkt mit `LEVEL`. Wer das beim Nachbau weglässt, nimmt dem
    Aufstieg seinen Preis.
-2. **Nur ein Viertel der Gegner ist von vornherein feindselig.** Die Welt ist
-   bevölkert, nicht bedrohlich. Wer angreift, erzeugt die Bedrohung selbst —
-   „Angreifen" macht *alle* Umstehenden feindselig.
+2. **Nur ein Viertel der Gegner ist von vornherein feindselig**, und das
+   auch nur **draußen**. Die Welt ist bevölkert, nicht bedrohlich. Wer
+   angreift, erzeugt die Bedrohung selbst — „Angreifen" macht *alle*
+   Umstehenden feindselig. In der Stadt gibt es beides nicht: kein
+   Angriffsbit, keinen Hieb bei Berührung, kein Hiebsymbol.
 3. **Verstecken und Infravision sind echte taktische Werkzeuge**, keine
    Spielereien: das eine verhindert Angriffe vollständig, das andere macht
    verborgene Gegner sichtbar.
