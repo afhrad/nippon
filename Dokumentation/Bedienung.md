@@ -348,6 +348,12 @@ der Quelltext (`ICON1` in `ICONS.asm`) bestätigt jeden Punkt:
   macht. ✅
 - **Höchstens drei Gegner gleichzeitig.** `ICON1` zählt die Sprite-Plätze 1 bis 3
   durch (`CPX #4`). ✅
+- **In der Stadt gibt es den Angriff nicht.** `ICONCHK` schaltet Symbol 0 bei
+  gesetztem `MAPFLG` ab (`LDX #0 / JSR ICONOFF / LDA MAPFLG / BNE ICONCHKA`),
+  und `ICONJMP` springt bei gesetztem Bit 7 in `ICONDAT` gar nicht erst hin.
+  Drinnen wird überhaupt nicht gekämpft — siehe
+  [Gegnerverhalten.md](Gegnerverhalten.md), „In der Stadt wird nicht
+  gekämpft". ✅
 - **Die Gegner werden im Textfeld aufgelistet** (`PRTYPIN` je Gestalt). Ist
   niemand da, erscheint Text 19 und der Modus beginnt gar nicht erst. ✅
 - **Der Kampfplatz scrollt nicht.** Die Spielfigur löst sich aus der Bildmitte

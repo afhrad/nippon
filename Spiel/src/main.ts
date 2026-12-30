@@ -17,7 +17,9 @@ import {
 } from "./pferd";
 import { AnimierterZeichensatz, type Animationsdaten } from "./zeichensatz";
 import { Statuszeichner, type Statusfelddaten } from "./statuszeichen";
-import { Gegnerwelt, wandern, WELTKARTE, type Wandernd } from "./gegnerwelt";
+import {
+  beruehrtFigur, Gegnerwelt, wandern, WELTKARTE, type Wandernd,
+} from "./gegnerwelt";
 import {
   abfeuern, beruehrt, geschossfeld, geschosseTakten, HIEB_TAKTE, JOB_STEHT,
   KANONE, RICHTUNGSNR, type Geschoss,
@@ -3040,6 +3042,10 @@ async function start(): Promise<void> {
       if (p.schritte === undefined) p.schritte = 0;
       if (p.richtung === undefined) p.richtung = 1;
       if (p.bild === undefined) p.bild = 0;
+      // `KOLLIS2` läuft über **alle** Sprites, die festen Personen also
+      // auch: Wen der Spieler berührt, der bleibt stehen (Bit 5 in
+      // `SMTYP`, das `MOVENEMY` abfragt). Gekämpft wird drinnen nicht.
+      if (beruehrtFigur(p.spalte, p.zeile, held)) continue;
       const tempo = Math.max(1, kampfdaten.stadtgegner[p.art]?.tempo ?? 4);
       wandern(p as Wandernd, tempo, zufall, null, (x, y) =>
         karte.begehbar(x, y)

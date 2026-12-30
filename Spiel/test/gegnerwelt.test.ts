@@ -485,3 +485,66 @@ test("In der Stadt wirkt der Fluch nicht", () => {
   }
   assert.equal(draussen?.art, 11, "draussen schon");
 });
+
+test("In der Stadt wird nicht gekämpft", () => {
+  // `SETENEMYD`: `LDA MAPFLG / BNE SETENEMYF` überspringt das
+  // Angriffsbit, und ohne Bit 6 kommt `MESETJOBC` nie zu `SETATTACK`.
+  // Draußen wird ein Teil der Gestalten feindlich, drinnen keine —
+  // über alle 256 Würfe und alle 32 Arten geprüft.
+  for (let w = 0; w < 256; w++) {
+    const g = erscheineInStadt(STADT, folge(w, 7, 3, 9, 50));
+    if (g) assert.equal(g.feindlich, false, `Wurf ${w}`);
+  }
+  // Gegenprobe draußen: dort gibt es sie. Eine durchlaufende
+  // Pseudofolge, damit der Viertelwurf auch einmal aufgeht.
+  let zahl = 1;
+  const streuend: Zufall = () => (zahl = (zahl * 37 + 11) & 255);
+  let feindlichDraussen = 0;
+  const d = new Gegnerwelt(daten, streuend);
+  d.setzeOrt(WELTKARTE);
+  const kd = wiese();
+  const hd = held();
+  for (let i = 0; i < 4000; i++) {
+    d.takt(WELTKARTE.nachruecken);
+    const g = d.erscheinenLassen(kd, hd);
+    if (g) {
+      if (g.feindlich) feindlichDraussen++;
+      d.entfernen(g);
+    }
+  }
+  assert.ok(feindlichDraussen > 0,
+            "draußen muss es feindliche Gestalten geben");
+});
+
+test("Eine berührte Stadtfigur bleibt stehen", () => {
+  // `KOLLIS2` setzt Bit 5 in `SMTYP`, und `MOVENEMY` überspringt eine
+  // solche Figur. Draußen käme statt dessen der Hieb (`KOLL1EXE`).
+  const k = wiese();
+  const h = held();
+  // Ein Sprite ist 16 Punkte breit und ein Feld ebenso: Zwei Figuren
+  // auf benachbarten **ganzen** Feldern stoßen aneinander, überlappen
+  // aber nicht — der VIC meldet dann keine Kollision. Erst der halbe
+  // Schritt bringt sie zur Deckung. Figur auf 101/100.
+  for (const [hs, hz, steht] of [
+    [halbfeld(100), halbfeld(100), false],      // Nachbarfeld, nicht berührt
+    [halbfeld(100) + 1, halbfeld(100), true],   // halb hinein: berührt
+    [halbfeld(101) + 1, halbfeld(100), true],   // halb von rechts
+    [halbfeld(100) + 1, halbfeld(100) + 1, true],   // halb schräg
+    [halbfeld(100) + 1, halbfeld(101) + 1, false],  // zu weit nach unten
+    [halbfeld(99) + 1, halbfeld(100), false],   // ein Feld zu weit links
+  ] as [number, number, boolean][]) {
+    const w = new Gegnerwelt(daten, folge(1, 2, 3, 4));
+    w.setzeOrt(STADT);
+    w.gegner.push({
+      art: 9, spalte: 101, zeile: 100, trefferpunkte: 10,
+      feindlich: false, richtung: 1, bild: 0, wartet: 1, schritte: 0,
+    });
+    h.halbSpalte = hs;
+    h.halbZeile = hz;
+    const vorher = { s: w.gegner[0]!.spalte, z: w.gegner[0]!.zeile };
+    for (let i = 0; i < 30; i++) w.ziehen(k, h, false, {}, 4);
+    const bewegt = w.gegner[0]!.spalte !== vorher.s
+                || w.gegner[0]!.zeile !== vorher.z;
+    assert.equal(!bewegt, steht, `Spieler auf ${hs}/${hz}`);
+  }
+});

@@ -536,8 +536,28 @@ export class Gegnerwelt {
       spalte: platz[0],
       zeile: platz[1],
       trefferpunkte: art.trefferpunkte,
-      // Nur ein Viertel erscheint feindselig, sofern die Art es nicht immer ist.
-      feindlich: art.immerFeindlich || (this.zufall() & 3) === 0,
+      // **In der Stadt greift niemand an.** `SETENEMYD` überspringt
+      // das Angriffsbit, sobald `MAPFLG` gesetzt ist:
+      //
+      // ```asm
+      // SETENEMYD  LDA MAPFLG
+      //            BNE SETENEMYF   ; Stadt: Bit 6 gar nicht erst setzen
+      //            LDA MOMCOL      ;ANGRIFF
+      //            AND #%00100000
+      //            BNE SETENEMYE
+      //            LDA RANDOM
+      //            AND #3
+      //            BNE SETENEMYF
+      // SETENEMYE  LDA MOMTYP
+      //            ORA #64
+      // ```
+      //
+      // Ohne Bit 6 kommt es nie zum Hieb: `MESETJOBC` prüft es mit
+      // `BIT MOMTYP / BVC MESETJOBD` und überspringt dann `SETATTACK`.
+      // Draußen wird nur ein Viertel feindselig, sofern die Art es nicht
+      // immer ist.
+      feindlich: !this.regeln.stadt
+                 && (art.immerFeindlich || (this.zufall() & 3) === 0),
       richtung: this.zufall() & 3, bild: 0,
       // `SETENEMYF`: `LDA #4 / STA SMSTPCTR,X`, und `SETEPOS` würfelt
       // den ersten Job. Bis er läuft, vergeht ein Bewegungsjob.
@@ -673,6 +693,12 @@ export class Gegnerwelt {
         : lage.furcht && g.feindlich
           ? this.vomSpieler(g, held)
           : null;
+      // `KOLLIS2`: In der Stadt setzt eine Berührung Bit 5 in `SMTYP`,
+      // und `MOVENEMY` läßt die Figur dann stehen. Draußen käme hier
+      // statt dessen der Hieb (`KOLL1EXE` mit `GETHIT`).
+      if (this.regeln.stadt && beruehrtFigur(g.spalte, g.zeile, held)) {
+        continue;
+      }
       // `MESETJOBD`: `JSR SECHRCHK / BEQ MESETJOBG` - und auch nicht
       // hineinlaufen; wer es versucht, bleibt stehen (`MESETJOBE`).
       wandern(g, tempo, this.zufall, vorgabe, (x, y) =>
@@ -813,4 +839,39 @@ export function zielfeld(held: Charakter): [number, number] {
  */
 export function heldenfeld(held: Charakter): [number, number] {
   return [feld(held.halbSpalte), feld(held.halbZeile)];
+}
+
+/**
+ * Ob eine Figur den Spieler berührt — die Sprite-Kollision des VIC.
+ *
+ * In der Stadt bleibt eine berührte Figur **stehen**, statt daß
+ * gekämpft wird. `KOLLISION` verzweigt dafür nach `MAPFLG`:
+ *
+ * ```asm
+ * KOLLISION  LDA SPRKOLFLG
+ *            BEQ KOLLIS1X
+ *            LDA SPRKOLVAR
+ *            STA A
+ *            LDX MAPFLG
+ *            BNE KOLLIS2      ; Stadt
+ * KOLLIS1    ...              ; draußen: JSR KOLL1EXE -> JSR GETHIT
+ * KOLLIS2    ...
+ *            ORA #%00100000   ; Bit 5 setzen
+ *            DAT $2C
+ * KOLLIS2B   AND #%11011111   ; oder löschen
+ *            STA SMTYP,X
+ * ```
+ *
+ * Draußen schlägt `KOLL1EXE` mit `GETHIT` zu; drinnen wird nur Bit 5
+ * von `SMTYP` gesetzt — und `MOVENEMY` überspringt eine solche Figur:
+ * `LDA SMTYP,X / AND #%00100000 / BNE MOVENEMYB`.
+ *
+ * Ein Sprite ist 16 Punkte breit. Die Figur steht im ganzen Raster, der
+ * Spieler in **halben** Feldern; die Sprites überlappen also auch dann,
+ * wenn er nur halb auf dem Nachbarfeld steht.
+ */
+export function beruehrtFigur(spalte: number, zeile: number,
+                              held: Charakter): boolean {
+  return Math.abs(spalte * 2 - held.halbSpalte) < 2
+      && Math.abs(zeile * 2 - held.halbZeile) < 2;
 }

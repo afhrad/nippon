@@ -105,6 +105,12 @@ Autorenzettel (`Eisland`, `Lava`, `Wasser`, `Wald`). ✅
 
 ### Gegner in Städten ✅
 
+> ⚠️ **„Gegner" ist hier das falsche Wort.** In der Stadt wird **nicht
+> gekämpft** — siehe den Abschnitt
+> [In der Stadt wird nicht gekämpft](#in-der-stadt-wird-nicht-gekämpft-).
+> Es erscheinen Gestalten, und sie tragen Kampfwerte, aber keine von
+> ihnen greift je an.
+
 In Städten entscheidet ein Stadtkennwert (`FIXENEMY`, Bits 5–6) über die
 Auswahl:
 
@@ -131,6 +137,122 @@ Sektor 13 und ist auf beiden Stadtseiten gleich. Acht Plätze sind dort auf Null
 gesetzt und mit friedlichen Stadtbewohnern besetzt; die übrigen 24 behalten die
 vollen Kampfwerte der Landschaft. Einzelheiten in
 [Kampfsystem.md](Kampfsystem.md), Abschnitt 8a. ✅
+
+---
+
+### In der Stadt wird nicht gekämpft ✅
+
+**Nachgeprüft in Sitzung 24**, auf den Einwand des Autors hin. Der
+frühere Befund A44 war in der Sache halb richtig — es erscheinen
+Gestalten — und in der Benennung falsch: Es sind **keine Gegner**. Das
+Original sperrt den Kampf in der Stadt an **drei** Stellen, jede für
+sich ausreichend.
+
+#### 1. Das Angriffsbit wird drinnen nie gesetzt
+
+`SETENEMYD` prüft als erstes `MAPFLG` und überspringt den ganzen
+Angriffsteil:
+
+```asm
+SETENEMYD       LDA MAPFLG
+                BNE SETENEMYF   ; Stadt: Bit 6 gar nicht erst setzen
+                LDA MOMCOL      ;ANGRIFF
+                AND #%00100000
+                BNE SETENEMYE
+                LDA RANDOM
+                AND #3
+                BNE SETENEMYF
+SETENEMYE       LDA MOMTYP
+                ORA #64
+                STA MOMTYP
+```
+
+Draußen bekommt Bit 6 (`#64`), wer eine immer feindselige Art ist
+(`MOMCOL` Bit 5) oder jeden vierten Wurf trifft. Drinnen: niemand.
+
+Und ohne Bit 6 kommt es nie zum Hieb. `MESETJOBC` ist die einzige
+Stelle, die `SETATTACK` ruft, und sie prüft genau dieses Bit:
+
+```asm
+MESETJOBC       BIT MOMTYP
+                BVC MESETJOBD   ; Bit 6 fehlt -> kein Angriff
+                BIT HIDEFLG
+                BMI MESETJOBD
+                LDA JOBDIRCTR
+                CMP #3
+                BCC MESETJOBD
+                JSR SETATTACK
+```
+
+`BIT` legt Bit 6 des Operanden ins Overflow-Flag; `BVC` springt daran
+vorbei. Dasselbe Bit entscheidet zwanzig Zeilen höher auch, ob eine
+Gestalt zielgerichtet auf den Spieler zugeht (`RANDOM AND 3`) oder
+frei umherläuft (`RANDOMIZE` über alle Jobs).
+
+#### 2. Eine Berührung macht drinnen keinen Schaden
+
+`KOLLISION` verzweigt ebenfalls nach `MAPFLG`:
+
+```asm
+KOLLISION       LDA SPRKOLFLG
+                BEQ KOLLIS1X
+                LDA SPRKOLVAR
+                STA A
+                LDX MAPFLG
+                BNE KOLLIS2
+```
+
+| | |
+|---|---|
+| draußen → `KOLLIS1` | ruft `KOLL1EXE`, und das ruft **`GETHIT`** — der Gegner trifft |
+| drinnen → `KOLLIS2` | setzt nur **Bit 5** in `SMTYP`, oder löscht es wieder |
+
+Und Bit 5 heißt „bewegt sich nicht". `MOVENEMY` fragt es als erstes ab:
+
+```asm
+MOVENEMYA       LDX IA
+                LDA SMTYP,X
+                BMI MOVENEMYB      ; Platz leer
+                AND #%00100000
+                BNE MOVENEMYB      ; Bit 5: stehen bleiben
+```
+
+**Das ist das Verhalten, das man im Spiel sieht:** Läuft man in der
+Stadt gegen eine Figur, bleibt sie stehen, solange man sie berührt. Es
+passiert sonst nichts. `KOLLIS2` läuft dabei über die Sprites 7 bis 1,
+die festen Personen also eingeschlossen.
+
+Ein Sprite ist 16 Punkte breit und ein Feld ebenso. Zwei Figuren auf
+benachbarten **ganzen** Feldern stoßen darum nur aneinander; der VIC
+meldet erst dann eine Kollision, wenn der Spieler mit einem **halben
+Schritt** ins Nachbarfeld hineinragt.
+
+#### 3. Das Hiebsymbol ist drinnen gesperrt
+
+Auch von sich aus kann der Spieler keinen Kampf anfangen. `ICONCHK`
+schaltet Symbol 0 — den Hieb — in der Stadt ab:
+
+```asm
+ICONCHK         LDX #0
+                JSR ICONOFF     ; abschalten
+                LDA MAPFLG
+                BNE ICONCHKA    ; Stadt: abgeschaltet lassen
+                JSR ICONON      ; draußen: wieder an
+```
+
+`ICONJMP` prüft vor dem Sprung `LDA ICONDAT,Y / BPL ICONJMPA` und gibt
+bei gesetztem Bit 7 nur die Meldung aus. Die Zuordnung steht in
+`ICNJMPDAT DAT ICON1,ICON2,…`: Index 0 ist `ICON1`, und das ist die
+Routine, die mit `SMTYP,X ORA #64` die Sprites 1 bis 3 angriffsfähig
+macht und `ATTACKFLG` setzt.
+
+#### Was dann in der Stadt erscheint
+
+Gestalten, die umherlaufen und mit denen man spricht. `SETCENEMY`
+würfelt sie aus denselben 32 Arten, und sie bekommen über `SETENEMYF`
+die vollen Kampfwerte der Stadtdiskette — nur greift keine an. In den
+vierzig Städten: 31 würfeln, 6 haben eine feste Art, **3 bringen gar
+keine** (`CFIXTYP` Bits 5/6 = 96 → `SETCENC SEC RTS`).
 
 ---
 

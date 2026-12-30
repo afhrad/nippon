@@ -10625,3 +10625,71 @@ Ein **Bild**ausschnitt kann die halben Schritte nicht mitmachen, denn er
 rastert auf ganze Kacheln. Die vierzig kleinen Stadtkarten zentrieren
 darum weiterhin auf das Stadtzeichen — bei Kokoro-Hi eine Zeile tiefer
 als die Marke.
+
+### Teil 147 — In der Stadt wird nicht gekämpft
+
+**Thorsten:** „In Städten wird nicht gekämpft, es gibt keine
+zufallsgegner. prüfe das aus dem original source code" — und kurz
+darauf: „Und die Figuren bleiben bei Kollision auch stehen"
+
+Er hat recht, und mein Befund A44 aus Sitzung 23 war in der Benennung
+falsch. Ich hatte gesehen, daß `SETCENEMY` in der Stadt Gestalten
+würfelt, und daraus geschlossen, dort erschienen **Gegner**. Daß sie
+nicht kämpfen, steht an drei Stellen, und ich hatte keine davon
+gelesen.
+
+#### Erstens: das Angriffsbit
+
+`SETENEMYD` prüft als allererstes `MAPFLG` und überspringt den ganzen
+Angriffsteil, wenn man drinnen ist. Draußen bekommt Bit 6 des Typs, wer
+eine immer feindselige Art ist oder jeden vierten Wurf trifft —
+drinnen niemand. Und ohne Bit 6 kommt es nie zum Hieb: `MESETJOBC` ist
+die einzige Stelle im ganzen Programm, die `SETATTACK` ruft, und sie
+prüft genau dieses Bit mit `BIT MOMTYP / BVC MESETJOBD`.
+
+Dasselbe Bit entscheidet zwanzig Zeilen höher auch, ob eine Gestalt
+zielgerichtet auf den Spieler zugeht oder frei umherläuft. Ein Byte,
+zwei Wirkungen — das ist in diesem Programm die Regel.
+
+#### Zweitens: die Berührung
+
+Und hier steckt genau das, was Thorsten im zweiten Satz beschreibt.
+`KOLLISION` verzweigt ebenfalls nach `MAPFLG`: draußen `KOLLIS1`, das
+über `KOLL1EXE` ein `GETHIT` auslöst — der Gegner trifft. Drinnen
+`KOLLIS2`, und das setzt nur **Bit 5** in `SMTYP`, oder löscht es
+wieder. Bit 5 heißt „bewegt sich nicht"; `MOVENEMY` fragt es als erstes
+ab.
+
+Also: Läuft man in der Stadt gegen eine Figur, bleibt sie stehen,
+solange man sie berührt, und sonst passiert nichts. Genau so hat er es
+beschrieben, bevor ich die Stelle gefunden hatte.
+
+Ein Nebenbefund, der zur Arbeit des letzten Teils paßt: Ein Sprite ist
+16 Punkte breit und ein Feld ebenso. Zwei Figuren auf benachbarten
+**ganzen** Feldern stoßen darum nur aneinander — der VIC meldet erst
+dann eine Kollision, wenn der Spieler mit einem **halben Schritt** ins
+Nachbarfeld hineinragt. Mein erster Testfall nahm das Gegenteil an und
+fiel durch; der Code hatte recht, nicht der Test.
+
+#### Drittens: das Symbol
+
+Auch von sich aus kann der Spieler drinnen keinen Kampf anfangen.
+`ICONCHK` schaltet Symbol 0 — den Hieb — bei gesetztem `MAPFLG` ab. Das
+hatten wir immerhin schon richtig: `verfuegbar` in `symbole.ts` führt
+`case 1: return !l.inStadt`.
+
+#### Was wir geändert haben
+
+Zwei Dinge. `erscheinenLassen` setzt `feindlich` in der Stadt jetzt
+niemals, und eine berührte Stadtfigur bleibt stehen — die gewürfelten
+Gestalten wie die festen Personen, denn `KOLLIS2` läuft über die
+Sprites 7 bis 1 und schließt sie ein.
+
+#### Und die Zufallsfrage
+
+„Es gibt keine Zufallsgegner" stimmt in dem Sinn, auf den es ankommt:
+Es gibt drinnen keine Gegner. Gewürfelt wird aber durchaus — 31 der
+vierzig Städte ziehen ihre Gestalten per `RANDOM` aus den 32 Arten, 6
+haben eine feste Art, und 3 bringen gar keine (`CFIXTYP` Bits 5/6 = 96,
+`SETCENC SEC RTS`). Sie tragen sogar die vollen Kampfwerte der
+Stadtdiskette. Sie benutzen sie nur nie.
