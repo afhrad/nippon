@@ -10491,3 +10491,72 @@ der Waffenladen mit seiner Aufschrift zu sehen.
 `SCHARF_AB` steht auf 16. Zoom 2 und Zoom 3 zeigen jetzt dasselbe Bild,
 nur verschieden scharf, und der Sprung kommt erst beim letzten Schritt —
 dort, wo die Karte das Feld so zeigt, wie es im Spiel aussieht.
+
+### Teil 145 — Das Tor steht eine Kachel höher
+
+**Thorsten:** „die Position einiger Ort stimmt nicht. bspw. Teleporter
+Keiho: „Wo das Tor steht" zeigt ins leere"
+
+Er hatte recht, und es waren mehr als nur die Tore.
+
+#### Der erste Blick
+
+Die Teleporterseite setzte in die Umgebungskarte, was in `welt.json`
+steht: für Keiho `143/1020`. Auf einer Karte von 320 × 512 Feldern ist
+das unmöglich — die Zahlen sind **halbe** Felder. Das Skript deutete sie
+als ganze und zeigte irgendwohin.
+
+Dasselbe bei den **Zaubersprüchen**: zehn Fundorte, alle roh
+durchgereicht. Dort fiel es nicht auf, weil die halbierten Werte
+zufällig noch auf der Karte landen — nur eben an der falschen Stelle.
+Die Stadt- und Rätselseiten waren richtig; die holen ihre Angaben aus
+`marker.json`, und `marker.py` rechnet um.
+
+#### Der zweite Blick war der interessante
+
+Mit `//2` landete Keiho bei Feld 71/510 — und dort steht „Feuer o", kein
+Tor. Alle dreizehn Tore lagen um genau **eine Zeile** daneben.
+
+Der Grund steht im Quelltext. `GPOSRAM` nennt nicht das Tor, sondern das
+**magische Feld davor**, auf dem die Versetzung auslöst. `MAGFIELD` in
+`NIPPON.asm` rechnet das beim Rückweg aus der Stadt ausdrücklich nach:
+
+    LDA GPOSRAM,X
+    STA PLRPOSX,Y
+    ...
+    LDA PLRPOSY
+    SBC #1
+
+Ohne dieses `SBC #1` stünde der Heimkehrer sofort wieder auf dem
+magischen Feld und würde erneut versetzt. Mit ihm steht er auf dem Tor.
+Dieselbe Rechnung trifft bei allen dreizehn die Kachel „Zeittor l" —
+vorher: Baum, Wald, Winterland. Bei den Städten gibt es den Versatz
+nicht; `MAPLOADC` übernimmt die vier Bytes unverändert.
+
+#### Und dann war da noch Kokoro-Hi
+
+Beim Durchzählen aller 78 Marken gegen die Kacheln blieb eine Stadt auf
+„Land" stehen. Von allen Ortsangaben des Spiels stehen genau zwei auf
+einer **ungeraden** Halbzeile: der Startpunkt — gleichgültig, beide
+Kacheln sind Land — und Kokoro-Hi, das einzige der vierzig Stadtzeichen.
+
+Das Original rundet ab: `RAMPOS` schiebt die Position mit `LSR` auf die
+Kachel. Steht die Figur auf der Grenze zweier Kacheln, meldet
+`RIGHTPOS` das mit gesetztem Carry, und `SEARCHEXE` überspringt die
+Kachelprüfung ganz — dort gilt gar keine Kachel. Für eine Marke auf
+einer Karte braucht es aber eine, und Kokoro-His Stadtbild liegt auf der
+unteren.
+
+Darum jetzt zwei Regeln statt einer: Bei **Ortszeichen** — Städte, Tore,
+Zeitberge, Schädel — gilt auf halber Zeile die untere Kachel, denn dort
+steht das Bauwerk. Bei **Spielerpositionen** — Startpunkt, Fundstellen —
+wird gerundet wie im Original. Das ist kein Kniff, sondern der
+Unterschied zwischen „wo etwas steht" und „wo man steht".
+
+#### Nachgezählt
+
+Alle 78 Marken und alle Umgebungskarten der 711 Seiten gegen die
+Weltkarte geprüft: 40 Städte auf ihrem Ortszeichen, 13 Tore auf
+„Zeittor l", 6 Zeitberge auf „Fuji l", der Schädel auf dem Schädel. Die
+Fundstellen der Artefakte und Sprüche liegen im Gelände — das sind
+Stellen, auf die man treten muß, keine Bauwerke.

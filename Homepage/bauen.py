@@ -2435,6 +2435,21 @@ def einzelner_gegner(ziel, e, hoechst):
                     leiste=leiste_bauen("gegner.html", tiefe=1), tiefe=1))
 
 
+def halbfeld(spalte, zeile, kachelversatz=0, ortszeichen=False):
+    """Von der Halbstelle auf die Kachel.
+
+    Die Ortstabellen in `welt.json` zählen in **halben** Feldern, so wie
+    `PLRPOSX`/`PLRPOSY` im Original (Datenformate.md, „Die Figur geht in
+    halben Feldern"). Die Umgebungskarte rechnet dagegen in Kacheln.
+    Dieselbe Rechnung wie `feld`/`ortszeile` in `werkzeuge/marker.py`:
+    Zweikachelige Orte stehen auf einer ungeraden Halbspalte und bekommen
+    ihre linke Kachel. Mit `ortszeichen` gilt auf einer ungeraden
+    Halbzeile die untere Kachel — dort steht das Bauwerk.
+    """
+    zeile = (zeile + 1) // 2 if ortszeichen else zeile // 2
+    return (spalte // 2, zeile + kachelversatz)
+
+
 def torstellen():
     """Wo die dreizehn Tore stehen, nach ihrer Zielstadt.
 
@@ -2443,6 +2458,14 @@ def torstellen():
     ein** Tor, darum ist die Zuordnung eindeutig — die Namen der
     Teleporter stehen dagegen nirgends im Quelltext und kommen aus
     den Daten der alten Webseite.
+
+    **Die Zeile ist um eins zu vermindern.** `GPOSRAM` nennt nicht das
+    Tor, sondern das magische Feld davor, auf dem die Versetzung
+    auslöst. `MAGFIELD` in `NIPPON.asm` zieht beim Rückweg aus der Stadt
+    darum eine halbe Zeile ab (`LDA PLRPOSY / SBC #1`), sonst stünde der
+    Held sofort wieder darauf. Dieselbe Rechnung trifft bei allen
+    dreizehn Toren die Kachel „Zeittor l"; ohne sie zeigte die Karte auf
+    das leere Feld davor.
     """
     try:
         with open(os.path.join(WURZEL, "Spiel", "public", "daten",
@@ -2458,7 +2481,9 @@ def torstellen():
     for tor, nr in zip(welt.get("tore", []), welt.get("torziele", [])):
         name = namen.get(nr)
         if name and tor.get("spalte") is not None:
-            aus[nackt(name)] = tor
+            spalte, zeile = halbfeld(tor["spalte"], tor["zeile"], -1,
+                                      ortszeichen=True)
+            aus[nackt(name)] = {"spalte": spalte, "zeile": zeile}
     return aus
 
 
@@ -2821,9 +2846,19 @@ def spruchorte():
     pfad = os.path.join(WURZEL, "Spiel", "public", "daten", "welt.json")
     try:
         with open(pfad, encoding="utf-8") as f:
-            return json.load(f).get("spruchorte", [])
+            roh = json.load(f).get("spruchorte", [])
     except (OSError, ValueError):
         return []
+    # Auch sie stehen in halben Feldern; die Umgebungskarte zählt in
+    # Kacheln. Ein Fundort ist ein einzelnes Feld, also ohne Versatz.
+    aus = []
+    for o in roh:
+        if not isinstance(o, dict) or o.get("spalte") is None:
+            aus.append(o)
+            continue
+        spalte, zeile = halbfeld(o["spalte"], o["zeile"])
+        aus.append({**o, "spalte": spalte, "zeile": zeile})
+    return aus
 
 
 def spruchseiten(ziel, sammlung):

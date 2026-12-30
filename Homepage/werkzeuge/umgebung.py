@@ -288,8 +288,11 @@ def staedteausschnitte(staedte, nur, schreiben):
         kennung = nackt(stadt["name"])
         if nur and kennung not in nur:
             continue
-        # Auch die Stadt steht in halben Feldern.
-        mitte = (stadt["weltSpalte"] // 2, stadt["weltZeile"] // 2)
+        # Auch die Stadt steht in halben Feldern. Auf einer ungeraden
+        # Halbzeile gilt die untere Kachel — dieselbe Regel wie
+        # `zeilenfeld` in `marker.py`. Betrifft nur Kokoro-Hi, das als
+        # einziges der vierzig Stadtzeichen so steht.
+        mitte = (stadt["weltSpalte"] // 2, (stadt["weltZeile"] + 1) // 2)
         sp0, sp1 = grenzen(mitte[0], STADTFELDER, karte.SPALTEN)
         ze0, ze1 = grenzen(mitte[1], STADTFELDER, karte.ZEILEN)
         if not schreiben:

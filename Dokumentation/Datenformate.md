@@ -1441,6 +1441,62 @@ GETMAPA         LSR PLRPOSX+1      ; fünfmal: Division durch 32
 Der Startcharakter steht auf `PLRPOSX` 243, `PLRPOSY` 271 — das ist Feld
 **121/135**, in Akuji.
 
+**Abgerundet wird, und eine halbe Stellung ist ein Sonderfall.** `RAMPOS`
+schiebt die Position mit `LSR` auf die Kachel, rundet also ab. Steht die
+Figur auf einer **ungeraden** Halbstelle, also auf der Grenze zweier
+Kacheln, meldet `RIGHTPOS` das mit gesetztem Carry, und `SEARCHEXE`
+überspringt die Kachelprüfung ganz — dort gilt dann überhaupt keine
+Kachel, nur noch die Ortstabellen.
+
+### `GPOSRAM` nennt nicht das Tor, sondern das Feld davor ✅
+
+**Gefunden in Sitzung 23**, weil die Teleporterseiten der Homepage ins
+Leere zeigten.
+
+Die dreizehn Einträge in `GPOSRAM` (aus `Editor1b/citypos`, Gruppe `GP`)
+sind die **magischen Felder**, auf denen die Versetzung auslöst — nicht
+die Kacheln „Zeittor l/r", die man sieht. Das Zeittor steht genau eine
+Kachel darüber.
+
+`MAGFIELD` in `NIPPON.asm` rechnet das beim Rückweg aus der Stadt
+ausdrücklich nach:
+
+```asm
+MAGFIELDA       LDA GPOSRAM,X
+                STA PLRPOSX,Y      ; die Torstelle als Spielerposition
+                ...
+                LDA PLRPOSY
+                SBC #1             ; eine halbe Zeile hoch
+                STA PLRPOSY
+```
+
+Ohne das `SBC #1` stünde der Heimkehrer sofort wieder auf dem magischen
+Feld und würde erneut versetzt. Mit ihm steht er auf dem Tor selbst.
+
+Dieselbe Rechnung trifft bei **allen dreizehn** die Kachel „Zeittor l":
+
+| | |
+|---|---|
+| `GPOSRAM`-Zeile geteilt durch 2 | Gelände — Baum, Wald, Winterland |
+| eine Kachel höher | 13 × „Zeittor l" |
+
+Bei den Städten (`CPOSRAM`) gibt es diesen Versatz **nicht**: `MAPLOADC`
+übernimmt die vier Bytes unverändert, und alle vierzig Einträge treffen
+ihr Ortszeichen.
+
+### Ein Ortszeichen steht auf einer halben Zeile ✅
+
+Von allen Ortsangaben des Spiels stehen nur zwei auf einer **ungeraden**
+Halbzeile: der Startpunkt — dort ist es gleichgültig, beide Kacheln sind
+Land — und **Kokoro-Hi**, das einzige der vierzig Stadtzeichen. Sein
+Stadtbild liegt auf der **unteren** der beiden Kacheln (248/473); rundet
+man ab, landet man auf dem leeren Land darüber.
+
+Die Marken der Homepage runden darum bei Ortszeichen — Städte, Tore,
+Zeitberge, Schädel — auf die untere Kachel, bei Spielerpositionen —
+Startpunkt, Fundstellen von Artefakten und Sprüchen — wie das Original
+ab. Siehe `ortszeile` in `Homepage/werkzeuge/marker.py`.
+
 ### Die Figur geht in halben Feldern ✅
 
 **Sitzung 33, auf den Hinweis des Autors hin nachgeprüft.** Die halben

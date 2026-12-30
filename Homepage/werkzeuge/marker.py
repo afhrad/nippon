@@ -68,7 +68,7 @@ def sammlung(kennung):
 
 
 def feld(halb):
-    """Von der Halbstelle auf die Kachel.
+    """Von der Halbspalte auf die Kachel.
 
     Seit Sitzung 33 führt `welt.json` die Ortstabellen in **halben**
     Feldern, so wie `PLRPOSX` im Original (siehe Datenformate.md, „Die
@@ -77,6 +77,30 @@ def feld(halb):
     Halbspalte und bekommen hier deshalb ihre linke Kachel.
     """
     return halb // 2
+
+
+def ortszeile(halb):
+    """Von der Halbzeile auf die Kachel, auf der das **Ortszeichen** steht.
+
+    Das Original rundet ab: `RAMPOS` in `PROCS.asm` nimmt die Position
+    und schiebt sie mit `LSR` auf die Kachel. Steht die Figur auf einer
+    **ungeraden** Halbstelle, also auf der Grenze zweier Kacheln, meldet
+    `RIGHTPOS` das mit gesetztem Carry, und `SEARCHEXE` überspringt die
+    Kachelprüfung — dort gilt dann überhaupt keine Kachel.
+
+    Für eine Marke auf der Karte braucht es trotzdem eine. Genommen wird
+    die **untere**: Im ganzen Datenbestand steht genau ein Ortszeichen
+    auf einer ungeraden Halbzeile — **Kokoro-Hi** —, und sein Stadtbild
+    liegt auf der unteren der beiden Kacheln. Mit Abrunden zeigte seine
+    Marke auf das leere Land darüber. Alle anderen 39 Städte, die 13
+    Tore und die 6 Zeitberge stehen gerade; für sie ändert die Regel
+    nichts.
+
+    **Nicht** für Spielerpositionen: Der Startpunkt und die Fundstellen
+    der Artefakte und Sprüche sind Stellen, auf die man treten muß, und
+    dort gilt die Rechnung des Originals — `feld`.
+    """
+    return (halb + 1) // 2
 
 
 def sammeln():
@@ -94,7 +118,7 @@ def sammeln():
             "kennung": kennung(s["name"]),
             "region": s.get("region", ""),
             "spalte": feld(s["weltSpalte"]),
-            "zeile": feld(s["weltZeile"]),
+            "zeile": ortszeile(s["weltZeile"]),
         })
 
     # `GPOSRAM`, dreizehn Tore — die Teleporter der Weltkarte. Jedes
@@ -121,7 +145,12 @@ def sammeln():
             "name": name or f"Tor {nr + 1}",
             **({"kennung": slug} if slug else {}),
             "spalte": feld(t["spalte"]),
-            "zeile": feld(t["zeile"]),
+            # Eine Kachel höher: `GPOSRAM` nennt das magische Feld vor
+            # dem Tor, nicht das Tor. `MAGFIELD` in `NIPPON.asm` rechnet
+            # beim Rückweg aus der Stadt genauso (`LDA PLRPOSY / SBC #1`),
+            # damit der Held nicht sofort wieder versetzt wird. So trifft
+            # die Marke bei allen dreizehn die Kachel „Zeittor l".
+            "zeile": ortszeile(t["zeile"]) - 1,
             # Wohin es führt — damit die Karte die Linie ziehen kann.
             **({"ziel": ziel,
                 "zielName": stadt["name"],
@@ -160,7 +189,10 @@ def sammeln():
                 "name": o.get("name") or name or f"{titel} {nr + 1}",
                 **({"kennung": slug} if slug else {}),
                 "spalte": feld(spalte),
-                "zeile": feld(o["zeile"]),
+                # Zeitberge sind Ortszeichen, Artefakt- und Spruchorte
+                # sind Fundstellen — Stellen, auf die man treten muß.
+                "zeile": (ortszeile if art == "zeitberg" else feld)(
+                    o["zeile"]),
             })
 
     # Der Schädel am Ende — er liegt erst da, wenn der Weg offen ist,
@@ -171,7 +203,7 @@ def sammeln():
             "nr": 0,
             "name": "Der Schädel",
             "spalte": feld(staedte["schaedel"]["weltSpalte"]),
-            "zeile": feld(staedte["schaedel"]["weltZeile"]),
+            "zeile": ortszeile(staedte["schaedel"]["weltZeile"]),
         })
 
     # Wo das Spiel beginnt.
